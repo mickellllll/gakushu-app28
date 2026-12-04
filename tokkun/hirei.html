@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比例・反比例のふくしゅう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。6年生が一人で手順を進める復習ドリル
+   IDEA: 算数ノートの方眼と、赤えんぴつ・定規
+   PICTURE: 問題カードと手順の作業台、その横の大きな方眼グラフ
+   COLOUR and TYPE: 白い紙・ノートの青・赤えんぴつ・合格の緑／BIZ UDPゴシック
+   LAYOUT: 上に進み具合、左に問題と作業、右にグラフ。860px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--grid:light-dark(#d3e5f2,#22394d);--grid2:light-dark(#9fc4e0,#36587a);
+--red:light-dark(#d9262e,#ff6b70);--blue:light-dark(#1d5fd1,#6fa8ff);--ok:light-dark(#0d7a4f,#4fd39a);
+--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);--yel:light-dark(#fff4c2,#3a3410);--pur:light-dark(#7a3fb0,#c39af0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+#prog{font-weight:700;font-size:17px}
+.steps{display:flex;gap:6px;flex:1 1 420px}
+.steps span{flex:1;text-align:center;padding:5px 2px;border-radius:999px;background:rgba(255,255,255,.15);color:#dce8f5;font-size:14px;white-space:nowrap}
+.steps span.on{background:#fff;color:var(--band);font-weight:700}
+.steps span.done{background:#2fae74;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(14px,2.5vw,30px);padding:clamp(14px,2.5vw,26px) max(4vw,16px);max-width:1280px;margin:auto}
+.work{display:flex;flex-direction:column;gap:12px}
+.q{background:var(--card);border-radius:14px;padding:14px 16px;font-size:18px}
+.q .tag{display:inline-block;background:var(--band);color:#fff;border-radius:6px;padding:0 8px;font-size:14px;margin-bottom:4px}
+.q .tag.inv{background:var(--pur)}
+.q b{color:var(--blue)}
+.ask{font-size:19px;font-weight:700;margin:0}
+.eq{font-size:24px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.in{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;min-height:48px;padding:0 8px;border:3px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-variant-numeric:tabular-nums}
+.in.act{border-color:var(--blue);background:var(--yel)}
+.in.ng{border-color:var(--red);color:var(--red)}
+.in.okc{border-color:var(--ok);color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+th,td{border:2px solid var(--line);padding:4px 2px;white-space:nowrap}
+th{background:var(--card);width:4.6em;font-size:15px}
+td .in{min-width:2.4em;min-height:44px;font-size:18px;width:100%}
+.mini{max-width:460px;margin-top:8px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{font-size:22px;min-height:60px}
+.choices.long{grid-template-columns:minmax(0,1fr)}
+.choices.long button{font-size:17px;text-align:start;min-height:52px}
+.choices button.ng{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.choices button.okc{background:var(--ok);border-color:var(--ok);color:#fff}
+#msg{font-size:18px;font-weight:700;min-height:2.6em;margin:0;padding:8px 12px;border-radius:10px}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+#msg.hint{background:var(--yel)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,.in:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:460px}
+.pad button{font-size:22px;padding:4px;min-height:52px}
+.pad .wide{grid-column:span 2;font-size:17px}
+.fig{position:relative;border:2px solid var(--line);border-radius:14px;padding:6px;touch-action:none;align-self:start}
+#g{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:14px;font-weight:700;color:var(--sub);font-size:18px;pointer-events:none;text-align:center;padding:20px}
+.sum{border:3px solid var(--ok);border-radius:14px;padding:12px 16px}
+.sum p{margin:4px 0}.sum .f{font-size:26px;font-weight:700;color:var(--ok)}
+.screen{max-width:880px;margin:auto;padding:clamp(18px,4vw,44px) max(4vw,16px)}
+.screen h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.screen h3{font-size:19px;margin:22px 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.modes button{min-height:84px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.modes button small{font-size:13px;font-weight:400}
+.modes button.sel{background:var(--blue);color:#fff}
+.modes button.lock{border-style:dashed;color:var(--sub);border-color:var(--sub)}
+.lockbox{display:none;margin-top:12px;background:var(--yel);border-radius:14px;padding:14px 16px}
+.lockbox input{font:inherit;font-size:18px;padding:8px 12px;min-height:48px;border-radius:10px;border:2px solid var(--line);width:min(260px,100%);background:var(--bg);color:var(--ink)}
+.testbox{margin-top:28px;border:3px solid var(--pur);border-radius:16px;padding:16px 18px}
+.testbox button{display:flex;flex-direction:column;align-items:center;border-color:var(--pur);color:var(--pur)}
+.testbox button small{font-size:13px;font-weight:400}
+.testbox button:disabled{border-style:dashed}
+.pwshow{display:inline-block;font-size:clamp(34px,6vw,52px);font-weight:700;letter-spacing:.06em;border:4px dashed var(--pur);color:var(--pur);border-radius:14px;padding:6px 24px;margin:8px 0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.flow li{background:var(--card);border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;font-size:14px}
+.flow li span{display:block;font-size:22px;color:var(--blue)}
+.big{font-size:21px;min-height:64px;padding:10px 28px}
+.score{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--ok);line-height:1.1}
+.res td,.res th{padding:6px 4px;font-size:16px}
+.res td:first-child{text-align:start}
+.o{color:var(--ok);font-weight:700}.t{color:#c77700;font-weight:700}
+.note{color:var(--sub);font-size:14px}.scroll{overflow-x:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:minmax(0,1fr)}.modes button{min-height:60px}.steps span{font-size:11px}table{font-size:15px}th{width:3.6em;font-size:13px}.choices button{font-size:19px}.eq{font-size:20px}}
+@keyframes pop{from{r:0}}.pt{animation:pop .18s ease-out}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap">◀ まなびチェックにもどる</a>
+  <h1>比例・反比例のふくしゅう</h1>
+  <span id="prog"></span>
+  <div class="steps" id="steps" hidden><span>① 決まった数</span><span>② 式</span><span>③ 表</span><span>④ 点</span><span>⑤ グラフ</span></div>
+</header>
+
+<section class="screen" id="start">
+  <h2>問題文から、グラフを完成させよう</h2>
+  <p>いろいろな場面の問題に、5つの手順で取り組みます。まちがえても、なおせば先へ進めます。</p>
+  <ol class="flow">
+    <li><span>①</span>決まった数を求める</li><li><span>②</span>式をつくる</li><li><span>③</span>表を完成させる</li><li><span>④</span>点を打つ</li><li><span>⑤</span>グラフを仕上げる</li>
+  </ol>
+  <h3>1. 取り組む内容をえらぼう</h3>
+  <div class="modes" id="modes">
+    <button data-m="p" class="sel">比例<small>y ＝ 決まった数 × x</small></button>
+    <button data-m="i">反比例<small id="li"></small></button>
+    <button data-m="mix">比例と反比例<small id="lm"></small></button>
+  </div>
+  <div class="lockbox" id="lockbox">
+    <p style="margin:0 0 8px;font-weight:700" id="lockmsg"></p>
+    <form id="lockform" class="btns"><input type="password" id="pw" autocomplete="off" aria-label="パスワード"><button class="main" type="submit">ひらく</button><button type="button" id="pwcancel">やめる</button></form>
+    <p id="pwmsg" style="margin:8px 0 0;color:var(--red);font-weight:700"></p>
+  </div>
+  <h3>2. 問題の数をえらんで始めよう</h3>
+  <div class="btns"><button class="main big" data-n="5">5問にちょうせん</button><button class="big" data-n="10">10問にちょうせん</button></div>
+  <div class="testbox">
+    <h3 style="margin-top:0">テストに挑戦！</h3>
+    <p style="margin:0 0 10px">1問のテストです。ヒントなしで、全部の手順を1回で正かいすると合格。合格すると、つぎの内容を開くパスワードがもらえます。</p>
+    <div class="btns"><button class="big" data-test="p" id="tp">比例のテスト<small>合格で「反比例」が開く</small></button><button class="big" data-test="i" id="ti">反比例のテスト<small id="tis"></small></button></div>
+  </div>
+</section>
+
+<main id="play" hidden>
+  <div class="work">
+    <div class="q" id="q"></div>
+    <div id="stage"></div>
+    <p id="msg"></p>
+    <div class="btns" id="acts"><button class="main" id="chk">たしかめる</button><button id="hint">ヒント</button><button id="undo">1つもどす</button></div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <div class="fig"><svg id="g" viewBox="0 0 640 600" role="img" aria-label="方眼のグラフ"></svg><div class="cover" id="cover">④ で、ここに点を打ちます</div></div>
+</main>
+
+<section class="screen" id="end" hidden></section>
+
+<script>
+{
+/* 比例の場面 */
+const SP=[
+ {k:'水そう',as:[2,3,4],xn:'時間',xu:'分',yn:'深さ',yu:'cm',t:'水そうに一定の速さで水を入れます。水を入れる時間を<b>x分</b>、水の深さを<b>ycm</b>とします。',g:(x,y)=>`水を入れ始めてから${x}分で、深さが${y}cmになりました。`},
+ {k:'はり金',as:[15,20,25,30],xn:'長さ',xu:'m',yn:'重さ',yu:'g',t:'同じ太さのはり金の長さを<b>xm</b>、重さを<b>yg</b>とします。',g:(x,y)=>`このはり金${x}mの重さは${y}gでした。`},
+ {k:'買い物',as:[40,50,60,80],xn:'本数',xu:'本',yn:'代金',yu:'円',t:'同じねだんのえんぴつを買います。本数を<b>x本</b>、代金を<b>y円</b>とします。',g:(x,y)=>`${x}本買うと、代金は${y}円でした。`},
+ {k:'自動車',as:[30,40,50,60],xn:'時間',xu:'時間',yn:'道のり',yu:'km',t:'一定の速さで走る自動車の、走る時間を<b>x時間</b>、進む道のりを<b>ykm</b>とします。',g:(x,y)=>`${x}時間で${y}km進みました。`},
+ {k:'画用紙',as:[4,5,6],xn:'枚数',xu:'枚',yn:'重さ',yu:'g',t:'同じ画用紙の枚数を<b>x枚</b>、重さを<b>yg</b>とします。',g:(x,y)=>`${x}枚の重さをはかると${y}gでした。`},
+ {k:'さんぽ',as:[50,60,80],xn:'時間',xu:'分',yn:'道のり',yu:'m',t:'同じ速さで歩きます。歩く時間を<b>x分</b>、進む道のりを<b>ym</b>とします。',g:(x,y)=>`${x}分間で${y}m歩きました。`},
+ {k:'長方形',as:[3,4,5,6],xn:'横',xu:'cm',yn:'面積',yu:'cm²',t:'縦の長さが決まっている長方形の、横の長さを<b>xcm</b>、面積を<b>ycm²</b>とします。',g:(x,y)=>`横が${x}cmのとき、面積は${y}cm²でした。`},
+ {k:'正方形',as:[4],xn:'1辺',xu:'cm',yn:'まわり',yu:'cm',t:'正方形の1辺の長さを<b>xcm</b>、まわりの長さを<b>ycm</b>とします。',g:()=>'',h:'正方形の辺は4本で、長さはみんな同じです。まわりの長さは1辺の長さの何こ分かな。'},
+ {k:'印刷',as:[20,25,30],xn:'時間',xu:'分',yn:'枚数',yu:'枚',t:'印刷機で同じ速さで印刷します。印刷する時間を<b>x分</b>、印刷できた枚数を<b>y枚</b>とします。',g:(x,y)=>`${x}分で${y}枚印刷できました。`},
+ {k:'ガソリン',as:[10,12,15],xn:'ガソリン',xu:'L',yn:'道のり',yu:'km',t:'ある自動車で、使うガソリンの量を<b>xL</b>、走る道のりを<b>ykm</b>とします。',g:(x,y)=>`ガソリン${x}Lで${y}km走りました。`},
+ {k:'じゃ口',as:[3,5,6],xn:'時間',xu:'分',yn:'水の量',yu:'L',t:'じゃ口から一定の量の水を出します。水を出す時間を<b>x分</b>、たまった水の量を<b>yL</b>とします。',g:(x,y)=>`${x}分間で${y}Lたまりました。`},
+ {k:'自転車',as:[150,200,250],xn:'時間',xu:'分',yn:'道のり',yu:'m',t:'同じ速さで自転車をこぎます。走る時間を<b>x分</b>、進む道のりを<b>ym</b>とします。',g:(x,y)=>`${x}分間で${y}m進みました。`},
+ {k:'リボン',as:[80,100,150],xn:'長さ',xu:'m',yn:'代金',yu:'円',t:'1mのねだんが決まっているリボンを買います。長さを<b>xm</b>、代金を<b>y円</b>とします。',g:(x,y)=>`${x}m買うと、代金は${y}円でした。`},
+ {k:'表から',as:[3,4,6,8],xn:'x',xu:'',yn:'y',yu:'',tb:true}
+];
+/* 反比例の場面 */
+const SI=[
+ {k:'長方形の面積',as:[12,24,36,48],xn:'縦',xu:'cm',yn:'横',yu:'cm',t:'面積が決まっている長方形の、縦の長さを<b>xcm</b>、横の長さを<b>ycm</b>とします。',g:(x,y)=>`縦が${x}cmのとき、横は${y}cmでした。`},
+ {k:'水そう',as:[24,36,48,60],xn:'1分の量',xu:'L',yn:'時間',yu:'分',t:'決まった量の水が入る水そうに水を入れます。1分間に入れる水の量を<b>xL</b>、いっぱいになるまでの時間を<b>y分</b>とします。',g:(x,y)=>`1分間に${x}Lずつ入れると、${y}分でいっぱいになりました。`},
+ {k:'道のり',as:[12,24,36,48,60],xn:'速さ',xu:'時速km',yn:'時間',yu:'時間',t:'決まった道のりを進みます。速さを<b>時速xkm</b>、かかる時間を<b>y時間</b>とします。',g:(x,y)=>`時速${x}kmで進むと、${y}時間かかりました。`},
+ {k:'あめを分ける',as:[12,24,36],xn:'人数',xu:'人',yn:'1人分',yu:'こ',t:'決まった数のあめを、同じ数ずつ分けます。分ける人数を<b>x人</b>、1人分の数を<b>yこ</b>とします。',g:(x,y)=>`${x}人で分けると、1人分は${y}こでした。`},
+ {k:'ひも',as:[24,36,48,60],xn:'本数',xu:'本',yn:'1本の長さ',yu:'cm',t:'決まった長さのひもを、同じ長さに切り分けます。切り分ける本数を<b>x本</b>、1本の長さを<b>ycm</b>とします。',g:(x,y)=>`${x}本に切り分けると、1本の長さは${y}cmでした。`},
+ {k:'仕事',as:[12,24,36],xn:'人数',xu:'人',yn:'日数',yu:'日',t:'ある仕事を、同じ速さで働く人たちで分担します。働く人数を<b>x人</b>、仕上がるまでの日数を<b>y日</b>とします。',g:(x,y)=>`${x}人で働くと、${y}日で仕上がりました。`},
+ {k:'表から',as:[12,24,36,48],xn:'x',xu:'',yn:'y',yu:'',tb:true}
+];
+const IX={12:[1,2,3,4,6,12],24:[1,2,3,4,6,8,12],36:[2,3,4,6,9,12],48:[2,3,4,6,8,12],60:[3,4,5,6,10,12]};
+const PWH=504034302,KEY='hireiFukushu.unlock',W=640,H=600,L=64,R=26,T=34,B=58,PW=W-L-R,PH=H-T-B;
+const $=id=>document.getElementById(id),g=$('g');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h};
+let mode='p',set=[],qi=0,pr,step=1,vals={},act=null,pts=[],lineA=null,lineB=null,ghost=null,rec=[],total=5,pending=null,test=null;
+/* テスト合格でもらえるパスワード（各3種類。文字を逆向きにしてしまってある） */
+const PWS={i:['12ierih','74ierih','38ierih'],mix:['53ipnah','26ipnah','09ipnah']};
+const rev=s=>[...s].reverse().join('');
+const un={i:false,mix:false};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+if(ls(KEY)==='ok'){un.i=un.mix=true}
+if(ls(KEY+'.i')==='ok')un.i=true;
+if(ls(KEY+'.mix')==='ok')un.mix=true;
+const isMix=()=>!test&&mode==='mix';
+
+/* ロック */
+function paintModes(){
+  if(mode!=='p'&&!un[mode])mode='p';
+  document.querySelectorAll('#modes button').forEach(b=>{const m=b.dataset.m;b.classList.toggle('sel',m===mode);b.classList.toggle('lock',m!=='p'&&!un[m])});
+  $('li').textContent=un.i?'y ＝ 決まった数 ÷ x':'比例のテストに合格すると開く';
+  $('lm').textContent=un.mix?'どちらか見分けてから解く':'反比例のテストに合格すると開く';
+  $('ti').disabled=!un.i;$('tis').textContent=un.i?'合格で「比例と反比例」が開く':'「反比例」を開くと受けられる';
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m!=='p'&&!un[m]){pending=m;
+    $('lockmsg').textContent=m==='i'?'比例のテストに合格してもらったパスワードを入れよう。1回入れれば、次からは入れなくてよくなります。':'反比例のテストに合格してもらったパスワードを入れよう。1回入れれば、次からは入れなくてよくなります。';
+    $('lockbox').style.display='block';$('pwmsg').textContent='';$('pw').value='';$('pw').focus();return}
+  mode=m;$('lockbox').style.display='none';paintModes()});
+$('lockform').addEventListener('submit',e=>{e.preventDefault();
+  const v=$('pw').value.trim().toLowerCase();
+  if(hash(v)===PWH){un.i=un.mix=true;ls(KEY+'.i','ok');ls(KEY+'.mix','ok')}
+  else if(pending&&PWS[pending].map(rev).includes(v)){un[pending]=true;ls(KEY+'.'+pending,'ok')}
+  else{$('pwmsg').textContent=pending==='mix'&&PWS.i.map(rev).includes(v)?'それは「反比例」を開くパスワードだよ。反比例のテストに合格しよう。':'パスワードがちがいます。';$('pw').select();return}
+  mode=pending;$('lockbox').style.display='none';paintModes()});
+$('pwcancel').onclick=()=>{$('lockbox').style.display='none'};
+paintModes();
+
+/* 問題づくり */
+function gridStep(a){
+  const ok=s=>a%s===0&&a*6/s>=10&&a*6/s<=30;
+  for(const s of [50,25,20,10,5,2,1])if(ok(s))return s;
+  for(const s of [15,4,3])if(ok(s))return s;
+  return 1;
+}
+function makeQ(type){
+  const pool=type==='p'?SP:SI,s=rnd(pool),a=rnd(s.as.filter(v=>type==='p'||IX[v]));
+  if(type==='p'){const st=gridStep(a),c=shuffle([2,3,4,5]);return {type,s,a,xs:[0,1,2,3,4,5],xmax:6,st,ymax:a*6,rows:a*6/st,gx:c[0],gx2:c[1]}}
+  const xs=IX[a],mid=shuffle(xs.slice(1,-1)),ymax=a/xs[0];
+  return {type,s,a,xs,xmax:Math.max(...xs),st:1,ymax,rows:ymax,gx:mid[0],gx2:mid[1]};
+}
+function makeSet(n){
+  const types=mode==='mix'?shuffle([...Array(n)].map((_,i)=>i%2?'i':'p')):Array(n).fill(mode);
+  const out=[],used=new Set();
+  for(const t of types){let q,tries=0;do{q=makeQ(t);tries++}while(used.has(t+q.s.k)&&tries<20);used.add(t+q.s.k);out.push(q)}
+  return out;
+}
+const F=x=>pr.type==='p'?pr.a*x:pr.a/x;
+function given(){return pr.s.tb?[pr.gx,pr.gx2]:(pr.s.g(1,1)?[pr.gx]:[])}
+const kindName=t=>t==='p'?'比例':'反比例';
+
+function startTest(t){test=t;begin(1,[makeQ(t)])}
+function start(n){test=null;begin(n,makeSet(n))}
+function begin(n,s){
+  total=n;set=s;qi=0;rec=[];$('lockbox').style.display='none';
+  $('start').hidden=true;$('end').hidden=true;$('play').hidden=false;$('steps').hidden=false;
+  loadQ();
+}
+function loadQ(){
+  pr=set[qi];step=1;vals={a:''};act='a';pts=[];lineA=lineB=null;pr.known=!isMix();
+  rec[qi]={k:pr.s.k,a:pr.a,t:pr.type,m:[0,0,0,0,0,0]};
+  for(const x of pr.xs)vals['y'+x]=given().includes(x)?String(F(x)):'';
+  const s=pr.s,inv=pr.type==='i';
+  let h=`<span class="tag${inv&&!isMix()?' inv':''}">${test?'テスト　':''}${isMix()?'':kindName(pr.type)+'　'}${s.k}</span><br>`;
+  if(s.tb){
+    h+=isMix()?'ともなって変わる2つの量 <b>x</b> と <b>y</b> があります。下の表は、xとyの値の一部です。':`<b>y</b>は<b>x</b>に${kindName(pr.type)}しています。下の表は、xとyの値の一部です。`;
+    const cols=pr.type==='p'?[1,2,3,4,5]:pr.xs;
+    h+=`<table class="mini"><tr><th>x</th>${cols.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>y</th>${cols.map(x=>`<td>${x===pr.gx||x===pr.gx2?F(x):''}</td>`).join('')}</tr></table>`;
+  }else h+=`${s.t}${s.g(pr.gx,F(pr.gx))}${isMix()?'':`<br>yはxに${kindName(pr.type)}します。`}`;
+  $('q').innerHTML=h;
+  $('prog').textContent=test?`${kindName(test)}のテスト（ヒントなし）`:`${qi+1} / ${total} 問`;
+  say('','');show();
+}
+function say(t,c){const m=$('msg');m.innerHTML=t;m.className=c||''}
+const inp=k=>`<span class="in${act===k?' act':''}" data-k="${k}" tabindex="0" role="button">${vals[k]||''}</span>`;
+function tableHTML(m2){
+  const u=s=>s?`(${s})`:'';
+  const cell=x=>m2==='edit'&&!given().includes(x)?`<td>${inp('y'+x)}</td>`:`<td>${F(x)}</td>`;
+  let h=`<div class="scroll"><table id="tb"><tr><th>${pr.s.xn} x${u(pr.s.xu)}</th>${pr.xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>${pr.s.yn} y${u(pr.s.yu)}</th>${pr.xs.map(cell).join('')}</tr>`;
+  if(m2==='plot'){const mk=x=>{const p=pts.find(q=>q.x===x);return !p||!p.st?'':p.st==='ok'?'<span class="o">○</span>':'<span style="color:var(--red);font-weight:700">×</span>'};
+    h+=`<tr><th>点</th>${pr.xs.map(x=>`<td>${mk(x)}</td>`).join('')}</tr>`}
+  return h+'</table></div>';
+}
+function choicesHTML(items,cls,tag){return `<div class="choices ${cls}" data-s="${tag}">${shuffle(items).map(([t,i])=>`<button data-c="${i}">${t}</button>`).join('')}</div>`}
+function show(){
+  const st=$('stage'),inv=pr.type==='i',a=pr.a;
+  if(step===1){
+    if(!pr.known)st.innerHTML=`<p class="ask">① まず、yはxに比例？ 反比例？</p><p class="note" style="margin:2px 0 8px">xが2倍、3倍になると、yはどうなるかな。</p><div class="choices"><button data-kind="p">比例</button><button data-kind="i">反比例</button></div>`;
+    else st.innerHTML=`<p class="ask">① 決まった数を求めよう。</p><p class="note" style="margin:2px 0 8px">${inv?'x と y をかけた数（x × y）です。':'x が 1 のときの y の値です。'}</p><div class="eq">決まった数 ＝ ${inp('a')}</div>`;
+  }
+  else if(step===2){
+    if(!st.querySelector('[data-s="2"]')){
+      const items=inv?[[`y ＝ ${a} ÷ x`,0],[`y ＝ ${a} × x`,4],[`y ＝ x ÷ ${a}`,5],[`y ＝ ${a} － x`,6]]:[[`y ＝ ${a} × x`,0],[`y ＝ x ÷ ${a}`,1],[`x ＝ ${a} × y`,2],[`y ＝ ${a} ＋ x`,3]];
+      st.innerHTML=`<p class="ask">② yをxの式で表そう。</p><p class="note" style="margin:2px 0 8px">決まった数は ${a} です。正しい式をえらびます。</p>`+choicesHTML(items,'',2);
+    }
+  }
+  else if(step===3)st.innerHTML=`<p class="ask">③ 表を完成させよう。</p><p class="note" style="margin:2px 0 8px">式 y ＝ ${a} ${inv?'÷':'×'} x の x に数をあてはめます。マスをタップして入力。</p>${tableHTML('edit')}`;
+  else if(step===4)st.innerHTML=`<p class="ask">④ 表の x と y の組を、グラフに点で打とう。</p><p class="note" style="margin:2px 0 8px">方眼の交わったところをタップ。同じ点をもう一度タップすると消えます。</p>${tableHTML('plot')}`;
+  else if(step===5&&!inv)st.innerHTML=`<p class="ask">⑤ 点を直線でむすぼう。</p><p class="note" style="margin:2px 0 8px">定規をあてる2つの点を、順にタップします。</p>${tableHTML('plot')}`;
+  else if(step===5&&inv){
+    if(!st.querySelector('[data-s="5"]'))st.innerHTML=`<p class="ask">⑤ 点のならび方を見て、正しいものをえらぼう。</p>${tableHTML('plot')}<div style="margin-top:10px"></div>`+choicesHTML([
+      ['なめらかな曲線のようにならび、x がふえると y はへっていく',0],['0の点を通る直線にならぶ',7],['0の点を通らない、まっすぐな線にならぶ',8],['曲線のようにならび、x がふえると y もふえていく',9]],'long',5);
+  }
+  else st.innerHTML=`${tableHTML('plot')}<div class="sum" style="margin-top:12px">${inv
+    ?`<p><b>完成！</b> 反比例のグラフは、<b>0の点を通らない、なめらかな曲線</b>のようになります。</p><p class="f">y ＝ ${a} ÷ x</p><p class="note">x × y の値は、いつも ${a} です。x が2倍、3倍になると、y は1/2、1/3になります。</p>`
+    :`<p><b>完成！</b> 比例のグラフは、<b>0の点を通る直線</b>になります。</p><p class="f">y ＝ ${a} × x</p><p class="note">x が1ふえると、y は ${a} ずつふえます。</p>`}
+    <div class="btns" style="margin-top:8px"><button class="main" id="next">${qi+1<total?'つぎの問題へ':'結果を見る'}</button></div></div>`;
+  $('pad').style.display=(step===1&&pr.known)||step===3?'grid':'none';
+  $('acts').style.display=step===6?'none':'flex';
+  $('hint').style.display=test?'none':'';
+  $('chk').style.display=step===2||(step===1&&!pr.known)||(step===5&&inv)?'none':'';
+  $('chk').textContent=step===5&&lineA?'定規をはなす':'たしかめる';
+  $('undo').style.display=step===4||(step===5&&!inv)?'':'none';
+  $('undo').disabled=!(pts.length||lineA);
+  $('cover').style.display=step<4?'flex':'none';
+  [...$('steps').children].forEach((el,i)=>el.className=i+1<step?'done':i+1===step?'on':'');
+  render();
+}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('')+'<button class="wide" data-d="bs">1字消す</button>';
+function key(d){
+  if(!act)return;let v=vals[act]||'';
+  if(d==='bs')v=v.slice(0,-1);else if(v.length<5)v=(v==='0'?'':v)+d;
+  vals[act]=v;
+  const el=document.querySelector(`.in[data-k="${act}"]`);if(el){el.textContent=v;el.classList.remove('ng','okc')}
+}
+function nextBlank(){const x=pr.xs.find(x=>vals['y'+x]===''&&!given().includes(x));return x===undefined?null:'y'+x}
+function check(){
+  const r=rec[qi],a=pr.a,inv=pr.type==='i';
+  if(step===1){
+    const v=vals.a;if(v===''){say('決まった数を入力しよう。','ng');return}
+    if(+v===a){say(`正かい！ 決まった数は ${a} です。`,'ok');step=2;show();return}
+    r.m[0]++;const gx=pr.gx,gy=F(gx);let t=test?'もう一度考えよう。':'もう一度考えよう。「ヒント」も見てみよう。';
+    if(given().length){const w=inv?'x × y':'y ÷ x';
+      if(+v===gy-gx||+v===gx-gy)t=`ひき算ではないよ。${w} で求めます。`;
+      else if(+v===gy+gx)t=`たし算ではないよ。${w} で求めます。`;
+      else if(!inv&&+v===gy*gx)t='かけ算ではないよ。y ÷ x で求めます。';
+      else if(inv&&(+v===gy/gx||+v===gx/gy))t='わり算ではないよ。反比例の決まった数は x × y です。';}
+    say(t,'ng');return;
+  }
+  if(step===3){
+    const blanks=pr.xs.filter(x=>!given().includes(x));
+    if(blanks.some(x=>vals['y'+x]==='')){say('まだ空いているマスがあるよ。','ng');return}
+    const bad=blanks.filter(x=>+vals['y'+x]!==F(x));
+    document.querySelectorAll('#tb .in').forEach(el=>{const x=+el.dataset.k.slice(1);el.classList.add(bad.includes(x)?'ng':'okc')});
+    if(bad.length){r.m[2]++;say(`赤いマスを見直そう。${!inv&&bad.includes(0)?'x が 0 のとき、y は何かな？':`y ＝ ${a} ${inv?'÷':'×'} x で計算します。`}`,'ng');act='y'+bad[0];document.querySelectorAll('#tb .in').forEach(el=>el.classList.toggle('act',el.dataset.k===act));return}
+    say('表が完成！ つぎは、この組をグラフに点で打ちます。','ok');step=4;act=null;show();
+    if(matchMedia('(max-width:860px)').matches)g.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(step===4){
+    const miss=[];
+    for(const x of pr.xs){const p=pts.find(q=>q.x===x);if(!p)miss.push(x);else p.st=p.y===F(x)?'ok':'ng'}
+    const stray=pts.filter(p=>!pr.xs.includes(p.x));stray.forEach(p=>p.st='ng');
+    const ng=pts.filter(p=>p.st==='ng').length;
+    if(ng){r.m[3]++;say(`×の点が${ng}こあるよ。${stray.length?'表にない x の点もあるよ。':''}縦の目もり1つ分は ${pr.st} です。`,'ng')}
+    else if(miss.length)say(`ここまで正かい！ x が ${miss.join('、')} のときの点がまだないよ。`,'ng');
+    else{say(inv?'点は全部正かい！ 点のならび方をよく見よう。':'点は全部正かい！','ok');step=5}
+    show();return;
+  }
+  if(step===5&&lineA){lineA=lineB=null;say('定規をはなしました。','');show()}
+}
+function hint(){
+  const a=pr.a,s=pr.s,inv=pr.type==='i',gx=pr.gx,gy=F(gx);let t='';
+  if(step===1&&!pr.known)t='x が2倍、3倍…になると y も2倍、3倍…になれば比例。y が1/2、1/3…になれば反比例です。';
+  else if(step===1)t=s.h?s.h:inv?`x が ${gx} のとき y は ${gy}。決まった数 ＝ x × y ＝ ${gx} × ${gy} です。`:`x が ${gx} のとき y は ${gy}。決まった数 ＝ y ÷ x ＝ ${gy} ÷ ${gx} です。`;
+  if(step===2)t=inv?'反比例の式は「y ＝ 決まった数 ÷ x」の形です。':'比例の式は「y ＝ 決まった数 × x」の形です。';
+  if(step===3)t=inv?`たとえば x が ${pr.xs[1]} のとき、y ＝ ${a} ÷ ${pr.xs[1]} ＝ ${F(pr.xs[1])} です。`:`たとえば x が 1 のとき、y ＝ ${a} × 1 ＝ ${a} です。`;
+  if(step===4)t=`横の目もり1つ分は 1、縦の目もり1つ分は ${pr.st} です。点を置くと、軸までの点線で位置をたしかめられます。`;
+  if(step===5)t=inv?'点は、まっすぐにならんでいるかな。x が大きくなると、点は上がる？下がる？':'0の点と、いちばん右の点に定規をあてるとよいよ。';
+  say(t,'hint');
+}
+const FB={1:'xを決まった数でわるのではなく、決まった数をかけるとyになります。',2:'xとyが入れかわっています。yを求める式にしよう。',3:'たし算だと、xが2倍になってもyは2倍にならないよ。',
+ 4:'それは比例の式だよ。反比例では、x × y が決まった数になります。',5:'わられる数とわる数が逆だよ。決まった数を x でわります。',6:'ひき算だと、x × y が決まった数にならないよ。',
+ 7:'それは比例のグラフの特ちょうだよ。反比例では、x が 0 のときの y はないね。',8:'よく見てみよう。点はまっすぐにはならんでいないよ。',9:'表を見よう。x がふえると、y はふえている？へっている？'};
+function choose(btn){
+  const c=+btn.dataset.c,box=btn.parentElement;
+  if(btn.classList.contains('ng')||btn.disabled)return;
+  if(c===0){btn.classList.add('okc');box.querySelectorAll('button').forEach(b=>b.disabled=true);
+    if(step===2){say(pr.type==='i'?'正かい！ 反比例の式は y ＝ 決まった数 ÷ x です。':'正かい！ 比例の式は y ＝ 決まった数 × x です。','ok');setTimeout(()=>{step=3;act=nextBlank();show()},900)}
+    else{say('正かい！ 反比例のグラフは、なめらかな曲線のようになります。','ok');setTimeout(()=>{step=6;show()},700)}
+    return}
+  rec[qi].m[step===2?1:4]++;btn.classList.add('ng');say(FB[c],'ng');
+}
+function chooseKind(btn){
+  if(btn.classList.contains('ng'))return;
+  if(btn.dataset.kind===pr.type){pr.known=true;act='a';say(`正かい！ ${kindName(pr.type)}です。`,'ok');
+    const tag=document.querySelector('#q .tag');tag.textContent=kindName(pr.type)+'　'+pr.s.k;tag.classList.toggle('inv',pr.type==='i');show();return}
+  rec[qi].m[5]++;btn.classList.add('ng');btn.style.cssText='text-decoration:line-through;color:var(--red);border-color:var(--red)';
+  say(pr.type==='i'?'x がふえると、y はふえるかな？ へるかな？ もう一度考えよう。':'x が2倍になると、y も2倍になっているよ。もう一度考えよう。','ng');
+}
+/* グラフ */
+const X=x=>L+x/pr.xmax*PW,Y=y=>T+PH-y/pr.ymax*PH;
+function snap(e){
+  const m=g.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);
+  if(p.x<L-24||p.x>L+PW+20||p.y<T-20||p.y>T+PH+24)return null;
+  const gx=Math.max(0,Math.min(pr.xmax,Math.round((p.x-L)/PW*pr.xmax))),gy=Math.max(0,Math.min(pr.rows,Math.round((T+PH-p.y)/PH*pr.rows)));
+  return {x:gx,y:gy*pr.st};
+}
+function clip(a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;if(!dx&&!dy)return null;let t0=-1e9,t1=1e9;
+  const lim=(p,d,lo,hi)=>{if(d===0){if(p<lo||p>hi){t0=1;t1=0}return}let u=(lo-p)/d,v=(hi-p)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)};
+  lim(a.x,dx,0,pr.xmax);lim(a.y,dy,0,pr.ymax);if(t0>t1)return null;
+  return [{x:a.x+dx*t0,y:a.y+dy*t0},{x:a.x+dx*t1,y:a.y+dy*t1}];
+}
+function render(){
+  if(!pr)return;
+  let s='';const cw=PW/pr.xmax,ch=PH/pr.rows,ly=[1,2,5,10].find(k=>pr.rows/k<=12)||10;
+  for(let i=0;i<=pr.rows;i++){const y=T+PH-i*ch;s+=`<line x1="${L}" y1="${y}" x2="${L+PW}" y2="${y}" stroke="var(${i%ly===0&&ly>1?'--grid2':'--grid'})" stroke-width="1.2"/>`;
+    if(i%ly===0&&i>0)s+=`<text x="${L-10}" y="${y+6}" text-anchor="end" font-size="17" fill="var(--ink)">${i*pr.st}</text>`}
+  for(let i=0;i<=pr.xmax;i++){const x=L+i*cw;s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${T+PH}" stroke="var(--grid)" stroke-width="1.2"/>`;
+    if(i>0)s+=`<text x="${x}" y="${T+PH+26}" text-anchor="middle" font-size="17" fill="var(--ink)">${i}</text>`}
+  s+=`<text x="${L-10}" y="${T+PH+26}" text-anchor="end" font-size="17" fill="var(--ink)">0</text>`;
+  s+=`<line x1="${L}" y1="${T+PH}" x2="${L+PW+14}" y2="${T+PH}" stroke="var(--ink)" stroke-width="2.5"/><line x1="${L}" y1="${T+PH}" x2="${L}" y2="${T-16}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s+=`<text x="${L+PW}" y="${H-6}" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">x${pr.s.xu?'（'+pr.s.xu+'）':''}</text><text x="${L+8}" y="${T-14}" font-size="16" font-weight="700" fill="var(--ink)">y${pr.s.yu?'（'+pr.s.yu+'）':''}</text>`;
+  if(step<6)for(const p of pts)if(p.x||p.y)s+=`<path d="M${L} ${Y(p.y)}H${X(p.x)}V${T+PH}" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".5"/>`;
+  if(lineA&&lineB){const c=clip(lineA,lineB);if(c){const len=Math.hypot(X(c[1].x)-X(c[0].x),Y(c[1].y)-Y(c[0].y));
+    s+=`<line x1="${X(c[0].x)}" y1="${Y(c[0].y)}" x2="${X(c[1].x)}" y2="${Y(c[1].y)}" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" style="--len:${len};stroke-dasharray:${len};animation:draw .6s ease-out"/>`}}
+  if(pr.type==='i'&&step===6){let d='',len=0,px=0,py=0;const x0=pr.a/pr.ymax;
+    for(let i=0;i<=80;i++){const x=x0+(pr.xmax-x0)*i/80,cx=X(x),cy=Y(pr.a/x);d+=(i?'L':'M')+cx.toFixed(1)+' '+cy.toFixed(1);if(i)len+=Math.hypot(cx-px,cy-py);px=cx;py=cy}
+    s+=`<path d="${d}" fill="none" stroke="var(--pur)" stroke-width="4" stroke-linecap="round" style="--len:${len};stroke-dasharray:${len};animation:draw 1s ease-out"/>`}
+  for(const p of pts){s+=`<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="8" fill="var(${p.st==='ng'?'--bg':'--red'})" stroke="var(--red)" stroke-width="3"/>`;
+    if(p.st==='ok'&&step===4)s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="15" fill="none" stroke="var(--ok)" stroke-width="3"/>`;
+    if(p.st==='ng')s+=`<path d="M${X(p.x)-11} ${Y(p.y)-11}l22 22m0-22l-22 22" stroke="var(--red)" stroke-width="3"/>`}
+  if(lineA&&!lineB)s+=`<circle cx="${X(lineA.x)}" cy="${Y(lineA.y)}" r="15" fill="none" stroke="var(--blue)" stroke-width="4"/>`;
+  if(ghost&&canTap()){const gx=X(ghost.x),gy=Y(ghost.y),tx=Math.min(gx+14,W-120),ty=Math.max(gy-14,T+14);
+    s+=`<circle cx="${gx}" cy="${gy}" r="9" fill="none" stroke="var(${step===5?'--blue':'--red'})" stroke-width="2" stroke-dasharray="3 3"/><rect x="${tx-4}" y="${ty-18}" width="116" height="25" rx="6" fill="var(--bg)" opacity=".9"/><text x="${tx}" y="${ty}" font-size="16" font-weight="700" fill="var(--ink)">x${ghost.x}, y${ghost.y}</text>`}
+  g.innerHTML=s;
+}
+const canTap=()=>pr&&(step===4||(step===5&&pr.type==='p'));
+function tapGraph(e){
+  const p=snap(e);if(!p)return;
+  if(step===4){
+    const i=pts.findIndex(q=>q.x===p.x);
+    if(i>=0&&pts[i].y===p.y)pts.splice(i,1);else if(i>=0)pts[i]={x:p.x,y:p.y};else pts.push({x:p.x,y:p.y});
+    pts.forEach(q=>delete q.st);say(`x が ${p.x} のとき y が ${p.y} の点です。`,'');
+  }else{
+    if(!lineA||lineB){lineA=p;lineB=null;say('もう1つの点をタップすると、直線をひきます。','')}
+    else{if(p.x===lineA.x&&p.y===lineA.y)return;lineB=p;judgeLine()}
+  }
+  show();
+}
+function judgeLine(){
+  const dx=(lineB.x-lineA.x)/pr.xmax*PW,dy=(lineB.y-lineA.y)/pr.ymax*PH,len=Math.hypot(dx,dy);
+  const off=pr.xs.filter(x=>{const px=(x-lineA.x)/pr.xmax*PW,py=(F(x)-lineA.y)/pr.ymax*PH;return Math.abs(px*dy-py*dx)/len>3});
+  if(off.length){rec[qi].m[4]++;say(`直線が、x が ${off.join('、')} の点を通っていないよ。もう一度2つの点をえらぼう。`,'ng');return}
+  say('できた！ 点がすべて1本の直線にならびました。','ok');step=6;
+}
+function goHome(){test=null;$('end').hidden=true;$('play').hidden=true;$('steps').hidden=true;$('start').hidden=false;$('prog').textContent='';paintModes();window.scrollTo({top:0})}
+function testResult(){
+  const r=rec[0],ok=r.m.every(v=>v===0),names=['決まった数','式','表','点','グラフ'],nextName=test==='p'?'反比例':'比例と反比例';
+  const key=test==='p'?'i':'mix',pw=rev(rnd(PWS[key]));
+  $('end').innerHTML=ok
+   ?`<h2>合格！ おめでとう！</h2><p>「${nextName}」を開くパスワードは</p><p class="pwshow">${pw}</p>
+     <p>${un[key]?`「${nextName}」はもう開いています。`:`はじめの画面で「${nextName}」をおして、このパスワードを入れよう。1回入れれば、次からは入れなくてよくなります。`}</p>
+     <div class="btns"><button class="main big" id="home">はじめの画面へ</button></div>`
+   :`<h2>あと少し！</h2><p>合格は、全部の手順を1回で正かいすることです。まちがえた手順を見直して、もう一度ちょうせんしよう。</p>
+     <div class="scroll" style="margin:14px 0"><table class="res"><tr>${names.map(n=>`<th>${n}</th>`).join('')}</tr><tr>${r.m.slice(0,5).map(v=>v===0?'<td class="o">○</td>':`<td class="t">△${v}</td>`).join('')}</tr></table></div>
+     <p class="note">○＝1回で正かい　△＝なおして正かい（数字はまちがえた回数）</p>
+     <div class="btns"><button class="main big" id="retry">もう一度テスト</button><button class="big" id="home">はじめの画面へ</button></div>`;
+  $('home').onclick=goHome;if($('retry')){const t=test;$('retry').onclick=()=>startTest(t)}
+}
+function finish(){
+  $('play').hidden=true;$('steps').hidden=true;$('end').hidden=false;$('prog').textContent='';
+  if(test){testResult();return}
+  const idx=mode==='mix'?[5,0,1,2,3,4]:[0,1,2,3,4],names=['決まった数','式','表','点','グラフ','見分け'];
+  const first=idx.map(i=>rec.filter(r=>r.m[i]===0).length),perfect=rec.filter(r=>r.m.every(v=>v===0)).length;
+  $('end').innerHTML=`<h2>おつかれさま！</h2><p>${total}問のうち、全部の手順を1回で正かいした問題</p><p class="score">${perfect} / ${total} 問</p>
+  <div class="scroll" style="margin:18px 0"><table class="res"><tr><th>場面</th>${idx.map(i=>`<th>${names[i]}</th>`).join('')}</tr>
+  ${rec.map(r=>`<tr><td>${kindName(r.t)}・${r.k}（y＝${r.a}${r.t==='p'?'×':'÷'}x）</td>${idx.map(i=>r.m[i]===0?'<td class="o">○</td>':`<td class="t">△${r.m[i]}</td>`).join('')}</tr>`).join('')}
+  <tr><th>1回で正かい</th>${first.map(f=>`<th>${f}/${total}</th>`).join('')}</tr></table></div>
+  <p class="note">○＝1回で正かい　△＝なおして正かい（数字はまちがえた回数）</p>
+  <div class="btns"><button class="main big" id="again">もう一度（${total}問）</button><button class="big" id="home">はじめの画面へ</button></div>`;
+  $('again').onclick=()=>start(total);$('home').onclick=goHome;
+}
+/* イベント */
+document.querySelectorAll('#start [data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));
+document.querySelectorAll('#start [data-test]').forEach(b=>b.onclick=()=>startTest(b.dataset.test));
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)key(b.dataset.d)});
+$('stage').addEventListener('click',e=>{
+  const i=e.target.closest('.in');if(i){act=i.dataset.k;document.querySelectorAll('.in').forEach(el=>el.classList.toggle('act',el===i));return}
+  const k=e.target.closest('[data-kind]');if(k){chooseKind(k);return}
+  const c=e.target.closest('[data-c]');if(c){choose(c);return}
+  if(e.target.id==='next'){if(qi+1<total){qi++;loadQ();window.scrollTo({top:0,behavior:'smooth'})}else finish()}
+});
+document.addEventListener('keydown',e=>{
+  if($('play').hidden)return;
+  const typing=(step===1&&pr.known)||step===3;
+  if(/^[0-9]$/.test(e.key)&&typing){key(e.key);e.preventDefault()}
+  else if(e.key==='Backspace'&&typing){key('bs');e.preventDefault()}
+  else if(e.key==='Enter'&&(typing||step===4)){check();e.preventDefault()}
+  else if(e.key==='Tab'&&step===3){const ks=[...document.querySelectorAll('#tb .in')].map(el=>el.dataset.k);if(ks.length){const i=ks.indexOf(act);act=ks[(i+(e.shiftKey?-1:1)+ks.length)%ks.length];document.querySelectorAll('.in').forEach(el=>el.classList.toggle('act',el.dataset.k===act));e.preventDefault()}}
+});
+$('chk').onclick=check;$('hint').onclick=hint;
+$('undo').onclick=()=>{if(step===5&&lineA){lineA=lineB=null}else if(step===4){pts.pop();pts.forEach(q=>delete q.st)}show()};
+g.addEventListener('pointerdown',e=>{if(canTap()){e.preventDefault();tapGraph(e)}});
+g.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!canTap())return;const p=snap(e),k=p&&p.x+','+p.y,o=ghost&&ghost.x+','+ghost.y;if(k!==o){ghost=p;render()}});
+g.addEventListener('pointerleave',()=>{ghost=null;render()});
+}
+</script>
+</body>
+</html>
