@@ -16642,9 +16642,10 @@ const SYNC_KEY = "manabi_check_sync_v1";
 const OUTBOX_KEY = "manabi_check_outbox_v1";
 function loadProfile(){ try{ const o = JSON.parse(localStorage.getItem(PROFILE_KEY)); return o && typeof o==="object" ? o : { name:"" }; }catch(e){ return { name:"" }; } }
 function saveProfileName(v){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify({ name:String(v||"").trim().slice(0,20) })); }catch(e){} }
-const SYNC_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbzLtjbNmI9tWGgco6wIxvUi-VglbHJ0qTBR6bgs_Z24BPixwzVcBnT_v4gHn-gMXD_F/exec";   // ← 配布用ファイルに送信先（Apps ScriptのURL）を埋め込む場合は、ここに https://script.google.com/macros/s/…/exec を入れる
+const SYNC_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbxokvrVqq3bVUotwajCR-Kt9WjAxCt1ta62ijLUbJwhNvfsTaVi4-ABYpa2gps0VqDbLQ/exec";   // ← 配布用ファイルに送信先（Apps ScriptのURL）を埋め込む場合は、ここに https://script.google.com/macros/s/…/exec を入れる
 const SYNCSTATE_KEY = "manabi_check_syncstate_v1";
-function syncUrl(){ try{ const u = (JSON.parse(localStorage.getItem(SYNC_KEY))||{}).url; return u || SYNC_URL_DEFAULT || ""; }catch(e){ return SYNC_URL_DEFAULT || ""; } }
+/* 送信先は、ファイルに書いたURL（SYNC_URL_DEFAULT）をいちばんに使う。端末ごとに前に保存したURLが残っていても、受け取り先を作り直したときに全員が新しい先へ送れるようにするため */
+function syncUrl(){ if(SYNC_URL_DEFAULT) return SYNC_URL_DEFAULT; try{ const u = (JSON.parse(localStorage.getItem(SYNC_KEY))||{}).url; return u || ""; }catch(e){ return ""; } }
 function loadSyncState(){ try{ return JSON.parse(localStorage.getItem(SYNCSTATE_KEY)) || {}; }catch(e){ return {}; } }
 function saveSyncState(o){ try{ localStorage.setItem(SYNCSTATE_KEY, JSON.stringify(o)); }catch(e){} }
 function saveSyncUrl(u){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify({ url:String(u||"").trim() })); }catch(e){} }
@@ -16793,6 +16794,20 @@ function renderSendBar(){
 }
 window.addEventListener("online", ()=>{ flushOutbox(); });
 setTimeout(()=>{ flushOutbox(); }, 2000);
+/* 送信先が新しくなったら、この端末に残っているサイクルのきろくを1回だけ全部送り直す（受け取り側で同じものは1回と数える） */
+function resendAllForNewUrl(){
+  try{
+    const u = syncUrl(); if(!u) return;
+    const K = "manabi_check_resent_for_v1";
+    if(localStorage.getItem(K)===u) return;
+    const nm = (loadProfile().name||"").normalize("NFKC");
+    if(!/^\s*\d{1,3}/.test(nm)) return;
+    loadCycle().history.slice().reverse().forEach(d=>{ const r = cycleRowFrom(d); r.cid = String(d.id); queueRow(r, "re-"+d.id); });
+    queueRow(buildSummaryRow(), null);
+    flushOutbox().then(res=>{ if(res && !res.failed && !res.busy) try{ localStorage.setItem(K, u); }catch(e){} });
+  }catch(e){}
+}
+setTimeout(resendAllForNewUrl, 4000);
 
 function shareMsg(id, text, isErr){ const el = document.getElementById(id); if(el){ el.textContent = text; el.className = "share-msg"+(isErr?" err":""); } }
 function shareCopy(areaId, msgId){
