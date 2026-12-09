@@ -967,6 +967,7 @@
 
 
   /* ---------- まとめテスト ---------- */
+  .vt-scope{ --accent:#6B4FB3; --accent-soft:#EFEAFB; }
   .hm-vtest{ background:#F3EEFB; border-color:#C9B6EC; }
   .vt-card .e{ font-size:26px; font-weight:800; color:#6B4FB3; }
   .vt-rule{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.8; }
@@ -991,11 +992,15 @@
   .vt-per-i{ display:flex; flex-direction:column; align-items:center; min-width:62px; padding:6px 8px; border-radius:10px; background:#F4F6FA; }
   .vt-per-i b{ font-size:22px; font-family:'M PLUS Rounded 1c', sans-serif; }
   .vt-per-i small{ font-size:11px; color:var(--ink-soft); }
-  .vt-review-btn{ width:100%; margin-top:14px; }
+  .vt-review-btn{ width:100%; margin-top:14px; padding:14px; font-size:15px; }
   .vt-rv-tabs{ display:flex; gap:6px; margin:4px 0 12px; }
   .vt-rv-tabs button{ flex:1; padding:9px 6px; border-radius:10px; border:1.5px solid var(--line); background:#fff; font-family:inherit; font-size:13px; cursor:pointer; }
   .vt-rv-tabs button.on{ background:#E8E3F6; border-color:#C9B6EC; color:#4B3690; font-weight:700; }
-  .vt-lock{ font-size:13px; color:#6B4FB3; background:#F3EEFB; border-radius:8px; padding:8px 10px; }
+  .vt-lock{ font-size:13px; color:#4B3690; background:#F3EEFB; border-radius:8px; padding:8px 10px; line-height:1.6; }
+  .vt-pr-btn{ display:inline-block; margin-top:8px; padding:8px 12px; border-radius:10px; border:1.5px solid #6B4FB3; background:#fff; color:#4B3690; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; text-align:left; }
+  .vt-plan{ background:#fff; border:1.5px solid #C9B6EC; border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:14px; }
+  .vt-plan-list{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
+  .vt-plan small{ color:var(--ink-soft); }
   .vt-teacher{ margin-top:26px; font-size:12px; color:var(--ink-soft); }
   .vt-teacher summary{ cursor:pointer; }
 </style>
@@ -15956,7 +15961,7 @@ function startQuiz(unitId, levelId){
   state.locked = false;
   state.ticketsEarnedThisQuiz = 0;
   state.lastTicketWasLazy = false;
-  state.isReviewQuiz = false;
+  state.isReviewQuiz = false; state.isTargetQuiz = false;
   state.isMockExam = false;
   if(state.cyclePick){
     // 自主学習サイクルの「1回目のテスト」として開始する（従来のチケット用カウントには入れない）
@@ -16134,7 +16139,7 @@ function startReviewQuiz(limit){
   state.subjectId = null;
   state.unitId = null;
   state.levelId = null;
-  state.isReviewQuiz = true;
+  state.isReviewQuiz = true; state.isTargetQuiz = false;
   state.cycleMode = null;
   // 復習クイズに含まれる単元も「学習した単元」として数える
   const reviewedUnitKeys = [...new Set(source.map(item=>item.subjectId+":"+item.unitId))];
@@ -16422,7 +16427,7 @@ function cycleStartRetest(){
   state.subjectId = c.subjectId; state.unitId = c.unitId; state.levelId = c.levelId||null;
   state.quiz = quiz; state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
   state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
-  state.isReviewQuiz = false; state.isMockExam = false; state.cyclePick = false;
+  state.isReviewQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.cyclePick = false;
   state.cycleMode = "retest";
   state.view = "quiz";
   render();
@@ -17000,7 +17005,7 @@ function startMockExam(){
   state.subjectId = null;
   state.unitId = null;
   state.levelId = null;
-  state.isReviewQuiz = false;
+  state.isReviewQuiz = false; state.isTargetQuiz = false;
   state.isMockExam = true;
   state.cycleMode = null;
   // 実力チェックテストに含まれる単元も「学習した単元」として数える
@@ -17287,7 +17292,7 @@ function renderVtestGate(st, f){
       <div>・問題は <b>30問</b>（国語・算数 8問ずつ、理科・社会 7問ずつ）。時間のめやすは <b>45分</b>。</div>
       <div>・むずかしい問題も入っているよ。分からなくても、さいごまであきらめずに考えよう。</div>
       <div>・答えは、あとから何回でも直せるよ。さいごに「テストを終える」をおしてね。</div>
-      <div>・受けられるのは <b>1回だけ</b>。終わったあとは、点数だけが出るよ。</div>
+      <div>・受けられるのは <b>1回だけ</b>。終わったあとは、点数と「ふりかえり」が見られるよ。</div>
     </div>
     ${going ? `<div class="peer-note">とちゅうから続けられるよ（${Object.keys(st.cur.ans).length}問 答えた）。もう一度パスワードを入れてね。</div>` : ""}
     <div class="vt-form">
@@ -17338,6 +17343,75 @@ function renderVtestQuiz(st, f){
     </div>`;
   if(q.s==="sansu") initMemoCanvas();
 }
+const VT_PRACTICE = {"X01": {"k": "済"}, "X02": {"k": "納"}, "X03": {"s": "kokugo", "u": "kotoba"}, "X04": {"s": "kokugo", "u": "kotoba"}, "X05": {"s": "kokugo", "u": "kotoba"}, "A01": {"k": "専"}, "A03": {"s": "kokugo", "u": "goku_kanyouku"}, "A05": {"s": "kokugo", "u": "kotoba"}, "B01": {"k": "層"}, "B03": {"s": "kokugo", "u": "goku_kanyouku"}, "B05": {"s": "kokugo", "u": "kotoba"}, "C01": {"k": "簡"}, "C04": {"s": "kokugo", "u": "kotoba"}, "C05": {"s": "kokugo", "u": "goku_kotowaza"}, "X06": {"s": "sansu", "u": "en"}, "X07": {"s": "sansu", "u": "hi"}, "X08": {"s": "sansu", "u": "hirei"}, "X09": {"s": "sansu", "u": "taiseki"}, "X10": {"s": "sansu", "u": "hirei"}, "A08": {"s": "sansu", "u": "hi"}, "A09": {"s": "sansu", "u": "hirei"}, "A10": {"s": "sansu", "u": "taiseki"}, "B08": {"s": "sansu", "u": "hi"}, "B09": {"s": "sansu", "u": "hirei"}, "B10": {"s": "sansu", "u": "taiseki"}, "C06": {"s": "sansu", "u": "moji"}, "C08": {"s": "sansu", "u": "bunsuu_wari"}, "C09": {"s": "sansu", "u": "narabekata"}, "X11": {"s": "rika", "u": "mizuyoeki"}, "X12": {"s": "rika", "u": "teko"}, "X13": {"s": "rika", "u": "tsuki_taiyo"}, "X14": {"s": "rika", "u": "tochi_henka"}, "X15": {"s": "rika", "u": "teko"}, "A11": {"s": "rika", "u": "mizuyoeki"}, "A13": {"s": "rika", "u": "tsuki_taiyo"}, "B11": {"s": "rika", "u": "mizuyoeki"}, "B13": {"s": "rika", "u": "tsuki_taiyo"}, "C12": {"s": "rika", "u": "karada"}, "C14": {"s": "rika", "u": "seikatsu_denki"}, "X16": {"s": "shakai", "u": "jomon_yayoi_kofun"}, "X17": {"s": "shakai", "u": "nara_jidai"}, "X18": {"s": "shakai", "u": "kamakura_jidai"}, "X19": {"s": "shakai", "u": "edo_jidai_bakuhan"}, "X20": {"s": "shakai", "u": "bakumatsu_ishin"}, "A17": {"s": "shakai", "u": "heian_jidai"}, "A20": {"s": "shakai", "u": "meiji_kindaika"}, "B17": {"s": "shakai", "u": "muromachi_jidai"}, "B20": {"s": "shakai", "u": "meiji_kindaika"}, "C16": {"s": "shakai", "u": "kurashi_seiji"}, "C19": {"s": "shakai", "u": "showa_senso"}};
+/* ねらいうち練習：まちがえた問題と同じ内容の問題だけを、アプリの問題集から選んで出す（手がかりの語で選ぶ） */
+const VT_TARGET_KW = {"X03": ["打ち消"], "X04": ["複合語"], "X05": ["組み立て", "構成"], "A03": ["慣用句", "目を"], "B03": ["慣用句", "耳を"], "A05": ["四字熟語"], "B05": ["四字熟語"], "C04": ["つなぎ言葉", "接続語", "ところが", "しかし", "だから"], "C05": ["ことわざ"], "X06": ["半径"], "X07": ["比の値", "等しい比", "："], "X08": ["反比例"], "X09": ["円柱"], "X10": ["往復", "比例の利用（往復・代金）"], "A08": ["分け", "全体"], "B08": ["分け", "全体"], "A09": ["比例"], "B09": ["比例"], "A10": ["三角柱"], "B10": ["三角柱"], "C06": ["文字", "x"], "C08": ["わり算", "÷"], "C09": ["並べ方", "並べ", "順番"], "X11": ["リトマス"], "X12": ["力点", "支点"], "X13": ["半月", "三日月", "満月", "見え方"], "X14": ["丸み", "流れる水", "れき"], "X15": ["おもり", "つり合"], "A11": ["蒸発"], "B11": ["蒸発"], "A13": ["満月", "新月", "位置"], "B13": ["満月", "新月", "位置"], "C12": ["肺", "酸素"], "C14": ["コンデンサー", "発光ダイオード"], "X16": ["弥生", "争い", "米づくり"], "X17": ["大仏", "国分寺", "聖武"], "X18": ["奉公", "ご恩", "御恩"], "X19": ["参勤交代"], "X20": ["大政奉還", "御誓文", "ペリー", "修好通商"], "A17": ["かな文字", "源氏物語", "紫式部", "平安"], "B17": ["書院造", "茶の湯", "生け花"], "A20": ["地租改正"], "B20": ["徴兵令"], "C16": ["国民主権", "三つの原則", "三原則"], "C19": ["原子爆弾", "原爆"]};
+/* ねらいうち練習のために、アプリの問題集へ足した問題（共通問題そのものではない、同じ考え方の別の問題） */
+const VT_EXTRA = [{"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>船<rt>ふね</rt></ruby>」と「<ruby>旅<rt>たび</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["ふねだび", "ふなだび", "ふなたび", "ふねたび"], "answer": 2, "explain": "「<ruby>船<rt>ふね</rt></ruby>」は、ほかの<ruby>言葉<rt>ことば</rt></ruby>と<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさると「ふな」と<ruby>読<rt>よ</rt></ruby>むことがあります（<ruby>船旅<rt>ふなたび</rt></ruby>・<ruby>船出<rt>ふなで</rt></ruby>・<ruby>船乗<rt>ふなの</rt></ruby>り）。「<ruby>旅<rt>たび</rt></ruby>」はにごらず「たび」のままです。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>酒<rt>さけ</rt></ruby>」と「<ruby>屋<rt>や</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["さけいえ", "さけや", "さかいえ", "さかや"], "answer": 3, "explain": "「<ruby>酒<rt>さけ</rt></ruby>」は、<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさると「さか」と<ruby>読<rt>よ</rt></ruby>むことがあります（<ruby>酒屋<rt>さかや</rt></ruby>・<ruby>酒場<rt>さかば</rt></ruby>）。<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>終<rt>お</rt></ruby>わりの<ruby>音<rt>おと</rt></ruby>が<ruby>変<rt>か</rt></ruby>わる<ruby>複合語<rt>ふくごうご</rt></ruby>です。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>木<rt>き</rt></ruby>」と「<ruby>陰<rt>かげ</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["きがげ", "こかげ", "きかげ", "こがげ"], "answer": 1, "explain": "「<ruby>木<rt>き</rt></ruby>」は、<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさると「こ」と<ruby>読<rt>よ</rt></ruby>むことがあります（<ruby>木陰<rt>こかげ</rt></ruby>・<ruby>木<rt>こ</rt></ruby>の<ruby>葉<rt>は</rt></ruby>・<ruby>木立<rt>こだち</rt></ruby>）。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>花<rt>はな</rt></ruby>」と「<ruby>畑<rt>はたけ</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["かはたけ", "はなぱたけ", "はなはたけ", "はなばたけ"], "answer": 3, "explain": "<ruby>後<rt>うし</rt></ruby>ろの<ruby>言葉<rt>ことば</rt></ruby>の<ruby>初<rt>はじ</rt></ruby>めの<ruby>音<rt>おと</rt></ruby>がにごることがあります。「はたけ」が「ばたけ」になって「はなばたけ」です（<ruby>本箱<rt>ほんばこ</rt></ruby>→ほんばこ、<ruby>山寺<rt>やまでら</rt></ruby>→やまでら も<ruby>同<rt>おな</rt></ruby>じ）。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>雨<rt>あめ</rt></ruby>」と「<ruby>傘<rt>かさ</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["あめかさ", "あめがさ", "あまがさ", "あまかさ"], "answer": 2, "explain": "「<ruby>雨<rt>あめ</rt></ruby>」は「あま」に<ruby>変<rt>か</rt></ruby>わり、「<ruby>傘<rt>かさ</rt></ruby>」は「がさ」とにごります。<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>音<rt>おと</rt></ruby>が<ruby>変<rt>か</rt></ruby>わることと、<ruby>後<rt>うし</rt></ruby>ろの<ruby>言葉<rt>ことば</rt></ruby>がにごることが、<ruby>両方<rt>りょうほう</rt></ruby><ruby>起<rt>お</rt></ruby>きている<ruby>複合語<rt>ふくごうご</rt></ruby>です。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "複合語", "q": "「<ruby>風<rt>かぜ</rt></ruby>」と「<ruby>車<rt>くるま</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "choices": ["かぜぐるま", "かざくるま", "かぜくるま", "かざぐるま"], "answer": 3, "explain": "「<ruby>風<rt>かぜ</rt></ruby>」は「かざ」に<ruby>変<rt>か</rt></ruby>わり、「<ruby>車<rt>くるま</rt></ruby>」は「ぐるま」とにごります（<ruby>風車<rt>かざぐるま</rt></ruby>・<ruby>風見<rt>かざみ</rt></ruby>）。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>三字熟語<rt>さんじじゅくご</rt></ruby>のうち、<ruby>上<rt>うえ</rt></ruby>の<ruby>一字<rt>いちじ</rt></ruby>が<ruby>下<rt>した</rt></ruby>の<ruby>二字<rt>にじ</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>を<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しているものはどれ。", "choices": ["<ruby>高気圧<rt>こうきあつ</rt></ruby>", "<ruby>新<rt>しん</rt></ruby><ruby>記録<rt>きろく</rt></ruby>", "<ruby>非公式<rt>ひこうしき</rt></ruby>", "<ruby>衣食住<rt>いしょくじゅう</rt></ruby>"], "answer": 2, "explain": "「<ruby>非公式<rt>ひこうしき</rt></ruby>」は「<ruby>非<rt>ひ</rt></ruby>＋<ruby>公式<rt>こうしき</rt></ruby>」で、「<ruby>公式<rt>こうしき</rt></ruby>ではない」と<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しています。「<ruby>新<rt>しん</rt></ruby><ruby>記録<rt>きろく</rt></ruby>」「<ruby>高気圧<rt>こうきあつ</rt></ruby>」は<ruby>上<rt>うえ</rt></ruby>の<ruby>字<rt>じ</rt></ruby>が<ruby>下<rt>した</rt></ruby>をくわしくし、「<ruby>衣食住<rt>いしょくじゅう</rt></ruby>」は<ruby>三<rt>みっ</rt></ruby>つの<ruby>字<rt>じ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんでいます。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>二字<rt>にじ</rt></ruby>の<ruby>熟語<rt>じゅくご</rt></ruby>のうち、<ruby>上<rt>うえ</rt></ruby>に「<ruby>不<rt>ふ</rt></ruby>」を<ruby>付<rt>つ</rt></ruby>けると<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しの<ruby>意味<rt>いみ</rt></ruby>の<ruby>三字熟語<rt>さんじじゅくご</rt></ruby>になるものはどれ。", "choices": ["<ruby>意識<rt>いしき</rt></ruby>", "<ruby>可能<rt>かのう</rt></ruby>", "<ruby>完成<rt>かんせい</rt></ruby>", "<ruby>公式<rt>こうしき</rt></ruby>"], "answer": 1, "explain": "「<ruby>不可能<rt>ふかのう</rt></ruby>」になります。<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しの<ruby>字<rt>じ</rt></ruby>は<ruby>言葉<rt>ことば</rt></ruby>によって<ruby>決<rt>き</rt></ruby>まっていて、「<ruby>無意識<rt>むいしき</rt></ruby>」「<ruby>未完成<rt>みかんせい</rt></ruby>」「<ruby>非公式<rt>ひこうしき</rt></ruby>」のように<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>けます。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>三字熟語<rt>さんじじゅくご</rt></ruby>のうち、「<ruby>二字<rt>にじ</rt></ruby>＋<ruby>一字<rt>いちじ</rt></ruby>」の<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てになっているものはどれ。", "choices": ["<ruby>再<rt>さい</rt></ruby><ruby>出発<rt>しゅっぱつ</rt></ruby>", "<ruby>雪月花<rt>せつげつか</rt></ruby>", "<ruby>図書館<rt>としょかん</rt></ruby>", "<ruby>新<rt>しん</rt></ruby><ruby>学期<rt>がっき</rt></ruby>"], "answer": 2, "explain": "「<ruby>図書館<rt>としょかん</rt></ruby>」は「<ruby>図書<rt>としょ</rt></ruby>＋<ruby>館<rt>かん</rt></ruby>」です。「<ruby>新<rt>しん</rt></ruby><ruby>学期<rt>がっき</rt></ruby>」「<ruby>再<rt>さい</rt></ruby><ruby>出発<rt>しゅっぱつ</rt></ruby>」は「<ruby>一字<rt>いちじ</rt></ruby>＋<ruby>二字<rt>にじ</rt></ruby>」、「<ruby>雪月花<rt>せつげつか</rt></ruby>」は<ruby>三<rt>みっ</rt></ruby>つの<ruby>字<rt>じ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんだ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>三字熟語<rt>さんじじゅくご</rt></ruby>のうち、<ruby>三<rt>みっ</rt></ruby>つの<ruby>漢字<rt>かんじ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんでいるものはどれ。", "choices": ["<ruby>上中下<rt>じょうちゅうげ</rt></ruby>", "<ruby>不<rt>ふ</rt></ruby><ruby>注意<rt>ちゅうい</rt></ruby>", "<ruby>運動<rt>うんどう</rt></ruby><ruby>場<rt>じょう</rt></ruby>", "<ruby>大<rt>だい</rt></ruby><ruby>自然<rt>しぜん</rt></ruby>"], "answer": 0, "explain": "「<ruby>上中下<rt>じょうちゅうげ</rt></ruby>」は「<ruby>上<rt>うえ</rt></ruby>・<ruby>中<rt>なか</rt></ruby>・<ruby>下<rt>した</rt></ruby>」が<ruby>対等<rt>たいとう</rt></ruby>にならんでいます。「<ruby>大<rt>だい</rt></ruby><ruby>自然<rt>しぜん</rt></ruby>」「<ruby>不注意<rt>ふちゅうい</rt></ruby>」は「<ruby>一字<rt>いちじ</rt></ruby>＋<ruby>二字<rt>にじ</rt></ruby>」、「<ruby>運動<rt>うんどう</rt></ruby><ruby>場<rt>じょう</rt></ruby>」は「<ruby>二字<rt>にじ</rt></ruby>＋<ruby>一字<rt>いちじ</rt></ruby>」です。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "「<ruby>図書館<rt>としょかん</rt></ruby>」は「<ruby>図書<rt>としょ</rt></ruby>＋<ruby>館<rt>かん</rt></ruby>」の<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。<ruby>次<rt>つぎ</rt></ruby>の①〜④のうち、これと<ruby>同<rt>おな</rt></ruby>じ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>ての<ruby>熟語<rt>じゅくご</rt></ruby>をすべて<ruby>選<rt>えら</rt></ruby>んだものはどれ。<br>①<ruby>博物館<rt>はくぶつかん</rt></ruby>　②<ruby>無<rt>む</rt></ruby><ruby>関心<rt>かんしん</rt></ruby>　③<ruby>天地人<rt>てんちじん</rt></ruby>　④<ruby>観光<rt>かんこう</rt></ruby><ruby>地<rt>ち</rt></ruby>", "choices": ["①と③と④", "①と②", "①と④", "②と③"], "answer": 2, "explain": "「<ruby>博物<rt>はくぶつ</rt></ruby>＋<ruby>館<rt>かん</rt></ruby>」「<ruby>観光<rt>かんこう</rt></ruby>＋<ruby>地<rt>ち</rt></ruby>」が「<ruby>二字<rt>にじ</rt></ruby>＋<ruby>一字<rt>いちじ</rt></ruby>」で<ruby>同<rt>おな</rt></ruby>じ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。「<ruby>無<rt>む</rt></ruby><ruby>関心<rt>かんしん</rt></ruby>」は「<ruby>無<rt>む</rt></ruby>＋<ruby>関心<rt>かんしん</rt></ruby>」、「<ruby>天地人<rt>てんちじん</rt></ruby>」は<ruby>三<rt>みっ</rt></ruby>つの<ruby>字<rt>じ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんでいます。<ruby>一<rt>ひと</rt></ruby>つずつ「どこで<ruby>切<rt>き</rt></ruby>れるか」を<ruby>考<rt>かんが</rt></ruby>えるのがこつです。"}}, {"s": "kokugo", "u": "kotoba", "lv": null, "q": {"cat": "熟語の構成", "q": "「<ruby>高性能<rt>こうせいのう</rt></ruby>」は、<ruby>上<rt>うえ</rt></ruby>の<ruby>一字<rt>いちじ</rt></ruby>が<ruby>下<rt>した</rt></ruby>の<ruby>二字<rt>にじ</rt></ruby>をくわしくしている<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。これと<ruby>同<rt>おな</rt></ruby>じ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>ての<ruby>熟語<rt>じゅくご</rt></ruby>はどれ。", "choices": ["<ruby>自動車<rt>じどうしゃ</rt></ruby>", "<ruby>松竹梅<rt>しょうちくばい</rt></ruby>", "<ruby>大<rt>だい</rt></ruby><ruby>成功<rt>せいこう</rt></ruby>", "<ruby>未<rt>み</rt></ruby><ruby>経験<rt>けいけん</rt></ruby>"], "answer": 2, "explain": "「<ruby>大<rt>だい</rt></ruby><ruby>成功<rt>せいこう</rt></ruby>」は「<ruby>大<rt>おお</rt></ruby>きな<ruby>成功<rt>せいこう</rt></ruby>」で、<ruby>上<rt>うえ</rt></ruby>の<ruby>一字<rt>いちじ</rt></ruby>が<ruby>下<rt>した</rt></ruby>をくわしくしています。「<ruby>未<rt>み</rt></ruby><ruby>経験<rt>けいけん</rt></ruby>」は<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>し、「<ruby>自動車<rt>じどうしゃ</rt></ruby>」は「<ruby>自動<rt>じどう</rt></ruby>＋<ruby>車<rt>くるま</rt></ruby>」の<ruby>二字<rt>にじ</rt></ruby>＋<ruby>一字<rt>いちじ</rt></ruby>、「<ruby>松竹梅<rt>しょうちくばい</rt></ruby>」は<ruby>対等<rt>たいとう</rt></ruby>にならんだ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。"}}, {"s": "sansu", "u": "hirei", "lv": "jump", "q": {"cat": "比例の利用（往復・代金）", "q": "ある<ruby>自動車<rt>じどうしゃ</rt></ruby>は、ガソリン4Lで60km<ruby>走<rt>はし</rt></ruby>ります。<ruby>走<rt>はし</rt></ruby>る<ruby>道<rt>みち</rt></ruby>のりは、<ruby>使<rt>つか</rt></ruby>うガソリンの<ruby>量<rt>りょう</rt></ruby>に<ruby>比例<rt>ひれい</rt></ruby>します。<ruby>家<rt>いえ</rt></ruby>から150kmはなれた<ruby>町<rt>まち</rt></ruby>まで<ruby>行<rt>い</rt></ruby>って、<ruby>同<rt>おな</rt></ruby>じ<ruby>道<rt>みち</rt></ruby>で<ruby>帰<rt>かえ</rt></ruby>ってくるとき、ガソリンは<ruby>何<rt>なん</rt></ruby>L<ruby>必要<rt>ひつよう</rt></ruby>ですか。", "choices": ["20L", "25L", "40L", "10L"], "answer": 0, "explain": "1Lで60÷4＝15km<ruby>走<rt>はし</rt></ruby>ります。<ruby>行<rt>い</rt></ruby>って<ruby>帰<rt>かえ</rt></ruby>るので<ruby>道<rt>みち</rt></ruby>のりは150×2＝300km。300÷15＝20（L）です。「<ruby>帰<rt>かえ</rt></ruby>ってくる」を<ruby>見落<rt>みお</rt></ruby>とすと10Lになります。"}}, {"s": "sansu", "u": "hirei", "lv": "jump", "q": {"cat": "比例の利用（往復・代金）", "q": "ガソリン6Lで90km<ruby>走<rt>はし</rt></ruby>る<ruby>自動車<rt>じどうしゃ</rt></ruby>で、<ruby>往復<rt>おうふく</rt></ruby>240kmのドライブをします。ガソリン1Lのねだんが175<ruby>円<rt>えん</rt></ruby>のとき、ガソリン<ruby>代<rt>だい</rt></ruby>はいくらですか。", "choices": ["2800<ruby>円<rt>えん</rt></ruby>", "1050<ruby>円<rt>えん</rt></ruby>", "1400<ruby>円<rt>えん</rt></ruby>", "5600<ruby>円<rt>えん</rt></ruby>"], "answer": 0, "explain": "1Lで90÷6＝15km<ruby>走<rt>はし</rt></ruby>るので、240kmでは240÷15＝16L。16×175＝2800<ruby>円<rt>えん</rt></ruby>です。240kmはもう<ruby>往復<rt>おうふく</rt></ruby>の<ruby>道<rt>みち</rt></ruby>のりなので、さらに2<ruby>倍<rt>ばい</rt></ruby>にしないように<ruby>注意<rt>ちゅうい</rt></ruby>しよう。"}}, {"s": "sansu", "u": "hirei", "lv": "jump", "q": {"cat": "比例の利用（往復・代金）", "q": "<ruby>歩<rt>ある</rt></ruby>く<ruby>道<rt>みち</rt></ruby>のりは<ruby>時間<rt>じかん</rt></ruby>に<ruby>比例<rt>ひれい</rt></ruby>し、ゆうきさんは12<ruby>分<rt>ふん</rt></ruby>で960m<ruby>歩<rt>ある</rt></ruby>きます。<ruby>家<rt>いえ</rt></ruby>から1.6kmはなれた<ruby>駅<rt>えき</rt></ruby>まで<ruby>歩<rt>ある</rt></ruby>いて<ruby>行<rt>い</rt></ruby>き、<ruby>同<rt>おな</rt></ruby>じ<ruby>道<rt>みち</rt></ruby>で<ruby>歩<rt>ある</rt></ruby>いて<ruby>帰<rt>かえ</rt></ruby>ってくると、<ruby>全部<rt>ぜんぶ</rt></ruby>で<ruby>何分<rt>なんぷん</rt></ruby>かかりますか。", "choices": ["40<ruby>分<rt>ふん</rt></ruby>", "20<ruby>分<rt>ふん</rt></ruby>", "30<ruby>分<rt>ふん</rt></ruby>", "80<ruby>分<rt>ふん</rt></ruby>"], "answer": 0, "explain": "1<ruby>分<rt>ふん</rt></ruby>で960÷12＝80m<ruby>歩<rt>ある</rt></ruby>きます。<ruby>往復<rt>おうふく</rt></ruby>の<ruby>道<rt>みち</rt></ruby>のりは1.6km×2＝3.2km＝3200m。3200÷80＝40（<ruby>分<rt>ぶん</rt></ruby>）です。kmとmの<ruby>単位<rt>たんい</rt></ruby>をそろえることも<ruby>大切<rt>たいせつ</rt></ruby>です。"}}, {"s": "sansu", "u": "hirei", "lv": "jump", "q": {"cat": "比例の利用（往復・代金）", "q": "<ruby>水<rt>すい</rt></ruby>そうに<ruby>水<rt>みず</rt></ruby>を<ruby>入<rt>い</rt></ruby>れます。<ruby>水<rt>みず</rt></ruby>の<ruby>深<rt>ふか</rt></ruby>さは<ruby>入<rt>い</rt></ruby>れた<ruby>時間<rt>じかん</rt></ruby>に<ruby>比例<rt>ひれい</rt></ruby>し、5<ruby>分間<rt>ふんかん</rt></ruby>で<ruby>深<rt>ふか</rt></ruby>さ12cmになりました。<ruby>深<rt>ふか</rt></ruby>さを30cmにするには、あと<ruby>何分<rt>なんぷん</rt></ruby><ruby>間<rt>ま</rt></ruby><ruby>入<rt>い</rt></ruby>れればよいですか。", "choices": ["5<ruby>分間<rt>ふんかん</rt></ruby>", "7.5<ruby>分間<rt>ふんかん</rt></ruby>", "18<ruby>分間<rt>ふんかん</rt></ruby>", "12.5<ruby>分間<rt>ふんかん</rt></ruby>"], "answer": 1, "explain": "1<ruby>分<rt>ふん</rt></ruby>で12÷5＝2.4cm<ruby>深<rt>ふか</rt></ruby>くなります。30cmになるのは30÷2.4＝12.5<ruby>分<rt>ふん</rt></ruby><ruby>後<rt>ご</rt></ruby>。もう5<ruby>分<rt>ふん</rt></ruby><ruby>入<rt>い</rt></ruby>れているので、あと12.5－5＝7.5（<ruby>分間<rt>ふんかん</rt></ruby>）です。"}}, {"s": "sansu", "u": "hirei", "lv": "jump", "q": {"cat": "比例の利用（往復・代金）", "q": "ある<ruby>針金<rt>はりがね</rt></ruby>2mの<ruby>重<rt>おも</rt></ruby>さは30gです。<ruby>針金<rt>はりがね</rt></ruby>の<ruby>重<rt>おも</rt></ruby>さは<ruby>長<rt>なが</rt></ruby>さに<ruby>比例<rt>ひれい</rt></ruby>します。この<ruby>針金<rt>はりがね</rt></ruby>で、<ruby>1辺<rt>いっぺん</rt></ruby>が75cmの<ruby>正方形<rt>せいほうけい</rt></ruby>を1つ<ruby>作<rt>つく</rt></ruby>ります。<ruby>使<rt>つか</rt></ruby>う<ruby>針金<rt>はりがね</rt></ruby>の<ruby>重<rt>おも</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>gですか。", "choices": ["11.25g", "22.5g", "45g", "15g"], "answer": 2, "explain": "<ruby>正方形<rt>せいほうけい</rt></ruby>のまわりの<ruby>長<rt>なが</rt></ruby>さは75×4＝300cm＝3m。1mあたり30÷2＝15gなので、3mでは15×3＝45（g）です。<ruby>1辺<rt>いっぺん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さだけで<ruby>計算<rt>けいさん</rt></ruby>しないように<ruby>注意<rt>ちゅうい</rt></ruby>しよう。"}}, {"s": "shakai", "u": "kurashi_seiji", "lv": null, "q": {"cat": "日本国憲法の三つの原則", "q": "<ruby>日本国憲法<rt>にほんこくけんぽう</rt></ruby>の<ruby>三<rt>みっ</rt></ruby>つの<ruby>原則<rt>げんそく</rt></ruby>のうち、「<ruby>国<rt>くに</rt></ruby>の<ruby>政治<rt>せいじ</rt></ruby>のあり<ruby>方<rt>かた</rt></ruby>を<ruby>最終<rt>さいしゅう</rt></ruby><ruby>的<rt>てき</rt></ruby>に<ruby>決<rt>き</rt></ruby>める<ruby>力<rt>ちから</rt></ruby>は<ruby>国民<rt>こくみん</rt></ruby>にある」という<ruby>考<rt>かんが</rt></ruby>えはどれ。", "choices": ["<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>", "<ruby>天皇主権<rt>てんのうしゅけん</rt></ruby>", "<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>", "<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>尊重<rt>そんちょう</rt></ruby>"], "answer": 2, "explain": "<ruby>国<rt>くに</rt></ruby>の<ruby>政治<rt>せいじ</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>力<rt>ちから</rt></ruby>が<ruby>国民<rt>こくみん</rt></ruby>にあることを<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>といいます。<ruby>国民<rt>こくみん</rt></ruby>は<ruby>選挙<rt>せんきょ</rt></ruby>などを<ruby>通<rt>つう</rt></ruby>じて<ruby>政治<rt>せいじ</rt></ruby>に<ruby>参加<rt>さんか</rt></ruby>します。"}}, {"s": "shakai", "u": "kurashi_seiji", "lv": null, "q": {"cat": "日本国憲法の三つの原則", "q": "<ruby>日本国憲法<rt>にほんこくけんぽう</rt></ruby>で、「<ruby>戦争<rt>せんそう</rt></ruby>を<ruby>放棄<rt>ほうき</rt></ruby>し、<ruby>戦力<rt>せんりょく</rt></ruby>をもたない」と<ruby>定<rt>さだ</rt></ruby>めているのは、<ruby>三<rt>みっ</rt></ruby>つの<ruby>原則<rt>げんそく</rt></ruby>のうちどれ。", "choices": ["<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>尊重<rt>そんちょう</rt></ruby>", "<ruby>三権分立<rt>さんけんぶんりつ</rt></ruby>", "<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>", "<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>"], "answer": 2, "explain": "<ruby>戦争<rt>せんそう</rt></ruby>を<ruby>放棄<rt>ほうき</rt></ruby>し、<ruby>戦力<rt>せんりょく</rt></ruby>をもたないことを<ruby>定<rt>さだ</rt></ruby>めた<ruby>考<rt>かんが</rt></ruby>えを<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>といいます（<ruby>憲法<rt>けんぽう</rt></ruby><ruby>第9条<rt>だいきゅうじょう</rt></ruby>）。<ruby>三権分立<rt>さんけんぶんりつ</rt></ruby>は<ruby>三<rt>みっ</rt></ruby>つの<ruby>原則<rt>げんそく</rt></ruby>には<ruby>入<rt>はい</rt></ruby>りません。"}}, {"s": "shakai", "u": "kurashi_seiji", "lv": null, "q": {"cat": "日本国憲法の三つの原則", "q": "だれもが<ruby>生<rt>う</rt></ruby>まれながらにもっている、<ruby>人間<rt>にんげん</rt></ruby>らしく<ruby>生<rt>い</rt></ruby>きる<ruby>権利<rt>けんり</rt></ruby>を<ruby>大切<rt>たいせつ</rt></ruby>にするという<ruby>原則<rt>げんそく</rt></ruby>はどれ。", "choices": ["<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>", "<ruby>地方自治<rt>ちほうじち</rt></ruby>", "<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>尊重<rt>そんちょう</rt></ruby>", "<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>"], "answer": 2, "explain": "<ruby>人<rt>ひと</rt></ruby>が<ruby>生<rt>う</rt></ruby>まれながらにもっている、<ruby>人間<rt>にんげん</rt></ruby>らしく<ruby>生<rt>い</rt></ruby>きる<ruby>権利<rt>けんり</rt></ruby>を<ruby>大切<rt>たいせつ</rt></ruby>にする<ruby>考<rt>かんが</rt></ruby>えを、<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>尊重<rt>そんちょう</rt></ruby>といいます。"}}];
+(function addVtExtra(){
+  try{
+    VT_EXTRA.forEach(x=>{
+      const u = DATA[x.s] && DATA[x.s].units.find(v=>v.id===x.u); if(!u) return;
+      const list = x.lv && u.levels ? (u.levels.find(l=>l.id===x.lv)||{}).questions : u.questions;
+      if(list && !list.some(q=>q.q===x.q.q)) list.push(x.q);
+    });
+  }catch(e){}
+})();
+function vtTargetPool(id){
+  const p = VT_PRACTICE[id]; const kws = VT_TARGET_KW[id]; if(!p || p.k || !kws) return [];
+  const u = DATA[p.s].units.find(x=>x.id===p.u); if(!u) return [];
+  const raw = u.levels ? u.levels.flatMap(l=>l.questions.concat(l.hardQuestions||[]).map(q=>[q,l.id])) : (u.questions||[]).concat(u.hardQuestions||[]).map(q=>[q,null]);
+  const plain = t=>String(t||"").replace(/<rt>[^<]*<\/rt>/g,"").replace(/<[^>]+>/g,"");
+  return raw.filter(([q])=>!q.isTemplate && Array.isArray(q.choices)).filter(([q])=>{ const t = plain(q.q+" "+q.choices.join(" ")+" "+q.cat+" "+(q.explain||"")); return kws.some(k=>t.includes(k)); });
+}
+function vtTargetQuiz(id){
+  const p = VT_PRACTICE[id]; if(!p) return;
+  if(p.k) return vtPractice(id);
+  const pool = vtTargetPool(id);
+  if(pool.length < 3) return vtPractice(id);
+  const u = DATA[p.s].units.find(x=>x.id===p.u);
+  const picked = shuffle(pool.slice()).slice(0, 5);
+  state.quiz = picked.map(([rawQ, lv])=>{
+    const order = shuffle(rawQ.choices.map((c,i)=>i));
+    return { cat: rawQ.cat, q: rawQ.q, explain: rawQ.explain, choices: order.map(i=>rawQ.choices[i]), answerIndex: order.indexOf(rawQ.answer),
+      _key: questionIdentityKey(rawQ), _tpl: null,
+      _meta: { subjectId: p.s, unitId: p.u, levelId: lv, unitName: u.name + "（ねらいうち）" } };
+  }).map(peerApplyWrong);
+  state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
+  state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
+  state.subjectId = p.s; state.unitId = p.u; state.levelId = null;
+  if(p.s==="kokugo") state.kokugoKind = u.kind || "goku";
+  if(p.s==="shakai") state.shakaiKind = u.kind || "rekishi";
+  state.isReviewQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.cycleMode = null; state.cyclePick = false;
+  state.isTargetQuiz = true; state.vtTargetId = id; state.vtTargetForm = VT.form;
+  registerUnitStudied(p.s + ":" + p.u);
+  state.view = "quiz"; render(); window.scrollTo(0,0);
+}
+function vtBackToReview(){
+  state.isTargetQuiz = false;
+  state.view = "vtest"; VT.form = state.vtTargetForm || VT.form; VT.review = true; VT.onlyWrong = true; render(); window.scrollTo(0,0);
+}
+/* ふりかえりから、同じ内容を練習できる単元へ行く */
+function vtPracticeInfo(id){
+  const p = VT_PRACTICE[id]; if(!p) return null;
+  if(p.k) return { label:`漢字ガチ練習で「${p.k}」`, key:"k:"+p.k };
+  const sub = DATA[p.s]; const u = sub && sub.units.find(x=>x.id===p.u); if(!u) return null;
+  const sn = (VT_SUBJ.find(x=>x[0]===p.s)||["",""])[1];
+  return { label:`${sn}「${u.name}」`, key:p.s+":"+p.u };
+}
+function vtPractice(id){
+  const p = VT_PRACTICE[id]; if(!p) return;
+  if(p.k){
+    const st = kjLoad(); st.sel = [p.k]; kjSave(st);
+    goKanji(); return;
+  }
+  const u = DATA[p.s].units.find(x=>x.id===p.u); if(!u) return;
+  state.subjectId = p.s;
+  if(p.s==="kokugo") state.kokugoKind = u.kind || "goku";
+  if(p.s==="shakai") state.shakaiKind = u.kind || "rekishi";
+  if(u.levels) goLevels(u.id); else startQuiz(u.id);
+  window.scrollTo(0,0);
+}
 function vtShowReview(){ VT.review = true; VT.unlockMsg = ""; render(); window.scrollTo(0,0); }
 function vtUnlock(){
   const el = document.getElementById("vtUnlockPw");
@@ -17359,15 +17433,21 @@ function renderVtestReview(st, f){
     if(VT.onlyWrong && ok) return "";
     const sName = (VT_SUBJ.find(x=>x[0]===it.s)||["",""])[1];
     const head = `<div class="review-head"><div class="stamp ${ok?'ok':'ng'}">${ok?'○':'✕'}</div><div class="review-q-wrap"><div class="review-cat">${k+1}. ${sName}　${it.cat}</div><div class="review-q">${it.q}</div></div></div>`;
-    if(locked(it)) return `<div class="review-item vt-rv">${head}<div class="review-body"><div class="vt-lock">🔒 この問題の答えは、③6年まとめテストが終わったら見られるよ。${ok?'':'もう一度、自分で考えてみよう。'}</div></div></div>`;
+    const pi = ok ? null : vtPracticeInfo(it.id);
+    const tn = ok ? 0 : (VT_PRACTICE[it.id] && VT_PRACTICE[it.id].k ? 1 : vtTargetPool(it.id).length);
+    const prBtn = pi ? (VT_PRACTICE[it.id].k ? `<button class="vt-pr-btn" onclick="vtPractice('${it.id}')">🎯 ${pi.label} を練習する</button>`
+      : (tn>=3 ? `<button class="vt-pr-btn" onclick="vtTargetQuiz('${it.id}')">🎯 ねらいうち練習（同じ内容の問題 5問）</button>` : `<button class="vt-pr-btn" onclick="vtPractice('${it.id}')">📚 ${pi.label} で練習する</button>`)) : "";
+    if(locked(it)) return `<div class="review-item vt-rv">${head}<div class="review-body"><div class="vt-lock">🔒 この問題の答えは、③6年まとめテストが終わったら見られるよ。${ok?'':'<br>同じ内容の問題を、まなびチェックで練習してたしかめよう。'}</div>${prBtn}</div></div>`;
     return `<div class="review-item vt-rv">${head}<div class="review-body">
       <div class="your-ans ${ok?'':'wrong'}">あなたの答え：${p==null?'（答えていない）':letters[p]+' '+it.c[p]}</div>
       ${ok?'':`<div class="correct-ans">正しい答え：${letters[it.a]} ${it.c[it.a]}</div>`}
-      <div class="explain">${it.e||''}</div></div></div>`;
+      <div class="explain">${it.e||''}</div>${prBtn}</div></div>`;
   }).join("");
   screenEl.innerHTML = `
     <h1 class="page-title">${f.no} ${f.name}：ふりかえり</h1>
     <div class="peer-lead">${d.n}問中 ${d.ok}問 正解（まちがい・答えていない問題 ${wrongN}問）。<br>まちがえた問題は、解説を読んで、ノートで もう一度 たしかめよう。</div>
+    ${(()=>{ const seen={}; const list=[]; items.forEach(it=>{ if(d.picks[it.id]===it.a) return; const pi=vtPracticeInfo(it.id); if(!pi||seen[pi.key]) return; seen[pi.key]=1; list.push([it.id,pi.label]); });
+      return list.length ? `<div class="vt-plan"><b>📚 自主学習で練習するとよいところ</b><div class="vt-plan-list">${list.map(([id,l])=>`<button class="vt-pr-btn" onclick="vtPractice('${id}')">${l}</button>`).join("")}</div><small>まちがえた問題と同じ内容を練習できるよ。PCDAサイクルの教科えらびにも使おう。</small></div>` : ""; })()}
     <div class="vt-rv-tabs"><button class="${VT.onlyWrong?'':'on'}" onclick="VT.onlyWrong=false;render()">ぜんぶ（${items.length}問）</button><button class="${VT.onlyWrong?'on':''}" onclick="VT.onlyWrong=true;render()">まちがえた問題だけ（${wrongN}問）</button></div>
     ${cards || `<div class="peer-note ok">まちがえた問題はないよ。すばらしい！</div>`}
     ${nLocked ? `<details class="vt-teacher" ${VT.unlockMsg?'open':''}><summary>🔒 の問題の答えを見る（先生からパスワードを聞いたら）</summary>
@@ -17402,8 +17482,10 @@ function renderVtestDone(st, f){
 function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", kanji:"復習", yomi:"ふくしゅう", color:"nyushi", emoji:"📝" }; }
 
 function render(){
+  screenEl.classList.toggle("vt-scope", state.view==="vtest");
   { const ae = document.querySelector('.app'); if(ae) ae.classList.toggle('kj-wide', state.view==='kanji' && KJ.tab==='quiz' && !!KJ.s && KJ.s.phase!=='done'); }
   if(state.view==='kanji'){ screenEl.style.setProperty('--accent','#3B5BA9'); screenEl.style.setProperty('--accent-soft','#E6ECF8'); }
+  else if(state.view==='vtest'){ screenEl.style.setProperty('--accent','#6B4FB3'); screenEl.style.setProperty('--accent-soft','#EFEAFB'); }
   else if(state.view==='cycle_pick'||state.view==='cycle_review'||state.view==='cycle_done'||state.view==='share'||state.view==='peer'||isPeerQuiz()){ screenEl.style.setProperty('--accent','#2F8F57'); screenEl.style.setProperty('--accent-soft','#E1F3E6'); }
   else { screenEl.style.removeProperty('--accent'); screenEl.style.removeProperty('--accent-soft'); }
   renderCrumb();
@@ -17446,6 +17528,7 @@ function renderCrumb(){
   if(state.view==="reward_entry"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ご褒美学習アプリ♡</span>`; return; }
   if(state.view==="dex_view"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goGame()">ご褒美学習アプリ♡</button> <span>›</span> <span>モンスター図鑑</span>`; return; }
   if(state.isMockExam && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>実力チェックテスト</span>`; return; }
+  if(state.isTargetQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="vtBackToReview()">まとめテストのふりかえり</button> <span>›</span> <span>ねらいうち練習</span>`; return; }
   if(state.isReviewQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <button onclick="goReview()">復習リスト</button> <span>›</span> <span>れんしゅう中</span>`; return; }
   const s = subjectMeta(state.subjectId);
   let html = `<button onclick="goHome()">教科えらび</button>`;
@@ -18051,7 +18134,12 @@ function renderResult(){
         }).join("")}
       </div>
 
-      ${state.cycleMode ? `` : state.isReviewQuiz ? `
+      ${state.cycleMode ? `` : state.isTargetQuiz ? `
+      <div class="btn-row">
+        <button class="btn ghost" onclick="vtBackToReview()">まとめテストのふりかえりへ</button>
+        <button class="btn primary" onclick="vtTargetQuiz(state.vtTargetId)">もう一度ねらいうち</button>
+      </div>
+      ` : state.isReviewQuiz ? `
       <div class="btn-row">
         <button class="btn ghost" onclick="goRecords()">きろくへもどる</button>
         <button class="btn primary" onclick="goReview()">復習リストへもどる</button>
@@ -18453,7 +18541,7 @@ function startPeerQuiz(){
   state.quiz = shuffle(items); state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
   state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
   state.subjectId = null; state.unitId = null; state.levelId = null;
-  state.isReviewQuiz = false; state.isMockExam = false; state.cycleMode = null; state.cyclePick = false;
+  state.isReviewQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.cycleMode = null; state.cyclePick = false;
   state.view = "quiz"; render();
 }
 function peerFinish(){
