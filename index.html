@@ -1003,6 +1003,35 @@
   .vt-plan small{ color:var(--ink-soft); }
   .vt-teacher{ margin-top:26px; font-size:12px; color:var(--ink-soft); }
   .vt-teacher summary{ cursor:pointer; }
+
+  /* ---------- いけんボックス ---------- */
+  .hm-idea{ background:#E9F6F5; border-color:#A7D7D4; }
+  .idea-form{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:18px; }
+  .idea-cats{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+  .idea-cat{ padding:9px 8px; border-radius:10px; border:1.5px solid var(--line); background:#fff; font-family:inherit; font-size:13px; cursor:pointer; text-align:left; }
+  .idea-cat.on{ border-color:#2C7A7B; background:#E2F3F2; color:#1D5354; font-weight:700; }
+  .idea-form textarea{ width:100%; box-sizing:border-box; font-family:inherit; font-size:15px; padding:10px; border:1.5px solid var(--line); border-radius:10px; resize:vertical; }
+  .idea-row{ text-align:right; }
+  .idea-count{ font-size:12px; color:var(--ink-soft); }
+  .idea-name{ display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--ink-soft); margin:6px 0; }
+  .idea-name input{ font-size:15px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; }
+  .idea-send{ width:100%; margin-top:8px; }
+  .idea-h2{ font-size:17px; margin:8px 0 10px; }
+  .idea-h2 small{ font-size:12px; color:var(--ink-soft); font-weight:400; }
+  .idea-card{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .idea-top{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+  .idea-tag{ font-size:12px; padding:2px 8px; border-radius:99px; background:#E2F3F2; color:#1D5354; }
+  .idea-status{ font-size:12px; padding:2px 8px; border-radius:99px; background:#FFF1CC; color:#7A5410; font-weight:700; }
+  .idea-text{ font-size:15px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+  .idea-reply{ margin-top:8px; font-size:14px; background:#F4F6FA; border-radius:10px; padding:8px 10px; line-height:1.6; }
+  .idea-foot{ display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+  .idea-like{ padding:6px 12px; border-radius:99px; border:1.5px solid #2C7A7B; background:#fff; color:#1D5354; font-family:inherit; font-size:13px; cursor:pointer; }
+  .idea-like.on{ background:#2C7A7B; color:#fff; cursor:default; }
+  .idea-mine{ font-size:12px; color:#2C7A7B; font-weight:700; }
+  .idea-myl{ margin-top:18px; font-size:13px; }
+  .idea-myl summary{ cursor:pointer; color:var(--ink-soft); }
+  .idea-my{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:6px; }
+  .idea-my div{ white-space:pre-wrap; word-break:break-word; }
 </style>
 </head>
 <body>
@@ -17478,6 +17507,102 @@ function renderVtestDone(st, f){
     </details>`;
 }
 
+/* ===================== いけんボックス =====================
+   児童が「こんな問題がほしい」「こんなことができるようになってほしい」などを気軽に送る場所。
+   ・送った意見は先生のシート「いけんボックス」に届く（名前つき）。
+   ・先生がA列「掲示」にチェックした意見だけが、みんなの掲示板に出る（名前は出さない）。
+   ・掲示板では 👍（わたしもそう思う）ができ、先生の「返事」と「じょうたい」も表示される。 */
+const IDEA_KEY = "manabi_check_idea_v1";
+const IDEA_CATS = [
+  ["mondai","📝 こんな問題がほしい"],
+  ["kinou","✨ こんなことができるようになってほしい"],
+  ["komaru","🔧 こまっていること・直してほしいこと"],
+  ["sonota","💬 そのほか"]
+];
+const IDEA_MAX = 200, IDEA_PER_DAY = 5;
+const IDEA = { cat:"", text:"", msg:"", err:"", fetching:false, fetchErr:false };
+function ideaLoad(){ try{ const o = JSON.parse(localStorage.getItem(IDEA_KEY)); if(o && typeof o==="object") return { mine:o.mine||[], liked:o.liked||{}, board:o.board||[], boardAt:o.boardAt||0 }; }catch(e){} return { mine:[], liked:{}, board:[], boardAt:0 }; }
+function ideaSave(st){ try{ localStorage.setItem(IDEA_KEY, JSON.stringify(st)); }catch(e){} }
+function ideaCatName(id){ const c = IDEA_CATS.find(x=>x[0]===id); return c ? c[1] : "💬 そのほか"; }
+function goIdea(){ state.view = "idea"; IDEA.msg = ""; IDEA.err = ""; render(); window.scrollTo(0,0); ideaRefresh(); }
+async function ideaRefresh(){
+  const url = syncUrl(); if(!url) return;
+  IDEA.fetching = true; IDEA.fetchErr = false;
+  let ctl = null, to = null;
+  try{ ctl = new AbortController(); to = setTimeout(()=>ctl.abort(), 12000); }catch(e){}
+  try{
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + "action=ideas&t=" + Date.now(), ctl?{ signal: ctl.signal, cache:"no-store" }:{ cache:"no-store" });
+    const j = await r.json();
+    if(j && j.ok && Array.isArray(j.ideas)){
+      const st = ideaLoad();
+      st.board = j.ideas.map(x=>({ id:pId(x.id), cat:String(x.cat||""), text:String(x.text||"").slice(0,IDEA_MAX), reply:String(x.reply||"").slice(0,200),
+        status:String(x.status||"").slice(0,20), likes:Number(x.likes)||0, date:String(x.date||"").slice(0,10) })).filter(x=>x.id && x.text);
+      st.boardAt = Date.now(); ideaSave(st);
+    } else IDEA.fetchErr = true;
+  }catch(e){ IDEA.fetchErr = true; }
+  finally{ if(to) clearTimeout(to); IDEA.fetching = false; if(state.view==="idea") render(); }
+}
+function ideaPickCat(c){ const el = document.getElementById("ideaText"); if(el) IDEA.text = el.value; IDEA.cat = c; IDEA.err = ""; render(); }
+function ideaCount(){ const el = document.getElementById("ideaText"), n = document.getElementById("ideaCount"); if(el){ IDEA.text = el.value; if(n) n.textContent = `${el.value.length} / ${IDEA_MAX}字`; } }
+async function ideaSend(){
+  const el = document.getElementById("ideaText"); const text = (el ? el.value : IDEA.text).trim(); IDEA.text = el ? el.value : IDEA.text;
+  const nameEl = document.getElementById("ideaName"); if(nameEl) saveProfileName(nameEl.value);
+  const nm = (loadProfile().name||"").normalize("NFKC");
+  if(!IDEA.cat){ IDEA.err = "どの種類の意見か、上から1つえらんでね。"; render(); return; }
+  if(text.length < 5){ IDEA.err = "もう少しくわしく書いてね（5字以上）。"; render(); return; }
+  if(text.length > IDEA_MAX){ IDEA.err = `${IDEA_MAX}字までにしてね。`; render(); return; }
+  if(!/^\s*\d{1,3}/.test(nm)){ IDEA.err = "なまえの先頭に出席番号を入れてね（例：12 たかはし）。"; render(); return; }
+  const st = ideaLoad(); const today = new Date().toDateString();
+  if(st.mine.filter(m=>new Date(m.at).toDateString()===today).length >= IDEA_PER_DAY){ IDEA.err = `1日に送れるのは${IDEA_PER_DAY}こまでだよ。また明日送ってね。`; render(); return; }
+  if(!syncUrl()){ IDEA.err = "送り先が設定されていないので送れません。先生に伝えてね。"; render(); return; }
+  const id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  st.mine.unshift({ id, cat:IDEA.cat, text, at:Date.now() }); st.mine = st.mine.slice(0,50); ideaSave(st);
+  queueRow({ type:"idea", bid:id, iid:id, name:loadProfile().name||"", cat:ideaCatName(IDEA.cat), text }, "idea-"+id);
+  IDEA.text = ""; IDEA.cat = ""; IDEA.err = ""; IDEA.msg = "送っています…"; render();
+  const r = await flushOutbox();
+  IDEA.msg = r && r.failed ? "いま送れませんでした。ネットにつながったら、自動で送られるよ。" : "先生に届けたよ！ありがとう。先生が読んで、みんなに紹介することがあるよ。";
+  if(state.view==="idea") render();
+}
+function ideaLike(id){
+  const st = ideaLoad(); if(st.liked[id]) return;
+  st.liked[id] = 1; const b = st.board.find(x=>x.id===id); if(b) b.likes++; ideaSave(st);
+  if(syncUrl()){ queueRow({ type:"idealike", bid:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), iid:id }, "il-"+id); flushOutbox(); }
+  render();
+}
+function renderIdea(){
+  const st = ideaLoad(); const prof = loadProfile();
+  const boardIds = new Set(st.board.map(b=>b.id));
+  const board = st.board.slice().sort((a,b)=>(b.likes-a.likes) || (b.date>a.date?1:-1));
+  screenEl.innerHTML = `
+    <h1 class="page-title">💬 いけんボックス</h1>
+    <div class="peer-lead">「こんな問題がほしい！」「こんなことができたらいいな」「ここがこまる」など、まなびチェックへの意見を気軽に送ってね。<br>先生が読んで、いいなと思った意見は、名前をかくして下の掲示板にのせるよ。</div>
+    <div class="idea-form">
+      <div class="idea-cats">${IDEA_CATS.map(([id,nm])=>`<button class="idea-cat ${IDEA.cat===id?'on':''}" onclick="ideaPickCat('${id}')">${nm}</button>`).join("")}</div>
+      <textarea id="ideaText" maxlength="${IDEA_MAX}" rows="4" placeholder="例：理科の「てこ」の問題をもっとふやしてほしい／まちがえた問題だけをまとめて印刷できるようにしてほしい" oninput="ideaCount()">${pEsc(IDEA.text)}</textarea>
+      <div class="idea-row"><span id="ideaCount" class="idea-count">${IDEA.text.length} / ${IDEA_MAX}字</span></div>
+      ${prof.name ? "" : `<label class="idea-name">なまえ（出席番号から）<input type="text" id="ideaName" placeholder="例：12 たかはし"></label>`}
+      ${IDEA.err?`<div class="peer-note warn">${pEsc(IDEA.err)}</div>`:""}
+      ${IDEA.msg?`<div class="peer-note ok">${pEsc(IDEA.msg)}</div>`:""}
+      <button class="btn primary idea-send" onclick="ideaSend()">📮 先生に送る</button>
+      <div class="note">送った意見は先生が読みます。人をきずつけることや、ふざけた内容は書かないでね。</div>
+    </div>
+
+    <h2 class="idea-h2">📋 みんなの意見けいじ板 ${IDEA.fetching?'<small>（読みこみ中…）</small>':''}</h2>
+    ${IDEA.fetchErr && !board.length ? `<div class="peer-note">いまは掲示板を読みこめませんでした。あとでもう一度開いてね。</div>` : ""}
+    ${board.length ? board.map(b=>`
+      <div class="idea-card">
+        <div class="idea-top"><span class="idea-tag">${pEsc(b.cat)}</span>${b.status?`<span class="idea-status">${pEsc(b.status)}</span>`:""}</div>
+        <div class="idea-text">${pEsc(b.text)}</div>
+        ${b.reply?`<div class="idea-reply"><b>先生より</b>　${pEsc(b.reply)}</div>`:""}
+        <div class="idea-foot"><button class="idea-like ${st.liked[b.id]?'on':''}" ${st.liked[b.id]?'disabled':''} onclick="ideaLike('${b.id}')">👍 わたしもそう思う <b>${b.likes}</b></button>${st.mine.some(m=>m.id===b.id)?'<span class="idea-mine">あなたの意見だよ</span>':''}</div>
+      </div>`).join("") : (IDEA.fetching ? "" : `<div class="peer-note">まだ掲示されている意見はないよ。</div>`)}
+
+    ${st.mine.length ? `<details class="idea-myl"><summary>あなたが送った意見（${st.mine.length}こ）</summary>
+      ${st.mine.map(m=>`<div class="idea-my"><small>${new Date(m.at).getMonth()+1}/${new Date(m.at).getDate()}　${pEsc(ideaCatName(m.cat))}</small><div>${pEsc(m.text)}</div>${boardIds.has(m.id)?'<span class="idea-mine">けいじ板にのったよ！</span>':''}</div>`).join("")}
+    </details>` : ""}
+    <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
+}
+
 /* ===================== 描画 ===================== */
 function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", kanji:"復習", yomi:"ふくしゅう", color:"nyushi", emoji:"📝" }; }
 
@@ -17486,6 +17611,7 @@ function render(){
   { const ae = document.querySelector('.app'); if(ae) ae.classList.toggle('kj-wide', state.view==='kanji' && KJ.tab==='quiz' && !!KJ.s && KJ.s.phase!=='done'); }
   if(state.view==='kanji'){ screenEl.style.setProperty('--accent','#3B5BA9'); screenEl.style.setProperty('--accent-soft','#E6ECF8'); }
   else if(state.view==='vtest'){ screenEl.style.setProperty('--accent','#6B4FB3'); screenEl.style.setProperty('--accent-soft','#EFEAFB'); }
+  else if(state.view==='idea'){ screenEl.style.setProperty('--accent','#2C7A7B'); screenEl.style.setProperty('--accent-soft','#E2F3F2'); }
   else if(state.view==='cycle_pick'||state.view==='cycle_review'||state.view==='cycle_done'||state.view==='share'||state.view==='peer'||isPeerQuiz()){ screenEl.style.setProperty('--accent','#2F8F57'); screenEl.style.setProperty('--accent-soft','#E1F3E6'); }
   else { screenEl.style.removeProperty('--accent'); screenEl.style.removeProperty('--accent-soft'); }
   renderCrumb();
@@ -17511,11 +17637,13 @@ function render(){
   if(state.view==="peer") return renderPeer();
   if(state.view==="kanji") return renderKanji();
   if(state.view==="vtest") return renderVtest();
+  if(state.view==="idea") return renderIdea();
 }
 
 function renderCrumb(){
   if(state.view==="home"){ crumbEl.innerHTML=""; return; }
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
+  if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
   if(state.view==="vtest"){ crumbEl.innerHTML = VT.form ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goVtest()">まとめテスト</button> <span>›</span> <span>${vtForm(VT.form).no}</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>まとめテスト</span>`; return; }
   if(state.view==="peer"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>もんだいづくり</span>`; return; }
   if(state.view==="kanji"){ crumbEl.innerHTML = KJ.tab==="menu" ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>漢字ガチ練習</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="kjGo('menu')">漢字ガチ練習</button>`; return; }
@@ -17637,6 +17765,7 @@ function renderHome(){
     <div class="hm-sec">③ ほかにもあるよ</div>
     <div class="hm-mini-grid">
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
+      <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
       ${hasHistory ? `<button class="hm-mini hm-mock" onclick="startMockExam()"><span class="e">📝</span><span class="t"><b>実力チェックテスト</b><small>4教科ミックス ${MOCK_EXAM_LENGTH}問</small></span></button>` : ""}
