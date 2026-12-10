@@ -1222,6 +1222,63 @@ h2.section-title, .hm-sec{
   .brand .mark::after, .progress-dot.current, .choice-btn.choice-correct, .feedback-banner{ animation:none !important; }
 }
 </style>
+<style id="layout-wide">
+/* ===== 表示の切り替え（たて長／横長） ===== */
+.lay-switch{ display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:0 0 10px; font-size:12px; font-weight:800; }
+.lay-switch .ls-l{ color:var(--ink-soft); margin-right:2px; }
+.lay-switch button{ font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:12.5px; padding:5px 11px; border:2px solid var(--ink); border-radius:999px;
+  background:#fff; color:var(--ink); box-shadow:2px 2px 0 var(--ink); cursor:pointer; transition:transform .07s, box-shadow .07s; }
+.lay-switch button.on{ background:var(--pop-y); }
+.lay-switch button:active{ transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+/* 最初だけ出る質問 */
+.lay-ask{ position:fixed; inset:0; z-index:9999; background:rgba(33,28,63,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+.lay-ask .box{ background:var(--paper); border:3px solid var(--ink); border-radius:22px; box-shadow:6px 6px 0 var(--ink); padding:20px 18px; width:min(560px,100%); text-align:center; }
+.lay-ask h3{ font-family:'Mochiy Pop One','M PLUS Rounded 1c',sans-serif; font-weight:400; font-size:20px; margin:0 0 4px; }
+.lay-ask p{ margin:0 0 14px; font-size:13px; color:var(--ink-soft); }
+.lay-ask .opts{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lay-ask .opt{ position:relative; background:#fff; border:2.5px solid var(--ink); border-radius:18px; box-shadow:4px 4px 0 var(--ink); padding:14px 8px 12px; cursor:pointer;
+  font-family:'M PLUS Rounded 1c',sans-serif; color:var(--ink); transition:transform .07s, box-shadow .07s; }
+.lay-ask .opt:active{ transform:translate(4px,4px); box-shadow:0 0 0 var(--ink); }
+.lay-ask .opt b{ display:block; font-size:17px; font-weight:800; margin-top:6px; } .lay-ask .opt small{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+.lay-ask .pic{ margin:0 auto; border:2.5px solid var(--ink); border-radius:8px; background:var(--pop-c); display:flex; gap:4px; padding:5px; }
+.lay-ask .pic i{ display:block; background:#fff; border:1.5px solid var(--ink); border-radius:3px; flex:1; }
+.lay-ask .pic.t{ width:44px; height:72px; flex-direction:column; } .lay-ask .pic.y{ width:104px; height:66px; }
+.lay-ask .reco{ position:absolute; top:-12px; left:50%; transform:translateX(-50%) rotate(-3deg); background:var(--kokugo); color:#fff; font-size:11.5px; font-weight:800;
+  border:2px solid var(--ink); border-radius:999px; padding:1px 10px; white-space:nowrap; text-shadow:1px 1px 0 var(--ink); }
+.lay-ask .opt.is-reco{ background:#FFF3C4; }
+.lay-ask .foot{ margin-top:12px; font-size:11.5px; color:var(--ink-soft); }
+
+/* ===== 横長表示 ===== */
+body.lay-wide .app{ max-width:1120px; }
+body.lay-wide .header{ padding:20px 28px 4px; }
+body.lay-wide .screen{ padding:8px 28px 28px; }
+/* ホーム：2列 */
+body.lay-wide .hm-cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:0 30px; align-items:start; }
+body.lay-wide .hm-col > .hm-sec:first-child{ margin-top:6px; }
+body.lay-wide .hm-subj{ grid-template-columns:repeat(4,1fr) !important; }
+body.lay-wide .hm-subj .tile{ min-height:96px; }
+body.lay-wide .hm-mini-grid{ grid-template-columns:repeat(3,1fr); }
+/* 単元えらび：カードを並べる */
+body.lay-wide .unit-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+body.lay-wide .unit-list .unit-card{ margin:0 !important; }
+/* 問題：選択肢を 2×2 に */
+body.lay-wide .app[data-view="quiz"] .screen{ max-width:980px; margin:0 auto; }
+body.lay-wide .choices{ display:grid !important; grid-template-columns:1fr 1fr; gap:14px; }
+body.lay-wide .choices .choice-btn{ margin:0 !important; min-height:72px; height:100%; display:flex; align-items:center; }
+body.lay-wide .app[data-view="home"] .lay-switch{ margin:-58px 0 22px; }
+body.lay-wide .q-text{ font-size:20px; padding:20px 22px 18px; }
+/* 結果：左に点数、右にふりかえり */
+body.lay-wide .rs-cols{ display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:0 30px; align-items:start; }
+body.lay-wide .rs-r > .section-title:first-child{ margin-top:6px; }
+/* そのほかの画面は読みやすい幅に */
+body.lay-wide .app:not([data-view="home"]):not([data-view="quiz"]):not([data-view="result"]):not([data-view="units"]):not(.kj-wide) .screen{ max-width:780px; margin:0 auto; }
+body.lay-wide .app[data-view="units"] .screen{ max-width:1040px; margin:0 auto; }
+@media (max-width:760px){
+  body.lay-wide .hm-cols, body.lay-wide .rs-cols{ grid-template-columns:1fr; }
+  body.lay-wide .hm-subj{ grid-template-columns:1fr 1fr !important; }
+  body.lay-wide .choices{ grid-template-columns:1fr; }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1234,6 +1291,40 @@ h2.section-title, .hm-sec{
   </div>
   <div class="screen" id="screen"></div>
 </div>
+<script>
+/* ===== 表示の切り替え（たて長／横長）=====
+   端末ごとに localStorage に保存する。きろく・バックアップ・先生への送信には入らない（manabi_check_ で始まらない名前）。 */
+(function(){
+  var KEY="manabi_layout_v1";
+  function get(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+  function apply(m){ document.body.classList.toggle("lay-wide", m==="wide"); }
+  window.layoutMode=function(){ return get()==="wide" ? "wide" : "tall"; };
+  window.setLayout=function(m){
+    try{ localStorage.setItem(KEY, m); }catch(e){}
+    apply(m);
+    var ask=document.getElementById("layAsk"); if(ask) ask.remove();
+    try{ if(typeof render==="function") render(); }catch(e){}
+    window.scrollTo(0,0);
+  };
+  window.layoutSwitchHTML=function(){
+    var w=layoutMode()==="wide";
+    return '<div class="lay-switch"><span class="ls-l">画面の形</span>'+
+      '<button class="'+(w?'':'on')+'" onclick="setLayout(\'tall\')">📱 たて長</button>'+
+      '<button class="'+(w?'on':'')+'" onclick="setLayout(\'wide\')">🖥️ 横長</button></div>';
+  };
+  var m=get(); apply(m==="wide"?"wide":"tall");
+  if(m!=="wide" && m!=="tall"){
+    var reco=(window.innerWidth>=900)?"wide":"tall";
+    var d=document.createElement("div"); d.className="lay-ask"; d.id="layAsk";
+    d.innerHTML='<div class="box"><h3>画面の形をえらんでね</h3><p>あとから、ホームの上の「画面の形」でいつでも変えられるよ。</p><div class="opts">'+
+      '<button class="opt'+(reco==="tall"?" is-reco":"")+'" onclick="setLayout(\'tall\')">'+(reco==="tall"?'<span class="reco">おすすめ</span>':'')+'<div class="pic t"><i></i><i></i><i></i></div><b>📱 たて長</b><small>スマホやタブレット向け</small></button>'+
+      '<button class="opt'+(reco==="wide"?" is-reco":"")+'" onclick="setLayout(\'wide\')">'+(reco==="wide"?'<span class="reco">おすすめ</span>':'')+'<div class="pic y"><i></i><i></i></div><b>🖥️ 横長</b><small>Chromebook・パソコン向け</small></button>'+
+      '</div><div class="foot">この画面の大きさだと「'+(reco==="wide"?"横長":"たて長")+'」がおすすめだよ</div></div>';
+    document.body.appendChild(d);
+  }
+})();
+</script>
+
 
 <div id="ghRoot" class="hidden">
 
@@ -18552,6 +18643,7 @@ function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", k
 
 function render(){
   screenEl.classList.toggle("vt-scope", state.view==="vtest");
+  { const ae0 = document.querySelector('.app'); if(ae0) ae0.setAttribute('data-view', state.view); }
   { const ae = document.querySelector('.app'); if(ae) ae.classList.toggle('kj-wide', state.view==='kanji' && KJ.tab==='quiz' && !!KJ.s && KJ.s.phase!=='done'); }
   if(state.view==='kanji'){ screenEl.style.setProperty('--accent','#3B5BA9'); screenEl.style.setProperty('--accent-soft','#E6ECF8'); }
   else if(state.view==='vtest'){ screenEl.style.setProperty('--accent','#6B4FB3'); screenEl.style.setProperty('--accent-soft','#EFEAFB'); }
@@ -18677,6 +18769,8 @@ function renderHome(){
   const subjOnclick = s => s.id==="kokugo" ? `goKokugoKind()` : (s.id==="shakai" ? `goShakaiKind()` : `goUnits('${s.id}')`);
 
   screenEl.innerHTML = `
+    ${typeof layoutSwitchHTML==="function" ? layoutSwitchHTML() : ""}
+    <div class="hm-cols"><div class="hm-col">
     ${renderSendBar()}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
@@ -18692,6 +18786,7 @@ function renderHome(){
         <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}')">やってみる</button>
       </div>` : ""}
 
+    </div><div class="hm-col">
     <div class="hm-sec">② ${loadCycle().active ? "じゆうに練習する" : "教科をえらぶ"}</div>
     <div class="subject-grid hm-subj">
       ${mainSubjects.map(s=>`
@@ -18722,6 +18817,7 @@ function renderHome(){
         <span class="arrow">→</span>
       </button>` : ""}
     <div class="note hm-note">問題は毎回ランダムに${QUIZ_LENGTH}問。終わったら、観点別に得意・苦手をたしかめよう。</div>
+    </div></div>
   `;
 }
 
@@ -19115,6 +19211,7 @@ function renderResult(){
   screenEl.innerHTML = `
     <div style="--accent:var(--${s.color}); --accent-soft:var(--${s.color}-soft)">
       <h1 class="page-title">${s.kanji}：けっか</h1>
+      <div class="rs-cols"><div class="rs-l">
 
       <div class="stars-row">
         ${[0,1,2].map(i=>`<span class="star ${i<stars?'lit':''}">⭐</span>`).join("")}
@@ -19184,6 +19281,7 @@ function renderResult(){
         </div>
       ` : ""}
 
+      </div><div class="rs-r">
       <h2 class="section-title">問題ごとのふりかえり</h2>
       <div>
         ${state.quiz.map((q,i)=>{
@@ -19206,6 +19304,7 @@ function renderResult(){
           `;
         }).join("")}
       </div>
+      </div></div>
 
       ${state.cycleMode ? `` : state.isTargetQuiz ? `
       <div class="btn-row">
