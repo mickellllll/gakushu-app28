@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歴史人物さがし</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。ヒントを読んで人物を見つける
+   IDEA: 社会科の年表カードと、なぞって囲む赤えんぴつ
+   COLOUR and TYPE: 白い紙・紺の帯・えんじの線・合格の緑／BIZ UDPゴシック
+   LAYOUT: 左にヒントカード、右に文字の盤面。860px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+#prog{font-weight:700;font-size:17px}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:880px;margin:auto;padding:clamp(18px,4vw,44px) max(4vw,16px)}
+.screen h2{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.eras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.eras button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.eras button small{font-size:13px;font-weight:400;color:var(--sub)}
+.eras button .cl{font-size:13px;color:var(--ok)}
+.eras .mix{grid-column:1/-1;border-style:dashed}
+main.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(14px,2.5vw,28px);padding:clamp(12px,2vw,22px) max(3vw,14px);max-width:1280px;margin:auto}
+.hints{display:flex;flex-direction:column;gap:10px}
+.hint{display:block;width:100%;text-align:left;font-weight:400;font-size:16.5px;line-height:1.75;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:14px;min-height:0}
+.hint .no{display:inline-block;font-weight:700;background:var(--band);color:#fff;border-radius:6px;padding:0 8px;font-size:14px;margin-right:6px}
+.hint.sel{border-color:var(--red);background:var(--yel)}
+.hint.sel .no{background:var(--red)}
+.hint .ans{display:block;font-weight:700;font-size:20px;color:var(--ok);margin-top:2px}
+.hint.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.hint.done .no{background:var(--ok)}
+.side{display:flex;flex-direction:column;gap:10px;align-self:start;width:100%;max-width:max(300px,calc(100dvh - 250px));justify-self:center}
+#msg{font-size:17px;font-weight:700;min-height:2.6em;margin:0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.boardwrap{position:relative;border:2px solid var(--line);border-radius:16px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg)}
+#board{display:grid;gap:0;position:relative;z-index:1}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,3.4vw,32px);font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell.glow{animation:glow 1s ease-in-out 3}
+@keyframes glow{50%{background:var(--yel);color:var(--red)}}
+#lines{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;z-index:2}
+#lines line{stroke-linecap:round;opacity:.45}
+.cell.on{color:#fff;position:relative;z-index:3}
+.tools button{min-height:44px;padding:6px 14px;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.tools small{color:var(--sub)}
+.sum{border:3px solid var(--ok);border-radius:14px;padding:14px 18px;margin:12px 0}
+.sum h3{margin:0 0 6px;color:var(--ok)}
+.sum ul{margin:0;padding-left:1.2em}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media (max-width:860px){main.game{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap">◀ まなびチェックにもどる</a>
+  <h1>歴史人物さがし</h1>
+  <span id="prog"></span>
+</header>
+
+<section class="screen" id="top">
+  <h2>ヒントの人物は、だれ？</h2>
+  <p class="lead">① ヒントカードを1まいえらぶ　② その人物の名前を、盤面の字をなぞって見つける<br>名前は、タテ・ヨコ・ナナメのまっすぐな線にかくれているよ。</p>
+  <div class="eras" id="eras"></div>
+</section>
+
+<main class="game" id="game" hidden>
+  <div class="hints" id="hints"></div>
+  <div class="side">
+    <p id="msg"></p>
+    <div class="boardwrap" id="wrap">
+      <svg id="lines"></svg>
+      <div id="board"></div>
+    </div>
+    <div class="tools">
+      <button id="help">最初の1字を光らせる</button>
+      <button id="quit">時代をえらびなおす</button>
+    </div>
+  </div>
+</main>
+
+<section class="screen" id="clear" hidden>
+  <h2>ぜんぶ見つけたね！</h2>
+  <div class="sum" id="sum"></div>
+  <div class="btns">
+    <button class="main" id="again">同じ時代でもう一回</button>
+    <button id="back">時代をえらぶ</button>
+  </div>
+</section>
+
+<script>
+/* 小学校学習指導要領（平成29年告示）社会 第6学年「内容の取扱い」に例示された42人 */
+const R=s=>s.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const ERAS=[
+ {id:"kodai",name:"{古代|こだい}",sub:"{縄文|じょうもん}～{奈良|なら}時代",people:[
+  ["卑弥呼","ひみこ","3{世紀|せいき}ごろ、{邪馬台国|やまたいこく}を{治|おさ}めた{女王|じょおう}。うらないやまじないで{政治|せいじ}を行い、中国（{魏|ぎ}）に{使|つか}いを{送|おく}った。"],
+  ["聖徳太子","しょうとくたいし","{天皇|てんのう}を{助|たす}けて{政治|せいじ}を行い、{十七条|じゅうしちじょう}の{憲法|けんぽう}や{冠位十二階|かんいじゅうにかい}を{定|さだ}めた。{法隆寺|ほうりゅうじ}を{建|た}てた。"],
+  ["小野妹子","おののいもこ","{遣隋使|けんずいし}として{隋|ずい}（中国）にわたり、中国の{進|すす}んだ{政治|せいじ}や{文化|ぶんか}を学ぶ{手|て}がかりをつくった。"],
+  ["中大兄皇子","なかのおおえのおうじ","{蘇我|そが}{氏|し}をたおし、{大化|たいか}の{改新|かいしん}とよばれる{政治|せいじ}の{改革|かいかく}を{始|はじ}めた{皇子|おうじ}。のちに{天智|てんじ}{天皇|てんのう}となった。"],
+  ["中臣鎌足","なかとみのかまたり","{皇子|おうじ}と{協力|きょうりょく}して{蘇我|そが}{氏|し}をたおし、{天皇|てんのう}中心の国づくりを{進|すす}めた{人物|じんぶつ}。"],
+  ["聖武天皇","しょうむてんのう","{仏教|ぶっきょう}の力で国を{治|おさ}めようと、{全国|ぜんこく}に{国分寺|こくぶんじ}を{建|た}て、{東大寺|とうだいじ}に{大仏|だいぶつ}をつくることを{命|めい}じた{天皇|てんのう}。"],
+  ["行基","ぎょうき","{人々|ひとびと}のために{橋|はし}や{池|いけ}をつくりながら{仏教|ぶっきょう}を広めた{僧|そう}。{大仏|だいぶつ}づくりに{協力|きょうりょく}した。"],
+  ["鑑真","がんじん","{何度|なんど}も{航海|こうかい}に{失敗|しっぱい}し、目が見えなくなっても中国（{唐|とう}）から日本にわたり、正しい{仏教|ぶっきょう}を{伝|つた}えた{僧|そう}。{唐招提寺|とうしょうだいじ}を開いた。"]
+ ]},
+ {id:"heian",name:"{平安|へいあん}～{室町|むろまち}",sub:"{貴族|きぞく}と{武士|ぶし}の時代",people:[
+  ["藤原道長","ふじわらのみちなが","むすめを{天皇|てんのう}のきさきにして{天皇|てんのう}とのつながりを強め、大きな力をもった{貴族|きぞく}。"],
+  ["紫式部","むらさきしきぶ","かな{文字|もじ}を使って、{長編|ちょうへん}の{物語|ものがたり}「{源氏物語|げんじものがたり}」を書いた。"],
+  ["清少納言","せいしょうなごん","かな{文字|もじ}を使って、{随筆|ずいひつ}「{枕草子|まくらのそうし}」を書いた。"],
+  ["平清盛","たいらのきよもり","{武士|ぶし}として{初|はじ}めて{太政大臣|だじょうだいじん}となり、むすめを{天皇|てんのう}のきさきにして{政治|せいじ}の{実権|じっけん}をにぎった。中国（{宋|そう}）との{貿易|ぼうえき}に力を入れた。"],
+  ["源頼朝","みなもとのよりとも","{平氏|へいし}をほろぼしたあと、{鎌倉|かまくら}に{幕府|ばくふ}を開き、{征夷大将軍|せいいたいしょうぐん}となった。"],
+  ["源義経","みなもとのよしつね","{兄|あに}の{命令|めいれい}で{平氏|へいし}と戦い、{壇ノ浦|だんのうら}で{平氏|へいし}をほろぼした{武将|ぶしょう}。"],
+  ["北条時宗","ほうじょうときむね","{鎌倉|かまくら}{幕府|ばくふ}の{執権|しっけん}として、2{度|ど}にわたって{攻|せ}めてきた{元|げん}の大軍と戦った。"],
+  ["足利義満","あしかがよしみつ","{室町|むろまち}{幕府|ばくふ}の3{代|だい}{将軍|しょうぐん}。{京都|きょうと}の{北山|きたやま}に{金閣|きんかく}を{建|た}て、中国（{明|みん}）と{貿易|ぼうえき}を行った。"],
+  ["足利義政","あしかがよしまさ","{室町|むろまち}{幕府|ばくふ}の8{代|だい}{将軍|しょうぐん}。{京都|きょうと}の{東山|ひがしやま}に{銀閣|ぎんかく}を{建|た}てた。"],
+  ["雪舟","せっしゅう","中国（{明|みん}）にわたって絵を学び、日本の{各地|かくち}をめぐって、すみ{絵|え}（{水墨画|すいぼくが}）を{大成|たいせい}させた{僧|そう}。"]
+ ]},
+ {id:"edo",name:"{戦国|せんごく}～{江戸|えど}",sub:"{天下|てんか}{統一|とういつ}と{江戸|えど}の{文化|ぶんか}",people:[
+  ["ザビエル","ざびえる","1549年に{鹿児島|かごしま}に来て、日本にキリスト{教|きょう}を{伝|つた}えたスペイン人の{宣教師|せんきょうし}。"],
+  ["織田信長","おだのぶなが","{長篠|ながしの}の戦いで{鉄砲|てっぽう}を{有効|ゆうこう}に使って勝った。{安土城|あづちじょう}を{築|きず}き、{楽市|らくいち}・{楽座|らくざ}で{商工業|しょうこうぎょう}をさかんにした。"],
+  ["豊臣秀吉","とよとみひでよし","{全国|ぜんこく}を{統一|とういつ}した。{検地|けんち}と{刀狩|かたながり}を行い、{武士|ぶし}と{百姓|ひゃくしょう}・{町人|ちょうにん}の{身分|みぶん}を区別した。{大阪城|おおさかじょう}を{築|きず}いた。"],
+  ["徳川家康","とくがわいえやす","{関ヶ原|せきがはら}の戦いに勝ち、{江戸|えど}に{幕府|ばくふ}を開いた。"],
+  ["徳川家光","とくがわいえみつ","{江戸|えど}{幕府|ばくふ}の3{代|だい}{将軍|しょうぐん}。{参勤交代|さんきんこうたい}の{制度|せいど}を{定|さだ}め、{鎖国|さこく}の{体制|たいせい}を{固|かた}めた。"],
+  ["近松門左衛門","ちかまつもんざえもん","{人形浄瑠璃|にんぎょうじょうるり}や{歌舞伎|かぶき}の{脚本|きゃくほん}を書き、{町人|ちょうにん}のすがたをえがいた。"],
+  ["歌川広重","うたがわひろしげ","「{東海道五十三次|とうかいどうごじゅうさんつぎ}」などの{浮世絵|うきよえ}をえがいた。"],
+  ["本居宣長","もとおりのりなが","「{古事記|こじき}」を{研究|けんきゅう}して「{古事記伝|こじきでん}」を書き、{国学|こくがく}を{大成|たいせい}させた。"],
+  ["杉田玄白","すぎたげんぱく","オランダ{語|ご}の{医学書|いがくしょ}をほん{訳|やく}して、「{解体新書|かいたいしんしょ}」を{出版|しゅっぱん}した。"],
+  ["伊能忠敬","いのうただたか","{全国|ぜんこく}を歩いて{測量|そくりょう}し、正かくな日本地図をつくった。"]
+ ]},
+ {id:"meiji",name:"{幕末|ばくまつ}～{明治|めいじ}",sub:"{開国|かいこく}と新しい国づくり",people:[
+  ["ペリー","ぺりー","1853年、{軍艦|ぐんかん}を{率|ひき}いて{浦賀|うらが}に来て、日本に{開国|かいこく}を{求|もと}めたアメリカの{使節|しせつ}。"],
+  ["勝海舟","かつかいしゅう","{幕府|ばくふ}の{代表|だいひょう}として{新政府軍|しんせいふぐん}の{代表|だいひょう}と話し合い、{江戸城|えどじょう}を戦わずに明けわたした。"],
+  ["西郷隆盛","さいごうたかもり","{薩摩藩|さつまはん}の出身。{倒幕|とうばく}に力をつくし、{明治|めいじ}{政府|せいふ}に入った。のちに{政府|せいふ}と{対立|たいりつ}して{西南戦争|せいなんせんそう}を起こした。"],
+  ["大久保利通","おおくぼとしみち","{薩摩藩|さつまはん}の出身。{岩倉使節団|いわくらしせつだん}に{加|くわ}わって{欧米|おうべい}を見て回り、{富国強兵|ふこくきょうへい}・{殖産興業|しょくさんこうぎょう}を{進|すす}めた。"],
+  ["木戸孝允","きどたかよし","{長州藩|ちょうしゅうはん}の出身。{倒幕|とうばく}に力をつくし、{明治|めいじ}{政府|せいふ}で{廃藩置県|はいはんちけん}などの{改革|かいかく}を{進|すす}めた。"],
+  ["明治天皇","めいじてんのう","{五箇条|ごかじょう}の{御誓文|ごせいもん}で新しい{政治|せいじ}の{方針|ほうしん}を{示|しめ}した。{大日本帝国憲法|だいにっぽんていこくけんぽう}は、この{天皇|てんのう}が国民にあたえるという形で{発布|はっぷ}された。"],
+  ["福沢諭吉","ふくざわゆきち","「{学問|がくもん}のすゝめ」を書き、人間の{平等|びょうどう}や{学問|がくもん}の大切さを{説|と}いた。"],
+  ["大隈重信","おおくましげのぶ","国会を開く{準備|じゅんび}のため{立憲改進党|りっけんかいしんとう}をつくった。のちに{内閣総理大臣|ないかくそうりだいじん}になった。"],
+  ["板垣退助","いたがきたいすけ","国会を開くことを{求|もと}める{自由民権運動|じゆうみんけんうんどう}の中心となり、{自由党|じゆうとう}をつくった。"],
+  ["伊藤博文","いとうひろぶみ","ヨーロッパで{憲法|けんぽう}を{調|しら}べ、{大日本帝国憲法|だいにっぽんていこくけんぽう}づくりの中心となった。{初代|しょだい}の{内閣総理大臣|ないかくそうりだいじん}。"],
+  ["陸奥宗光","むつむねみつ","{外務大臣|がいむだいじん}として、イギリスとの間で{領事裁判権|りょうじさいばんけん}（{治外法権|ちがいほうけん}）をなくすことに{成功|せいこう}した。"],
+  ["東郷平八郎","とうごうへいはちろう","{日露戦争|にちろせんそう}の{日本海海戦|にほんかいかいせん}で{艦隊|かんたい}を{指揮|しき}し、ロシアの{艦隊|かんたい}を{破|やぶ}った。"],
+  ["小村寿太郎","こむらじゅたろう","{外務大臣|がいむだいじん}として、{関税自主権|かんぜいじしゅけん}を{回復|かいふく}し、{条約|じょうやく}の{改正|かいせい}を{達成|たっせい}した。"],
+  ["野口英世","のぐちひでよ","{黄熱病|おうねつびょう}の{研究|けんきゅう}に取り組み、アフリカで{研究中|けんきゅうちゅう}に自らもその病気にかかってなくなった{医学者|いがくしゃ}。"]
+ ]}
+];
+const ALL=ERAS.flatMap(e=>e.people.map(p=>p[0]));
+const KANA_FILL="アイスリンカトラシエル";
+const N=7, PICK=4, DIRS=[[0,1],[1,0],[1,1],[1,-1]]; /* 右・下・右下・左下 */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const KEY="jinbutsuSagashi.clear";
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null;
+
+function clears(){try{return JSON.parse(ls(KEY)||"{}")||{}}catch(e){return {}}}
+function showTop(){
+  $("top").hidden=false;$("game").hidden=true;$("clear").hidden=true;$("prog").textContent="";
+  const c=clears();
+  $("eras").innerHTML=ERAS.map(e=>`<button data-e="${e.id}">${R(e.name)}<small>${R(e.sub)}・${e.people.length}人</small>${c[e.id]?`<span class="cl">クリア ${c[e.id]}回</span>`:""}</button>`).join("")
+   +`<button class="mix" data-e="mix">ぜんぶの時代から<small>42人の中から出るよ</small>${c.mix?`<span class="cl">クリア ${c.mix}回</span>`:""}</button>`;
+  $("eras").querySelectorAll("button").forEach(b=>b.onclick=()=>start(b.dataset.e));
+  scrollTo(0,0);
+}
+
+/* 盤面づくり：名前を置き、残りを同じ時代の字でうめる。ねらい以外の42人の名前ができたらやり直す */
+function lineStrings(grid){
+  const out=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of DIRS){
+    let s="";for(let k=0,rr=r,cc=c;rr>=0&&rr<N&&cc>=0&&cc<N;k++,rr+=dr,cc+=dc)s+=grid[rr][cc];
+    out.push(s);
+  }
+  return out;
+}
+function countName(lines,name){
+  const rev=[...name].reverse().join("");
+  let n=0;for(const s of lines){n+=s.startsWith(name);if(rev!==name)n+=s.startsWith(rev)}
+  return n;
+}
+function build(people,pool){
+  for(let t=0;t<500;t++){
+    const g=Array.from({length:N},()=>Array(N).fill(null)), pos=[];
+    let ok=true;
+    for(const p of people){
+      const w=[...p[0]];let placed=false;
+      for(let k=0;k<200&&!placed;k++){
+        const[dr,dc]=DIRS[Math.random()*4|0];
+        const r0=Math.random()*N|0,c0=Math.random()*N|0,re=r0+dr*(w.length-1),ce=c0+dc*(w.length-1);
+        if(re<0||re>=N||ce<0||ce>=N)continue;
+        let fit=true;for(let i=0;i<w.length;i++){const v=g[r0+dr*i][c0+dc*i];if(v&&v!==w[i]){fit=false;break}}
+        if(!fit)continue;
+        for(let i=0;i<w.length;i++)g[r0+dr*i][c0+dc*i]=w[i];
+        pos.push({r:r0,c:c0,dr,dc,len:w.length});placed=true;
+      }
+      if(!placed){ok=false;break}
+    }
+    if(!ok)continue;
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c])g[r][c]=pool[Math.random()*pool.length|0];
+    const lines=lineStrings(g);
+    if(people.some(p=>countName(lines,p[0])!==1))continue;
+    const tg=new Set(people.map(p=>p[0]));
+    if(ALL.some(n=>!tg.has(n)&&countName(lines,n)>0))continue;
+    return{grid:g,pos};
+  }
+  return null;
+}
+function start(eraId){
+  const src=eraId==="mix"?ERAS.flatMap(e=>e.people):ERAS.find(e=>e.id===eraId).people;
+  let b=null,people;
+  for(let t=0;t<30&&!b;t++){
+    people=shuffle(src).slice(0,PICK);
+    let chars=[...src.map(p=>p[0]).join("")].filter(ch=>!/[ァ-ヶー]/.test(ch));
+    if(people.some(p=>/[ァ-ヶ]/.test(p[0])))chars=chars.concat([...KANA_FILL]);
+    b=build(people,chars);
+  }
+  G={era:eraId,people,grid:b.grid,pos:b.pos,found:people.map(()=>false),sel:0,miss:0,lines:[]};
+  $("top").hidden=true;$("clear").hidden=true;$("game").hidden=false;
+  drawBoard();drawHints();msg("ヒントを読んで、その人物の名前をなぞろう。","");
+  scrollTo(0,0);
+}
+function drawHints(){
+  $("hints").innerHTML=G.people.map((p,i)=>`<button class="hint${G.found[i]?" done":i===G.sel?" sel":""}" data-i="${i}"><span class="no">ヒント${i+1}</span>${R(p[2])}${G.found[i]?`<span class="ans">${p[0]==="ザビエル"||p[0]==="ペリー"?p[0]:`<ruby>${p[0]}<rt>${p[1]}</rt></ruby>`}</span>`:""}</button>`).join("");
+  $("hints").querySelectorAll(".hint").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(G.found[i])return;G.sel=i;drawHints();msg(`ヒント${i+1}の人物をさがそう。`,"")});
+  const n=G.found.filter(Boolean).length;$("prog").textContent=`見つけた人物 ${n} / ${PICK}`;
+}
+function drawBoard(){
+  const bd=$("board");bd.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+  bd.innerHTML=G.grid.flatMap((row,r)=>row.map((ch,c)=>`<div class="cell" data-r="${r}" data-c="${c}">${ch}</div>`)).join("");
+  drawLines();
+}
+function cellCenter(r,c){const s=100/N;return[(c+.5)*s,(r+.5)*s]}
+function drawLines(cur){
+  const svg=$("lines");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("preserveAspectRatio","none");
+  const w=100/N*0.78;
+  const seg=(a,b,col,op)=>{const[x1,y1]=cellCenter(a[0],a[1]),[x2,y2]=cellCenter(b[0],b[1]);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" style="opacity:${op}"/>`};
+  let h=G.lines.map(l=>seg(l.a,l.b,"var(--ok)",.38)).join("");
+  if(cur)h+=seg(cur.a,cur.b,"var(--red)",.55);
+  svg.innerHTML=h;
+}
+function msg(t,cls){const m=$("msg");m.innerHTML=t;m.className=cls||""}
+
+/* なぞる操作 */
+let drag=null;
+function cellAt(x,y){
+  const rect=$("board").getBoundingClientRect();
+  const c=Math.floor((x-rect.left)/rect.width*N),r=Math.floor((y-rect.top)/rect.height*N);
+  return[Math.max(0,Math.min(N-1,r)),Math.max(0,Math.min(N-1,c))];
+}
+function snap(a,b){
+  let dr=b[0]-a[0],dc=b[1]-a[1];if(!dr&&!dc)return b;
+  const ang=Math.atan2(dr,dc),k=Math.round(ang/(Math.PI/4));
+  const ur=Math.round(Math.sin(k*Math.PI/4)),uc=Math.round(Math.cos(k*Math.PI/4));
+  let len=Math.max(Math.abs(dr),Math.abs(dc));
+  while(len>0){const r=a[0]+ur*len,c=a[1]+uc*len;if(r>=0&&r<N&&c>=0&&c<N)return[r,c];len--}
+  return a;
+}
+function cellsOf(a,b){
+  const dr=Math.sign(b[0]-a[0]),dc=Math.sign(b[1]-a[1]),n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));
+  const out=[];for(let i=0;i<=n;i++)out.push([a[0]+dr*i,a[1]+dc*i]);return out;
+}
+const wrap=$("wrap");
+wrap.addEventListener("pointerdown",e=>{
+  if(!G)return;e.preventDefault();
+  const a=cellAt(e.clientX,e.clientY);drag={a,b:a};
+  try{wrap.setPointerCapture(e.pointerId)}catch(_){}
+  drawLines(drag);
+});
+wrap.addEventListener("pointermove",e=>{if(!drag)return;drag.b=snap(drag.a,cellAt(e.clientX,e.clientY));drawLines(drag)});
+const end=()=>{
+  if(!drag)return;const d=drag;drag=null;
+  const cells=cellsOf(d.a,d.b);
+  if(cells.length<2){drawLines();return}
+  const word=cells.map(([r,c])=>G.grid[r][c]).join(""),rev=[...word].reverse().join("");
+  const idx=G.people.findIndex(p=>p[0]===word||p[0]===rev);
+  if(idx===G.sel){
+    G.found[idx]=true;G.lines.push(d);
+    const next=G.found.findIndex(f=>!f);
+    drawLines();
+    if(next<0){finish();return}
+    G.sel=next;drawHints();
+    msg(`正解！ ヒント${idx+1}は「${G.people[idx][0]}」だね。次はヒント${next+1}の人物をさがそう。`,"ok");
+  }else{
+    G.miss++;drawLines();
+    if(idx>=0&&G.found[idx])msg("その人物は、もう見つけているよ。","ng");
+    else if(idx>=0)msg(`「${word.length===G.people[idx][0].length?G.people[idx][0]:word}」は、ヒント${G.sel+1}の人物ではないよ。ヒントをもう一度読んでみよう。`,"ng");
+    else if(ALL.includes(word)||ALL.includes(rev))msg("その人物は、今回のヒントの人ではないよ。","ng");
+    else msg("× 人物の名前になっていないよ。","ng");
+  }
+};
+wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",()=>{drag=null;drawLines()});
+
+$("help").onclick=()=>{
+  if(!G)return;const p=G.pos[G.sel];
+  const el=document.querySelector(`.cell[data-r="${p.r}"][data-c="${p.c}"]`);
+  el.classList.remove("glow");void el.offsetWidth;el.classList.add("glow");
+  msg(`光った字から、ヒント${G.sel+1}の人物の名前が始まるよ。`,"");
+};
+$("quit").onclick=showTop;
+function finish(){
+  const c=clears();c[G.era]=(c[G.era]||0)+1;ls(KEY,JSON.stringify(c));
+  $("game").hidden=true;$("clear").hidden=false;$("prog").textContent="";
+  $("sum").innerHTML=`<h3>見つけた人物（まちがい ${G.miss}回）</h3><ul>`+G.people.map(p=>`<li><b>${/[ァ-ヶ]/.test(p[0])?p[0]:`<ruby>${p[0]}<rt>${p[1]}</rt></ruby>`}</b>：${R(p[2])}</li>`).join("")+"</ul>";
+  scrollTo(0,0);
+}
+$("again").onclick=()=>start(G.era);
+$("back").onclick=showTop;
+showTop();
+</script>
+</body>
+</html>

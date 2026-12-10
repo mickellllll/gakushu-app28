@@ -19448,7 +19448,8 @@ function renderHome(){
    教科のテスト（自主学習サイクル）とは別枠。ここでの記録は、きろく・先生への送信には含めない。
    アプリを増やすときは、tokkun/ にHTMLを置いて、下の配列に1行足すだけ。 */
 const TOKKUN = [
-  { title:"比例・反比例", target:"6年 算数 比例と反比例", desc:"問題文から、決まった数・式・表・点・グラフの順に完成させよう", file:"tokkun/hirei.html" }
+  { title:"比例・反比例", target:"6年 算数 比例と反比例", desc:"問題文から、決まった数・式・表・点・グラフの順に完成させよう", file:"tokkun/hirei.html" },
+  { title:"歴史人物さがし", target:"6年 社会 歴史（42人の人物）", desc:"ヒントを読んで、その人物の名前を文字の盤面からなぞって見つけよう", file:"tokkun/jinbutsu.html" }
 ];
 function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); window.scrollTo(0,0); }
 function renderTokkun(){
