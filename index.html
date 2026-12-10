@@ -1262,8 +1262,8 @@ body.lay-wide .hm-mini-grid{ grid-template-columns:repeat(3,1fr); }
 body.lay-wide .unit-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
 body.lay-wide .unit-list .unit-card{ margin:0 !important; }
 /* 問題：選択肢を 2×2 に */
-body.lay-wide .app[data-view="quiz"] .screen{ max-width:980px; margin:0 auto; }
-body.lay-wide .choices{ display:grid !important; grid-template-columns:1fr 1fr; gap:14px; }
+body.lay-wide .app[data-view="quiz"] .screen{ max-width:none; }
+body.lay-wide .choices{ display:grid !important; grid-template-columns:1fr; gap:10px; margin:0; }
 body.lay-wide .choices .choice-btn{ margin:0 !important; min-height:72px; height:100%; display:flex; align-items:center; }
 body.lay-wide .app[data-view="home"] .lay-switch{ margin:-58px 0 22px; }
 body.lay-wide .q-text{ font-size:20px; padding:20px 22px 18px; }
@@ -1273,6 +1273,184 @@ body.lay-wide .rs-r > .section-title:first-child{ margin-top:6px; }
 /* そのほかの画面は読みやすい幅に */
 body.lay-wide .app:not([data-view="home"]):not([data-view="quiz"]):not([data-view="result"]):not([data-view="units"]):not(.kj-wide) .screen{ max-width:780px; margin:0 auto; }
 body.lay-wide .app[data-view="units"] .screen{ max-width:1040px; margin:0 auto; }
+
+/* ===== 横長：スクロールなしで1画面に収める ===== */
+.hm-subj .hm-tokkun{ grid-column:1 / -1; margin-top:0; }
+body.lay-wide{ overflow:hidden; }
+body.lay-wide .app{ height:100vh; display:flex; flex-direction:column; padding-bottom:0; min-height:0; }
+body.lay-wide .header{ flex:none; display:flex; align-items:center; gap:16px; padding:10px 28px 4px; }
+body.lay-wide .brand .mark{ font-size:20px; padding:2px 12px 4px; box-shadow:3px 3px 0 var(--ink); }
+body.lay-wide .brand .mark::after{ font-size:15px; top:-9px; right:-11px; }
+body.lay-wide .crumb{ margin-top:0; }
+body.lay-wide .screen{ flex:1; min-height:0; overflow-y:auto; padding:6px 28px 14px; animation:none; }
+body.lay-wide .app[data-view="home"] .lay-switch{ position:absolute; top:12px; right:28px; margin:0; }
+body.lay-wide .app{ position:relative; }
+/* ホーム */
+body.lay-wide .hm-cols{ height:100%; gap:0 26px; }
+body.lay-wide .hm-col{ display:flex; flex-direction:column; gap:9px; min-height:0; }
+body.lay-wide .hm-col > *{ margin-top:0 !important; margin-bottom:0 !important; }
+body.lay-wide .hm-sec{ margin:4px 0 0 !important; align-self:flex-start; font-size:12px; padding:2px 12px 3px; }
+body.lay-wide .send-bar{ padding:8px 12px !important; }
+body.lay-wide .send-bar .row{ margin:0; }
+body.lay-wide .send-bar .row + .row{ margin-top:6px; }
+body.lay-wide .mascot-row{ margin:0 !important; }
+body.lay-wide .mascot-emoji{ font-size:28px; }
+body.lay-wide .mascot-bubble{ padding:6px 12px !important; font-size:13px; }
+body.lay-wide .peer-title{ padding:7px 12px !important; }
+body.lay-wide .peer-title .pt-e{ font-size:20px; }
+body.lay-wide .peer-title .pt-bar{ margin:4px 0 2px !important; }
+body.lay-wide .hm-cycle{ padding:10px 14px !important; }
+body.lay-wide .hm-cycle .btn{ padding-top:9px; padding-bottom:9px; }
+body.lay-wide .hm-reco{ padding:6px 8px 6px 12px !important; }
+body.lay-wide .hm-reco-b{ padding:7px 14px !important; }
+body.lay-wide .hm-subj{ gap:12px !important; }
+body.lay-wide .hm-subj .tile{ min-height:78px; padding:10px 12px; }
+body.lay-wide .hm-subj .tile .kanji{ font-size:22px; }
+body.lay-wide .hm-subj .hm-wide{ grid-column:span 2; min-height:58px; }
+body.lay-wide .hm-subj .hm-tokkun{ grid-column:span 2; padding:8px 12px; }
+body.lay-wide .hm-subj .hm-tokkun b{ font-size:15px; }
+body.lay-wide .hm-mini-grid{ gap:10px; }
+body.lay-wide .hm-mini{ padding:8px 10px; }
+body.lay-wide .hm-mini .e{ font-size:21px; }
+body.lay-wide .hm-mini small{ font-size:10.5px; line-height:1.25; }
+body.lay-wide .hm-records{ padding:8px 14px !important; }
+body.lay-wide .hm-note{ display:none; }
+/* 単元えらび：小さめのカードを4列に */
+body.lay-wide .app[data-view="units"] .screen, body.lay-wide .app[data-view="levels"] .screen{ max-width:none; }
+body.lay-wide .unit-list{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+body.lay-wide .unit-list .unit-card{ padding:9px 12px; }
+body.lay-wide .unit-list .unit-card .name{ font-size:13.5px; line-height:1.35; }
+body.lay-wide .unit-list .unit-card .meta{ font-size:11px; margin-top:1px; }
+body.lay-wide .unit-list .unit-card .arrow{ width:24px; height:24px; font-size:12px; }
+body.lay-wide h1.page-title{ margin:4px 0 10px; font-size:20px; }
+/* 問題 */
+body.lay-wide .progress-row{ margin-bottom:8px; }
+body.lay-wide .q-text{ margin:8px 0 14px; }
+body.lay-wide .feedback-banner{ margin-top:10px !important; padding:8px 12px !important; }
+body.lay-wide .next-btn-wrap{ margin-top:6px; }
+/* 結果：左右それぞれの中だけスクロール */
+body.lay-wide .app[data-view="result"] .screen{ overflow:hidden; display:flex; flex-direction:column; }
+body.lay-wide .app[data-view="result"] .screen > div{ display:flex; flex-direction:column; min-height:0; flex:1; }
+body.lay-wide .app[data-view="result"] .rs-cols{ flex:1; min-height:0; }
+body.lay-wide .rs-cols{ height:100%; }
+body.lay-wide .rs-l, body.lay-wide .rs-r{ height:100%; overflow-y:auto; padding:4px 10px 16px 2px; scrollbar-width:thin; }
+body.lay-wide .app[data-view="result"] .btn-row{ flex:none; margin-top:10px; }
+body.lay-wide .stars-row{ margin:0; }
+body.lay-wide .score-card{ padding:14px !important; }
+body.lay-wide .score-card .big{ font-size:38px; }
+
+body.lay-wide .hm-subj .hm-wide .kanji{ font-size:15px; line-height:1.3; }
+body.lay-wide .rs-btns{ flex:none; display:flex; gap:12px; margin-top:10px; width:100%; }
+body.lay-wide .rs-btns .btn{ white-space:nowrap; flex:1; }
+body.lay-wide .rs-btns .btn-row{ display:flex; gap:12px; }
+body.lay-wide .rs-btns .btn-row{ margin-top:0 !important; flex:1; }
+body.lay-wide .rs-btns .btn{ padding-top:10px; padding-bottom:10px; }
+body.lay-wide .app[data-view="result"] h1.page-title{ margin:0 0 6px; }
+body.lay-wide .stars-row .star{ font-size:28px; }
+/* いけんボックス */
+body.lay-wide .app[data-view="idea"] .screen{ overflow:hidden; display:flex; flex-direction:column; max-width:none !important; }
+body.lay-wide .id-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 26px; }
+body.lay-wide .id-l, body.lay-wide .id-r{ overflow-y:auto; min-height:0; padding:2px 10px 10px 2px; scrollbar-width:thin; }
+body.lay-wide .id-r .idea-h2{ margin-top:0; }
+body.lay-wide .app[data-view="idea"] .btn-row{ flex:none; margin-top:8px; }
+/* メニューのカードは2列に */
+body.lay-wide .peer-menu{ display:grid !important; grid-template-columns:1fr 1fr; gap:12px; }
+body.lay-wide .peer-menu .peer-big{ margin:0 !important; padding:10px 14px; }
+
+/* 問題：左に問題文、右に選択肢（とメモ） */
+body.lay-wide .qz-cols{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:26px; align-items:start; margin-top:8px; }
+body.lay-wide .qz-cols > .q-text{ margin:0 !important; }
+body.lay-wide .qz-r{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+body.lay-wide .qz-r > *{ margin:0 !important; }
+body.lay-wide .qz-cols .q-text svg{ max-height:250px; height:auto !important; width:auto !important; max-width:100%; margin:6px auto !important; }
+body.lay-wide .qz-cols .q-text img{ max-height:250px; width:auto; max-width:100%; }
+body.lay-wide .memo-canvas{ height:150px !important; }
+body.lay-wide .memo-pad{ padding:6px 8px !important; }
+body.lay-wide .qz-r:has(.feedback-banner) .memo-pad{ display:none; }
+body.lay-wide .choices .choice-btn{ min-height:52px; padding-top:7px !important; padding-bottom:7px !important; line-height:1.5; }
+
+/* 結果：3列（点数｜観点別｜ふりかえり1問ずつ） */
+.rs-pager{ display:none; }
+body.lay-wide .rs-cols{ grid-template-columns:minmax(0,.85fr) minmax(0,.95fr) minmax(0,1.3fr) !important; gap:0 22px !important; }
+body.lay-wide .rs-l, body.lay-wide .rs-m, body.lay-wide .rs-r{ height:100%; overflow-y:auto; min-height:0; padding:4px 8px 10px 2px; scrollbar-width:thin; }
+body.lay-wide .rs-l{ display:flex; flex-direction:column; gap:10px; }
+body.lay-wide .rs-l > *{ margin:0 !important; }
+body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section-title:first-child{ margin-top:4px; margin-bottom:10px; }
+body.lay-wide .rs-pager{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+body.lay-wide .rs-pg{ font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:14px; min-width:46px; padding:4px 8px; border:2px solid var(--ink); border-radius:12px;
+  background:#fff; color:var(--ink); box-shadow:2px 2px 0 var(--ink); cursor:pointer; }
+body.lay-wide .rs-pg span{ margin-left:3px; }
+body.lay-wide .rs-pg.ok span{ color:var(--correct); } body.lay-wide .rs-pg.ng span{ color:var(--wrong); }
+body.lay-wide .rs-pg.on{ background:var(--pop-y); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+body.lay-wide .rs-list .review-item{ display:none; margin:0; }
+body.lay-wide .rs-list .review-item.cur{ display:block; }
+body.lay-wide .stats-bar{ flex-wrap:wrap; }
+body.lay-wide .cat-list{ gap:6px; }
+body.lay-wide .cat-row{ margin-bottom:6px; }
+body.lay-wide .rs-m .insight-box{ display:none; }
+body.lay-wide .insight-box .row{ padding:4px 0; }
+
+/* きろく：3列 */
+body.lay-wide .app[data-view="records"] .screen{ max-width:none !important; overflow:hidden; display:flex; flex-direction:column; }
+body.lay-wide .rc-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr); gap:0 22px; }
+body.lay-wide .rc-a, body.lay-wide .rc-b, body.lay-wide .rc-c{ overflow-y:auto; min-height:0; padding:2px 8px 10px 2px; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; }
+body.lay-wide .rc-a > *, body.lay-wide .rc-b > *, body.lay-wide .rc-c > *{ margin:0 !important; }
+body.lay-wide .rc-cols .records-stat-box{ padding:10px !important; }
+body.lay-wide .rc-cols .records-stat-box .big{ font-size:26px; }
+body.lay-wide .rc-cols .chart-card{ padding:10px 12px !important; }
+body.lay-wide .rc-cols .chart-card svg{ max-height:105px; }
+body.lay-wide .rc-cols .chart-card .chart-title{ margin-bottom:2px; }
+body.lay-wide .rc-cols .storage-note{ font-size:11px; padding:8px 10px !important; }
+body.lay-wide .app[data-view="records"] .screen > .btn-row{ flex:none; margin-top:8px; }
+/* 教科タイルの画面（サイクル・国語・社会のえらび方） */
+body.lay-wide .app:not([data-view="home"]) .subject-grid{ grid-template-columns:repeat(auto-fit,minmax(170px,1fr)) !important; }
+body.lay-wide .app:not([data-view="home"]) .subject-grid .tile{ min-height:96px; padding:12px 14px; }
+body.lay-wide .app:not([data-view="home"]) .subject-grid .tile .kanji{ font-size:22px; }
+body.lay-wide .app[data-view="cycle_pick"] .screen, body.lay-wide .app[data-view="kokugo_kind"] .screen, body.lay-wide .app[data-view="shakai_kind"] .screen{ max-width:1100px !important; }
+/* 漢字えらび：横に多く並べる */
+body.lay-wide .app[data-view="kanji"] .screen{ max-width:none !important; }
+body.lay-wide .kj-wrap{ max-width:none !important; }
+body.lay-wide .kj-grid{ gap:4px !important; margin:8px 0 !important; }
+body.lay-wide .kj-grid .kj-k{ width:34px; height:32px; font-size:16px; border-radius:8px; }
+body.lay-wide .kj-wrap .kj-h2, body.lay-wide .kj-wrap h1.page-title{ margin-bottom:6px; }
+body.lay-wide .kj-wrap .peer-chips{ margin:4px 0 !important; }
+body.lay-wide .kj-grid .kj-k.mast::after{ margin:-28px 0 0 24px; }
+body.lay-wide .kj-wrap .btn{ padding-top:8px; padding-bottom:8px; }
+/* ご褒美の入り口：2列 */
+body.lay-wide .app[data-view="reward_entry"] .screen{ max-width:1100px !important; display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; align-content:start; }
+body.lay-wide .app[data-view="reward_entry"] .screen > *{ margin:0 !important; }
+body.lay-wide .app[data-view="reward_entry"] .screen > h1{ grid-column:1 / -1; }
+
+body.lay-wide .app[data-view="peer"] .screen, body.lay-wide .app[data-view="vtest"] .screen, body.lay-wide .app[data-view="share"] .screen, body.lay-wide .app[data-view="cycle_review"] .screen, body.lay-wide .app[data-view="cycle_done"] .screen{ max-width:1100px !important; }
+body.lay-wide .peer-wrap .peer-field{ margin:6px 0 !important; }
+
+/* 画面の高さが低いとき（ブックマークバーやシェルフがあるChromebookなど） */
+@media (max-height:680px){
+  body.lay-wide .header{ padding-top:6px; padding-bottom:0; }
+  body.lay-wide .screen{ padding-top:2px; padding-bottom:8px; }
+  body.lay-wide h1.page-title{ margin:2px 0 6px; font-size:18px; }
+  body.lay-wide .hm-col{ gap:7px; }
+  body.lay-wide .app[data-view="home"] .mascot-row{ display:none; }
+  body.lay-wide .hm-sec{ margin-top:2px !important; }
+  body.lay-wide .hm-subj .tile{ min-height:64px; padding:8px 12px; }
+  body.lay-wide .hm-subj .hm-wide{ min-height:46px; }
+  body.lay-wide .hm-mini{ padding:6px 10px; }
+  body.lay-wide .hm-cycle{ padding:8px 12px !important; }
+  body.lay-wide .peer-title{ padding:5px 12px !important; }
+  body.lay-wide .progress-row{ margin-bottom:4px; }
+  body.lay-wide .qz-cols{ margin-top:4px; }
+  body.lay-wide .choices{ gap:8px; }
+  body.lay-wide .choices .choice-btn{ min-height:44px; padding-top:5px !important; padding-bottom:5px !important; line-height:1.4; }
+  body.lay-wide .qz-r{ gap:8px; }
+  body.lay-wide .memo-canvas{ height:110px !important; }
+  body.lay-wide .q-text{ padding:14px 16px 12px; font-size:18px; }
+  body.lay-wide .kj-grid .kj-k{ width:32px; height:29px; font-size:15px; }
+  body.lay-wide .kj-wrap .btn{ padding-top:6px; padding-bottom:6px; }
+  body.lay-wide .app[data-view="peer"] .peer-lead, body.lay-wide .app[data-view="peer"] .note{ font-size:12px; }
+  body.lay-wide .peer-field input, body.lay-wide .peer-field textarea{ padding-top:6px !important; padding-bottom:6px !important; }
+  body.lay-wide .app[data-view="peer"] .btn{ padding-top:8px; padding-bottom:8px; }
+  body.lay-wide .app[data-view="peer"] .peer-tabs{ margin-bottom:4px !important; }
+}
 @media (max-width:760px){
   body.lay-wide .hm-cols, body.lay-wide .rs-cols{ grid-template-columns:1fr; }
   body.lay-wide .hm-subj{ grid-template-columns:1fr 1fr !important; }
@@ -15258,8 +15436,8 @@ RK.sid('kokugo');
     "{反比例|はんぴれい}では、x×yがいつも{同|おな}じ{数|かず}になります。1×12＝12なので、3×□＝12、□＝12÷3＝4です。「yが{減|へ}っていくから、とちゅうの{数|かず}は6と3のまん{中|なか}」と{考|かんが}えて5とするのはまちがいです。{反比例|はんぴれい}は{同|おな}じ{数|かず}ずつ{減|へ}るのではありません。"));
   lv("jump").questions.push(Q("比例のグラフの読み取り（応用）",
     "AさんとBさんが、{同|おな}じ{場所|ばしょ}から{同時|どうじ}に{同|おな}じ{道|みち}を{歩|ある}き{始|はじ}めました。Aさんは{分速|ふんそく}60m、Bさんは{分速|ふんそく}75mで{歩|ある}きます。1200mはなれた{公園|こうえん}にBさんが{着|つ}いてから、Aさんが{着|つ}くまでに{何分|なんぷん}かかりますか。",
-    ["4{分|ふん}","5{分|ふん}","16{分|ふん}","20{分|ぷん}"],
-    "{歩|ある}く{道|みち}のりは{時間|じかん}に{比例|ひれい}します。Aさんは1200÷60＝20（{分|ふん}）、Bさんは1200÷75＝16（{分|ふん}）で{着|つ}くので、20－16＝4（{分|ふん}）です。{速|はや}さの{差|さ}（15m）から1200÷15＝80のように{計算|けいさん}したり、どちらか{一方|いっぽう}の{時間|じかん}だけを{答|こた}えたりしないように{注意|ちゅうい}しましょう。2つのグラフで、{同|おな}じ{道|みち}のりのときの{時間|じかん}の{差|さ}を{読|よ}むのと{同|おな}じ{考|かんが}え{方|かた}です。"));
+    ["4{分|ぷん}","5{分|ふん}","16{分|ぷん}","20{分|ぷん}"],
+    "{歩|ある}く{道|みち}のりは{時間|じかん}に{比例|ひれい}します。Aさんは1200÷60＝20（{分|ぷん}）、Bさんは1200÷75＝16（{分|ぷん}）で{着|つ}くので、20－16＝4（{分|ぷん}）です。{速|はや}さの{差|さ}（15m）から1200÷15＝80のように{計算|けいさん}したり、どちらか{一方|いっぽう}の{時間|じかん}だけを{答|こた}えたりしないように{注意|ちゅうい}しましょう。2つのグラフで、{同|おな}じ{道|みち}のりのときの{時間|じかん}の{差|さ}を{読|よ}むのと{同|おな}じ{考|かんが}え{方|かた}です。"));
 })();
 /*EXT_END:hirei2*/
 
@@ -18629,6 +18807,7 @@ function renderIdea(){
   const board = st.board.slice().sort((a,b)=>(b.likes-a.likes) || (b.date>a.date?1:-1));
   screenEl.innerHTML = `
     <h1 class="page-title">💬 いけんボックス</h1>
+    <div class="id-cols"><div class="id-l">
     <div class="peer-lead">「こんな問題がほしい！」「こんなことができたらいいな」「ここがこまる」など、まなびチェックへの意見を気軽に送ってね。<br>先生が読んで、いいなと思った意見は、名前をかくして下の掲示板にのせるよ。</div>
     <div class="idea-form">
       <div class="idea-cats">${IDEA_CATS.map(([id,nm])=>`<button class="idea-cat ${IDEA.cat===id?'on':''}" onclick="ideaPickCat('${id}')">${nm}</button>`).join("")}</div>
@@ -18641,6 +18820,7 @@ function renderIdea(){
       <div class="note">送った意見は先生が読みます。人をきずつけることや、ふざけた内容は書かないでね。</div>
     </div>
 
+    </div><div class="id-r">
     <h2 class="idea-h2">📋 みんなの意見けいじ板 ${IDEA.fetching?'<small>（読みこみ中…）</small>':''}</h2>
     ${IDEA.fetchErr && !board.length ? `<div class="peer-note">いまは掲示板を読みこめませんでした。あとでもう一度開いてね。</div>` : ""}
     ${board.length ? board.map(b=>`
@@ -18654,6 +18834,7 @@ function renderIdea(){
     ${st.mine.length ? `<details class="idea-myl"><summary>あなたが送った意見（${st.mine.length}こ）</summary>
       ${st.mine.map(m=>`<div class="idea-my"><small>${new Date(m.at).getMonth()+1}/${new Date(m.at).getDate()}　${pEsc(ideaCatName(m.cat))}</small><div>${pEsc(m.text)}</div>${boardIds.has(m.id)?'<span class="idea-mine">けいじ板にのったよ！</span>':''}</div>`).join("")}
     </details>` : ""}
+    </div></div>
     <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
 }
 
@@ -18816,9 +18997,8 @@ function renderHome(){
       ${nyushi ? `<button class="tile ${nyushi.color} hm-wide" onclick="${subjOnclick(nyushi)}">
           <div class="hm-tile-top"><span class="emoji">${nyushi.emoji}</span><div class="kanji">${nyushi.kanji}</div></div>
         </button>` : ""}
+      <button class="hm-tokkun" onclick="goTokkun()"><span class="e">🎯</span><span class="t"><b><span class="tk-l1">個別単元</span><span class="tk-l2">特訓ゾーン</span></b><small>つまずきやすい単元を、とことん練習</small></span><span class="a">→</span></button>
     </div>
-
-    <button class="hm-tokkun" onclick="goTokkun()"><span class="e">🎯</span><span class="t"><b><span class="tk-l1">個別単元</span><span class="tk-l2">特訓ゾーン</span></b><small>つまずきやすい単元を、とことん練習</small></span><span class="a">→</span></button>
 
     <div class="hm-sec">③ ほかにもあるよ</div>
     <div class="hm-mini-grid">
@@ -18952,6 +19132,7 @@ function renderRecords(){
   );
   screenEl.innerHTML = `
     <h1 class="page-title">📈 きろく</h1>
+    <div class="rc-cols"><div class="rc-a">
 
     ${continuationDays>=2 ? `<div class="continuation-badge">🔥 ${continuationDays}日連続で挑戦中！</div>` : ""}
 
@@ -18974,6 +19155,7 @@ function renderRecords(){
       </div>
     </div>
 
+    </div><div class="rc-b">
     <div class="chart-card">
       <div class="chart-title">⭐ 1日ごとに獲得した星（直近14日間）</div>
       ${starsChart}
@@ -18990,6 +19172,7 @@ function renderRecords(){
       電源を切ったり再起動したりしても記録は消えませんが、ゲストモードでの利用や、閲覧履歴・データの消去、別のプロフィールやパソコンを使った場合は記録が引き継がれませんのでご注意ください。
     </div>
 
+    </div><div class="rc-c">
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn ${wrongCount>0?'primary':'ghost'}" style="flex:1;" onclick="goReview()">📝 復習リスト${wrongCount>0?`（${wrongCount}問）`:""}</button>
     </div>
@@ -19014,6 +19197,7 @@ function renderRecords(){
         }).join("")}
       </div>
     ` : ""}
+    </div></div>
 
     <div class="btn-row">
       <button class="btn primary" style="flex:1;" onclick="goHome()">教科えらびにもどる</button>
@@ -19165,7 +19349,9 @@ function renderQuiz(){
       </div>
       <div class="q-num">もんだい ${state.qIndex+1} / ${state.quiz.length}${streakShown?`<span class="streak-badge">🔥 ${state.streak}れんぞく正解</span>`:""}</div>
       ${cur._peer ? `<div class="q-cat">✏️ ${pEsc(cur._by)}番さんがつくった問題</div>` : catLeaks(cur.cat, cur.choices, cur.answerIndex) ? "" : `<div class="q-cat">観点：${cur.cat}</div>`}
+      <div class="qz-cols">
       <div class="q-text">${cur.q}</div>
+      <div class="qz-r">
       <div class="choices">
         ${cur.choices.map((c,i)=>{
           let cls = "choice-btn";
@@ -19205,11 +19391,17 @@ function renderQuiz(){
       </div>
       ` : ""}
       ${locked ? "" : `<div class="next-hint">こたえを選んでね</div>`}
+      </div></div>
     </div>
   `;
   if(showMemo) initMemoCanvas();
 }
 
+/* 横長表示の結果画面：ふりかえりを1問ずつ切りかえて見る */
+function rsPage(i){
+  document.querySelectorAll('.rs-list .review-item').forEach(e=>e.classList.toggle('cur', +e.dataset.n===i));
+  document.querySelectorAll('.rs-pager .rs-pg').forEach((e,k)=>e.classList.toggle('on', k===i));
+}
 function renderResult(){
   const s = subjectMeta(state.subjectId);
   const total = state.quiz.length;
@@ -19226,6 +19418,7 @@ function renderResult(){
   const weakCats = catStats.filter(c=>c.pct<60);
   const strongCats = catStats.filter(c=>c.pct>=80);
   const progress = state.progressAfter || loadProgress();
+  const rsFirst = Math.max(0, state.answers.findIndex(a=>!a.correct));
 
   screenEl.innerHTML = `
     <div style="--accent:var(--${s.color}); --accent-soft:var(--${s.color}-soft)">
@@ -19273,6 +19466,7 @@ function renderResult(){
         <div class="stat">🏆 <span class="n">${progress.bestStreak}</span> 連続記録</div>
       </div>
 
+      </div><div class="rs-m">
       <h2 class="section-title">観点別のせいとう率</h2>
       <div class="cat-list">
         ${catStats.map(c=>{
@@ -19302,11 +19496,12 @@ function renderResult(){
 
       </div><div class="rs-r">
       <h2 class="section-title">問題ごとのふりかえり</h2>
-      <div>
+      <div class="rs-pager">${state.quiz.map((q,i)=>`<button class="rs-pg ${state.answers[i]&&state.answers[i].correct?'ok':'ng'} ${i===rsFirst?'on':''}" onclick="rsPage(${i})">${i+1}<span>${state.answers[i]&&state.answers[i].correct?'○':'✕'}</span></button>`).join("")}</div>
+      <div class="rs-list">
         ${state.quiz.map((q,i)=>{
           const a = state.answers[i];
           return `
-            <div class="review-item">
+            <div class="review-item ${i===rsFirst?'cur':''}" data-n="${i}">
               <div class="review-head">
                 <div class="stamp ${a.correct?'ok':'ng'}">${a.correct?'○':'✕'}</div>
                 <div class="review-q-wrap">
@@ -19325,6 +19520,7 @@ function renderResult(){
       </div>
       </div></div>
 
+      <div class="rs-btns">
       ${state.cycleMode ? `` : state.isTargetQuiz ? `
       <div class="btn-row">
         <button class="btn ghost" onclick="vtBackToReview()">まとめテストのふりかえりへ</button>
@@ -19351,6 +19547,7 @@ function renderResult(){
           <button class="btn ghost" style="flex:1; border-color:var(--wrong); color:var(--wrong);" onclick="retryWrongOnly()">まちがえた${total-correctCount}問だけもう一度</button>
         </div>
       ` : ""}
+      </div>
     </div>
   `;
   if(state.isPerfect) launchConfetti();
