@@ -1457,6 +1457,80 @@ body.lay-wide .peer-wrap .peer-field{ margin:6px 0 !important; }
   body.lay-wide .choices{ grid-template-columns:1fr; }
 }
 </style>
+<style id="ctest-style">
+/* ===== 挑戦テスト ===== */
+.hm-ctest{ background:#FFE3EA !important; }
+.ct-tabs{ margin-bottom:10px; }
+.ct-list{ display:grid; gap:12px; }
+.ct-card{ background:#fff; border:2.5px solid var(--ink); border-radius:18px; box-shadow:4px 4px 0 var(--ink); padding:12px 14px; }
+.ct-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ct-top b{ font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:16px; }
+.ct-tag{ flex:none; font-size:11px; font-weight:800; border:2px solid var(--ink); border-radius:999px; padding:1px 9px; background:#F1EEF8; }
+.ct-tag.ok{ background:#C9F7DF; }
+.ct-meta{ font-size:12px; color:var(--ink-soft); margin:4px 0 8px; }
+.ct-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+.ct-btns .btn{ flex:1; min-width:110px; }
+.ct-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 10px; }
+.ct-stats > div{ background:#FFF3C4; border:2px solid var(--ink); border-radius:12px; text-align:center; padding:6px 4px; }
+.ct-stats b{ display:block; font-family:'Mochiy Pop One','M PLUS Rounded 1c',sans-serif; font-weight:400; font-size:22px; }
+.ct-stats small{ font-size:11px; color:var(--ink-soft); }
+.ct-hist{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; height:130px; align-items:end; padding:4px 2px 0; }
+.ct-bar{ display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+.ct-bar-col{ width:70%; min-height:3px; background:repeating-linear-gradient(-45deg,var(--sansu) 0 6px,#5B95FF 6px 12px); border:2px solid var(--ink); border-radius:8px 8px 2px 2px; }
+.ct-bar-v{ font-size:11px; font-weight:800; margin-bottom:2px; }
+.ct-bar-l{ font-size:10.5px; color:var(--ink-soft); margin-top:3px; white-space:nowrap; }
+.ct-big .ct-hist{ height:170px; }
+.ct-sec{ margin:12px 0; }
+.ct-lbl{ display:block; font-weight:800; margin-bottom:6px; }
+.ct-lbl small{ font-weight:500; color:var(--ink-soft); }
+.ct-in{ width:100%; box-sizing:border-box; border:2px solid var(--ink); border-radius:12px; padding:8px 10px; font:inherit; font-size:14px; background:#fff; }
+textarea.ct-in{ resize:vertical; }
+.ct-box{ background:#fff; border:2.5px solid var(--ink); border-radius:18px; box-shadow:4px 4px 0 var(--ink); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.ct-sub{ font-weight:800; font-size:13px; margin-top:4px; } .ct-sub small{ font-weight:500; color:var(--ink-soft); }
+.ct-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.ct-row .ct-in{ width:auto; flex:1; min-width:90px; } .ct-row .ct-wide{ flex:3; }
+.ct-row4{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ct-ok{ background:#E9FBF2; } .ct-ng{ background:#FFF0F2; }
+.ct-items{ margin:0; padding:0; list-style:none; counter-reset:ct; display:flex; flex-direction:column; gap:6px; }
+.ct-items li{ counter-increment:ct; display:flex; align-items:center; gap:8px; background:#fff; border:2px solid var(--ink); border-radius:12px; padding:6px 8px; font-size:13px; }
+.ct-items li::before{ content:counter(ct); font-weight:800; min-width:18px; text-align:center; }
+.ct-src{ flex:none; font-size:10.5px; font-weight:800; border:1.5px solid var(--ink); border-radius:999px; padding:0 7px; }
+.ct-src.s-a{ background:#E0EBFF; } .ct-src.s-p{ background:#FFF0D3; } .ct-src.s-o{ background:#FFE3EA; }
+.ct-q{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ct-a{ flex:none; color:var(--correct); font-weight:700; font-size:12px; }
+.ct-ops{ flex:none; display:flex; gap:3px; } .ct-ops button{ border:1.5px solid var(--ink); background:#fff; border-radius:8px; width:26px; height:24px; cursor:pointer; font-weight:800; }
+.ct-final .btn{ padding-top:12px; padding-bottom:12px; }
+.ct-ex{ font-size:13px; margin-top:6px; font-weight:500; }
+.review-item .ri-q{ font-weight:700; } .review-item .ri-a{ margin-top:4px; font-size:13px; } .review-item .ri-e{ margin-top:4px; font-size:12.5px; color:var(--ink-soft); }
+/* 横長 */
+body.lay-wide .hm-mini-grid{ grid-template-columns:repeat(4,1fr) !important; }
+body.lay-wide .hm-mini .e{ display:none; }
+body.lay-wide .hm-mini b{ font-size:13.5px; line-height:1.3; }
+body.lay-wide .hm-mini small{ display:block; }
+body.lay-wide .app[data-view="ctest"] .screen{ max-width:1100px !important; }
+body.lay-wide .app[data-view="ctest"] .ct-list{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+body.lay-wide .ct-make{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:0 20px; align-items:start; }
+body.lay-wide .ct-make > .ct-sec{ margin:0 0 8px; }
+body.lay-wide .ct-make > .ct-sec:nth-child(1){ grid-column:1; grid-row:1; }
+body.lay-wide .ct-make > .ct-sec:nth-child(2){ grid-column:1; grid-row:2; }
+body.lay-wide .ct-make > .ct-sec:nth-child(3){ grid-column:2; grid-row:1 / span 2; }
+body.lay-wide .ct-make > .ct-sec:nth-child(4){ grid-column:3; grid-row:1 / span 2; }
+body.lay-wide .ct-make > .ct-final, body.lay-wide .ct-make > .note{ grid-column:1 / -1; }
+body.lay-wide .ct-make > .note{ font-size:11.5px; margin:4px 0 0; }
+body.lay-wide .ct-make .ct-row .btn{ padding-top:8px; padding-bottom:8px; }
+body.lay-wide .ct-make .ct-items{ max-height:310px; overflow-y:auto; }
+body.lay-wide .ct-make .ct-items li{ font-size:12px; padding:4px 6px; }
+body.lay-wide .ct-make .ct-a{ display:none; }
+body.lay-wide .ct-final{ margin-top:4px; } body.lay-wide .ct-final .btn{ padding-top:9px; padding-bottom:9px; }
+.ct-rs{ display:block; }
+body.lay-wide .ct-rs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:0 24px; height:calc(100% - 40px); }
+body.lay-wide .ct-rs-l, body.lay-wide .ct-rs-r{ overflow-y:auto; min-height:0; padding:2px 8px 10px 2px; display:flex; flex-direction:column; gap:10px; }
+body.lay-wide .ct-rs-l > *, body.lay-wide .ct-rs-r > *{ margin:0 !important; }
+body.lay-wide .app[data-view="ctest"] .screen:has(.ct-rs){ overflow:hidden; }
+body.lay-wide .ct-rs .score-card .big{ font-size:38px; }
+body.lay-wide .ct-rs .ct-hist{ height:110px; }
+@media (max-height:680px){ body.lay-wide .ct-make .ct-items{ max-height:255px; } body.lay-wide .ct-make > .note{ display:none; } body.lay-wide .ct-box{ gap:6px; padding:8px 10px; } body.lay-wide .ct-sec{ margin:6px 0; } }
+</style>
 </head>
 <body>
 <div class="app">
@@ -18874,12 +18948,361 @@ function render(){
   if(state.view==="kanji") return renderKanji();
   if(state.view==="vtest") return renderVtest();
   if(state.view==="idea") return renderIdea();
+  if(state.view==="ctest") return renderCtest();
+}
+
+
+/* ===================== 挑戦テスト =====================
+   児童が問題を選んだり自分で書いたりして「挑戦テスト」をつくる。
+   ・アプリの問題、みんなの問題（先生OK済み）、自分で書いた問題を自由にまぜられる（全部自作でもよい）。
+   ・「みんなに公開をお願いする」と先生のシート「挑戦テスト」に届き、A列「公開」にチェックされたものだけがみんなに出る。
+   ・解いた結果は「挑戦テスト結果」に届き、テストごとに人数・最高点・平均点・点数の分布が出る。
+   ・星やチケット、ふつうのきろくには入らない。 */
+const CT_KEY = "manabi_check_ctest_v1";
+const CT_MIN = 5, CT_MAX = 20, CT_TITLE_MAX = 20;
+const CT = { tab:"menu", draft:null, pick:{ s:"", u:"", l:"", n:3 }, own:{ q:"", a:"", w:["","",""], e:"" }, err:"", msg:"", fetching:false, fetchErr:false, play:null, stat:null, loadingTest:false };
+function ctLoad(){ try{ const o = JSON.parse(localStorage.getItem(CT_KEY)); if(o && typeof o==="object") return { mine:Array.isArray(o.mine)?o.mine:[], list:Array.isArray(o.list)?o.list:[], listAt:o.listAt||0, best:o.best||{}, qs:o.qs||{} }; }catch(e){} return { mine:[], list:[], listAt:0, best:{}, qs:{} }; }
+function ctSave(st){ try{ localStorage.setItem(CT_KEY, JSON.stringify(st)); }catch(e){} }
+/* アプリの問題の表示用HTMLは、ふりがな・太字・改行・下線（使い分け）だけを残す */
+function ctSafe(html){
+  let s = pEsc(String(html==null?"":html));
+  s = s.replace(/&lt;(\/?)(ruby|rt|b|br)&gt;/g, "<$1$2>").replace(/&lt;br\s*\/?&gt;/g,"<br>")
+       .replace(/&lt;span class=&quot;dk-ans&quot;&gt;/g,'<span class="dk-ans">').replace(/&lt;\/span&gt;/g,"</span>");
+  return s;
+}
+function ctPlain(html){ return String(html==null?"":html).replace(/<rt>[^<]*<\/rt>/g,"").replace(/<[^>]+>/g,""); }
+function ctNo(){ const m = (loadProfile().name||"").normalize("NFKC").match(/^\s*(\d{1,3})/); return m ? m[1] : ""; }
+function goCtest(tab){
+  state.view = "ctest"; CT.tab = tab || "menu"; CT.err = ""; CT.msg = "";
+  if(CT.tab==="make" && !CT.draft) CT.draft = { title:"", items:[] };
+  render(); window.scrollTo(0,0);
+  if(CT.tab==="menu" || CT.tab==="list") ctRefresh();
+}
+async function ctFetch(params){
+  const url = syncUrl(); if(!url) throw new Error("nourl");
+  let ctl = null, to = null;
+  try{ ctl = new AbortController(); to = setTimeout(()=>ctl.abort(), 12000); }catch(e){}
+  try{
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + params + "&t=" + Date.now(), ctl?{ signal: ctl.signal, cache:"no-store" }:{ cache:"no-store" });
+    return await r.json();
+  } finally { if(to) clearTimeout(to); }
+}
+function ctCleanMeta(x){
+  const hist = (Array.isArray(x.hist)?x.hist:[]).slice(0,5).map(v=>Math.max(0,Number(v)||0)); while(hist.length<5) hist.push(0);
+  return { id:pId(x.id), no:String(x.no||"").replace(/\D/g,"").slice(0,3), title:String(x.title||"").slice(0,CT_TITLE_MAX), n:Math.min(CT_MAX,Number(x.n)||0),
+    players:Number(x.players)||0, best:Number(x.best)||0, avg:Number(x.avg)||0, hist, date:String(x.date||"").slice(0,10) };
+}
+async function ctRefresh(){
+  if(!syncUrl()) return;
+  CT.fetching = true; CT.fetchErr = false; if(state.view==="ctest") render();
+  try{
+    const j = await ctFetch("action=ctests");
+    if(j && j.ok && Array.isArray(j.tests)){ const st = ctLoad(); st.list = j.tests.map(ctCleanMeta).filter(x=>x.id && x.title); st.listAt = Date.now(); ctSave(st); }
+    else CT.fetchErr = true;
+  }catch(e){ CT.fetchErr = true; }
+  CT.fetching = false; if(state.view==="ctest") render();
+}
+/* 問題データ（送る・受け取る形）を、ふだんの形にもどす */
+function ctCleanQ(x){
+  const c = (Array.isArray(x.c)?x.c:[]).slice(0,4).map(v=>String(v==null?"":v).slice(0,400));
+  return { q:String(x.q||"").slice(0,4000), c, e:String(x.e||"").slice(0,2000), k:String(x.k||"").slice(0,60), s:["a","p","o"].indexOf(x.s)>=0?x.s:"o" };
+}
+function ctValidQ(q){ return q.q && q.c.length>=2 && q.c.every(v=>ctPlain(v).trim()) && new Set(q.c.map(v=>ctPlain(v).trim())).size===q.c.length; }
+
+/* ---------- つくる ---------- */
+function ctUnits(sid){
+  if(!sid || !DATA[sid]) return [];
+  const out = [];
+  DATA[sid].units.forEach(u=>{
+    if(u.isReading) return;
+    if(u.levels) u.levels.forEach(l=>{ if((l.questions||[]).length) out.push({ key:u.id+":"+l.id, name:ctPlain(u.name)+"（"+ctPlain(l.name||l.id)+"）", qs:l.questions }); });
+    else if((u.questions||[]).length) out.push({ key:u.id, name:ctPlain(u.name), qs:u.questions });
+  });
+  return out;
+}
+function ctPickSet(field, v){
+  CT.pick[field] = v;
+  if(field==="s"){ CT.pick.u = ""; }
+  CT.err = ""; render();
+}
+function ctAddFromApp(){
+  const d = CT.draft; const room = CT_MAX - d.items.length;
+  if(room<=0){ CT.err = `問題は${CT_MAX}問までだよ。`; return render(); }
+  const unit = ctUnits(CT.pick.s).find(u=>u.key===CT.pick.u);
+  if(!unit){ CT.err = "教科と単元をえらんでね。"; return render(); }
+  const want = Math.min(room, Math.max(1, Number(CT.pick.n)||1));
+  const have = new Set(d.items.map(x=>ctPlain(x.q)));
+  const cand = shuffle(unit.qs.slice()); let added = 0;
+  for(const raw of cand){
+    if(added>=want) break;
+    let q; try{ q = materializeQuestion(raw); }catch(e){ continue; }
+    if(!q || !Array.isArray(q.choices) || q.choices.length<2) continue;
+    const all = q.q + q.choices.join("") + (q.explain||"");
+    if(/<(svg|img|canvas|table|div)/i.test(all)) continue;
+    const plainQ = ctPlain(q.q); if(have.has(plainQ)) continue;
+    const ai = q.answer!=null ? q.answer : 0;
+    const c = [q.choices[ai]].concat(q.choices.filter((_,i)=>i!==ai)).slice(0,4);
+    const item = { q:q.q, c, e:q.explain||"", k:ctPlain(q.cat||unit.name), s:"a" };
+    if(!ctValidQ(item)) continue;
+    d.items.push(item); have.add(plainQ); added++;
+  }
+  CT.err = added ? "" : "この単元からは、もう入れられる問題がないよ。ほかの単元をえらんでね。";
+  CT.msg = added ? `${added}問 くわえたよ。` : "";
+  render();
+}
+function ctAddPeer(){
+  const d = CT.draft; const room = CT_MAX - d.items.length;
+  if(room<=0){ CT.err = `問題は${CT_MAX}問までだよ。`; return render(); }
+  const items = loadPeer().cache.items || [];
+  const have = new Set(d.items.map(x=>ctPlain(x.q)));
+  const myNo = ctNo();
+  const cand = shuffle(items.filter(x=>!have.has(x.q) && x.no!==myNo));
+  const want = Math.min(room, Math.max(1, Number(CT.pick.n)||1)); let added = 0;
+  for(const x of cand){ if(added>=want) break; const it = { q:x.q, c:[x.ans].concat(x.w), e:x.ex||"", k:(x.subject||"")+(x.unit?"／"+x.unit:""), s:"p" }; if(!ctValidQ(it)) continue; d.items.push(it); added++; }
+  CT.err = added ? "" : (items.length ? "入れられる「みんなの問題」がもうないよ。" : "「みんなの問題」がまだ読みこまれていないよ。もんだいづくりの「みんなの問題」を一度ひらいてから、もう一度ためしてね。");
+  CT.msg = added ? `みんなの問題を${added}問 くわえたよ。` : "";
+  render();
+}
+function ctOwnInput(f, i, v){ if(f==="w") CT.own.w[i] = v; else CT.own[f] = v; }
+function ctAddOwn(){
+  const d = CT.draft; const o = CT.own;
+  if(d.items.length>=CT_MAX){ CT.err = `問題は${CT_MAX}問までだよ。`; return render(); }
+  const q = o.q.trim(), a = o.a.trim(), w = o.w.map(x=>x.trim()), e = o.e.trim();
+  if(q.length<5){ CT.err = "問題文をもう少しくわしく書いてね（5字以上）。"; return render(); }
+  if(!a || w.some(x=>!x)){ CT.err = "正しい答えと、まちがいの答え3つを全部書いてね。"; return render(); }
+  const all = [a].concat(w);
+  if(new Set(all.map(x=>x.normalize("NFKC").replace(/\s/g,""))).size!==4){ CT.err = "4つの答えに同じものがあるよ。ちがう答えにしてね。"; return render(); }
+  if(q.normalize("NFKC").indexOf(a.normalize("NFKC"))>=0 && a.length>=2){ CT.msg = ""; CT.err = "くわえたけど、問題文の中に正しい答えがそのまま入っているよ。ヒントになりすぎていないか見直してね（下の一覧の✕で消せるよ）。"; }
+  else CT.err = "";
+  d.items.push({ q:pEsc(q), c:all.map(pEsc), e:pEsc(e), k:"じぶんでつくった問題", s:"o" });
+  CT.own = { q:"", a:"", w:["","",""], e:"" };
+  CT.msg = "自分の問題を1問 くわえたよ。"; render();
+}
+function ctRemove(i){ CT.draft.items.splice(i,1); CT.msg=""; CT.err=""; render(); }
+function ctMove(i, dir){ const a = CT.draft.items, j = i+dir; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; render(); }
+function ctTitleInput(v){ CT.draft.title = v; }
+function ctFinish(publish){
+  const d = CT.draft; const title = (d.title||"").trim();
+  if(!title){ CT.err = "テストの名前をつけてね。"; return render(); }
+  if(title.length>CT_TITLE_MAX){ CT.err = `名前は${CT_TITLE_MAX}字までにしてね。`; return render(); }
+  if(d.items.length<CT_MIN){ CT.err = `問題は${CT_MIN}問以上 入れてね（いま${d.items.length}問）。`; return render(); }
+  if(publish){
+    if(!ctNo()){ CT.err = "公開をお願いするには、ホームの「なまえ」の先頭に出席番号を入れてね（例：12 たかはし）。"; return render(); }
+    if(!syncUrl()){ CT.err = "送り先が設定されていないので送れません。先生に伝えてね。"; return render(); }
+  }
+  const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const st = ctLoad();
+  const test = { id, title, items:d.items.slice(), at:Date.now(), asked:!!publish };
+  st.mine.unshift(test); st.mine = st.mine.slice(0,30); ctSave(st);
+  if(publish){
+    queueRow({ type:"ctest", bid:id, tid:id, name:loadProfile().name||"", title, n:test.items.length, data:JSON.stringify(test.items) }, "ct-"+id);
+    flushOutbox();
+  }
+  CT.draft = null; CT.tab = "mine"; CT.err = "";
+  CT.msg = publish ? "先生に送ったよ！先生がOKすると「みんなの挑戦テスト」に出るよ。" : "テストを保存したよ。「わたしのテスト」から自分で解けるよ。";
+  render(); window.scrollTo(0,0);
+}
+function ctAskPublish(id){
+  const st = ctLoad(); const t = st.mine.find(x=>x.id===id); if(!t) return;
+  if(!ctNo()){ CT.err = "公開をお願いするには、ホームの「なまえ」の先頭に出席番号を入れてね。"; return render(); }
+  if(!syncUrl()){ CT.err = "送り先が設定されていないので送れません。先生に伝えてね。"; return render(); }
+  t.asked = true; ctSave(st);
+  queueRow({ type:"ctest", bid:t.id, tid:t.id, name:loadProfile().name||"", title:t.title, n:t.items.length, data:JSON.stringify(t.items) }, "ct-"+t.id);
+  flushOutbox(); CT.msg = "先生に公開をお願いしたよ。"; CT.err=""; render();
+}
+function ctDeleteMine(id){ const st = ctLoad(); st.mine = st.mine.filter(x=>x.id!==id); ctSave(st); render(); }
+
+/* ---------- とく ---------- */
+function ctStartPlay(test, pub){
+  const items = test.items.map(ctCleanQ).filter(ctValidQ);
+  if(!items.length){ CT.err = "このテストは読みこめませんでした。"; return render(); }
+  const qs = items.map(x=>{ const order = shuffle(x.c.map((_,i)=>i)); return { q:x.q, choices:order.map(i=>x.c[i]), answer:order.indexOf(0), e:x.e, k:x.k, s:x.s }; });
+  CT.play = { id:test.id, title:test.title, pub:!!pub, qs, i:0, picks:[], done:false, sent:false };
+  CT.tab = "play"; CT.err = ""; CT.msg = ""; render(); window.scrollTo(0,0);
+}
+async function ctPlayPublic(id){
+  const st = ctLoad();
+  if(st.qs[id]) return ctStartPlay({ id, title:(st.list.find(x=>x.id===id)||{}).title||"", items:st.qs[id] }, true);
+  CT.loadingTest = true; render();
+  try{
+    const j = await ctFetch("action=ctest&id=" + encodeURIComponent(id));
+    CT.loadingTest = false;
+    if(j && j.ok && j.test && Array.isArray(j.test.items)){
+      const s2 = ctLoad(); s2.qs[id] = j.test.items.slice(0,CT_MAX); const keys = Object.keys(s2.qs); if(keys.length>15) delete s2.qs[keys[0]]; ctSave(s2);
+      return ctStartPlay({ id, title:String(j.test.title||"").slice(0,CT_TITLE_MAX), items:s2.qs[id] }, true);
+    }
+    CT.err = "テストを読みこめませんでした。あとでもう一度ためしてね。"; render();
+  }catch(e){ CT.loadingTest = false; CT.err = "ネットにつながらないので、テストを読みこめませんでした。"; render(); }
+}
+function ctPlayMine(id){ const t = ctLoad().mine.find(x=>x.id===id); if(t) ctStartPlay(t, false); }
+function ctChoose(k){
+  const p = CT.play; if(!p || p.picks[p.i]!=null) return;
+  p.picks[p.i] = k; render();
+}
+function ctNext(){
+  const p = CT.play; if(!p) return;
+  if(p.i < p.qs.length-1){ p.i++; render(); window.scrollTo(0,0); return; }
+  p.done = true;
+  const score = p.qs.filter((q,i)=>p.picks[i]===q.answer).length;
+  const st = ctLoad(); const pct = Math.round(score/p.qs.length*100);
+  st.best[p.id] = Math.max(st.best[p.id]||0, pct); ctSave(st);
+  if(p.pub && !p.sent && syncUrl()){
+    p.sent = true;
+    const rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    queueRow({ type:"ctres", bid:rid, rid, tid:p.id, name:loadProfile().name||"", score, total:p.qs.length }, "ctr-"+rid);
+    flushOutbox().then(()=>ctRefresh());
+  }
+  render(); window.scrollTo(0,0);
+}
+function ctReplay(){ const p = CT.play; if(!p) return; ctStartPlay({ id:p.id, title:p.title, items:p.qs.map(q=>({ q:q.q, c:[q.choices[q.answer]].concat(q.choices.filter((_,i)=>i!==q.answer)), e:q.e, k:q.k, s:q.s })) }, p.pub); }
+function ctShowStat(id){ CT.stat = id; CT.tab = "stat"; render(); window.scrollTo(0,0); ctRefresh(); }
+
+/* ---------- 画面 ---------- */
+function ctHistHTML(t){
+  const labels = ["〜20","〜40","〜60","〜80","〜100"];
+  const mx = Math.max(1, ...t.hist);
+  return `<div class="ct-hist">${t.hist.map((v,i)=>`<div class="ct-bar"><div class="ct-bar-v">${v}人</div><div class="ct-bar-col" style="height:${Math.round(v/mx*100)}%"></div><div class="ct-bar-l">${labels[i]}点</div></div>`).join("")}</div>`;
+}
+function ctStatBox(t){
+  return `<div class="ct-stats">
+    <div><b>${t.players}</b><small>人がちょうせん</small></div>
+    <div><b>${t.players?t.best:"−"}</b><small>最高点</small></div>
+    <div><b>${t.players?t.avg:"−"}</b><small>平均点</small></div>
+  </div>${t.players ? ctHistHTML(t) : `<div class="note">まだだれも解いていないよ。1人目になろう！</div>`}`;
+}
+function renderCtest(){
+  const st = ctLoad(); const tab = CT.tab;
+  const tabs = `<div class="peer-tabs ct-tabs">
+    <button class="peer-tab ${tab==="menu"||tab==="list"||tab==="stat"?"on":""}" onclick="goCtest('menu')">🏆 みんなのテスト</button>
+    <button class="peer-tab ${tab==="make"?"on":""}" onclick="goCtest('make')">🛠 つくる</button>
+    <button class="peer-tab ${tab==="mine"?"on":""}" onclick="goCtest('mine')">📒 わたしのテスト${st.mine.length?`（${st.mine.length}）`:""}</button>
+  </div>`;
+  const msg = `${CT.err?`<div class="peer-note warn">${pEsc(CT.err)}</div>`:""}${CT.msg?`<div class="peer-note ok">${pEsc(CT.msg)}</div>`:""}`;
+  if(tab==="play") return renderCtPlay();
+  if(tab==="make") return screenEl.innerHTML = `<h1 class="page-title">🛠 挑戦テストをつくる</h1>${tabs}${msg}${renderCtMake()}`;
+  if(tab==="mine"){
+    screenEl.innerHTML = `<h1 class="page-title">📒 わたしのテスト</h1>${tabs}${msg}
+      ${st.mine.length ? `<div class="ct-list">${st.mine.map(t=>{
+        const pub = st.list.find(x=>x.id===t.id);
+        return `<div class="ct-card">
+          <div class="ct-top"><b>${pEsc(t.title)}</b><span class="ct-tag ${pub?"ok":""}">${pub?"公開中":t.asked?"先生の確認まち":"自分だけ"}</span></div>
+          <div class="ct-meta">${t.items.length}問 ／ ${t.items.filter(x=>x.s==="o").length}問は自分でつくった問題${st.best[t.id]!=null?` ／ 自分のベスト ${st.best[t.id]}点`:""}${pub?` ／ ${pub.players}人がちょうせん・最高${pub.best}点`:""}</div>
+          <div class="ct-btns"><button class="btn primary" onclick="ctPlayMine('${t.id}')">とく</button>
+            ${pub?`<button class="btn ghost" onclick="ctShowStat('${t.id}')">📊 けっか</button>`:t.asked?"":`<button class="btn ghost" onclick="ctAskPublish('${t.id}')">📮 公開をお願いする</button>`}
+            ${pub?"":`<button class="btn ghost" onclick="if(confirm('このテストを消しますか？'))ctDeleteMine('${t.id}')">🗑</button>`}</div>
+        </div>`; }).join("")}</div>` : `<div class="note">まだテストがないよ。「🛠 つくる」から作ってみよう！</div>`}
+      <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
+    return;
+  }
+  if(tab==="stat"){
+    const t = st.list.find(x=>x.id===CT.stat);
+    screenEl.innerHTML = `<h1 class="page-title">📊 テストのけっか</h1>${tabs}${msg}
+      ${t ? `<div class="ct-card ct-big"><div class="ct-top"><b>${pEsc(t.title)}</b><span class="ct-tag">${t.no?t.no+"番さんがつくった":""}</span></div>
+        <div class="ct-meta">${t.n}問 ／ 点数は100点満点にしてあるよ（1人1回目の点数で集計）${st.best[t.id]!=null?` ／ あなたのベスト ${st.best[t.id]}点`:""}</div>
+        ${ctStatBox(t)}
+        <div class="ct-btns"><button class="btn primary" onclick="ctPlayPublic('${t.id}')">このテストを とく</button></div></div>`
+      : `<div class="note">${CT.fetching?"読みこみ中…":"このテストは見つかりませんでした。"}</div>`}
+      <div class="btn-row"><button class="btn ghost" onclick="goCtest('menu')">もどる</button></div>`;
+    return;
+  }
+  /* みんなのテスト */
+  const list = st.list.slice().sort((a,b)=>(b.date>a.date?1:b.date<a.date?-1:b.players-a.players));
+  screenEl.innerHTML = `<h1 class="page-title">🏆 挑戦テスト</h1>${tabs}${msg}
+    <div class="peer-lead">友だちがつくったテストにちょうせんしよう！ 自分でもテストをつくって、みんなに出せるよ。${CT.fetching?"<small>（読みこみ中…）</small>":""}</div>
+    ${!syncUrl() ? `<div class="peer-note">送り先が設定されていないので、みんなのテストは見られません。</div>` : ""}
+    ${CT.fetchErr && !list.length ? `<div class="peer-note">いまはみんなのテストを読みこめませんでした。あとでもう一度ひらいてね。</div>` : ""}
+    ${CT.loadingTest ? `<div class="peer-note">テストを読みこんでいます…</div>` : ""}
+    ${list.length ? `<div class="ct-list">${list.map(t=>`<div class="ct-card">
+        <div class="ct-top"><b>${pEsc(t.title)}</b><span class="ct-tag">${t.no?t.no+"番さん作":""}</span></div>
+        <div class="ct-meta">${t.n}問 ／ 👥 ${t.players}人 ／ 👑 最高 ${t.players?t.best:"−"}点${st.best[t.id]!=null?` ／ あなた ${st.best[t.id]}点`:""}</div>
+        <div class="ct-btns"><button class="btn primary" onclick="ctPlayPublic('${t.id}')">とく</button><button class="btn ghost" onclick="ctShowStat('${t.id}')">📊 けっか</button></div>
+      </div>`).join("")}</div>` : (CT.fetching||!syncUrl() ? "" : `<div class="note">まだ公開されたテストはないよ。さいしょの1つをつくってみよう！</div>`)}
+    <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
+}
+function renderCtMake(){
+  const d = CT.draft || (CT.draft = { title:"", items:[] });
+  const units = ctUnits(CT.pick.s);
+  const peerN = (loadPeer().cache.items||[]).length;
+  const srcName = { a:"アプリ", p:"みんな", o:"じぶん" };
+  return `<div class="ct-make">
+    <div class="ct-sec">
+      <label class="ct-lbl">① テストの名前 <small>（${CT_TITLE_MAX}字まで）</small></label>
+      <input type="text" class="ct-in" maxlength="${CT_TITLE_MAX}" value="${pEsc(d.title)}" placeholder="例：理科のまとめ 激むずチャレンジ" oninput="ctTitleInput(this.value)">
+    </div>
+    <div class="ct-sec">
+      <label class="ct-lbl">② 問題を入れる <small>（${CT_MIN}〜${CT_MAX}問。いま <b>${d.items.length}問</b>）</small></label>
+      <div class="ct-box">
+        <div class="ct-sub">📚 アプリの問題から入れる</div>
+        <div class="ct-row">
+          <select class="ct-in" onchange="ctPickSet('s',this.value)"><option value="">教科</option>${SUBJECTS.map(s=>`<option value="${s.id}" ${CT.pick.s===s.id?"selected":""}>${s.id==="nyushi"?"入試レベル":s.kanji}</option>`).join("")}</select>
+          <select class="ct-in ct-wide" onchange="ctPickSet('u',this.value)" ${CT.pick.s?"":"disabled"}><option value="">単元</option>${units.map(u=>`<option value="${u.key}" ${CT.pick.u===u.key?"selected":""}>${pEsc(u.name)}</option>`).join("")}</select>
+          <select class="ct-in" onchange="CT.pick.n=+this.value">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+CT.pick.n===n?"selected":""}>${n}問</option>`).join("")}</select>
+          <button class="btn primary" onclick="ctAddFromApp()">くわえる</button>
+        </div>
+        <div class="ct-sub">🧩 みんなの問題（先生OK済み）から入れる <small>いま${peerN}問</small></div>
+        <div class="ct-row"><button class="btn ghost" onclick="ctAddPeer()" ${peerN?"":"disabled"}>みんなの問題を${CT.pick.n}問 くわえる</button></div>
+      </div>
+    </div>
+    <div class="ct-sec">
+      <label class="ct-lbl">✏️ 自分で問題を書いて入れる <small>（全部自分の問題でもOK）</small></label>
+      <div class="ct-box">
+        <textarea class="ct-in" rows="2" maxlength="150" placeholder="問題文（例：植物が日光を受けてでんぷんをつくるはたらきを何という？）" oninput="ctOwnInput('q',0,this.value)">${pEsc(CT.own.q)}</textarea>
+        <div class="ct-row4">
+          <input class="ct-in ct-ok" maxlength="40" placeholder="⭕ 正しい答え" value="${pEsc(CT.own.a)}" oninput="ctOwnInput('a',0,this.value)">
+          ${[0,1,2].map(i=>`<input class="ct-in ct-ng" maxlength="40" placeholder="❌ まちがい${i+1}" value="${pEsc(CT.own.w[i])}" oninput="ctOwnInput('w',${i},this.value)">`).join("")}
+        </div>
+        <input class="ct-in" maxlength="150" placeholder="かいせつ（なくてもOK。なぜその答えになるか書くと、みんなの勉強になるよ）" value="${pEsc(CT.own.e)}" oninput="ctOwnInput('e',0,this.value)">
+        <div class="ct-row"><button class="btn primary" onclick="ctAddOwn()">この問題をくわえる</button></div>
+      </div>
+    </div>
+    <div class="ct-sec">
+      <label class="ct-lbl">③ 入れた問題 <small>（順番どおりに出るよ。答えのならびは毎回シャッフル）</small></label>
+      ${d.items.length ? `<ol class="ct-items">${d.items.map((x,i)=>`<li><span class="ct-src s-${x.s}">${srcName[x.s]}</span><span class="ct-q">${pEsc(ctPlain(x.q)).slice(0,70)}</span><span class="ct-a">⭕ ${pEsc(ctPlain(x.c[0])).slice(0,20)}</span>
+        <span class="ct-ops"><button onclick="ctMove(${i},-1)">↑</button><button onclick="ctMove(${i},1)">↓</button><button onclick="ctRemove(${i})">✕</button></span></li>`).join("")}</ol>` : `<div class="note">まだ問題がないよ。上から入れてね。</div>`}
+    </div>
+    <div class="ct-btns ct-final">
+      <button class="btn ghost" onclick="ctFinish(false)">💾 自分だけで保存</button>
+      <button class="btn primary" onclick="ctFinish(true)">📮 保存して、みんなへの公開を先生にお願い</button>
+    </div>
+    <div class="note">公開のお願いをすると、先生がたしかめてから「みんなの挑戦テスト」に出るよ。自分でつくった問題は、答えが本当に1つに決まるか、もう一度たしかめてね。</div>
+  </div>`;
+}
+function renderCtPlay(){
+  const p = CT.play; if(!p){ CT.tab="menu"; return renderCtest(); }
+  if(p.done){
+    const score = p.qs.filter((q,i)=>p.picks[i]===q.answer).length; const pct = Math.round(score/p.qs.length*100);
+    const t = ctLoad().list.find(x=>x.id===p.id);
+    screenEl.innerHTML = `<h1 class="page-title">🏆 ${pEsc(p.title)}：けっか</h1>
+      <div class="ct-rs"><div class="ct-rs-l">
+        <div class="score-card"><div class="big">${pct}<small>点</small></div><div class="ct-meta" style="text-align:center">${p.qs.length}問中 ${score}問 せいかい</div></div>
+        ${p.pub ? (t ? `<div class="ct-card"><div class="ct-sub">📊 みんなのけっか</div>${ctStatBox(t)}</div>` : `<div class="note">みんなのけっかは、送ったあとに「📊 けっか」で見られるよ。</div>`) : `<div class="note">このテストはまだ公開されていないので、けっかは送られないよ。</div>`}
+        <div class="ct-btns"><button class="btn primary" onclick="ctReplay()">もう一度</button><button class="btn ghost" onclick="goCtest('menu')">テスト一覧へ</button></div>
+      </div><div class="ct-rs-r">
+        <h2 class="section-title">問題ごとのふりかえり</h2>
+        ${p.qs.map((q,i)=>{ const ok = p.picks[i]===q.answer; return `<div class="review-item"><div class="ri-q"><b>${i+1}.</b> ${ok?"⭕":"❌"} ${ctSafe(q.q)}</div>
+          <div class="ri-a">こたえ：<b>${ctSafe(q.choices[q.answer])}</b>${ok?"":`（あなた：${ctSafe(q.choices[p.picks[i]])}）`}</div>${q.e?`<div class="ri-e">${ctSafe(q.e)}</div>`:""}</div>`; }).join("")}
+      </div></div>`;
+    return;
+  }
+  const q = p.qs[p.i]; const picked = p.picks[p.i]; const locked = picked!=null; const L = ["ア","イ","ウ","エ"];
+  screenEl.innerHTML = `
+    <div class="progress-row">${p.qs.map((_,i)=>`<div class="progress-dot ${i<p.i?"done":i===p.i?"current":""}"></div>`).join("")}</div>
+    <div class="q-num">${pEsc(p.title)}　${p.i+1} / ${p.qs.length}</div>${q.k?` <span class="q-cat">${pEsc(q.k)}</span>`:""}
+    <div class="qz-cols">
+      <div class="q-text">${ctSafe(q.q)}</div>
+      <div class="qz-r">
+        <div class="choices">${q.choices.map((c,k)=>`<button class="choice-btn ${locked?"locked":""} ${locked&&k===q.answer?"choice-correct":""} ${locked&&k===picked&&k!==q.answer?"choice-wrong":""} ${locked&&k!==q.answer&&k!==picked?"choice-dim":""}" onclick="ctChoose(${k})"><span class="choice-letter">${L[k]}</span><span>${ctSafe(c)}</span></button>`).join("")}</div>
+        ${locked ? `<div class="feedback-banner ${picked===q.answer?"ok":"ng"}"><span class="fb-emoji">${picked===q.answer?"⭕":"❌"}</span> ${picked===q.answer?"せいかい！":"ざんねん！"} ${q.e?`<div class="ct-ex">${ctSafe(q.e)}</div>`:""}</div>
+          <button class="btn primary next-btn" onclick="ctNext()">${p.i<p.qs.length-1?"つぎの問題へ →":"けっかを見る"}</button>` : `<div class="next-hint">こたえを選んでね</div>`}
+      </div>
+    </div>`;
 }
 
 function renderCrumb(){
   if(state.view==="home"){ crumbEl.innerHTML=""; return; }
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
+  if(state.view==="ctest"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goCtest('menu')">挑戦テスト</button>`; return; }
   if(state.view==="vtest"){ crumbEl.innerHTML = VT.form ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goVtest()">まとめテスト</button> <span>›</span> <span>${vtForm(VT.form).no}</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>まとめテスト</span>`; return; }
   if(state.view==="peer"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>もんだいづくり</span>`; return; }
   if(state.view==="kanji"){ crumbEl.innerHTML = KJ.tab==="menu" ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>漢字ガチ練習</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="kjGo('menu')">漢字ガチ練習</button>`; return; }
@@ -19003,6 +19426,7 @@ function renderHome(){
     <div class="hm-sec">③ ほかにもあるよ</div>
     <div class="hm-mini-grid">
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
+      <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
