@@ -29,6 +29,11 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .screen{max-width:880px;margin:auto;padding:clamp(18px,4vw,44px) max(4vw,16px)}
 .screen h2{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:0 0 12px}
 .lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modesel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.modesel button{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px}
+.modesel button small{font-size:13px;font-weight:400}
+.modesel button.sel{background:var(--blue);color:#fff}
+.modesel button[data-m=hard].sel{background:var(--red);border-color:var(--red)}
 .eras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .eras button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
 .eras button small{font-size:13px;font-weight:400;color:var(--sub)}
@@ -43,13 +48,13 @@ main.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:
 .hint .ans{display:block;font-weight:700;font-size:20px;color:var(--ok);margin-top:2px}
 .hint.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
 .hint.done .no{background:var(--ok)}
-.side{display:flex;flex-direction:column;gap:10px;align-self:start;width:100%;max-width:max(300px,calc(100dvh - 250px));justify-self:center}
+.side{display:flex;flex-direction:column;gap:10px;align-self:start;width:100%;max-width:max(300px,calc(100dvh - 262px));justify-self:center}
 #msg{font-size:17px;font-weight:700;min-height:2.6em;margin:0;padding:8px 12px;border-radius:10px;background:var(--card)}
 #msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 #msg.ng{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 .boardwrap{position:relative;border:2px solid var(--line);border-radius:16px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg)}
 #board{display:grid;gap:0;position:relative;z-index:1}
-.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,3.4vw,32px);font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(19px,3.2vw,30px);font-weight:700;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cell.glow{animation:glow 1s ease-in-out 3}
 @keyframes glow{50%{background:var(--yel);color:var(--red)}}
 #lines{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;z-index:2}
@@ -74,7 +79,8 @@ main.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:
 
 <section class="screen" id="top">
   <h2>ヒントの人物は、だれ？</h2>
-  <p class="lead">① ヒントカードを1まいえらぶ　② その人物の名前を、盤面の字をなぞって見つける<br>名前は、タテ・ヨコ・ナナメのまっすぐな線にかくれているよ。</p>
+  <p class="lead" id="lead">① ヒントカードを1まいえらぶ　② その人物の名前を、盤面の字をなぞって見つける<br>名前は、タテ・ヨコ・ナナメのまっすぐな線にかくれているよ。</p>
+  <div class="modesel" id="modesel"><button data-m="normal">ふつう<small>7×7・左から右／上から下</small></button><button data-m="hard">上級<small>8×8・逆向きにもかくれている</small></button></div>
   <div class="eras" id="eras"></div>
 </section>
 
@@ -159,7 +165,15 @@ const ERAS=[
 ];
 const ALL=ERAS.flatMap(e=>e.people.map(p=>p[0]));
 const KANA_FILL="アイスリンカトラシエル";
-const N=7, PICK=4, DIRS=[[0,1],[1,0],[1,1],[1,-1]]; /* 右・下・右下・左下 */
+let N=7, MODE="normal";
+const PICK=4, DIRS=[[0,1],[1,0],[1,1],[1,-1]]; /* 右・下・右下・左下 */
+const RDIRS=[[0,-1],[-1,0],[-1,-1],[-1,1]];    /* 上級だけ：左・上・左上・右上（逆向き） */
+function dirSet(){
+  if(MODE!=="hard")return shuffle(DIRS);
+  /* 上級：8方向から4つ。逆向きを必ず2つ以上ふくめる */
+  const r=shuffle(RDIRS), rest=shuffle(DIRS.concat(r.slice(2)));
+  return shuffle(r.slice(0,2).concat(rest.slice(0,2)));
+}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const KEY="jinbutsuSagashi.clear";
 const $=id=>document.getElementById(id);
@@ -169,9 +183,11 @@ let G=null;
 function clears(){try{return JSON.parse(ls(KEY)||"{}")||{}}catch(e){return {}}}
 function showTop(){
   $("top").hidden=false;$("game").hidden=true;$("clear").hidden=true;$("prog").textContent="";
-  const c=clears();
-  $("eras").innerHTML=ERAS.map(e=>`<button data-e="${e.id}">${R(e.name)}<small>${R(e.sub)}・${e.people.length}人</small>${c[e.id]?`<span class="cl">クリア ${c[e.id]}回</span>`:""}</button>`).join("")
-   +`<button class="mix" data-e="mix">ぜんぶの時代から<small>42人の中から出るよ</small>${c.mix?`<span class="cl">クリア ${c.mix}回</span>`:""}</button>`;
+  const c=clears(),sx=MODE==="hard"?"_hard":"";
+  $("modesel").querySelectorAll("button").forEach(b=>{b.classList.toggle("sel",b.dataset.m===MODE);b.onclick=()=>{MODE=b.dataset.m;ls(KEY+".mode",MODE);showTop()}});
+  $("lead").innerHTML=MODE==="hard"?"① ヒントカードを1まいえらぶ　② その人物の名前を、盤面の字をなぞって見つける<br><b>上級</b>：名前は、右から左・下から上などの<b>逆向き</b>にもかくれているよ。":"① ヒントカードを1まいえらぶ　② その人物の名前を、盤面の字をなぞって見つける<br>名前は、タテ・ヨコ・ナナメのまっすぐな線にかくれているよ。";
+  $("eras").innerHTML=ERAS.map(e=>`<button data-e="${e.id}">${R(e.name)}<small>${R(e.sub)}・${e.people.length}人</small>${c[e.id+sx]?`<span class="cl">クリア ${c[e.id+sx]}回</span>`:""}</button>`).join("")
+   +`<button class="mix" data-e="mix">ぜんぶの時代から<small>42人の中から出るよ</small>${c["mix"+sx]?`<span class="cl">クリア ${c["mix"+sx]}回</span>`:""}</button>`;
   $("eras").querySelectorAll("button").forEach(b=>b.onclick=()=>start(b.dataset.e));
   scrollTo(0,0);
 }
@@ -193,11 +209,12 @@ function countName(lines,name){
 function build(people,pool){
   for(let t=0;t<500;t++){
     const g=Array.from({length:N},()=>Array(N).fill(null)), pos=[];
+    const dirs=dirSet(); /* 1つの盤面で方向を1人ずつ変える（横読みばかりにしない） */
     let ok=true;
-    for(const p of people){
+    for(const[pi,p]of people.entries()){
       const w=[...p[0]];let placed=false;
       for(let k=0;k<200&&!placed;k++){
-        const[dr,dc]=DIRS[Math.random()*4|0];
+        const[dr,dc]=dirs[pi%dirs.length];
         const r0=Math.random()*N|0,c0=Math.random()*N|0,re=r0+dr*(w.length-1),ce=c0+dc*(w.length-1);
         if(re<0||re>=N||ce<0||ce>=N)continue;
         let fit=true;for(let i=0;i<w.length;i++){const v=g[r0+dr*i][c0+dc*i];if(v&&v!==w[i]){fit=false;break}}
@@ -218,6 +235,7 @@ function build(people,pool){
   return null;
 }
 function start(eraId){
+  N=MODE==="hard"?8:7;
   const src=eraId==="mix"?ERAS.flatMap(e=>e.people):ERAS.find(e=>e.id===eraId).people;
   let b=null,people;
   for(let t=0;t<30&&!b;t++){
@@ -226,7 +244,7 @@ function start(eraId){
     if(people.some(p=>/[ァ-ヶ]/.test(p[0])))chars=chars.concat([...KANA_FILL]);
     b=build(people,chars);
   }
-  G={era:eraId,people,grid:b.grid,pos:b.pos,found:people.map(()=>false),sel:0,miss:0,lines:[]};
+  G={mode:MODE,era:eraId,people,grid:b.grid,pos:b.pos,found:people.map(()=>false),sel:0,miss:0,lines:[]};
   $("top").hidden=true;$("clear").hidden=true;$("game").hidden=false;
   drawBoard();drawHints();msg("ヒントを読んで、その人物の名前をなぞろう。","");
   scrollTo(0,0);
@@ -310,12 +328,13 @@ $("help").onclick=()=>{
 };
 $("quit").onclick=showTop;
 function finish(){
-  const c=clears();c[G.era]=(c[G.era]||0)+1;ls(KEY,JSON.stringify(c));
+  const c=clears(),k=G.era+(G.mode==="hard"?"_hard":"");c[k]=(c[k]||0)+1;ls(KEY,JSON.stringify(c));
   $("game").hidden=true;$("clear").hidden=false;$("prog").textContent="";
-  $("sum").innerHTML=`<h3>見つけた人物（まちがい ${G.miss}回）</h3><ul>`+G.people.map(p=>`<li><b>${/[ァ-ヶ]/.test(p[0])?p[0]:`<ruby>${p[0]}<rt>${p[1]}</rt></ruby>`}</b>：${R(p[2])}</li>`).join("")+"</ul>";
+  $("sum").innerHTML=`<h3>${G.mode==="hard"?"上級　":""}見つけた人物（まちがい ${G.miss}回）</h3><ul>`+G.people.map(p=>`<li><b>${/[ァ-ヶ]/.test(p[0])?p[0]:`<ruby>${p[0]}<rt>${p[1]}</rt></ruby>`}</b>：${R(p[2])}</li>`).join("")+"</ul>";
   scrollTo(0,0);
 }
-$("again").onclick=()=>start(G.era);
+$("again").onclick=()=>{MODE=G.mode;start(G.era)};
+MODE=ls(KEY+".mode")==="hard"?"hard":"normal";
 $("back").onclick=showTop;
 showTop();
 </script>
