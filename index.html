@@ -1237,6 +1237,10 @@
   .gc-tbadge{ font-size:13px; font-weight:700; color:#6B4FB3; background:#EFEAFB; border:1.5px solid #B9A6E8; border-radius:99px; padding:4px 12px; }
   .gc-trow{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .gc-trow input{ flex:1; min-width:140px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; }
+  .gc-pity{ width:100%; max-width:360px; text-align:center; font-size:14px; }
+  .gc-pity b{ color:#C9820F; font-size:16px; }
+  .gc-pity-bar{ height:8px; background:#F1E7CF; border:1.5px solid #E0C27A; border-radius:99px; overflow:hidden; margin-top:4px; }
+  .gc-pity-bar i{ display:block; height:100%; background:linear-gradient(90deg,#FFD84A,#FF9A3C); }
   .gc-earn{ margin-top:8px; font-size:14px; font-weight:700; color:#7A5410; background:#FFF6D8; border:1.5px solid #E0A526; border-radius:10px; padding:6px 10px; text-align:center; }
   .gc-earn.dim{ color:var(--ink-soft); background:#F6F6F6; border-color:var(--line); font-weight:400; }
 </style>
@@ -19608,7 +19612,375 @@ const GC_CHARS = [
   <path d="M152 74 l12 -4 l-4 10z" fill="#5CC4FF" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
   <circle cx="158" cy="76" r="2" fill="#fff"/>
   <g fill="#FFE27A">${[[60,150],[76,138],[100,124],[124,116],[140,100],[150,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>
-  <g fill="#FFFFFF" stroke="#9CD8FF" stroke-width="1.5"><path d="M30 40 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M176 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` }
+  <g fill="#FFFFFF" stroke="#9CD8FF" stroke-width="1.5"><path d="M30 40 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M176 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+{ id:"c12", r:"C", name:"チョークのチョッくん", type:"おもしろい",
+  desc:"黒板の下のみぞで暮らしている。短くなるほど、声が高くなる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 168 h140" stroke="#5B7A5E" stroke-width="10"/>
+  <rect x="62" y="62" width="76" height="98" rx="12" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="62" rx="38" ry="10" fill="#F4F4F4"/>
+  <circle cx="84" cy="104" r="5" fill="#2B2B2B" stroke="none"/><circle cx="116" cy="104" r="5" fill="#2B2B2B" stroke="none"/>
+  <path d="M92 120 q8 8 16 0" fill="none" stroke-width="3.5"/>
+  <path d="M62 120 q-18 0 -22 -16 M138 120 q18 0 22 -16" fill="none"/>
+  </g>
+  <g fill="#E9E9E9"><circle cx="40" cy="150" r="3"/><circle cx="160" cy="146" r="2.5"/><circle cx="152" cy="158" r="2"/></g>
+  <path d="M148 40 q10 -10 22 -2 M150 52 q14 -4 20 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <ellipse cx="74" cy="114" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="126" cy="114" rx="6" ry="3.5" fill="#F7A7C4"/>` },
+
+{ id:"c13", r:"C", name:"エプロンおばけ", type:"かわいい",
+  desc:"給食当番のエプロンにまぎれている。たまに一枚多い日があるのは、そのせい。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M56 70 q0 -40 44 -40 q44 0 44 40 v90 l-14 -12 l-14 14 l-16 -14 l-16 14 l-14 -14 l-14 12z" fill="#FFFFFF"/>
+  <path d="M70 92 h60 v60 l-6 -5 l-14 14 l-10 -9 l-10 9 l-14 -14 l-6 5z" fill="#9CCBFF"/>
+  <path d="M70 92 q-8 -16 4 -28 M130 92 q8 -16 -4 -28" fill="none" stroke-width="3"/>
+  <rect x="88" y="106" width="24" height="16" rx="3" fill="#FFFFFF" stroke-width="3"/>
+  </g>
+  <ellipse cx="84" cy="66" rx="5" ry="7" fill="#2B2B2B"/><ellipse cx="116" cy="66" rx="5" ry="7" fill="#2B2B2B"/>
+  <ellipse cx="74" cy="78" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="126" cy="78" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <path d="M96 80 q4 4 8 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>` },
+
+{ id:"c14", r:"C", name:"ミジンコのピコ", type:"かわいい",
+  desc:"池の水の中を、ぴょこぴょこはねて泳ぐ。とても小さいが、本人は大きいつもり。",
+  fact:"池や川の水の中には、ミジンコなどの小さな生物がいます。小さな生物はメダカなどの魚に食べられ、その魚はさらに大きな生物に食べられます。このつながりを食物連鎖といいます。",
+  svg:`<circle cx="100" cy="104" r="80" fill="#BDE7FF" opacity=".5"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M84 70 q-30 -26 -50 -14 M84 70 q-26 -6 -40 8 M116 70 q30 -26 50 -14 M116 70 q26 -6 40 8" fill="none" stroke-width="3.5"/>
+  <path d="M100 56 q46 4 44 54 q-4 46 -44 56 q-40 -10 -44 -56 q-2 -50 44 -54z" fill="#E7F7FF" opacity=".95"/>
+  <path d="M140 140 q14 10 12 26" fill="none" stroke-width="3.5"/>
+  <circle cx="88" cy="82" r="11" fill="#2B2B2B"/>
+  <ellipse cx="104" cy="120" rx="16" ry="20" fill="#9EE2C9" stroke-width="3"/>
+  </g>
+  <circle cx="91" cy="79" r="3.5" fill="#fff"/>
+  <path d="M90 100 q6 4 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" opacity=".9"><circle cx="40" cy="140" r="5"/><circle cx="160" cy="54" r="4"/><circle cx="168" cy="150" r="3"/></g>` },
+
+{ id:"c15", r:"C", name:"石灰水のセッカイくん", type:"おもしろい",
+  desc:"二酸化炭素が近づくと、顔がまっ白ににごってしまう、はずかしがりや。",
+  fact:"石灰水に二酸化炭素を通すと、白くにごります。ものが燃えたあとの空気を集めて石灰水を入れてふると、白くにごることから、燃えると二酸化炭素ができることが分かります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="70" y="20" width="60" height="18" rx="4" fill="#C98F4E"/>
+  <path d="M74 38 h52 v20 q30 12 30 50 v54 q0 18 -18 18 H62 q-18 0 -18 -18 v-54 q0 -38 30 -50z" fill="#F4FBFF"/>
+  <path d="M46 116 h108 v46 q0 18 -18 18 H64 q-18 0 -18 -18z" fill="#E6E9EE"/>
+  </g>
+  <circle cx="84" cy="138" r="5" fill="#2B2B2B"/><circle cx="116" cy="138" r="5" fill="#2B2B2B"/>
+  <path d="M92 154 q8 -6 16 0" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#9AA3AD" stroke-width="2"><circle cx="74" cy="96" r="5"/><circle cx="96" cy="86" r="4"/><circle cx="120" cy="100" r="6"/><circle cx="108" cy="72" r="3"/></g>
+  <text x="168" y="70" font-size="13" font-weight="900" fill="#6B7BB5" font-family="sans-serif">CO₂</text>` },
+
+{ id:"c16", r:"C", name:"三角じょうぎブラザーズ", type:"かっこいい",
+  desc:"兄は45度、弟は30度と60度。けんかすると、直角に背中をむけ合う。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M24 170 L24 70 L124 170z" fill="#BDE7FF" opacity=".9"/>
+  <path d="M40 154 L40 110 L84 154z" fill="#FFFFFF"/>
+  <path d="M96 170 L176 170 L176 32z" fill="#FFD7A8" opacity=".9"/>
+  <path d="M130 158 L164 158 L164 100z" fill="#FFFFFF"/>
+  </g>
+  <g fill="#2B2B2B"><circle cx="46" cy="128" r="4"/><circle cx="62" cy="140" r="4"/><circle cx="150" cy="128" r="4"/><circle cx="164" cy="118" r="4"/></g>
+  <path d="M44 146 h14 M148 146 h12" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#2B2B2B" stroke-width="2"><path d="M30 170 v-6 M40 170 v-4 M50 170 v-6 M60 170 v-4 M70 170 v-6 M108 170 v-6 M118 170 v-4 M128 170 v-6 M138 170 v-4 M148 170 v-6"/></g>` },
+
+{ id:"c17", r:"C", name:"綿毛のふわり", type:"かわいい",
+  desc:"風がふくと、どこへでも飛んでいく。行き先は、本人にも分からない。",
+  svg:`<g stroke="#2B2B2B" stroke-width="3" stroke-linecap="round">
+  <path d="M100 186 q-4 -40 0 -70" fill="none" stroke="#6CC27F" stroke-width="5"/>
+  ${Array.from({length:16},(_,i)=>{ const a=i*Math.PI*2/16; const x=100+48*Math.cos(a), y=86+48*Math.sin(a); return `<path d="M100 86 L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#C9CED6" stroke-width="2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#FFFFFF" stroke-width="2.5"/>`; }).join("")}
+  <circle cx="100" cy="86" r="22" fill="#FFFFFF"/>
+  </g>
+  <circle cx="92" cy="84" r="3.5" fill="#2B2B2B"/><circle cx="108" cy="84" r="3.5" fill="#2B2B2B"/>
+  <path d="M96 93 q4 3 8 0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="86" cy="92" rx="4" ry="2.5" fill="#F7A7C4"/><ellipse cx="114" cy="92" rx="4" ry="2.5" fill="#F7A7C4"/>
+  <circle cx="166" cy="40" r="6" fill="#fff" stroke="#2B2B2B" stroke-width="2.5"/><path d="M166 46 v14" stroke="#C9CED6" stroke-width="2"/>` },
+
+{ id:"c18", r:"C", name:"ランドセルがめ", type:"おもしろい",
+  desc:"こうらの代わりにランドセルをしょっている。教科書を全部入れると、一歩も動けない。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M40 150 l-10 16 M70 156 l-4 18 M130 156 l4 18 M160 150 l10 16" stroke="#8FD3A5" stroke-width="12"/>
+  <path d="M40 150 l-10 16 M70 156 l-4 18 M130 156 l4 18 M160 150 l10 16" stroke="#2B2B2B" stroke-width="3" opacity="0"/>
+  <ellipse cx="100" cy="148" rx="70" ry="18" fill="#8FD3A5"/>
+  <rect x="50" y="62" width="100" height="88" rx="18" fill="#E2554B"/>
+  <path d="M50 92 q50 -34 100 0 v-12 q0 -18 -18 -18 H68 q-18 0 -18 18z" fill="#B23A31"/>
+  <rect x="90" y="96" width="20" height="14" rx="3" fill="#F2C230"/>
+  <ellipse cx="172" cy="124" rx="22" ry="18" fill="#8FD3A5"/>
+  </g>
+  <circle cx="178" cy="120" r="4" fill="#2B2B2B"/><path d="M184 132 q-6 4 -12 2" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <text x="46" y="44" font-size="16" font-weight="900" fill="#6B7BB5" font-family="sans-serif">ずしっ</text>` },
+
+{ id:"c19", r:"C", name:"米つぶコメット", type:"かわいい",
+  desc:"田んぼから流れ星のように生まれた、ひとつぶのお米。88回手間をかけてもらうと、ぴかっと光る。",
+  fact:"縄文時代の終わりごろ、大陸から米づくりが伝わり、弥生時代には各地に広がりました。米づくりが広まると、人々は水田の近くに集まって住み、むらができました。",
+  svg:`<path d="M30 40 L86 96" stroke="#FFE27A" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+  <path d="M44 54 L86 96" stroke="#FFF6CF" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M110 58 q44 6 44 58 q-2 54 -44 58 q-44 -4 -46 -58 q2 -52 46 -58z" fill="#FFFFFF"/>
+  <path d="M110 68 q-14 30 0 96" fill="none" stroke="#EDEDF2" stroke-width="3"/>
+  </g>
+  <circle cx="98" cy="112" r="5" fill="#2B2B2B"/><circle cx="124" cy="112" r="5" fill="#2B2B2B"/>
+  <path d="M104 124 q7 6 14 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="88" cy="124" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="134" cy="124" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <path d="M40 186 q8 -30 4 -50 M56 186 q-2 -26 10 -44 M160 186 q4 -26 -6 -44" fill="none" stroke="#6CC27F" stroke-width="5" stroke-linecap="round"/>` },
+
+{ id:"c20", r:"C", name:"ちくわのぞき", type:"おもしろい",
+  desc:"ちくわの穴から、こっちをじっと見ている。目が合うと、すっと引っこむ。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <rect x="26" y="74" width="148" height="60" rx="30" fill="#F2D3A0"/>
+  <path d="M40 74 q20 30 0 60 M64 74 q20 30 0 60 M88 74 q20 30 0 60 M112 74 q20 30 0 60" fill="none" stroke="#C98F4E" stroke-width="5" opacity=".6"/>
+  <ellipse cx="160" cy="104" rx="16" ry="30" fill="#FFF6E3"/>
+  <ellipse cx="160" cy="104" rx="8" ry="18" fill="#2B2B2B"/>
+  </g>
+  <circle cx="157" cy="98" r="4" fill="#fff"/><circle cx="163" cy="108" r="1.8" fill="#fff"/>
+  <path d="M60 50 q4 -8 10 -2 M84 44 q4 -8 10 -2" fill="none" stroke="#6B7BB5" stroke-width="3" stroke-linecap="round"/>
+  <text x="104" y="56" font-size="14" font-weight="900" fill="#6B7BB5" font-family="sans-serif">じーっ</text>` },
+
+{ id:"c21", r:"C", name:"くつ下かたっぽ", type:"おもしろい",
+  desc:"洗たく機の中で、相方とはぐれてしまった。今日もどこかで、もう片方をさがしている。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M74 26 h52 v90 q0 10 10 18 l20 16 q16 14 2 30 q-14 14 -32 0 l-46 -38 q-6 -6 -6 -16z" fill="#FFFFFF"/>
+  <path d="M74 26 h52 v20 h-52z" fill="#F28AA0"/>
+  <path d="M74 64 h52 M74 82 h52" stroke="#9CCBFF" stroke-width="7"/>
+  <path d="M126 134 l20 16 q16 14 2 30 q-14 14 -32 0 l-10 -8 q20 -6 20 -38z" fill="#F28AA0"/>
+  </g>
+  <path d="M86 100 q5 -5 10 0 M106 100 q5 -5 10 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M94 112 q6 -4 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M120 106 q3 6 0 10 q-3 -4 0 -10z" fill="#9CCBFF"/>
+  <text x="34" y="150" font-size="18" font-weight="900" fill="#6B7BB5" font-family="sans-serif">？</text>` },
+
+{ id:"r10", r:"R", name:"銅鏡のミラーラ", type:"かっこいい",
+  desc:"ぴかぴかにみがかれると、遠いむかしの景色をうつし出すという、ふしぎな鏡。",
+  fact:"弥生時代には、大陸から米づくりとともに、青銅器や鉄器が伝わりました。銅鏡や銅鐸などの青銅器は、まつりなどに使われたと考えられています。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <circle cx="100" cy="100" r="76" fill="#C9A86A"/>
+  <circle cx="100" cy="100" r="62" fill="#E7CF98"/>
+  <g fill="none" stroke="#9C7A3A" stroke-width="3">${Array.from({length:12},(_,i)=>`<path d="M100 32 l6 10 h-12z" transform="rotate(${i*30} 100 100)"/>`).join("")}</g>
+  <circle cx="100" cy="100" r="40" fill="#F4E6C2"/>
+  <circle cx="100" cy="100" r="10" fill="#C9A86A"/>
+  </g>
+  <ellipse cx="86" cy="98" rx="5" ry="7" fill="#2B2B2B"/><ellipse cx="114" cy="98" rx="5" ry="7" fill="#2B2B2B"/>
+  <path d="M90 118 q10 6 20 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M74 76 q10 -10 24 -10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>` },
+
+{ id:"r11", r:"R", name:"気孔のキコウちゃん", type:"かわいい",
+  desc:"葉っぱのうらに住んでいて、口をあけたりとじたりしながら、ひと休みしている。",
+  fact:"葉の表面には、気孔という小さなあながたくさんあります。根から吸い上げられた水は、気孔から水蒸気となって出ていきます。これを蒸散といいます。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 18 q76 30 70 110 q-6 50 -70 62 q-64 -12 -70 -62 q-6 -80 70 -110z" fill="#6CC27F"/>
+  <path d="M100 30 v150" stroke="#3E8E57" stroke-width="3"/>
+  <path d="M74 104 q26 -36 52 0 q-26 36 -52 0z" fill="#B8E6BF"/>
+  <path d="M84 104 q16 -12 32 0 q-16 12 -32 0z" fill="#2E5E3E"/>
+  </g>
+  <circle cx="82" cy="78" r="5" fill="#2B2B2B"/><circle cx="118" cy="78" r="5" fill="#2B2B2B"/>
+  <ellipse cx="70" cy="88" rx="7" ry="4" fill="#F7A7C4"/><ellipse cx="130" cy="88" rx="7" ry="4" fill="#F7A7C4"/>
+  <g fill="#BDE7FF" stroke="#2B2B2B" stroke-width="2"><path d="M100 140 q6 10 0 16 q-6 -6 0 -16z"/><path d="M80 154 q5 8 0 13 q-5 -5 0 -13z"/></g>` },
+
+{ id:"r12", r:"R", name:"ドクドク心ぞうくん", type:"かっこいい",
+  desc:"一日中休まずに、ドクドクと働き続けている。走ったあとは、とくにはりきる。",
+  fact:"心臓は、ちぢんだりゆるんだりして、血液を全身に送り出しています。血液は、肺で取り入れた酸素や、小腸で吸収した養分を、体のすみずみまで運びます。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M86 44 v-20 M112 46 v-24 q0 -8 10 -8" fill="none" stroke="#3D8BD9" stroke-width="10"/>
+  <path d="M100 176 q-70 -40 -70 -92 q0 -36 34 -40 q24 -2 36 22 q12 -24 36 -22 q34 4 34 40 q0 52 -70 92z" fill="#E2554B"/>
+  <path d="M60 80 q8 -18 26 -16" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>
+  </g>
+  <path d="M78 104 l12 4 M122 104 l-12 4" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="84" cy="114" r="5" fill="#2B2B2B"/><circle cx="116" cy="114" r="5" fill="#2B2B2B"/>
+  <path d="M90 132 q10 8 20 0" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M20 150 h20 l8 -14 l10 28 l8 -14 h18" fill="none" stroke="#F28AA0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` },
+
+{ id:"r13", r:"R", name:"はいぶくろのフクラン", type:"かわいい",
+  desc:"息をすうと、ふわっとふくらむ。ため息をつくと、ちょっとしぼむ。",
+  fact:"鼻や口から吸った空気は、気管を通って肺に入ります。肺では、空気中の酸素が血液に取り入れられ、血液中の二酸化炭素が出されます。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 24 v56 M100 80 q-14 6 -22 16 M100 80 q14 6 22 16" fill="none" stroke="#E8EBEF" stroke-width="10"/>
+  <path d="M100 24 v56 M100 80 q-14 6 -22 16 M100 80 q14 6 22 16" fill="none" stroke-width="2"/>
+  <path d="M90 92 q-50 -16 -56 40 q-4 40 30 44 q28 2 30 -30z" fill="#F7A7C4"/>
+  <path d="M110 92 q50 -16 56 40 q4 40 -30 44 q-28 2 -30 -30z" fill="#F7A7C4"/>
+  </g>
+  <circle cx="64" cy="132" r="4" fill="#2B2B2B"/><circle cx="82" cy="132" r="4" fill="#2B2B2B"/><circle cx="118" cy="132" r="4" fill="#2B2B2B"/><circle cx="136" cy="132" r="4" fill="#2B2B2B"/>
+  <path d="M68 146 q5 4 10 0 M122 146 q5 4 10 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#BDE7FF" stroke="#2B2B2B" stroke-width="2"><circle cx="30" cy="70" r="6"/><circle cx="168" cy="64" r="5"/><circle cx="176" cy="84" r="3"/></g>` },
+
+{ id:"r14", r:"R", name:"くも助", type:"かわいい",
+  desc:"空にうかぶ雲のこども。悲しいことがあると、すぐに小雨をふらせてしまう。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M50 130 q-30 0 -28 -26 q2 -24 28 -22 q4 -34 40 -32 q20 -26 50 -8 q30 -2 34 28 q26 4 22 32 q-2 28 -32 28z" fill="#FFFFFF"/>
+  </g>
+  <circle cx="84" cy="98" r="5" fill="#2B2B2B"/><circle cx="120" cy="98" r="5" fill="#2B2B2B"/>
+  <path d="M94 112 q8 6 16 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="72" cy="108" rx="7" ry="4" fill="#F7A7C4"/><ellipse cx="132" cy="108" rx="7" ry="4" fill="#F7A7C4"/>
+  <g fill="#6FA8E8" stroke="#2B2B2B" stroke-width="2.5"><path d="M64 146 q6 10 0 16 q-6 -6 0 -16z"/><path d="M100 152 q6 10 0 16 q-6 -6 0 -16z"/><path d="M136 146 q6 10 0 16 q-6 -6 0 -16z"/></g>
+  <path d="M60 64 q8 -12 22 -12" fill="none" stroke="#E9F3FF" stroke-width="6" stroke-linecap="round"/>` },
+
+{ id:"r15", r:"R", name:"ちょうちんさん", type:"おもしろい",
+  desc:"夏祭りの夜にだけ目をさます。暗い帰り道を、だまって照らしてくれる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 10 v18" stroke-width="5"/>
+  <rect x="74" y="28" width="52" height="14" rx="4" fill="#2B2B2B"/>
+  <path d="M74 42 q-34 20 -34 64 q0 44 34 62 h52 q34 -18 34 -62 q0 -44 -34 -64z" fill="#F26B4E"/>
+  <path d="M46 70 h108 M42 92 h116 M42 116 h116 M46 140 h108" stroke="#B23A31" stroke-width="3"/>
+  <rect x="74" y="168" width="52" height="14" rx="4" fill="#2B2B2B"/>
+  <path d="M84 104 q12 22 32 0" fill="#2B2B2B"/>
+  </g>
+  <ellipse cx="80" cy="86" rx="7" ry="9" fill="#FFF0A0" stroke="#2B2B2B" stroke-width="3"/><ellipse cx="120" cy="86" rx="7" ry="9" fill="#FFF0A0" stroke="#2B2B2B" stroke-width="3"/>
+  <path d="M104 112 q4 8 -2 12" fill="#E2554B"/>
+  <circle cx="100" cy="100" r="76" fill="#FFD95A" opacity=".18"/>` },
+
+{ id:"r16", r:"R", name:"スケボーカメレオン", type:"かっこいい",
+  desc:"技を決めるたびに、体の色が変わる。いちばんむずかしい技のときは、透明になる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M26 156 q74 14 148 0" fill="none" stroke-width="8"/><path d="M26 156 q74 14 148 0" fill="none" stroke="#F2B035" stroke-width="4"/>
+  <circle cx="56" cy="172" r="9" fill="#5A5A6A"/><circle cx="146" cy="172" r="9" fill="#5A5A6A"/>
+  <path d="M70 150 q-10 -40 30 -60 q40 -16 60 14 q10 20 -6 30 q-20 12 -40 4z" fill="#57B77A"/>
+  <path d="M70 150 q-30 -6 -36 -30 q-4 -18 12 -22 q14 0 12 14 q-2 8 -10 6" fill="none" stroke="#57B77A" stroke-width="10"/>
+  <path d="M70 150 q-30 -6 -36 -30 q-4 -18 12 -22 q14 0 12 14 q-2 8 -10 6" fill="none" stroke-width="2"/>
+  <circle cx="150" cy="92" r="13" fill="#D8F0C4"/>
+  <path d="M90 150 l-6 8 M120 148 l6 8" stroke-width="6"/>
+  </g>
+  <circle cx="152" cy="92" r="6" fill="#2B2B2B"/><circle cx="154" cy="90" r="2" fill="#fff"/>
+  <path d="M84 104 q10 -8 20 0 M110 96 q10 -8 20 0" fill="none" stroke="#3E8E57" stroke-width="3"/>
+  <rect x="134" y="80" width="34" height="8" rx="4" fill="#2B2B2B" transform="rotate(-8 150 84)"/>` },
+
+{ id:"sr06", r:"SR", name:"いなずまオオカミ ライガ", type:"かっこいい",
+  desc:"雷雲の上を走る、銀色のオオカミ。ほえると、空に一本のいなずまが走る。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M40 176 q10 -30 34 -40 l-6 -30 q20 -6 36 10" fill="#C7D3E3"/>
+  <path d="M60 60 L70 18 L92 46z M140 60 L130 18 L108 46z" fill="#C7D3E3"/>
+  <path d="M64 54 L72 30 L86 48z M136 54 L128 30 L114 48z" fill="#8FA3BF"/>
+  <path d="M100 40 q46 0 48 50 q2 30 -20 46 l-28 30 l-28 -30 q-22 -16 -20 -46 q2 -50 48 -50z" fill="#E8EBEF"/>
+  <path d="M74 112 l26 54 l26 -54 q-26 14 -52 0z" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="132" rx="9" ry="6" fill="#2B2B2B"/>
+  <path d="M70 84 l18 8 M130 84 l-18 8" stroke-width="4"/>
+  </g>
+  <path d="M76 96 l12 -6 l-2 8z M124 96 l-12 -6 l2 8z" fill="#7FE3FF" stroke="#2B2B2B" stroke-width="2.5"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"><path d="M168 30 l-18 34 h14 l-10 30 l26 -40 h-14 l10 -24z"/><path d="M30 60 l-8 16 h7 l-5 14 l13 -20 h-7 l5 -10z"/></g>` },
+
+{ id:"sr07", r:"SR", name:"地層の巨人 ストラータ", type:"かっこいい",
+  desc:"何万年もかけて少しずつ背がのびる、しま模様の巨人。体のどこかに、化石をかくしている。",
+  fact:"地層は、れき・砂・どろなどが、流れる水のはたらきで運ばれて、海や湖の底に積み重なってできます。火山灰が積もってできる地層もあります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M46 186 v-120 q0 -40 54 -40 q54 0 54 40 v120z" fill="#D9B98A"/>
+  <path d="M46 70 q54 -10 108 0 v22 q-54 10 -108 0z" fill="#B98A5E"/>
+  <path d="M46 112 q54 -10 108 0 v24 q-54 10 -108 0z" fill="#E8D2B4"/>
+  <path d="M46 156 q54 -10 108 0 v30 h-108z" fill="#8A6A4A"/>
+  <path d="M46 120 q-26 6 -28 34 h18 q2 -18 10 -20z M154 120 q26 6 28 34 h-18 q-2 -18 -10 -20z" fill="#B98A5E"/>
+  </g>
+  <ellipse cx="82" cy="54" rx="7" ry="8" fill="#2B2B2B"/><ellipse cx="118" cy="54" rx="7" ry="8" fill="#2B2B2B"/>
+  <path d="M86 46 l-12 -4 M114 46 l12 -4" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M110 166 m-8 0 a8 8 0 1 1 16 0 a14 14 0 1 1 -26 0" fill="none" stroke="#F4E6C2" stroke-width="3"/>
+  <g fill="#9C7A5A"><circle cx="70" cy="126" r="3"/><circle cx="96" cy="130" r="2.5"/><circle cx="130" cy="124" r="3"/><circle cx="84" cy="80" r="2"/><circle cx="124" cy="82" r="2.5"/></g>` },
+
+{ id:"sr08", r:"SR", name:"よろい武者 カマクラ", type:"かっこいい",
+  desc:"一度受けたご恩は、ぜったいにわすれない。たのまれると、どこへでもかけつける。",
+  fact:"鎌倉幕府では、将軍と御家人が「ご恩と奉公」の関係で結ばれていました。将軍は御家人の土地を守り（ご恩）、御家人は、いざというときには幕府のために戦いました（奉公）。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M48 196 v-40 q0 -30 52 -30 q52 0 52 30 v40z" fill="#3E5C8A"/>
+  <path d="M56 140 h88 M56 156 h88 M56 172 h88" stroke="#F2C230" stroke-width="3"/>
+  <path d="M40 120 q-6 24 18 30 l6 -30z M160 120 q6 24 -18 30 l-6 -30z" fill="#B23A31"/>
+  <path d="M60 104 q40 30 80 0 v-30 q-40 -16 -80 0z" fill="#F2D3A0"/>
+  <path d="M46 76 q54 -50 108 0 l-8 10 h-92z" fill="#2B2B2B"/>
+  <path d="M76 44 L60 8 L86 36z M124 44 L140 8 L114 36z" fill="#F2C230"/>
+  <path d="M60 100 q40 22 80 0 v14 q-40 24 -80 0z" fill="#B23A31"/>
+  </g>
+  <path d="M78 88 l12 4 M122 88 l-12 4" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="84" cy="94" r="4" fill="#2B2B2B"/><circle cx="116" cy="94" r="4" fill="#2B2B2B"/>
+  <circle cx="100" cy="60" r="7" fill="#F2C230" stroke="#2B2B2B" stroke-width="3"/>` },
+
+{ id:"sr09", r:"SR", name:"魔法使いフクロウ ホウ", type:"かわいい",
+  desc:"夜の図書室で、こっそり本を読んでいる。読み終わった本の内容は、ぜんぶおぼえている。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 6 L64 70 h72z" fill="#6B4FB3"/>
+  <path d="M100 6 q20 10 30 0" fill="none" stroke="#6B4FB3" stroke-width="5"/>
+  <ellipse cx="100" cy="122" rx="54" ry="60" fill="#B98A5E"/>
+  <ellipse cx="100" cy="140" rx="34" ry="36" fill="#F2D3A0"/>
+  <path d="M48 70 h104" stroke-width="8"/>
+  <circle cx="78" cy="100" r="18" fill="#FFFFFF"/><circle cx="122" cy="100" r="18" fill="#FFFFFF"/>
+  <path d="M96 112 l4 10 l4 -10z" fill="#F2B035"/>
+  <rect x="64" y="150" width="72" height="30" rx="4" fill="#E2554B"/>
+  <path d="M100 150 v30" stroke-width="3"/>
+  </g>
+  <circle cx="80" cy="100" r="8" fill="#2B2B2B"/><circle cx="124" cy="100" r="8" fill="#2B2B2B"/>
+  <circle cx="83" cy="97" r="2.5" fill="#fff"/><circle cx="127" cy="97" r="2.5" fill="#fff"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M100 30 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3z"/><path d="M164 130 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"ssr04", r:"SSR", name:"深海の灯り姫 チョウチン", type:"かわいい",
+  desc:"光のとどかない海の底で、ひとりで灯りをともしている。道にまよった魚を、そっと案内する。",
+  svg:`<defs><radialGradient id="gcDeepG"><stop offset="0" stop-color="#FFF7B0"/><stop offset="1" stop-color="#FFF7B0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="132" cy="34" r="40" fill="url(#gcDeepG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M96 64 q20 -50 36 -30" fill="none" stroke-width="4"/>
+  <circle cx="132" cy="34" r="11" fill="#FFF0A0"/>
+  <path d="M40 120 q0 -60 62 -60 q58 0 62 60 q-2 50 -62 56 q-62 -6 -62 -56z" fill="#6B7BB5"/>
+  <path d="M164 116 l24 -18 v44z" fill="#6B7BB5"/>
+  <path d="M60 140 q42 24 84 0 q-6 22 -42 22 q-36 0 -42 -22z" fill="#2B2B2B"/>
+  <path d="M70 142 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M60 80 q-14 -16 -8 -30 q14 6 18 22" fill="#F28AA0"/>
+  </g>
+  <circle cx="84" cy="106" r="13" fill="#fff" stroke="#2B2B2B" stroke-width="3.5"/><circle cx="86" cy="106" r="7" fill="#2B2B2B"/><circle cx="88" cy="103" r="2.5" fill="#fff"/>
+  <ellipse cx="70" cy="124" rx="7" ry="4" fill="#F7A7C4"/>
+  <g fill="#BDE7FF" opacity=".8"><circle cx="30" cy="60" r="4"/><circle cx="24" cy="80" r="2.5"/><circle cx="176" cy="160" r="3"/></g>` },
+
+{ id:"ssr05", r:"SSR", name:"森の精霊 フォレス", type:"かっこいい",
+  desc:"日の光をあびると、森じゅうに新しい空気を配って歩く、古い森の守り神。",
+  fact:"植物は、日光が当たると、空気中の二酸化炭素を取り入れて酸素を出します。動物が呼吸に使う酸素は、主に植物のこのはたらきによってつくられています。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M62 196 q4 -40 -14 -56 M138 196 q-4 -40 14 -56" fill="none" stroke="#8A6A4A" stroke-width="10"/>
+  <path d="M100 196 v-50" stroke="#8A6A4A" stroke-width="16"/>
+  <path d="M100 20 q60 0 72 54 q10 50 -30 70 q-42 20 -84 0 q-40 -20 -30 -70 q12 -54 72 -54z" fill="#3E8E57"/>
+  <path d="M60 50 q20 -20 40 -14 M120 40 q24 4 34 26 M44 96 q4 26 26 34 M156 100 q-4 26 -26 34" fill="none" stroke="#6CC27F" stroke-width="5"/>
+  <path d="M72 90 q28 -20 56 0 q4 34 -28 44 q-32 -10 -28 -44z" fill="#C9E8B4"/>
+  </g>
+  <path d="M82 102 l10 3 M118 102 l-10 3" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="88" cy="110" rx="4" ry="5" fill="#2B2B2B"/><ellipse cx="112" cy="110" rx="4" ry="5" fill="#2B2B2B"/>
+  <path d="M94 122 q6 4 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#FFE27A">${[[50,60],[150,56],[100,34],[40,120],[164,118],[74,46],[130,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join("")}</g>
+  <g fill="#BDE7FF" stroke="#2B2B2B" stroke-width="2"><circle cx="24" cy="40" r="5"/><circle cx="178" cy="30" r="4"/></g>` },
+
+{ id:"ssr06", r:"SSR", name:"時計塔の番人 トキノ", type:"かっこいい",
+  desc:"古い時計塔のてっぺんで、世界じゅうの時間を見張っている。12時ちょうどにだけ、まばたきをする。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 6 L54 56 h92z" fill="#6B4FB3"/>
+  <rect x="54" y="56" width="92" height="132" fill="#E8D2B4"/>
+  <path d="M54 188 v-132 M146 188 v-132" stroke-width="5"/>
+  <circle cx="100" cy="108" r="36" fill="#FFFBEA"/>
+  ${Array.from({length:12},(_,i)=>`<path d="M100 76 v6" transform="rotate(${i*30} 100 108)" stroke-width="3"/>`).join("")}
+  <path d="M100 108 v-24 M100 108 l18 10" stroke-width="5"/>
+  <circle cx="100" cy="108" r="4" fill="#2B2B2B"/>
+  <path d="M80 188 v-26 q20 -16 40 0 v26z" fill="#8A6A4A"/>
+  </g>
+  <g fill="#2B2B2B"><ellipse cx="88" cy="96" rx="3.5" ry="5"/><ellipse cx="112" cy="96" rx="3.5" ry="5"/></g>
+  <circle cx="100" cy="6" r="5" fill="#F2C230" stroke="#2B2B2B" stroke-width="3"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M28 70 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4z"/><path d="M172 140 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"ssr07", r:"SSR", name:"十二単の月ひめ ミヤビ", type:"かわいい",
+  desc:"月の夜にだけあらわれ、仮名文字で和歌をよむ。よまれた和歌は、朝になると夜空の星になる。",
+  fact:"平安時代には、漢字をもとにして仮名文字がつくられました。仮名文字を使って、紫式部が「源氏物語」を、清少納言が「枕草子」を書きました。貴族の女性は十二単を着ていました。",
+  svg:`<circle cx="152" cy="40" r="22" fill="#FFF3B0" opacity=".9"/><circle cx="160" cy="36" r="18" fill="#2A1A63" opacity=".0"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 96 L40 190 h120z" fill="#B23A31"/>
+  <path d="M100 96 L52 190 h96z" fill="#F2C230"/>
+  <path d="M100 96 L64 190 h72z" fill="#6CC27F"/>
+  <path d="M100 96 L76 190 h48z" fill="#6B4FB3"/>
+  <path d="M100 96 L88 190 h24z" fill="#F7A7C4"/>
+  <path d="M60 60 q-6 70 -20 110 q20 4 30 -20 q4 -50 10 -80z M140 60 q6 70 20 110 q-20 4 -30 -20 q-4 -50 -10 -80z" fill="#2B2B2B"/>
+  <circle cx="100" cy="70" r="30" fill="#FFF3E6"/>
+  <path d="M70 66 q30 -44 60 0 q-10 -20 -30 -20 q-20 0 -30 20z" fill="#2B2B2B"/>
+  </g>
+  <path d="M86 72 q5 -4 10 0 M104 72 q5 -4 10 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M96 84 q4 3 8 0" fill="none" stroke="#E2554B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="82" cy="80" rx="5" ry="3" fill="#F7A7C4"/><ellipse cx="118" cy="80" rx="5" ry="3" fill="#F7A7C4"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M30 40 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M176 96 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3z"/></g>` },
+
+{ id:"ur03", r:"UR", name:"七色の鳳凰 ニジカ", type:"かっこいい",
+  desc:"百年に一度だけ空をわたる、伝説の鳥。その羽が落ちた場所には、七色の花がさくという。",
+  svg:`<defs><linearGradient id="gcNijiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFB43C"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#A06BFF"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 120 q-20 40 -46 66 q30 -6 42 -26 q-2 30 -16 40 q30 -10 26 -46 q8 30 30 40 q-12 -18 -10 -40 q14 22 40 26 q-28 -22 -42 -60z" fill="url(#gcNijiG)"/>
+  <path d="M96 100 q-50 -50 -86 -46 q24 20 50 32 q-34 -2 -48 16 q40 10 84 8z" fill="url(#gcNijiG)"/>
+  <path d="M104 100 q50 -50 86 -46 q-24 20 -50 32 q34 -2 48 16 q-40 10 -84 8z" fill="url(#gcNijiG)"/>
+  <ellipse cx="100" cy="104" rx="20" ry="28" fill="#FFF3E0"/>
+  <circle cx="100" cy="64" r="16" fill="#FFF3E0"/>
+  <path d="M100 48 q-6 -20 6 -34 q2 16 10 20 q-8 4 -16 14z" fill="#FF5E7E"/>
+  <path d="M114 64 l14 4 l-14 4z" fill="#F2B035"/>
+  </g>
+  <circle cx="104" cy="62" r="3.5" fill="#2B2B2B"/><circle cx="105" cy="61" r="1.2" fill="#fff"/>
+  <g fill="#FFFFFF" stroke="#FFE27A" stroke-width="1.5"><path d="M30 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M170 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M150 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` }
 ];
 /* レア度の順（C→UR）に並べる。カード番号はこの順になる */
 GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR"].indexOf(a.r)-["C","R","SR","SSR","UR"].indexOf(b.r));
@@ -19643,7 +20015,33 @@ const GC_DEX = {
   ssr02:{ k:"はなの精霊族", h:"0.3m", w:"0.01kg", home:"校庭のさくらの木", t:"卒業式の朝にだけ、すがたを見せるという。旅立つ人の背中に花びらを1まいだけのせて、その人のことをずっとおぼえている。" },
   ssr03:{ k:"ほし竜族", h:"約1万2700km", w:"ひみつ", home:"太陽系の3番目のわく星", t:"体の上に、海と森と、すべての生き物をのせている。ごみがすてられるたびに小さくため息をつき、そのため息が風になるという。" },
   ur01:{ k:"こうせい王族", h:"約140万km", w:"地球の約33万倍", home:"太陽系の中心", t:"自分の力でかがやき続ける光の王。月も地球も、王の光を受けて明るく見える。王がまばたきをした日は、世界中の朝が1秒だけおそくなるらしい。" },
-  ur02:{ k:"ぎんが竜族", h:"はかれない", w:"はかれない", home:"天の川", t:"天の川を泳ぐ、伝説の白い竜。うろこの一枚一枚にちがう星がやどり、一枚はがれ落ちるたびに、夜空のどこかで流れ星が光る。" }
+  ur02:{ k:"ぎんが竜族", h:"はかれない", w:"はかれない", home:"天の川", t:"天の川を泳ぐ、伝説の白い竜。うろこの一枚一枚にちがう星がやどり、一枚はがれ落ちるたびに、夜空のどこかで流れ星が光る。" },
+  c12:{ k:"はくぼく族", h:"0.08m", w:"0.01kg", home:"黒板の下のみぞ", t:"黒板に字を書くたびに、少しずつ体がけずれていく。消された字は、夜のあいだに黒板の上をさまよい、もとの場所をさがしているらしい。" },
+  c13:{ k:"きゅうしょく霊族", h:"0.7m", w:"0.2kg", home:"給食エプロンのふくろ", t:"当番のエプロンに一枚だけまぎれこんでいる。着た人は、なぜかその日のおかわりじゃんけんに必ず勝つ。そのかわり、次の日は必ず負ける。" },
+  c14:{ k:"みずのこ族", h:"0.002m", w:"ほぼ0kg", home:"池や田んぼの水の中", t:"とても小さく、けんび鏡でやっと見える。本人は自分をクジラくらい大きいと思っていて、メダカを見ると「小さいな」とつぶやく。" },
+  c15:{ k:"にごり族", h:"0.2m", w:"0.5kg", home:"理科室のたな", t:"ふだんは透明ですんでいるが、二酸化炭素が近づくと、顔がまっ白ににごる。にごった顔を見られるのが、何よりもはずかしい。" },
+  c16:{ k:"ぶんぼうぐ族", h:"0.2m", w:"0.04kg", home:"算数セットの中", t:"二人そろうと、どんな直角でも正確に作り出せる。けんかをしているときは、たがいに直角に背中をむけているので、すぐに分かる。" },
+  c17:{ k:"わたげ族", h:"0.05m", w:"ほぼ0kg", home:"風の通り道", t:"風がふくと、どこへでも飛んでいく。たどり着いた場所に根をおろし、その土地のことを、仲間に風でつたえる。" },
+  c18:{ k:"せおい亀族", h:"0.4m", w:"12kg", home:"通学路", t:"こうらのかわりにランドセルをしょって生まれる。中身が重いほどゆっくり歩き、教科書を全部入れた日は、一日で1mしか進めない。" },
+  c19:{ k:"いなほ族", h:"0.005m", w:"0.00002kg", home:"田んぼ", t:"流れ星のように田んぼに落ちて生まれた、ひとつぶのお米。のこさず食べてもらえると、その人の夢の中で、ぴかっと光ってお礼を言う。" },
+  c20:{ k:"ねりもの族", h:"0.12m", w:"0.03kg", home:"おでんのなべ", t:"ちくわの穴から、いつもこちらをじっと見ている。目が合うとすっと引っこむが、目をそらすと、またのぞいている。" },
+  c21:{ k:"くつした族", h:"0.25m", w:"0.03kg", home:"洗たく機のすきま", t:"洗たく機の中で相方とはぐれてしまった。はぐれたくつ下がどこへ行くのかは、だれも知らない。今日もタンスのおくで、もう片方を待っている。" },
+  r10:{ k:"せいどう族", h:"0.2m", w:"1kg", home:"古いむらのまつりの場", t:"ぴかぴかにみがかれると、千年以上前の景色をうつし出す。のぞきこんだ人のうしろに、知らないむかしの人がうつることがある。" },
+  r11:{ k:"このは族", h:"0.00003m", w:"ほぼ0kg", home:"葉っぱのうら", t:"葉っぱのうらに何万人も住んでいて、口をあけたりとじたりしながら、水蒸気をはき出している。夏の暑い日は、口をあけっぱなしでぐったりしている。" },
+  r12:{ k:"どうき族", h:"0.12m", w:"0.3kg", home:"むねの中", t:"生まれてから一度も休まずに、ドクドクと働き続けている。好きな人の前に行くと、なぜか急にはりきりすぎてしまう。" },
+  r13:{ k:"いぶき族", h:"0.25m", w:"1kg", home:"むねの中", t:"息をすうとふわっとふくらみ、はくとしぼむ。ため息ばかりつく人の中では、だんだん元気がなくなっていく。" },
+  r14:{ k:"そらのこ族", h:"2m", w:"雨つぶ100万こ分", home:"青空", t:"空にうかぶ雲のこども。悲しいことがあると、すぐに小雨をふらせてしまう。大泣きした日は、町じゅうがかさの花でいっぱいになる。" },
+  r15:{ k:"よまつり族", h:"0.5m", w:"0.3kg", home:"夏祭りの夜道", t:"夏祭りの夜にだけ目をさまし、暗い帰り道をだまって照らしてくれる。灯りが消えたあとも、ついてきている気がすることがある。" },
+  r16:{ k:"いろかわり族", h:"0.3m", w:"0.2kg", home:"街の公園", t:"技を決めるたびに体の色が変わる。いちばんむずかしい技を決めたときは透明になり、そのまま一週間、だれにも見つけてもらえなかった。" },
+  sr06:{ k:"らいう狼族", h:"1.8m", w:"70kg", home:"雷雲の上", t:"雷雲の上を走る、銀色のオオカミ。ほえると、空に一本のいなずまが走る。雷が鳴ってから音がとどくまでの間、どこかで走っている。" },
+  sr07:{ k:"ちそう巨人族", h:"30m", w:"はかれない", home:"がけの中", t:"何万年もかけて、少しずつ背がのびる。体のしまもようの一本一本に、その時代の出来事がきざまれている。どこかに大むかしの化石をかくしている。" },
+  sr08:{ k:"ごおん武者族", h:"1.7m", w:"60kg", home:"鎌倉の館", t:"一度受けたご恩は、ぜったいにわすれない。「いざ鎌倉」とよばれると、どんなに遠くにいても、馬を走らせてかけつける。" },
+  sr09:{ k:"まほう鳥族", h:"0.5m", w:"2kg", home:"夜の図書室", t:"夜の図書室で、こっそり本を読んでいる。読み終わった本の内容は、全部おぼえている。返却期限をすぎた本の持ち主の夢に、そっと出てくる。" },
+  ssr04:{ k:"しんかい姫族", h:"0.6m", w:"5kg", home:"光のとどかない海の底", t:"光のとどかない海の底で、ひとりで灯りをともしている。道にまよった魚を案内するが、その灯りについていった魚が、帰ってきたことはない…という話は、ただのうわさ。" },
+  ssr05:{ k:"もりがみ族", h:"40m", w:"はかれない", home:"古い森のおく", t:"日の光をあびると、森じゅうに新しい空気を配って歩く。千年をこえる森の守り神で、木を大切にする人の前にだけ、すがたを見せる。" },
+  ssr06:{ k:"ときもり族", h:"25m", w:"はかれない", home:"古い時計塔のてっぺん", t:"世界じゅうの時間を見張っている。12時ちょうどにだけまばたきをする。その一しゅんだけ、世界の時間が止まっていることに、だれも気づいていない。" },
+  ssr07:{ k:"つきみや族", h:"1.5m", w:"20kg（着物が重い）", home:"平安の都の月夜", t:"月の夜にだけあらわれ、仮名文字で和歌をよむ。よまれた和歌は、朝になると夜空の星になるという。着物は十二まいも重ねているので、とても重い。" },
+  ur03:{ k:"でんせつ鳥族", h:"8m", w:"虹ひとつ分", home:"雲の上の虹のはし", t:"百年に一度だけ空をわたる、伝説の鳥。その羽が落ちた場所には、七色の花がさく。羽を拾った人は、一生に一度だけ、どんな色の夢でも見られるという。" }
 };
 function gcDexHTML(d){
   const x = GC_DEX[d.id]; if(!x) return `<p>${d.desc}</p>`;
@@ -19692,7 +20090,8 @@ function gcLoad(){
   let o = null; try{ o = JSON.parse(localStorage.getItem(GC_KEY)); }catch(e){}
   if(!o || typeof o!=="object") o = {};
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
-    day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0 };
+    day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
+    pity: Number(o.pity)||0, last: String(o.last||"") };
 }
 function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
 /* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
@@ -19711,12 +20110,26 @@ function gcEarnFromQuiz(stars, key){
   return { n:stars, already:false, total:st.stars };
 }
 function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; gcSave(st); return st.stars; }
-function gcPick(){
-  let x = Math.random()*100, r = GC_RARES[0];
-  for(const t of GC_RARES){ if(x < t.rate){ r = t; break; } x -= t.rate; }
+/* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR＝5:1）。SSR以上が出たら数え直し。 */
+const GC_PITY = 50;
+/* 1回分を選ぶ。
+   ・レア度は表示どおりの確率（天井の回だけSSR以上）。
+   ・同じレア度の中では、持っている枚数が多いキャラほど出にくくし（重み＝1÷(持っている数＋1)の1.5乗）、
+     直前と同じキャラは続けて出ないようにする（ダブりの連続を減らす）。 */
+function gcPick(st){
+  st = st || gcLoad();
+  const hiOnly = (st.pity||0) >= GC_PITY - 1;
+  const rares = hiOnly ? GC_RARES.filter(t=>t.id==="SSR"||t.id==="UR") : GC_RARES;
+  const total = rares.reduce((a,t)=>a+t.rate,0);
+  let x = Math.random()*total, r = rares[0];
+  for(const t of rares){ if(x < t.rate){ r = t; break; } x -= t.rate; }
   let pool = GC_CHARS.filter(c=>c.r===r.id);
   if(!pool.length) pool = GC_CHARS.filter(c=>c.r==="C");
-  return pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length > 1) pool = pool.filter(c=>c.id!==st.last);
+  const w = pool.map(c=>Math.pow(1/((st.got[c.id]||0)+1), 1.5));
+  let y = Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){ if(y < w[i]) return pool[i]; y -= w[i]; }
+  return pool[pool.length-1];
 }
 function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; render(); window.scrollTo(0,0); }
 /* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
@@ -19724,7 +20137,8 @@ function gcPull(){
   if(GC.fx) return;
   const st = gcEnsureInit(); const tch = gcIsTeacher();
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
-  const c = gcPick(); const isNew = !st.got[c.id]; const r = gcRare(c.r);
+  const c = gcPick(st); const isNew = !st.got[c.id]; const r = gcRare(c.r);
+  st.pity = (c.r==="SSR"||c.r==="UR") ? 0 : (st.pity||0) + 1; st.last = c.id;
   if(!tch) st.stars -= GC_COST; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
   gcSave(st); GC.msg = "";
@@ -19937,6 +20351,7 @@ function renderGacha(){
         </svg>
       </div>
       ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
+      <div class="gc-pity">${(st.pity||0) >= GC_PITY-1 ? `<b>🌟 次の1回は SSR以上 確定！</b>` : `SSR以上 確定まで あと <b>${GC_PITY-(st.pity||0)}</b> 回`}<div class="gc-pity-bar"><i style="width:${Math.min(100,Math.round((st.pity||0)/(GC_PITY-1)*100))}%"></i></div></div>
       <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
       ${can ? "" : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
@@ -19945,6 +20360,8 @@ function renderGacha(){
         <div>・テストで もらった星（⭐1〜3こ）が たまります。<b>同じ単元の星は、1日1回目だけ</b> たまります。いろいろな単元にチャレンジしよう。</div>
         <div>・自主学習サイクルを完了すると、ボーナスで ⭐${GC_CYCLE_BONUS}こ もらえます。</div>
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
+        <div>・SSR以上が出ないまま${GC_PITY}回目になると、その回は<b>SSR以上が確定</b>します（天井）。</div>
+        <div>・同じレア度の中では、まだ持っていないキャラほど出やすくなっています。</div>
       </details>
       <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
         ${tch ? `<div>先生モードです（読みこみ直すと解除されます）。</div>
