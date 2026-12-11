@@ -1038,6 +1038,7 @@
   .idea-my{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:6px; }
   .idea-my div{ white-space:pre-wrap; word-break:break-word; }
   .hm-gacha{ background:#FFF4DA; border-color:#E8C46A; }
+  .hm-teacher{ background:#EFEAFB; border-color:#B9A6E8; text-decoration:none; color:inherit; }
 
   /* ---------- ほしガチャ ---------- */
   .gc-wallet{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 12px; }
@@ -1120,6 +1121,14 @@
   .gc-detail{ display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; justify-content:center; }
   .gc-detail-txt{ flex:1; min-width:240px; max-width:460px; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.7; }
   .gc-detail-txt p{ margin:0; }
+  .gc-zk{ position:relative; background:linear-gradient(180deg,#FFF9EC,#F6E9CC); border:2px solid #B98A4E; border-radius:12px; padding:12px 14px 10px; box-shadow:inset 0 0 0 4px #FFF9EC, inset 0 0 0 5px #D8B57E; }
+  .gc-zk::before, .gc-zk::after{ content:"✦"; position:absolute; top:6px; color:#B98A4E; font-size:12px; }
+  .gc-zk::before{ left:10px; } .gc-zk::after{ right:10px; }
+  .gc-zk-k{ text-align:center; font-weight:800; color:#7A4E1E; letter-spacing:2px; font-size:14px; margin-bottom:6px; }
+  .gc-zk-grid{ display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:13px; padding:6px 10px; background:rgba(255,255,255,.55); border-radius:8px; margin-bottom:8px; }
+  .gc-zk-grid span{ color:#9C7A4E; } .gc-zk-grid b{ color:#4A3218; }
+  .gc-zk-t{ font-size:15px; line-height:1.8; color:#3E2C16; }
+  .gc-zk-d{ font-size:12.5px; color:#8A6A40; margin-top:6px !important; text-align:right; }
   .gc-own{ font-weight:700; color:var(--ink-soft); font-size:13px; }
   .gc-fact{ background:#EEF6FF; border:1.5px solid #9CC3EE; border-radius:12px; padding:10px 12px; font-size:14px; }
   .gc-fact b{ display:block; color:#2C5E99; margin-bottom:2px; }
@@ -19600,6 +19609,49 @@ const GC_CHARS = [
 ];
 /* レア度の順（C→UR）に並べる。カード番号はこの順になる */
 GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR"].indexOf(a.r)-["C","R","SR","SSR","UR"].indexOf(b.r));
+/* ---- ずかんデータ（分類・たかさ・おもさ・すみか・ずかんの説明） ---- */
+const GC_DEX = {
+  c01:{ k:"けしかす族", h:"0.1m", w:"0.02kg", home:"机の上・筆箱のすみ", t:"消しゴムで消された字のなごりが集まって生まれる。夜中の教室で、消された答えをひとつずつ読み上げているという。持ち主が消してしまった「本当は合っていた答え」が、いちばんの宝物。" },
+  c02:{ k:"はにわ族", h:"0.6m", w:"8kg", home:"古墳のまわり", t:"千年以上、古墳のまわりで見張りを続けている。おどろいた顔は生まれつきではなく、最後に見た「何か」のせいだと言われている。その何かについては、だれにも話さない。" },
+  c03:{ k:"ごはん族", h:"0.12m", w:"0.1kg", home:"お弁当箱", t:"中の具は、だれにも見せたことがない。のぞこうとした者は、その日一日、自分の好きな具の味を思い出せなくなるという。" },
+  c04:{ k:"ぶんぼうぐ族", h:"0.18m", w:"0.005kg", home:"筆箱", t:"けずられるたびに背が低くなり、そのぶん性格がまるくなる。最後の1cmになったとき、ノートのすみに小さな言葉を書き残して、すがたを消すらしい。" },
+  c05:{ k:"きゅうしょく族", h:"0.12m", w:"0.2kg", home:"給食の配ぜん台", t:"冷たいうちに飲んでもらえないと、すねて少しずつぬるくなる。のこされた日の夜は、冷蔵庫の中でしくしく泣いている声が聞こえる。" },
+  c06:{ k:"とけい族", h:"0.15m", w:"0.4kg", home:"まくらもと", t:"鳴るべき時間に、かならず二度寝する。止められた回数だけ針が少しずつおそくなり、いつか「止まった時間」の中で、ずっとねむりつづけるという。" },
+  c07:{ k:"くつ族", h:"0.23m", w:"0.3kg", home:"げた箱", t:"片方がいなくなると、のこった方はげた箱の中で何日でも待ち続ける。かかとをふまれた日は、帰り道にこっそり小石を1つだけ入れて仕返しをする。" },
+  c08:{ k:"いも族", h:"0.1m", w:"0.2kg", home:"畑の土の中", t:"日光をあびた葉から、せっせとでんぷんを受け取ってためこむ。ヨウ素液を見ると、こわがって体が青むらさき色になってしまう。" },
+  c09:{ k:"どぐう族", h:"0.3m", w:"3kg", home:"縄文時代の土の中", t:"大きな目は、遠い未来まで見通しているという。土の中から見つけられたとき、最初に目が合った人は、その夜、知らない時代の夢を見る。" },
+  c10:{ k:"ぶんぼうぐ族", h:"0.14m", w:"0.05kg", home:"算数セットの中", t:"針の先は世界の中心にささっていると、本気で信じている。円をゆがめてかいた者の夢には、どこまで歩いても終わらない円の道があらわれる。" },
+  c11:{ k:"わがし族", h:"0.08m", w:"0.08kg", home:"おやつの時間", t:"さわるとひんやりして、なやみごとを少しだけ吸いとってくれる。吸いとったなやみの分だけ重くなるので、ときどき動けなくなっている。" },
+  r01:{ k:"しけんし族", h:"0.07m", w:"0.001kg", home:"理科室の引き出し", t:"酸性の水よう液にふれると赤く、アルカリ性だと青く、顔色が変わる。本当の気持ちはだれにも分からない。中性の日だけ、少しさびしそうにしている。" },
+  r02:{ k:"すうしき竜族", h:"1.2m", w:"30kg", home:"方眼紙のすきま", t:"体重はしっぽの長さに比例する。しっぽはいつも0の点をめざしてのびているが、その先にたどりついた者はまだいない。" },
+  r03:{ k:"しのび猫族", h:"0.5m", w:"4kg", home:"天井裏", t:"足音を立てずに教室にしのびこみ、給食ののこりを調べている。チャイムの音だけは苦手で、鳴ったしゅんかん、すがたが3秒だけ見えてしまう。" },
+  r04:{ k:"てこ獣族", h:"3m", w:"5000kg", home:"公園のシーソー", t:"とても重いが、支点の近くに乗ることで、小さなネズミとつり合える。なかよしのネズミとのシーソー遊びが、毎日の楽しみ。" },
+  r05:{ k:"ぶし犬族", h:"0.6m", w:"10kg", home:"城下町", t:"いつも背すじをのばし、礼をわすれない。好物のおだんごを前にすると、刀よりも速いしっぽの動きを見せる。" },
+  r06:{ k:"しょうか族", h:"0.05m", w:"0.03kg", home:"口の中", t:"ごはんをよくかむほど元気になり、でんぷんを別のものに変えてしまう。早食いする人の口の中では、さみしそうに仕事を待っている。" },
+  r07:{ k:"かせき族", h:"0.3m", w:"5kg", home:"大むかしの海の底", t:"うずまきのからの中には、何億年も前の海の音がしまわれている。耳を当てると、ときどき知らない生き物の声がまざって聞こえる。" },
+  r08:{ k:"おりがみ鳥族", h:"0.1m", w:"0.001kg", home:"願いごとのそば", t:"だれかの願いを1つ運ぶたびに、羽の折り目が1本ふえる。千羽そろった夜、願いをかなえる代わりに、持ち主のわすれ物を1つだけ持っていく。" },
+  r09:{ k:"そら鳥族", h:"1m", w:"25kg", home:"南極の発射台", t:"「飛べない鳥」と言われ続け、自分でロケットを作った。まだ月には届いていないが、着陸の練習だけは毎日かかさない。" },
+  sr01:{ k:"でんき騎士族", h:"1.5m", w:"80kg", home:"理科室のおく", t:"ハンドルを回されるほど力がわき、回す向きを変えると電流の向きも変わる。止まってしまうと、ふしぎとひとりでは動き出せない。" },
+  sr02:{ k:"ようがん竜族", h:"20m", w:"はかれない", home:"火山の火口", t:"ねむっている間は、ただの山にしか見えない。いかりが頂点に達すると火山灰をふき上げ、ふもとの景色を一晩で変えてしまう。" },
+  sr03:{ k:"ぶしょう虎族", h:"2m", w:"200kg", home:"江戸のお城", t:"約260年、戦いのない世を守り続けたという伝説の将軍。かぶとの下の顔を見た者はいないが、こたつの中ではただのネコだといううわさがある。" },
+  sr04:{ k:"ほのお精霊族", h:"0.4m", w:"0kg", home:"ろうそくの先", t:"空気中の酸素を食べて燃え、二酸化炭素をはき出す。びんにふたをされると、だんだん小さくなり、最後に何かをささやいて消える。" },
+  sr05:{ k:"おんがく蛸族", h:"1m", w:"15kg", home:"深海のステージ", t:"8本の足で8つの曲を同時に流す。ノリノリになると墨をはき、そのあと3日間、だれも曲の名前を思い出せなくなる。" },
+  ssr01:{ k:"つき兎族", h:"0.4m", w:"2kg", home:"三日月のゆりかご", t:"月の形が変わるたびに、ちがう夢を見ている。満月の夜にだけ目をさまし、ねむれない子の窓を、そっとのぞきにくる。" },
+  ssr02:{ k:"はなの精霊族", h:"0.3m", w:"0.01kg", home:"校庭のさくらの木", t:"卒業式の朝にだけ、すがたを見せるという。旅立つ人の背中に花びらを1まいだけのせて、その人のことをずっとおぼえている。" },
+  ssr03:{ k:"ほし竜族", h:"約1万2700km", w:"ひみつ", home:"太陽系の3番目のわく星", t:"体の上に、海と森と、すべての生き物をのせている。ごみがすてられるたびに小さくため息をつき、そのため息が風になるという。" },
+  ur01:{ k:"こうせい王族", h:"約140万km", w:"地球の約33万倍", home:"太陽系の中心", t:"自分の力でかがやき続ける光の王。月も地球も、王の光を受けて明るく見える。王がまばたきをした日は、世界中の朝が1秒だけおそくなるらしい。" },
+  ur02:{ k:"ぎんが竜族", h:"はかれない", w:"はかれない", home:"天の川", t:"天の川を泳ぐ、伝説の白い竜。うろこの一枚一枚にちがう星がやどり、一枚はがれ落ちるたびに、夜空のどこかで流れ星が光る。" }
+};
+function gcDexHTML(d){
+  const x = GC_DEX[d.id]; if(!x) return `<p>${d.desc}</p>`;
+  return `<div class="gc-zk">
+    <div class="gc-zk-k">${x.k}</div>
+    <div class="gc-zk-grid"><span>たかさ</span><b>${x.h}</b><span>おもさ</span><b>${x.w}</b><span>すみか</span><b>${x.home}</b></div>
+    <p class="gc-zk-t">${x.t}</p>
+    <p class="gc-zk-d">― ${d.desc}</p>
+  </div>`;
+}
+
 
 /* ===================== ほしガチャ =====================
    テストでためた星を使って、キャラクターカードを集める。
@@ -19620,18 +19672,17 @@ const GC_RARES = [
   { id:"SSR", name:"スーパースーパーレア", rate:5, kak:15, ex:150 },
   { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 }
 ];
-const GC = { tab:"main", detail:null, fx:null, msg:"", tmsg:"" };
-/* 先生モード：先生用パスワードを入れた端末では、星を使わずに何回でも回せる。ずかんも全部見られる。
-   この設定はバックアップに入らないキー名で保存する（児童の端末にうつらないように）。 */
-const GC_TEACHER_KEY = "mc_gacha_teacher";
-function gcIsTeacher(){ try{ return localStorage.getItem(GC_TEACHER_KEY)==="1"; }catch(e){ return false; } }
+const GC = { tab:"main", detail:null, fx:null, msg:"", tmsg:"", teacher:false, reveal:false };
+try{ localStorage.removeItem("mc_gacha_teacher"); }catch(e){}
+/* 先生モード：先生用パスワードを入れると、星を使わずに何回でも回せる。ずかんも全部見られる。
+   この状態は画面を開いている間だけ（メモリの中だけ）。端末には保存しないので、読みこみ直すと必ず解除される。 */
+function gcIsTeacher(){ return GC.teacher === true; }
 function gcTeacherOn(){
   const el = document.getElementById("gcTpass");
   if(!el || el.value !== TEACHER_PASSWORD){ GC.tmsg = "パスワードがちがいます。"; render(); return; }
-  try{ localStorage.setItem(GC_TEACHER_KEY, "1"); }catch(e){}
-  GC.tmsg = ""; render();
+  GC.teacher = true; GC.tmsg = ""; render();
 }
-function gcTeacherOff(){ try{ localStorage.removeItem(GC_TEACHER_KEY); }catch(e){} GC.reveal = false; GC.tmsg = ""; render(); }
+function gcTeacherOff(){ GC.teacher = false; GC.reveal = false; GC.tmsg = ""; render(); }
 function gcRare(id){ return GC_RARES.find(r=>r.id===id) || GC_RARES[0]; }
 function gcChar(id){ return GC_CHARS.find(c=>c.id===id); }
 function gcLoad(){
@@ -19892,9 +19943,9 @@ function renderGacha(){
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
       </details>
       <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
-        ${tch ? `<div>この端末は先生モードです。</div>
+        ${tch ? `<div>先生モードです（読みこみ直すと解除されます）。</div>
           <div class="btn-row" style="margin-top:6px"><button class="btn ghost" onclick="GC.reveal=!GC.reveal;GC.tab='dex';GC.detail=null;render()">${GC.reveal?"ずかんを ふつうの表示にもどす":"ずかんを全部見る（記録は変わりません）"}</button><button class="btn ghost" onclick="gcTeacherOff()">先生モードを解除する</button></div>`
-        : `<div>先生用パスワードを入れると、この端末では星を使わずに何回でも回せます。</div>
+        : `<div>先生用パスワードを入れると、星を使わずに何回でも回せます（この画面を開いている間だけ）。</div>
           <div class="gc-trow"><input type="password" id="gcTpass" autocomplete="off" placeholder="先生用パスワード"><button class="btn ghost" onclick="gcTeacherOn()">先生モードにする</button></div>
           ${GC.tmsg?`<div class="peer-note warn">${pEsc(GC.tmsg)}</div>`:""}`}
       </details>
@@ -19910,7 +19961,7 @@ function renderGacha(){
       return `<div class="gc-detail">
         ${gcCardHTML(d, true, !show)}
         <div class="gc-detail-txt">
-          ${show ? `<div class="gc-own">持っている数：${has||0}まい</div><p>${d.desc}</p>${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
+          ${show ? `<div class="gc-own">No.${String(GC_CHARS.indexOf(d)+1).padStart(3,"0")}　持っている数：${has||0}まい</div>${gcDexHTML(d)}${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
             : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
           <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
         </div></div>`; })() : `
@@ -19924,12 +19975,25 @@ function renderGacha(){
     <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
 }
 
+/* 先生用ページへの入口
+   ・先生用ページで「この端末に先生用ボタンを出す」をオンにした端末だけ、ホームにボタンが出る。
+   ・どの端末でも、左上の「まなびチェック」のロゴを3秒以内に5回タップすると先生用ページが開く（入るにはパスワードが必要）。
+   ・ボタンの設定は mc_ で始まるキーなので、バックアップには入らない（児童の端末にうつらない）。 */
+(function(){
+  let taps = [];
+  document.addEventListener("click", e=>{
+    if(!e.target.closest || !e.target.closest(".brand .mark")) return;
+    const now = Date.now(); taps = taps.filter(t=>now-t < 3000); taps.push(now);
+    if(taps.length >= 5){ taps = []; location.href = "teacher.html"; }
+  });
+})();
+
 /* ===================== 描画 ===================== */
 function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", kanji:"復習", yomi:"ふくしゅう", color:"nyushi", emoji:"📝" }; }
 
 function render(){
   screenEl.classList.toggle("vt-scope", state.view==="vtest");
-  { const ae0 = document.querySelector('.app'); if(ae0) ae0.setAttribute('data-view', state.view); }
+  { const ae0 = document.querySelector('.app'); if(ae0) ae0.setAttribute('data-view', (state.view==='result' && isPeerQuiz()) ? 'peer_result' : state.view); }  /* みんなの問題の結果は、ふつうの結果画面と形がちがうので、横長でもスクロールできる表示にする */
   { const ae = document.querySelector('.app'); if(ae) ae.classList.toggle('kj-wide', state.view==='kanji' && KJ.tab==='quiz' && !!KJ.s && KJ.s.phase!=='done'); }
   if(state.view==='kanji'){ screenEl.style.setProperty('--accent','#3B5BA9'); screenEl.style.setProperty('--accent-soft','#E6ECF8'); }
   else if(state.view==='vtest'){ screenEl.style.setProperty('--accent','#6B4FB3'); screenEl.style.setProperty('--accent-soft','#EFEAFB'); }
@@ -20442,6 +20506,7 @@ function renderHome(){
     <div class="hm-mini-grid">
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
+      ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
       <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `ガチャ用の星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>

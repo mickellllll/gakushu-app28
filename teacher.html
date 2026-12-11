@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>まなびチェック 先生用</title>
+<style>
+  :root{ --ink:#2B2B2B; --soft:#6B7280; --line:#E3E6EA; --acc:#6B4FB3; --acc-s:#EFEAFB; --ok:#2E8B57; --ng:#C0392B; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif; color:var(--ink); background:#F6F5FA; }
+  .wrap{ max-width:1100px; margin:0 auto; padding:18px 16px 60px; }
+  h1{ font-size:22px; margin:0 0 4px; }
+  .sub{ color:var(--soft); font-size:13px; margin-bottom:16px; }
+  .card{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  .login{ max-width:420px; margin:60px auto; }
+  input[type=password], input[type=text], textarea{ width:100%; padding:9px 11px; border:1.5px solid var(--line); border-radius:10px; font:inherit; font-size:15px; }
+  textarea{ resize:vertical; min-height:60px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:8px 14px; border-radius:10px; border:1.5px solid var(--ink); background:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .btn.pri{ background:var(--acc); color:#fff; border-color:var(--acc); }
+  .btn.ok{ background:var(--ok); color:#fff; border-color:var(--ok); }
+  .btn.off{ background:#fff; color:var(--ok); border-color:var(--ok); }
+  .btn:disabled{ opacity:.5; cursor:wait; }
+  .bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .bar .sp{ flex:1; }
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tab{ padding:8px 14px; border-radius:99px; border:1.5px solid var(--line); background:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .tab.on{ background:var(--acc); border-color:var(--acc); color:#fff; }
+  .badge{ display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:99px; background:#E2554B; color:#fff; font-size:12px; line-height:20px; }
+  .tab.on .badge{ background:#fff; color:var(--acc); }
+  .seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button{ border:none; background:#fff; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .seg button.on{ background:var(--acc-s); color:var(--acc); font-weight:700; }
+  .item{ display:grid; grid-template-columns:1fr auto; gap:10px 16px; }
+  .item.done{ background:#FAFAFB; }
+  .meta{ font-size:12px; color:var(--soft); margin-bottom:6px; }
+  .main{ font-size:16px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+  dl{ display:grid; grid-template-columns:max-content 1fr; gap:4px 12px; margin:6px 0 0; font-size:14px; }
+  dt{ color:var(--soft); }
+  dd{ margin:0; white-space:pre-wrap; word-break:break-word; }
+  .side{ display:flex; flex-direction:column; gap:6px; align-items:stretch; min-width:150px; }
+  .state{ font-size:12px; font-weight:700; text-align:center; padding:3px 8px; border-radius:99px; }
+  .state.y{ background:#E5F4EC; color:var(--ok); } .state.n{ background:#FDECEA; color:var(--ng); }
+  .reply{ grid-column:1 / -1; display:flex; flex-direction:column; gap:6px; border-top:1px dashed var(--line); padding-top:10px; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .chip{ padding:4px 10px; border-radius:99px; border:1.5px solid var(--line); background:#fff; font:inherit; font-size:13px; cursor:pointer; }
+  .chip.on{ border-color:var(--acc); background:var(--acc-s); color:var(--acc); font-weight:700; }
+  .qs{ grid-column:1 / -1; font-size:14px; }
+  .qs ol{ margin:6px 0 0; padding-left:22px; }
+  .qs li{ margin-bottom:8px; }
+  .qs .c{ color:var(--soft); }
+  .qs .c b{ color:var(--ok); }
+  .msg{ padding:8px 12px; border-radius:10px; margin-bottom:10px; font-size:14px; }
+  .msg.ok{ background:#E5F4EC; color:var(--ok); } .msg.ng{ background:#FDECEA; color:var(--ng); }
+  .empty{ color:var(--soft); text-align:center; padding:30px 0; }
+  .note{ font-size:12px; color:var(--soft); line-height:1.6; }
+  @media (max-width:640px){ .item{ grid-template-columns:1fr; } .side{ flex-direction:row; flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* まなびチェック 先生用ページ
+   ・児童のアプリ（index.html）からはリンクしていません。先生の端末でこのページを直接開いて使います。
+   ・パスワードはこのページの中には書いていません。受け取りスクリプト側（スクリプト プロパティ ADMIN_PASS）で確かめます。
+   ・ログインした状態は、この画面を開いている間だけ（メモリの中だけ）です。端末には保存しません。
+     画面を閉じる・読みこみ直す・20分さわらない、のどれかでログアウトします。 */
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbxokvrVqq3bVUotwajCR-Kt9WjAxCt1ta62ijLUbJwhNvfsTaVi4-ABYpa2gps0VqDbLQ/exec";
+const IDLE_MS = 20*60*1000;
+const TABS = [
+  { key:"idea", name:"💬 いけんボックス", flag:"掲示", on:"掲示中", off:"未掲示", doOn:"掲示する", doOff:"掲示をやめる" },
+  { key:"q",    name:"✏️ もんだいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
+  { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
+  { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" }
+];
+const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見送り"];
+const HIDE = ["ID","問題キー","問題データ","先生メモ","先生からの返事","じょうたい"];
+let PASS = null;          // メモリの中だけ
+const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
+
+function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
+function setBtn(on){ try{ if(on) localStorage.setItem("mc_teacher_btn","1"); else localStorage.removeItem("mc_teacher_btn"); }catch(e){} S.msg = on ? "この端末のホームに「先生用ページ」ボタンを出すようにしました。" : "この端末のホームから「先生用ページ」ボタンを消しました。"; render(); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+async function api(op, extra){
+  const body = JSON.stringify(Object.assign({ type:"admin", pass:PASS, op }, extra||{}));
+  let r;
+  try{ r = await fetch(SYNC_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body }); }
+  catch(e){ return { ok:false, error:"network" }; }
+  try{ return await r.json(); }catch(e){ return { ok:false, error:"badjson" }; }
+}
+function errText(e){
+  return ({ badpass:"パスワードがちがいます。", locked:"パスワードを何回もまちがえたため、10分間は入れません。",
+    nopass:"受け取りスクリプトに先生用パスワード（ADMIN_PASS）がまだ設定されていません。",
+    network:"受け取りスクリプトにつながりませんでした。ネットの状態を確かめてください。",
+    badjson:"受け取りスクリプトの返事を読めませんでした。", moved:"シートの行が動いたため、読みこみ直しました。もう一度操作してください。" })[e]
+    || (/unknown type/.test(e||"") ? "受け取りスクリプトに「先生用」のファイルと1行の追加が、まだ入っていないようです。" : "うまくいきませんでした（"+esc(e)+"）。");
+}
+function touch(){ S.lastAct = Date.now(); }
+setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
+document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
+function logout(m){ PASS = null; S.data = null; S.drafts = {}; S.msg = ""; S.err = m || ""; render(); }
+
+async function login(){
+  const el = document.getElementById("pw"); const v = el ? el.value : "";
+  if(!v){ S.err = "パスワードを入れてください。"; render(); return; }
+  PASS = v; S.busy = true; S.err = ""; render();
+  const r = await api("list"); S.busy = false;
+  if(!r.ok){ PASS = null; S.err = errText(r.error); render(); return; }
+  S.data = r.data; touch(); render();
+}
+async function reload(m){
+  S.busy = true; render();
+  const r = await api("list"); S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  S.data = r.data; S.err = ""; if(m) S.msg = m; render();
+}
+function tabConf(k){ return TABS.find(t=>t.key===k); }
+function col(k, name){ const d = S.data && S.data[k]; return d ? d.head.indexOf(name) : -1; }
+function val(k, row, name){ const i = col(k, name); return i<0 ? "" : row.v[i]; }
+function isOn(k, row){ return val(k, row, tabConf(k).flag) === true; }
+function isTodo(k, row){
+  if(k==="idea") return !isOn(k,row) && !String(val(k,row,"先生からの返事")).trim();
+  return !isOn(k,row);
+}
+async function setCell(k, row, name, value, okMsg){
+  touch();
+  const id = val(k, row, "ID");
+  const i = col(k, name); const before = i>=0 ? row.v[i] : undefined;
+  if(i>=0) row.v[i] = value; S.busy = true; S.msg = ""; render();
+  const r = await api("set", { key:k, row:row.row, id, col:name, value });
+  S.busy = false;
+  if(!r.ok){
+    if(i>=0) row.v[i] = before;
+    if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return false; }
+    if(r.error==="moved"){ await reload(); S.err = errText("moved"); render(); return false; }
+    S.err = errText(r.error); render(); return false;
+  }
+  if(i<0) await reload();
+  S.err = ""; S.msg = okMsg || "保存しました。"; render(); return true;
+}
+function toggle(k, idx){ const row = S.data[k].rows[idx]; const t = tabConf(k); const on = !isOn(k,row); setCell(k, row, t.flag, on, on ? t.doOn.replace("する","しました") : t.doOff.replace("やめる","やめました").replace("取り消す","取り消しました")); }
+async function saveReply(idx){
+  const row = S.data.idea.rows[idx]; const d = S.drafts[row.row] || {};
+  const rep = document.getElementById("rep"+row.row); const st = document.getElementById("st"+row.row);
+  const newRep = rep ? rep.value : String(val("idea",row,"先生からの返事"));
+  const newSt = st ? st.value : String(val("idea",row,"じょうたい"));
+  let ok = true;
+  if(newRep !== String(val("idea",row,"先生からの返事"))) ok = await setCell("idea", row, "先生からの返事", newRep, "返事を保存しました。");
+  if(ok && newSt !== String(val("idea",row,"じょうたい"))) ok = await setCell("idea", row, "じょうたい", newSt, "保存しました。");
+  if(ok && !isOn("idea",row) && newRep.trim()){ S.msg = "保存しました。児童の掲示板に出すには「掲示する」も押してください。"; }
+  delete S.drafts[row.row]; render();
+}
+function pickStatus(r, s){ const el = document.getElementById("st"+r); if(el){ el.value = s; } document.querySelectorAll(`[data-st="${r}"]`).forEach(b=>b.classList.toggle("on", b.dataset.v===s)); }
+function saveMemo(k, idx){ const row = S.data[k].rows[idx]; const el = document.getElementById("memo"+k+row.row); if(el) setCell(k, row, "先生メモ", el.value, "メモを保存しました。"); }
+
+function fieldsHTML(k, row, extraHide){
+  const d = S.data[k]; const t = tabConf(k);
+  return `<dl>${d.head.map((h,i)=>{ if(!h || HIDE.includes(h) || h===t.flag || (extraHide||[]).includes(h)) return ""; const v = row.v[i]; if(v===""||v===true||v===false) return ""; return `<dt>${esc(h)}</dt><dd>${esc(v)}</dd>`; }).join("")}</dl>`;
+}
+function ctQuestions(row){
+  let items = null; try{ items = JSON.parse(val("ct", row, "問題データ")); }catch(e){}
+  if(items && !Array.isArray(items) && Array.isArray(items.items)) items = items.items;
+  if(!Array.isArray(items)) return "";
+  return `<div class="qs"><details><summary>問題を見る（${items.length}問）</summary><ol>${items.map(it=>{
+    const c = Array.isArray(it.c) ? it.c : [];
+    return `<li>${esc(it.q)}<div class="c">${c.map((x,i)=> i===0 ? `<b>◎ ${esc(x)}</b>` : `・${esc(x)}`).join("　")}</div>${it.e?`<div class="c">解説：${esc(it.e)}</div>`:""}</li>`; }).join("")}</ol>
+    <div class="note">◎が正解です（作った児童が「正しい答え」として入れたもの）。</div></details></div>`;
+}
+function itemHTML(k, row, idx){
+  const t = tabConf(k); const on = isOn(k,row);
+  const name = val(k,row,"なまえ"), no = val(k,row,"出席番号") || val(k,row,"番号");
+  let main = "", extra = "";
+  if(k==="idea"){
+    main = `<div class="meta">${esc(val(k,row,"種類"))}　${esc(no)}番 ${esc(name)}　${esc(val(k,row,"送った日時"))}</div><div class="main">${esc(val(k,row,"意見"))}</div>`;
+    const counts = ["👍","💡 いいアイデア","🙏 ぜひやってほしい","😆 おもしろい","🤔 なるほど"].map(h=>{ const v = val(k,row,h); return (v && String(v)!=="0") ? `${h.split(" ")[0]} ${esc(v)}` : ""; }).filter(Boolean).join("　");
+    if(counts) main += `<div class="meta" style="margin-top:6px">リアクション：${counts}</div>`;
+    const rep = String(val(k,row,"先生からの返事")), st = String(val(k,row,"じょうたい"));
+    extra = `<div class="reply">
+      <label class="note">先生からの返事（掲示板の意見の下に「先生より」として出ます）</label>
+      <textarea id="rep${row.row}" maxlength="200" placeholder="例：いいね！3学期に作るよ">${esc(rep)}</textarea>
+      <div class="chips"><span class="note">じょうたい：</span>${STATUS_PRESET.map(s=>`<button class="chip ${st===s?'on':''}" data-st="${row.row}" data-v="${esc(s)}" onclick="pickStatus(${row.row},'${s}')">${s}</button>`).join("")}
+        <input type="text" id="st${row.row}" value="${esc(st)}" maxlength="20" style="width:140px" placeholder="自由に書く"></div>
+      <div><button class="btn pri" ${S.busy?"disabled":""} onclick="saveReply(${idx})">返事・じょうたいを保存</button></div>
+    </div>`;
+  } else if(k==="ct"){
+    main = `<div class="meta">${esc(no)}番 ${esc(name)}　${esc(val(k,row,"作成日時"))}</div><div class="main"><b>${esc(val(k,row,"テスト名"))}</b>（${esc(val(k,row,"問題数"))}問）</div>${fieldsHTML(k,row,["なまえ","出席番号","作成日時","テスト名","問題数"])}`;
+    extra = ctQuestions(row);
+  } else {
+    main = `<div class="meta">${esc(no)}番 ${esc(name)}</div>${fieldsHTML(k,row,["なまえ","出席番号","番号"])}`;
+    extra = `<div class="reply"><label class="note">先生メモ（児童には出ません）</label><div class="chips" style="flex-wrap:nowrap"><input type="text" id="memo${k}${row.row}" value="${esc(val(k,row,"先生メモ"))}" maxlength="100"><button class="btn" ${S.busy?"disabled":""} onclick="saveMemo('${k}',${idx})">保存</button></div></div>`;
+  }
+  return `<div class="card item ${on?'done':''}">
+    <div>${main}</div>
+    <div class="side"><span class="state ${on?'y':'n'}">${on?t.on:t.off}</span>
+      <button class="btn ${on?'off':'ok'}" ${S.busy?"disabled":""} onclick="toggle('${k}',${idx})">${on?t.doOff:"✓ "+t.doOn}</button></div>
+    ${extra}
+  </div>`;
+}
+function render(){
+  const app = document.getElementById("app");
+  if(!PASS || !S.data){
+    app.innerHTML = `<div class="card login">
+      <h1>まなびチェック 先生用</h1>
+      <div class="sub">意見への返事・掲示、もんだいづくり・まちがいづくりの承認、挑戦テストの公開ができます。</div>
+      ${S.err?`<div class="msg ng">${S.err}</div>`:""}
+      <input type="password" id="pw" autocomplete="off" placeholder="先生用パスワード" onkeydown="if(event.key==='Enter')login()">
+      <div style="margin-top:10px"><button class="btn pri" ${S.busy?"disabled":""} onclick="login()">${S.busy?"確かめています…":"ログイン"}</button></div>
+      <p class="note"><a href="index.html">← まなびチェックにもどる</a></p>
+      <p class="note">ログインは、この画面を開いている間だけ有効です。端末には保存されません。<br>児童の端末では使わないでください。使ったときは、必ず「ログアウト」を押してから画面を閉じてください。</p>
+    </div>`;
+    const pw = document.getElementById("pw"); if(pw) pw.focus();
+    return;
+  }
+  const d = S.data[S.tab]; const t = tabConf(S.tab);
+  const counts = {}; TABS.forEach(x=>{ const dd = S.data[x.key]; counts[x.key] = dd ? dd.rows.filter(r=>isTodo(x.key,r)).length : 0; });
+  const list = d ? d.rows.map((r,i)=>({r,i})).filter(o=>S.filter==="all" || isTodo(S.tab,o.r)) : [];
+  app.innerHTML = `
+    <div class="bar"><div><h1>まなびチェック 先生用</h1><div class="sub" style="margin:0">新しい順に表示しています。</div></div><span class="sp"></span>
+      <button class="btn" ${S.busy?"disabled":""} onclick="reload('最新の状態にしました。')">🔄 読みこみ直す</button>
+      <a class="btn" href="index.html" style="text-decoration:none;color:inherit">← まなびチェック</a>
+      <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
+    <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="S.tab='${x.key}';S.msg='';S.err='';render()">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
+    <div class="bar"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
+      <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : `「まだのもの」＝${t.off}のもの`}</span></div>
+    ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
+    ${!d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+      : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
+  `;
+}
+render();
+</script>
+</body>
+</html>
