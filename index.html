@@ -1168,6 +1168,9 @@
   .gc-skip{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:rgba(255,255,255,.6); font-size:12px; }
   .gc-fx.show .gc-skip{ display:none; }
   @media (max-height:640px){ .gc-card.big{ width:min(200px,60vw); } .gc-fx-rare{ font-size:32px; } }
+  .gc-tbadge{ font-size:13px; font-weight:700; color:#6B4FB3; background:#EFEAFB; border:1.5px solid #B9A6E8; border-radius:99px; padding:4px 12px; }
+  .gc-trow{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .gc-trow input{ flex:1; min-width:140px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; }
   .gc-earn{ margin-top:8px; font-size:14px; font-weight:700; color:#7A5410; background:#FFF6D8; border:1.5px solid #E0A526; border-radius:10px; padding:6px 10px; text-align:center; }
   .gc-earn.dim{ color:var(--ink-soft); background:#F6F6F6; border-color:var(--line); font-weight:400; }
 </style>
@@ -19563,7 +19566,18 @@ const GC_RARES = [
   { id:"SSR", name:"スーパースーパーレア", rate:5, kak:15, ex:150 },
   { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 }
 ];
-const GC = { tab:"main", detail:null, fx:null, msg:"" };
+const GC = { tab:"main", detail:null, fx:null, msg:"", tmsg:"" };
+/* 先生モード：先生用パスワードを入れた端末では、星を使わずに何回でも回せる。ずかんも全部見られる。
+   この設定はバックアップに入らないキー名で保存する（児童の端末にうつらないように）。 */
+const GC_TEACHER_KEY = "mc_gacha_teacher";
+function gcIsTeacher(){ try{ return localStorage.getItem(GC_TEACHER_KEY)==="1"; }catch(e){ return false; } }
+function gcTeacherOn(){
+  const el = document.getElementById("gcTpass");
+  if(!el || el.value !== TEACHER_PASSWORD){ GC.tmsg = "パスワードがちがいます。"; render(); return; }
+  try{ localStorage.setItem(GC_TEACHER_KEY, "1"); }catch(e){}
+  GC.tmsg = ""; render();
+}
+function gcTeacherOff(){ try{ localStorage.removeItem(GC_TEACHER_KEY); }catch(e){} GC.reveal = false; GC.tmsg = ""; render(); }
 function gcRare(id){ return GC_RARES.find(r=>r.id===id) || GC_RARES[0]; }
 function gcChar(id){ return GC_CHARS.find(c=>c.id===id); }
 function gcLoad(){
@@ -19600,9 +19614,10 @@ function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "ma
 /* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
 function gcPull(){
   if(GC.fx) return;
-  const st = gcEnsureInit(); if(st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
+  const st = gcEnsureInit(); const tch = gcIsTeacher();
+  if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   const c = gcPick(); const isNew = !st.got[c.id]; const r = gcRare(c.r);
-  st.stars -= GC_COST; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  if(!tch) st.stars -= GC_COST; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
   gcSave(st); GC.msg = "";
   gcShowFx(c, isNew, kak);
@@ -19694,7 +19709,7 @@ function gcShowFx(c, isNew, kak){
         <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
         ${gcCardHTML(c, true)}
         <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
-        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:""}</div>
+        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:(gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
     </div>
     <div class="gc-skip">タップでとばす</div>`;
@@ -19731,7 +19746,7 @@ function renderGacha(){
   const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>ガチャ用の星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
   let body = "";
   if(GC.tab==="main"){
-    const can = st.stars >= GC_COST;
+    const tch = gcIsTeacher(); const can = tch || st.stars >= GC_COST;
     body = `
     <div class="gc-main">
       <div class="gc-machine-wrap">
@@ -19751,7 +19766,8 @@ function renderGacha(){
           <text x="110" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#B23A31" font-family="sans-serif">ほしガチャ</text>
         </svg>
       </div>
-      <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">⭐${GC_COST}で 1回まわす</button>
+      ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
+      <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
       ${can ? "" : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
@@ -19759,6 +19775,13 @@ function renderGacha(){
         <div>・テストで もらった星（⭐1〜3こ）が たまります。<b>同じ単元の星は、1日1回目だけ</b> たまります。いろいろな単元にチャレンジしよう。</div>
         <div>・自主学習サイクルを完了すると、ボーナスで ⭐${GC_CYCLE_BONUS}こ もらえます。</div>
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
+      </details>
+      <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
+        ${tch ? `<div>この端末は先生モードです。</div>
+          <div class="btn-row" style="margin-top:6px"><button class="btn ghost" onclick="GC.reveal=!GC.reveal;GC.tab='dex';GC.detail=null;render()">${GC.reveal?"ずかんを ふつうの表示にもどす":"ずかんを全部見る（記録は変わりません）"}</button><button class="btn ghost" onclick="gcTeacherOff()">先生モードを解除する</button></div>`
+        : `<div>先生用パスワードを入れると、この端末では星を使わずに何回でも回せます。</div>
+          <div class="gc-trow"><input type="password" id="gcTpass" autocomplete="off" placeholder="先生用パスワード"><button class="btn ghost" onclick="gcTeacherOn()">先生モードにする</button></div>
+          ${GC.tmsg?`<div class="peer-note warn">${pEsc(GC.tmsg)}</div>`:""}`}
       </details>
       <details class="gc-help"><summary>出る確率</summary>
         <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.rate}%</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
@@ -19768,16 +19791,17 @@ function renderGacha(){
     const d = GC.detail ? gcChar(GC.detail) : null;
     body = `
     ${GC.msg ? `<div class="peer-note ${/したよ/.test(GC.msg)?'ok':'warn'}">${pEsc(GC.msg)}</div>` : ""}
-    ${d ? (()=>{ const has = st.got[d.id]; const r = gcRare(d.r);
+    ${d ? (()=>{ const has = st.got[d.id]; const show = has || (GC.reveal && gcIsTeacher()); const r = gcRare(d.r);
       return `<div class="gc-detail">
-        ${gcCardHTML(d, true, !has)}
+        ${gcCardHTML(d, true, !show)}
         <div class="gc-detail-txt">
-          ${has ? `<div class="gc-own">持っている数：${has}まい</div><p>${d.desc}</p>${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
+          ${show ? `<div class="gc-own">持っている数：${has||0}まい</div><p>${d.desc}</p>${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
             : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
           <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
         </div></div>`; })() : `
     <div class="gc-dex">${GC_CHARS.map(c=>{ const has = st.got[c.id];
-      return `<button class="gc-cell" onclick="gcOpenDetail('${c.id}')">${gcCardHTML(c, false, !has)}${has>1?`<span class="gc-cnt">×${has}</span>`:""}</button>`; }).join("")}</div>`}`;
+      const show = has || (GC.reveal && gcIsTeacher());
+      return `<button class="gc-cell" onclick="gcOpenDetail('${c.id}')">${gcCardHTML(c, false, !show)}${has>1?`<span class="gc-cnt">×${has}</span>`:""}</button>`; }).join("")}</div>`}`;
   }
   screenEl.innerHTML = `
     <h1 class="page-title">🎰 ほしガチャ</h1>
