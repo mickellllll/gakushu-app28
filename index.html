@@ -1221,6 +1221,9 @@
   .gc-fx.r-SSR .gc-fx-rare{ color:#FFD84A; } .gc-fx.r-SR .gc-fx-rare{ color:#D7BDFF; } .gc-fx.r-R .gc-fx-rare{ color:#A9D2FF; }
   .gc-fx.r-UR .gc-fx-rare{ background:linear-gradient(90deg,#FF7A93,#FFC24D,#7BE385,#5CC4FF,#B488FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(3px 3px 0 #2B2B2B); }
   .gc-fx-note{ color:#fff; font-size:15px; text-align:center; }
+  .gc-fx-desc{ max-width:min(340px,86vw); background:rgba(255,249,236,.95); color:#3E2C16; border:2px solid #D8B57E; border-radius:12px; padding:7px 12px; font-size:13.5px; line-height:1.6; text-align:center; }
+  .gc-fx-desc b{ display:block; color:#7A4E1E; font-size:12px; letter-spacing:2px; }
+  @media (max-height:700px){ .gc-reveal{ gap:6px; } .gc-fx-desc{ font-size:12.5px; padding:5px 10px; } .gc-card.big{ width:min(190px,56vw); } }
   .gc-new{ display:inline-block; background:#E2554B; color:#fff; font-weight:900; padding:1px 8px; border-radius:6px; margin-right:4px; animation:gcPop .6s ease infinite alternate; }
   @keyframes gcPop{ to{ transform:scale(1.12); } }
   .gc-fx-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
@@ -19843,6 +19846,7 @@ function gcShowFx(c, isNew, kak){
       <div class="gc-reveal">
         <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
         ${gcCardHTML(c, true)}
+        <div class="gc-fx-desc">${GC_DEX[c.id] ? `<b>${GC_DEX[c.id].k}</b>` : ""}${c.desc}</div>
         <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
         <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:(gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
