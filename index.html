@@ -1037,6 +1037,139 @@
   .idea-myl summary{ cursor:pointer; color:var(--ink-soft); }
   .idea-my{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:6px; }
   .idea-my div{ white-space:pre-wrap; word-break:break-word; }
+  .hm-gacha{ background:#FFF4DA; border-color:#E8C46A; }
+
+  /* ---------- ほしガチャ ---------- */
+  .gc-wallet{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 12px; }
+  .gc-wallet > div{ background:#fff; border:2px solid var(--ink,#2B2B2B); border-radius:14px; padding:8px 6px; text-align:center; box-shadow:3px 3px 0 var(--ink,#2B2B2B); }
+  .gc-wallet b{ display:block; font-size:20px; }
+  .gc-wallet small{ font-size:11.5px; color:var(--ink-soft); }
+  .gc-tabs{ display:flex; gap:6px; margin-bottom:12px; }
+  .gc-tabs .peer-tab{ flex:1; }
+  .gc-main{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .gc-machine-wrap{ width:min(240px,70vw); }
+  .gc-machine{ width:100%; height:auto; display:block; }
+  .gc-pull{ min-width:240px; font-size:18px; }
+  .gc-pull:disabled{ opacity:.5; cursor:not-allowed; }
+  .gc-help{ width:100%; max-width:560px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:8px 12px; font-size:13.5px; line-height:1.7; }
+  .gc-help summary{ cursor:pointer; font-weight:700; }
+  .gc-rates{ width:100%; border-collapse:collapse; margin-top:6px; }
+  .gc-rates td{ padding:4px 6px; border-top:1px solid var(--line); }
+  .gc-rates td:nth-child(2), .gc-rates td:nth-child(3){ text-align:right; white-space:nowrap; }
+  .gc-rb{ display:inline-block; min-width:36px; text-align:center; font-weight:900; font-size:12px; padding:1px 6px; border-radius:6px; color:#fff; background:#8A99A6; border:1.5px solid #2B2B2B; }
+  .gc-rb.r-R, .gc-card.r-R .gc-rb{ background:#3D8BD9; }
+  .gc-rb.r-SR, .gc-card.r-SR .gc-rb{ background:#8E5BD6; }
+  .gc-rb.r-SSR, .gc-card.r-SSR .gc-rb{ background:#E0A526; }
+  .gc-rb.r-UR, .gc-card.r-UR .gc-rb{ background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); }
+
+  .gc-card{ --rx:0deg; --ry:0deg; --mx:50%; position:relative; aspect-ratio:63/88; border-radius:12px; padding:5px; background:linear-gradient(160deg,#D6DAE0,#9AA3AD); box-shadow:0 3px 0 rgba(0,0,0,.18); text-align:center; transform:perspective(700px) rotateX(var(--ry)) rotateY(var(--rx)); transition:transform .15s; }
+  .gc-card.r-R{ background:linear-gradient(135deg,#A9D2FF,#2D6FC2 35%,#8CC0FA 55%,#1F5AA6); }
+  .gc-card.r-SR{ background:linear-gradient(135deg,#E6D4FF,#6E3DC0 30%,#C9A6FF 52%,#5A2DA6 75%,#D8C2FF); }
+  .gc-card.r-SSR{ background:linear-gradient(135deg,#FFF5C4,#C99212 22%,#FFE27A 40%,#A87200 60%,#FFE9A0 80%,#B98410); box-shadow:0 3px 0 rgba(0,0,0,.2), 0 0 14px rgba(255,200,60,.55); }
+  .gc-card.r-UR{ background:linear-gradient(120deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF,#FF5E7E); background-size:300% 300%; animation:gcRainbow 4s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.25), 0 0 18px rgba(160,107,255,.6); }
+  @keyframes gcRainbow{ to{ background-position:300% 0; } }
+  .gc-frame{ position:relative; height:100%; display:flex; flex-direction:column; gap:3px; background:#FFFFFF; border-radius:8px; padding:4px; overflow:hidden; }
+  .gc-card.r-SSR .gc-frame{ background:linear-gradient(180deg,#FFFBEA,#FFF1C4); box-shadow:inset 0 0 0 1.5px #E0A526; }
+  .gc-card.r-UR .gc-frame{ background:linear-gradient(180deg,#1C1440,#0E1A36); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .gc-head{ display:flex; justify-content:space-between; align-items:center; gap:4px; }
+  .gc-stars{ font-size:11px; letter-spacing:-1px; color:#9AA3AD; line-height:1; }
+  .gc-card.r-R .gc-stars{ color:#2D6FC2; } .gc-card.r-SR .gc-stars{ color:#7A45D0; } .gc-card.r-SSR .gc-stars{ color:#D49A12; text-shadow:0 0 4px #FFE27A; }
+  .gc-card.r-UR .gc-stars{ background:linear-gradient(90deg,#FF7A93,#FFC24D,#7BE385,#5CC4FF,#B488FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .gc-win{ position:relative; flex:1; min-height:0; border-radius:6px; overflow:hidden; border:1.5px solid rgba(0,0,0,.18); }
+  .gc-card.r-SSR .gc-win{ border:2px solid #D49A12; } .gc-card.r-UR .gc-win{ border:2px solid rgba(255,255,255,.55); }
+  .gc-bg, .gc-chr{ position:absolute; inset:0; width:100%; height:100%; }
+  .gc-chr{ padding:4%; box-sizing:border-box; }
+  .gc-card.r-UR .gc-chr{ filter:drop-shadow(0 0 6px rgba(255,255,255,.55)); }
+  .gc-holo{ position:absolute; inset:0; pointer-events:none; }
+  .gc-card.r-SR .gc-holo{ background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%); background-size:250% 100%; animation:gcSweep 3.6s linear infinite; }
+  .gc-card.r-SSR .gc-holo{ background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 46%,rgba(255,230,140,.5) 52%,transparent 64%); background-size:250% 100%; animation:gcSweep 2.8s linear infinite; mix-blend-mode:screen; }
+  .gc-card.r-UR .gc-holo{ background:repeating-linear-gradient(115deg,rgba(255,94,126,.38) 0 6%,rgba(255,180,60,.32) 6% 12%,rgba(95,211,107,.32) 12% 18%,rgba(61,181,255,.38) 18% 24%,rgba(160,107,255,.38) 24% 30%); background-size:200% 200%; mix-blend-mode:color-dodge; opacity:.55; animation:gcFoil 5s linear infinite; }
+  .gc-card.big.r-SR .gc-holo, .gc-card.big.r-SSR .gc-holo{ background-position:var(--mx) 0; }
+  @keyframes gcSweep{ from{ background-position:120% 0; } to{ background-position:-120% 0; } }
+  @keyframes gcFoil{ to{ background-position:200% 200%; } }
+  .gc-plate{ border-radius:5px; padding:2px 3px; background:#EEF0F3; }
+  .gc-card.r-R .gc-plate{ background:linear-gradient(90deg,#DDEBFF,#F4F9FF,#DDEBFF); }
+  .gc-card.r-SR .gc-plate{ background:linear-gradient(90deg,#E9DCFF,#F8F3FF,#E9DCFF); }
+  .gc-card.r-SSR .gc-plate{ background:linear-gradient(90deg,#E7B53A,#FFF0B8,#E7B53A); box-shadow:inset 0 0 0 1px #B98410; }
+  .gc-card.r-UR .gc-plate{ background:linear-gradient(90deg,#2B1D63,#40308A,#2B1D63); box-shadow:inset 0 0 0 1px rgba(255,255,255,.4); }
+  .gc-name{ display:flex; align-items:center; justify-content:center; min-height:2.5em; font-size:12px; font-weight:800; line-height:1.25; color:#2B2B2B; }
+  .gc-card.r-UR .gc-name{ color:#fff; text-shadow:0 0 6px rgba(160,107,255,.9); }
+  .gc-foot{ display:flex; justify-content:space-between; font-size:9.5px; color:#8A93A0; padding:0 2px; line-height:1.2; }
+  .gc-card.r-SSR .gc-foot{ color:#9C6B00; } .gc-card.r-UR .gc-foot{ color:#C9C2F0; }
+  .gc-sp{ position:absolute; left:var(--x); top:var(--y); width:14px; height:14px; background:#fff; pointer-events:none;
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation:gcTw 1.8s var(--d) ease-in-out infinite; filter:drop-shadow(0 0 3px #fff); }
+  .gc-card.r-SSR .gc-sp{ background:#FFF3B8; }
+  @keyframes gcTw{ 0%,100%{ opacity:0; transform:scale(.3) rotate(0deg); } 50%{ opacity:1; transform:scale(1) rotate(45deg); } }
+  .gc-card.big{ width:min(270px,70vw); margin:0 auto; padding:7px; border-radius:16px; }
+  .gc-card.big .gc-frame{ border-radius:10px; padding:6px; gap:5px; }
+  .gc-card.big .gc-name{ font-size:18px; min-height:0; padding:3px 0; }
+  .gc-card.big .gc-stars{ font-size:16px; }
+  .gc-card.big .gc-foot{ font-size:12px; }
+  .gc-card.big .gc-sp{ width:20px; height:20px; }
+  .gc-card.unknown{ background:linear-gradient(160deg,#C9CED4,#8F98A3); box-shadow:none; animation:none; }
+  .gc-card.unknown .gc-frame{ background:#E9EBEE; box-shadow:none; }
+  .gc-card.unknown .gc-chr{ filter:brightness(0) invert(1); opacity:.16; }
+  .gc-card.unknown .gc-plate{ background:#DADDE2; box-shadow:none; }
+  .gc-card.unknown .gc-name{ color:#7B8490; text-shadow:none; }
+  .gc-card.unknown .gc-stars{ color:#9AA3AD; background:none; -webkit-background-clip:initial; background-clip:initial; text-shadow:none; }
+  @media (prefers-reduced-motion: reduce){ .gc-card, .gc-card *{ animation:none !important; } }
+
+  .gc-dex{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:12px; }
+  .gc-cell{ position:relative; padding:0; border:none; background:none; cursor:pointer; font-family:inherit; text-align:inherit; }
+  .gc-cnt{ position:absolute; z-index:2; right:10px; top:32px; background:#2B2B2B; color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:99px; }
+  .gc-detail{ display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; justify-content:center; }
+  .gc-detail-txt{ flex:1; min-width:240px; max-width:460px; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.7; }
+  .gc-detail-txt p{ margin:0; }
+  .gc-own{ font-weight:700; color:var(--ink-soft); font-size:13px; }
+  .gc-fact{ background:#EEF6FF; border:1.5px solid #9CC3EE; border-radius:12px; padding:10px 12px; font-size:14px; }
+  .gc-fact b{ display:block; color:#2C5E99; margin-bottom:2px; }
+
+  /* 演出 */
+  .gc-fx{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+  .gc-fx-bg{ position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, #2A2F5A, #0E1024); opacity:0; transition:opacity .35s; }
+  .gc-fx.go .gc-fx-bg{ opacity:.96; }
+  .gc-fx-stage{ position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .gc-cap{ position:absolute; width:120px; height:120px; border-radius:50%; overflow:hidden; border:5px solid #2B2B2B; transform:translateY(-120vh); }
+  .gc-fx.go .gc-cap{ animation:gcDrop .8s cubic-bezier(.3,1.4,.6,1) forwards, gcShake .45s .9s ease-in-out infinite; }
+  .gc-cap-top{ position:absolute; left:0; right:0; top:0; height:50%; background:#8A99A6; transition:background .3s; }
+  .gc-cap-bot{ position:absolute; left:0; right:0; bottom:0; height:50%; background:#fff; }
+  .gc-cap-band{ position:absolute; left:0; right:0; top:calc(50% - 4px); height:8px; background:#2B2B2B; }
+  .gc-fx.r-R .gc-cap-top{ background:#3D8BD9; }
+  .gc-fx.r-SR .gc-cap-top, .gc-fx.r-SSR .gc-cap-top, .gc-fx.r-UR .gc-cap-top{ background:#3D8BD9; }
+  .gc-fx.r-SR.up .gc-cap-top{ background:#8E5BD6; }
+  .gc-fx.r-SSR.up .gc-cap-top, .gc-fx.r-UR.up .gc-cap-top{ background:#E0A526; }
+  .gc-fx.r-UR.up2 .gc-cap-top{ background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); }
+  .gc-fx.up .gc-cap{ animation:gcDrop .8s cubic-bezier(.3,1.4,.6,1) forwards, gcShake .22s ease-in-out infinite; }
+  @keyframes gcDrop{ 0%{ transform:translateY(-120vh); } 100%{ transform:translateY(0); } }
+  @keyframes gcShake{ 0%,100%{ rotate:0deg; } 25%{ rotate:-14deg; } 75%{ rotate:14deg; } }
+  .gc-burst{ position:absolute; width:40px; height:40px; border-radius:50%; background:#fff; opacity:0; }
+  .gc-fx.open .gc-cap{ animation:none; transform:scale(1.6); opacity:0; transition:transform .35s, opacity .35s; }
+  .gc-fx.open .gc-burst{ animation:gcBurst .7s ease-out forwards; }
+  .gc-fx.r-R .gc-burst{ background:#9CCBFF; } .gc-fx.r-SR .gc-burst{ background:#C9A6FF; }
+  .gc-fx.r-SSR .gc-burst{ background:#FFE07A; } .gc-fx.r-UR .gc-burst{ background:conic-gradient(#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF,#FF5E7E); }
+  @keyframes gcBurst{ 0%{ opacity:1; transform:scale(.2); } 100%{ opacity:0; transform:scale(30); } }
+  .gc-rays{ position:absolute; width:900px; height:900px; opacity:0; pointer-events:none; }
+  .gc-fx.r-SSR.show .gc-rays, .gc-fx.r-UR.show .gc-rays{ opacity:.55; animation:gcSpin 14s linear infinite;
+    background:repeating-conic-gradient(rgba(255,226,122,.55) 0 8deg, transparent 8deg 22deg); -webkit-mask:radial-gradient(circle, #000 0, transparent 60%); mask:radial-gradient(circle, #000 0, transparent 60%); }
+  .gc-fx.r-UR.show .gc-rays{ background:repeating-conic-gradient(rgba(255,94,126,.5) 0 6deg, rgba(95,211,107,.45) 6deg 12deg, transparent 12deg 20deg, rgba(61,181,255,.5) 20deg 26deg, transparent 26deg 36deg); }
+  @keyframes gcSpin{ to{ transform:rotate(360deg); } }
+  .gc-reveal{ position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; opacity:0; transform:scale(.6) rotateY(90deg); transition:opacity .4s, transform .55s cubic-bezier(.2,1.4,.5,1); pointer-events:none; max-height:96vh; }
+  .gc-fx.show .gc-reveal{ opacity:1; transform:none; pointer-events:auto; }
+  .gc-fx.fast .gc-reveal, .gc-fx.fast .gc-cap{ transition:none; }
+  .gc-fx-rare{ color:#fff; font-size:44px; font-weight:900; letter-spacing:2px; line-height:1; text-shadow:3px 3px 0 #2B2B2B; text-align:center; }
+  .gc-fx-rare small{ display:block; font-size:14px; letter-spacing:1px; margin-top:4px; }
+  .gc-fx.r-SSR .gc-fx-rare{ color:#FFD84A; } .gc-fx.r-SR .gc-fx-rare{ color:#D7BDFF; } .gc-fx.r-R .gc-fx-rare{ color:#A9D2FF; }
+  .gc-fx.r-UR .gc-fx-rare{ background:linear-gradient(90deg,#FF7A93,#FFC24D,#7BE385,#5CC4FF,#B488FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(3px 3px 0 #2B2B2B); }
+  .gc-fx-note{ color:#fff; font-size:15px; text-align:center; }
+  .gc-new{ display:inline-block; background:#E2554B; color:#fff; font-weight:900; padding:1px 8px; border-radius:6px; margin-right:4px; animation:gcPop .6s ease infinite alternate; }
+  @keyframes gcPop{ to{ transform:scale(1.12); } }
+  .gc-fx-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .gc-fx-btns .btn.ghost{ background:#fff; }
+  .gc-skip{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:rgba(255,255,255,.6); font-size:12px; }
+  .gc-fx.show .gc-skip{ display:none; }
+  @media (max-height:640px){ .gc-card.big{ width:min(200px,60vw); } .gc-fx-rare{ font-size:32px; } }
+  .gc-earn{ margin-top:8px; font-size:14px; font-weight:700; color:#7A5410; background:#FFF6D8; border:1.5px solid #E0A526; border-radius:10px; padding:6px 10px; text-align:center; }
+  .gc-earn.dim{ color:var(--ink-soft); background:#F6F6F6; border-color:var(--line); font-weight:400; }
 </style>
 <style id="pop-theme">
 /* ===== ポップ＆ステッカー テーマ（2026年12月）=====
@@ -1414,6 +1547,8 @@ body.lay-wide .app:not([data-view="home"]) .subject-grid .tile .kanji{ font-size
 body.lay-wide .app[data-view="cycle_pick"] .screen, body.lay-wide .app[data-view="kokugo_kind"] .screen, body.lay-wide .app[data-view="shakai_kind"] .screen{ max-width:1100px !important; }
 /* 漢字えらび：横に多く並べる */
 body.lay-wide .app[data-view="kanji"] .screen{ max-width:none !important; }
+body.lay-wide .app[data-view="gacha"] .screen{ width:100%; max-width:980px !important; margin:0 auto; }
+body.lay-wide .app[data-view="gacha"] .gc-dex{ grid-template-columns:repeat(5,1fr); }
 body.lay-wide .kj-wrap{ max-width:none !important; }
 body.lay-wide .kj-grid{ gap:4px !important; margin:8px 0 !important; }
 body.lay-wide .kj-grid .kj-k{ width:34px; height:32px; font-size:16px; border-radius:8px; }
@@ -17412,6 +17547,11 @@ function finishQuiz(){
   state.progressAfter = recordResult(stars, state.streak, isPerfect);
   recordUnitAndCatStats(state.answers);
   recordWrongList(state.answers);
+  state.gcEarned = null;
+  try{
+    const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId : "");
+    if(stars>=1 && gk) state.gcEarned = gcEarnFromQuiz(stars, gk);
+  }catch(e){ state.gcEarned = null; }
   if(state.cycleMode) cycleRecordAttempt();
   state.dexUnlockedThisQuiz = null;
   if(state.subjectId && state.unitId && stars>=1){
@@ -17866,7 +18006,8 @@ function cycleComplete(){
   store.history = store.history.slice(0, 60);
   store.active = null;
   saveCycle(store);
-  state.cycleDone = { cycle: done, earned, reason };
+  let gcB = 0; try{ gcAddBonus(GC_CYCLE_BONUS); gcB = GC_CYCLE_BONUS; }catch(e){}
+  state.cycleDone = { cycle: done, earned, reason, gc: gcB };
   try{ if(syncUrl()) queueRow(buildSummaryRow(), null); state.sendPromise = queueSend(cycleRowFrom(done), done.id); }catch(e){ state.sendPromise = null; }
   state.cycleMode = null;
   state.view = "cycle_done";
@@ -17889,6 +18030,7 @@ function renderCycleDone(){
       ${d.earned ? `<div class="new-badge-banner"><span class="badge-emoji">🎫</span><span class="badge-text">あそびチケットを ${d.earned}枚 ゲット！「ご褒美学習アプリ♡」で使えるよ。</span></div>`
         : (d.reason==="full" ? `<div class="rec-reason">🎫 チケットがいっぱい（${TICKET_MAX}枚）なので、今回はもらえませんでした。先にあそんで使おう。</div>`
         : `<div class="rec-reason">🎫 きょうのサイクルチケットは${CYCLE_TICKETS_PER_DAY}枚までです。また明日、チャレンジしよう！</div>`)}
+      ${d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！ガチャ用の星 +${d.gc}</div>` : ""}
     </div>
     ${syncUrl() ? `<div class="share-msg" id="cycleSendStatus">📤 先生に送っています…</div>` : ""}
     <div class="btn-row"><button class="btn primary" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>
@@ -18936,6 +19078,414 @@ function renderIdea(){
     <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
 }
 
+/* ---- ほしガチャのキャラクター（すべてオリジナル） ----
+   r：C／R／SR／SSR／UR　type：かわいい／かっこいい／おもしろい
+   fact があるキャラは、カードに「まなびメモ」として学習内容の豆知識が出る。 */
+const GC_CHARS = [
+{ id:"c01", r:"C", name:"消しゴムのカス大王", type:"おもしろい",
+  desc:"机の上に、いつのまにかあらわれる。消せば消すほど大きくなる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M38 160 q-6 -22 14 -30 q-4 -24 22 -26 q8 -22 30 -16 q20 -10 32 8 q24 0 22 24 q20 6 12 30 q4 14 -10 18 H50 q-16 0 -12 -8z" fill="#D9D4CC"/>
+  <path d="M60 122 q8 6 4 14 M118 104 q10 4 8 14 M142 140 q-8 4 -4 12" fill="none" stroke-width="3"/>
+  <path d="M72 70 l8 -26 l14 18 l8 -24 l10 24 l14 -18 l6 26z" fill="#F2C230"/>
+  <circle cx="86" cy="58" r="3.5" fill="#E2554B" stroke="none"/><circle cx="102" cy="52" r="3.5" fill="#3D8BD9" stroke="none"/><circle cx="118" cy="58" r="3.5" fill="#4CAF6A" stroke="none"/>
+  <path d="M80 112 q8 -6 16 0 M110 112 q8 -6 16 0" fill="none" stroke-width="4"/>
+  <path d="M88 132 q15 10 30 0" fill="none"/>
+  <path d="M70 128 q-14 -2 -18 -12 M136 128 q14 -2 18 -12" fill="none" stroke-width="3"/>
+  </g>
+  <g fill="#BDB6AC"><circle cx="30" cy="176" r="4"/><circle cx="172" cy="170" r="5"/><circle cx="160" cy="182" r="3"/><circle cx="44" cy="184" r="3"/></g>` },
+
+{ id:"c02", r:"C", name:"ハニワ戦士", type:"おもしろい",
+  desc:"いつもおどろいた顔をしている。本人はいたってまじめ。",
+  fact:"はにわは、古墳のまわりにならべられた素焼きの焼き物です。人・家・馬などの形があり、当時のくらしを知る手がかりになります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M70 40 q30 -16 60 0 v14 h-60z" fill="#C9864F"/>
+  <rect x="64" y="52" width="72" height="118" rx="30" fill="#D9985E"/>
+  <path d="M64 100 q-30 -6 -36 -34 q12 -4 18 6 q4 14 18 16z" fill="#D9985E"/>
+  <path d="M136 112 q26 10 34 34 q-12 4 -18 -6 q-6 -12 -16 -14z" fill="#D9985E"/>
+  <ellipse cx="86" cy="84" rx="8" ry="11" fill="#5A341C"/><ellipse cx="114" cy="84" rx="8" ry="11" fill="#5A341C"/>
+  <ellipse cx="100" cy="116" rx="9" ry="12" fill="#5A341C"/>
+  <path d="M64 146 h72" fill="none" stroke-width="3"/>
+  <rect x="58" y="164" width="84" height="16" rx="6" fill="#C9864F"/>
+  </g>
+  <g fill="#B5713F" opacity=".5"><circle cx="78" cy="132" r="2.5"/><circle cx="124" cy="62" r="2"/><circle cx="120" cy="138" r="2.5"/></g>` },
+
+{ id:"c03", r:"C", name:"おにぎりん", type:"かわいい",
+  desc:"給食の時間が近づくと、そわそわして元気になる。中の具はひみつ。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M100 34 q14 0 26 18 l42 74 q14 30 -18 38 H50 q-32 -8 -18 -38 l42 -74 q12 -18 26 -18z" fill="#FFFFFF"/>
+  <path d="M58 128 h84 v36 H58z" fill="#2F3B34"/>
+  <circle cx="82" cy="104" r="5" fill="#2B2B2B" stroke="none"/><circle cx="118" cy="104" r="5" fill="#2B2B2B" stroke="none"/>
+  <path d="M92 114 q8 7 16 0" fill="none" stroke-width="3.5"/>
+  </g>
+  <ellipse cx="70" cy="116" rx="8" ry="5" fill="#F7A7A7"/><ellipse cx="130" cy="116" rx="8" ry="5" fill="#F7A7A7"/>
+  <g fill="#E9E9E9"><ellipse cx="96" cy="60" rx="3" ry="2"/><ellipse cx="120" cy="80" rx="3" ry="2"/><ellipse cx="76" cy="82" rx="3" ry="2"/></g>
+  <path d="M84 144 h32" stroke="#4E6B5A" stroke-width="3"/>` },
+
+{ id:"c04", r:"C", name:"えんぴつ番長", type:"おもしろい",
+  desc:"とがっているのは見た目だけ。けずられるたびに、少しずつやさしくなる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M78 150 L100 186 L122 150z" fill="#F3D9B0"/>
+  <path d="M93 174 L100 186 L107 174z" fill="#2B2B2B"/>
+  <rect x="74" y="50" width="52" height="102" fill="#F2B035"/>
+  <path d="M91 50 v102 M109 50 v102" stroke-width="2.5"/>
+  <rect x="72" y="36" width="56" height="18" rx="3" fill="#B9BEC4"/>
+  <rect x="74" y="16" width="52" height="22" rx="10" fill="#F28AA0"/>
+  <path d="M66 74 h68" stroke="#E2554B" stroke-width="10"/>
+  <path d="M134 74 l16 -8 M134 74 l18 4" stroke="#E2554B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 96 l14 4 M120 96 l-14 4" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="88" cy="106" r="4" fill="#2B2B2B" stroke="none"/><circle cx="112" cy="106" r="4" fill="#2B2B2B" stroke="none"/>
+  <path d="M90 126 h20" stroke-linecap="round"/>
+  </g>` },
+
+{ id:"r01", r:"R", name:"リトマス姫", type:"かわいい",
+  desc:"気分によって顔色が変わる、と思われているが、じつは水よう液しだい。",
+  fact:"青色リトマス紙は酸性の水よう液で赤色に、赤色リトマス紙はアルカリ性の水よう液で青色に変わります。中性ではどちらも色が変わりません。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <path d="M60 92 q-34 -20 -40 10 q14 18 40 4z" fill="#E7F3FF"/><path d="M140 92 q34 -20 40 10 q-14 18 -40 4z" fill="#E7F3FF"/>
+  <rect x="64" y="50" width="72" height="132" rx="14" fill="#6FA8E8"/>
+  <path d="M64 120 h72 v48 q0 14 -14 14 H78 q-14 0 -14 -14z" fill="#EE6B6B"/>
+  <path d="M74 50 l8 -22 l10 14 l8 -18 l8 18 l10 -14 l8 22z" fill="#F2C230"/>
+  <circle cx="100" cy="30" r="5" fill="#F28AA0"/>
+  <circle cx="86" cy="86" r="5" fill="#2B2B2B" stroke="none"/><circle cx="114" cy="86" r="5" fill="#2B2B2B" stroke="none"/>
+  <path d="M93 100 q7 6 14 0" fill="none" stroke-width="3.5"/>
+  </g>
+  <circle cx="88" cy="84" r="1.8" fill="#fff"/><circle cx="116" cy="84" r="1.8" fill="#fff"/>
+  <ellipse cx="76" cy="98" rx="7" ry="4" fill="#F7A7C4"/><ellipse cx="124" cy="98" rx="7" ry="4" fill="#F7A7C4"/>
+  <g fill="#fff" opacity=".9"><path d="M30 60 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M170 140 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5z"/></g>` },
+
+{ id:"r02", r:"R", name:"比例ドラゴン", type:"かっこいい",
+  desc:"しっぽはいつも、まっすぐ0の点をめざしてのびている。",
+  fact:"yがxに比例するとき、y＝決まった数×x の式で表せます。グラフは、0の点を通る直線になります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 176 L96 118" stroke="#2E7D4F" stroke-width="14"/>
+  <path d="M30 176 L96 118" stroke="#57B77A" stroke-width="6"/>
+  <path d="M96 84 q-30 -40 -60 -30 q10 20 30 26 q-20 4 -28 18 q24 6 48 -6z" fill="#8FD3A5"/>
+  <ellipse cx="112" cy="116" rx="36" ry="32" fill="#57B77A"/>
+  <ellipse cx="116" cy="124" rx="20" ry="18" fill="#D8F0C4"/>
+  <path d="M120 88 q18 -30 46 -24 q8 22 -8 36 q-12 10 -34 6z" fill="#57B77A"/>
+  <path d="M146 64 l6 -20 l6 22 M132 68 l-2 -18 l12 14" fill="#F2C230"/>
+  <circle cx="150" cy="80" r="5" fill="#2B2B2B" stroke="none"/>
+  <path d="M160 96 h8" />
+  <path d="M100 146 v18 M124 146 v18" stroke-width="7"/>
+  </g>
+  <circle cx="152" cy="78" r="1.8" fill="#fff"/>
+  <text x="116" y="130" text-anchor="middle" font-size="13" font-weight="800" fill="#2E7D4F" font-family="sans-serif">y=ax</text>
+  <circle cx="30" cy="176" r="5" fill="#E2554B" stroke="#2B2B2B" stroke-width="2.5"/>` },
+
+{ id:"r03", r:"R", name:"ねこ忍者 クロマル", type:"かっこいい",
+  desc:"足音を立てずに教室を歩く。ただし、チャイムが鳴るとびっくりする。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M140 150 q34 -4 30 -40" fill="none" stroke="#2F2F3A" stroke-width="10"/>
+  <ellipse cx="100" cy="146" rx="40" ry="34" fill="#2F2F3A"/>
+  <path d="M58 70 L64 30 L88 52z M142 70 L136 30 L112 52z" fill="#2F2F3A"/>
+  <circle cx="100" cy="86" r="44" fill="#2F2F3A"/>
+  <path d="M56 80 h88 v18 h-88z" fill="#6B4FB3"/>
+  <path d="M144 86 l22 -8 M144 92 l24 6" stroke="#6B4FB3" stroke-width="7"/>
+  <path d="M74 112 h52" stroke="#6B4FB3" stroke-width="9"/>
+  </g>
+  <ellipse cx="84" cy="89" rx="7" ry="5" fill="#F2D33A"/><ellipse cx="116" cy="89" rx="7" ry="5" fill="#F2D33A"/>
+  <rect x="83" y="85" width="2.5" height="8" fill="#2B2B2B"/><rect x="115" y="85" width="2.5" height="8" fill="#2B2B2B"/>
+  <g transform="translate(46 150) rotate(20)"><path d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4z" fill="#B9BEC4" stroke="#2B2B2B" stroke-width="3"/><circle r="3" fill="#2B2B2B"/></g>` },
+
+{ id:"sr01", r:"SR", name:"発電ナイト ダイナモ", type:"かっこいい",
+  desc:"ハンドルを回すほど力がわいてくる、電気の騎士。",
+  fact:"手回し発電機は、ハンドルを回して電気をつくります。速く回すほど大きな電流が流れ、回す向きを反対にすると、電流の向きも反対になります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M44 120 q-20 -10 -8 -34" fill="none" stroke="#F2C230" stroke-width="6"/>
+  <rect x="62" y="96" width="76" height="76" rx="14" fill="#4A6FA5"/>
+  <rect x="78" y="112" width="44" height="30" rx="6" fill="#2B3E5C"/>
+  <path d="M104 116 l-12 14 h10 l-6 12 l14 -16 h-10z" fill="#F2D33A" stroke-width="2.5"/>
+  <circle cx="148" cy="134" r="12" fill="#B9BEC4"/>
+  <path d="M148 134 l20 18" stroke-width="7"/><circle cx="170" cy="154" r="7" fill="#E2554B"/>
+  <path d="M60 80 q0 -48 40 -48 q40 0 40 48 v14 H60z" fill="#C7D3E3"/>
+  <path d="M100 32 q-4 -18 10 -24" fill="none" stroke="#E2554B" stroke-width="8"/>
+  <rect x="70" y="66" width="60" height="16" rx="6" fill="#2B3E5C"/>
+  <path d="M100 82 v12" />
+  <path d="M76 172 v14 M124 172 v14" stroke-width="10"/>
+  </g>
+  <rect x="78" y="71" width="16" height="6" rx="3" fill="#7FE3FF"/><rect x="106" y="71" width="16" height="6" rx="3" fill="#7FE3FF"/>
+  <g fill="#F2D33A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"><path d="M28 60 l-8 12 h7 l-4 10 l11 -14 h-7z"/><path d="M178 70 l-8 12 h7 l-4 10 l11 -14 h-7z"/></g>` },
+
+{ id:"ssr01", r:"SSR", name:"月光うさぎ ルナ", type:"かわいい",
+  desc:"三日月のゆりかごでねむる。夜空の形が変わるたびに、ちがう夢を見る。",
+  fact:"月は自分で光を出さず、太陽の光が当たっている部分が光って見えます。月と太陽の位置関係が日によって変わるので、月の形が変わって見えます。",
+  svg:`<defs><radialGradient id="gcLunaG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF7C2"/><stop offset="1" stop-color="#FFF7C2" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="104" r="92" fill="url(#gcLunaG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M36 100 A64 64 0 0 0 164 140 A78 78 0 0 1 36 100 Z" fill="#F7D96B"/>
+  <ellipse cx="78" cy="58" rx="9" ry="28" fill="#FFFFFF" transform="rotate(-14 78 58)"/>
+  <ellipse cx="104" cy="56" rx="9" ry="28" fill="#FFFFFF" transform="rotate(10 104 56)"/>
+  <ellipse cx="92" cy="110" rx="34" ry="26" fill="#FFFFFF"/>
+  <circle cx="92" cy="90" r="24" fill="#FFFFFF"/>
+  <path d="M80 92 q5 -5 10 0 M96 92 q5 -5 10 0" fill="none" stroke-width="3.5"/>
+  <path d="M90 100 q3 3 6 0" fill="none" stroke-width="3"/>
+  </g>
+  <ellipse cx="78" cy="58" rx="4" ry="18" fill="#F7B6C8" transform="rotate(-14 78 58)"/><ellipse cx="104" cy="56" rx="4" ry="18" fill="#F7B6C8" transform="rotate(10 104 56)"/>
+  <ellipse cx="76" cy="100" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="108" cy="100" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"><path d="M154 40 l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5z"/><path d="M34 52 l3.5 8 l8 3.5 l-8 3.5 l-3.5 8 l-3.5 -8 l-8 -3.5 l8 -3.5z"/><path d="M168 96 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3z"/></g>
+  <text x="128" y="74" font-size="15" font-weight="800" fill="#6B7BB5" font-family="sans-serif">z</text><text x="140" y="62" font-size="11" font-weight="800" fill="#6B7BB5" font-family="sans-serif">z</text>` },
+
+{ id:"ur01", r:"UR", name:"太陽王 ソル", type:"かっこいい",
+  desc:"自分の力でかがやく、光の王。そのまなざしは、地球のずっと先まで届く。",
+  fact:"太陽は、自分で強い光を出している星です。直径は地球の約109倍もあります。月が光って見えるのは、この太陽の光をはね返しているからです。",
+  svg:`<defs><radialGradient id="gcSolG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".6" stop-color="#FFC94A" stop-opacity=".6"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="96" fill="url(#gcSolG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <g fill="#FF8A3C">${Array.from({length:12},(_,i)=>`<path d="M100 14 L112 46 L88 46z" transform="rotate(${i*30} 100 100)"/>`).join("")}</g>
+  <g fill="#FFC23A">${Array.from({length:12},(_,i)=>`<path d="M100 26 L109 52 L91 52z" transform="rotate(${i*30+15} 100 100)"/>`).join("")}</g>
+  <circle cx="100" cy="104" r="46" fill="#FFD95A"/>
+  <path d="M68 66 l8 -26 l12 16 l12 -22 l12 22 l12 -16 l8 26z" fill="#F2C230"/>
+  <circle cx="100" cy="46" r="5" fill="#E2554B"/>
+  <path d="M78 96 l14 4 M122 96 l-14 4" stroke-linecap="round"/>
+  <path d="M88 124 q12 8 24 0" fill="none" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="85" cy="106" rx="5" ry="6" fill="#2B2B2B"/><ellipse cx="115" cy="106" rx="5" ry="6" fill="#2B2B2B"/>
+  <circle cx="87" cy="104" r="1.8" fill="#fff"/><circle cx="117" cy="104" r="1.8" fill="#fff"/>
+  <ellipse cx="74" cy="118" rx="7" ry="4" fill="#FF9F6B" opacity=".7"/><ellipse cx="126" cy="118" rx="7" ry="4" fill="#FF9F6B" opacity=".7"/>` }
+];
+
+/* ===================== ほしガチャ =====================
+   テストでためた星を使って、キャラクターカードを集める。
+   ・ガチャ用の星は「同じ単元は1日1回」だけたまる（星かせぎのくり返しを防ぐ）。サイクル完了でボーナス。
+   ・ガチャを回す回数に上限はない。1回 GC_COST こ。
+   ・レア度は5段階（C／R／SR／SSR／UR）。出る確率は画面に表示する。
+   ・同じキャラが出たら「かけら」になり、かけらで まだ持っていないキャラと交換できる（運だけで終わらない）。
+   ・ほかの人のコレクションやランキングは出さない。記録はこの端末だけ（バックアップには入る）。
+   ・「きろく」の ⭐ためた星（totalStars）は今までどおり。ガチャ用の星はそれとは別に数える。 */
+const GC_KEY = "manabi_check_gacha_v1";
+const GC_COST = 10;            // 1回に使う星
+const GC_CYCLE_BONUS = 5;      // サイクルを完了したときのボーナス
+const GC_START_MAX = 100;      // はじめて開いたとき、これまでにためた星から持ちこめる上限
+const GC_RARES = [
+  { id:"C",   name:"コモン",           rate:50, kak:1,  ex:10  },
+  { id:"R",   name:"レア",             rate:30, kak:2,  ex:20  },
+  { id:"SR",  name:"スーパーレア",     rate:14, kak:5,  ex:50  },
+  { id:"SSR", name:"スーパースーパーレア", rate:5, kak:15, ex:150 },
+  { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 }
+];
+const GC = { tab:"main", detail:null, fx:null, msg:"" };
+function gcRare(id){ return GC_RARES.find(r=>r.id===id) || GC_RARES[0]; }
+function gcChar(id){ return GC_CHARS.find(c=>c.id===id); }
+function gcLoad(){
+  let o = null; try{ o = JSON.parse(localStorage.getItem(GC_KEY)); }catch(e){}
+  if(!o || typeof o!=="object") o = {};
+  return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
+    day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0 };
+}
+function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
+/* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
+function gcEnsureInit(){
+  const st = gcLoad(); if(st.init) return st;
+  let total = 0; try{ total = Number(loadProgress().totalStars)||0; }catch(e){}
+  st.carried = Math.min(GC_START_MAX, Math.max(0, total)); st.stars += st.carried; st.init = true; gcSave(st); return st;
+}
+/* テストの星をガチャ用にためる（同じ単元は1日1回）。結果画面に出す内容を返す */
+function gcEarnFromQuiz(stars, key){
+  if(!stars || !key) return null;
+  const st = gcEnsureInit(); const d = todayKey();
+  if(st.day.d !== d) st.day = { d, u:{} };
+  if(st.day.u[key]) return { n:0, already:true };
+  st.day.u[key] = 1; st.stars += stars; gcSave(st);
+  return { n:stars, already:false, total:st.stars };
+}
+function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; gcSave(st); return st.stars; }
+function gcPick(){
+  let x = Math.random()*100, r = GC_RARES[0];
+  for(const t of GC_RARES){ if(x < t.rate){ r = t; break; } x -= t.rate; }
+  let pool = GC_CHARS.filter(c=>c.r===r.id);
+  if(!pool.length) pool = GC_CHARS.filter(c=>c.r==="C");
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; render(); window.scrollTo(0,0); }
+/* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
+function gcPull(){
+  if(GC.fx) return;
+  const st = gcEnsureInit(); if(st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
+  const c = gcPick(); const isNew = !st.got[c.id]; const r = gcRare(c.r);
+  st.stars -= GC_COST; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
+  gcSave(st); GC.msg = "";
+  gcShowFx(c, isNew, kak);
+}
+/* ---- カードの見た目：レア度が高いほど、背景の書きこみ・キラキラ・ホロ加工が増える ---- */
+const GC_STARN = { C:1, R:2, SR:3, SSR:4, UR:5 };
+function gcRng(seed){ let a = seed*2654435761 >>> 0; return ()=>{ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+function gcSpark(x, y, s, fill, op){ return `<path d="M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z" fill="${fill}" opacity="${op}"/>`; }
+function gcBg(r, seed){
+  const R = gcRng(seed+7); const rays = (n, c1, op)=>Array.from({length:n},(_,i)=>{ const a0 = i*2*Math.PI/n, a1 = a0 + Math.PI/n; return `<path d="M100 100 L${100+160*Math.cos(a0)} ${100+160*Math.sin(a0)} L${100+160*Math.cos(a1)} ${100+160*Math.sin(a1)}Z" fill="${c1}" opacity="${op}"/>`; }).join("");
+  if(r==="C") return `<defs><pattern id="gcpC" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.3" fill="#C9CED6"/></pattern></defs>
+    <rect width="200" height="200" fill="#F4F5F7"/><rect width="200" height="200" fill="url(#gcpC)"/>`;
+  if(r==="R") return `<defs><radialGradient id="gcgR" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCEBFF"/><stop offset="1" stop-color="#9CC4F2"/></radialGradient>
+    <pattern id="gcpR" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="14" fill="#FFFFFF" opacity=".35"/></pattern></defs>
+    <rect width="200" height="200" fill="url(#gcgR)"/><rect width="200" height="200" fill="url(#gcpR)"/>
+    <circle cx="100" cy="104" r="70" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".7"/>
+    ${gcSpark(30,34,8,"#FFFFFF",.9)}${gcSpark(172,160,7,"#FFFFFF",.85)}`;
+  if(r==="SR"){
+    let hex = ""; for(let y=-10;y<220;y+=26) for(let x=-10;x<220;x+=30){ const ox = (Math.round((y+10)/26)%2)*15; hex += `<path d="M${x+ox} ${y-10} l9 5 v10 l-9 5 l-9 -5 v-10z" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".45"/>`; }
+    let sp = ""; for(let i=0;i<7;i++) sp += gcSpark(10+R()*180, 10+R()*180, 3+R()*6, "#FFFFFF", .55+R()*.4);
+    return `<defs><radialGradient id="gcgSR" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EBDDFF"/><stop offset="1" stop-color="#9A6FE0"/></radialGradient></defs>
+    <rect width="200" height="200" fill="url(#gcgSR)"/>${hex}
+    ${rays(12,"#FFFFFF",.18)}
+    <circle cx="100" cy="104" r="76" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/>
+    <circle cx="100" cy="104" r="62" fill="#FFFFFF" opacity=".35"/>${sp}`;
+  }
+  if(r==="SSR"){
+    let dust = ""; for(let i=0;i<34;i++) dust += `<circle cx="${(R()*200).toFixed(1)}" cy="${(R()*200).toFixed(1)}" r="${(0.6+R()*2.2).toFixed(1)}" fill="${R()<.5?'#FFFFFF':'#FFE27A'}" opacity="${(.5+R()*.5).toFixed(2)}"/>`;
+    let sp = ""; for(let i=0;i<9;i++) sp += gcSpark(8+R()*184, 8+R()*184, 4+R()*9, i%3?"#FFFFFF":"#FFF2B0", .7+R()*.3);
+    return `<defs><radialGradient id="gcgSSR" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".4" stop-color="#FFE9A3"/><stop offset="1" stop-color="#D99A1C"/></radialGradient></defs>
+    <rect width="200" height="200" fill="url(#gcgSSR)"/>
+    ${rays(18,"#FFFFFF",.32)}
+    <circle cx="100" cy="104" r="82" fill="none" stroke="#FFF6CF" stroke-width="2.5" opacity=".9"/>
+    <circle cx="100" cy="104" r="74" fill="none" stroke="#C88A10" stroke-width="1.2" opacity=".6"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55">${Array.from({length:24},(_,i)=>`<path d="M100 22 l3 8 l-3 4 l-3 -4z" transform="rotate(${i*15} 100 104)"/>`).join("")}</g>
+    <circle cx="100" cy="104" r="60" fill="#FFFFFF" opacity=".42"/>${dust}${sp}`;
+  }
+  /* UR：夜空・星雲・虹の輪 */
+  let stars = ""; for(let i=0;i<60;i++) stars += `<circle cx="${(R()*200).toFixed(1)}" cy="${(R()*200).toFixed(1)}" r="${(0.4+R()*1.4).toFixed(1)}" fill="#FFFFFF" opacity="${(.35+R()*.65).toFixed(2)}"/>`;
+  let sp = ""; for(let i=0;i<10;i++) sp += gcSpark(8+R()*184, 8+R()*184, 4+R()*10, ["#FFFFFF","#FFE0F0","#D8F4FF","#FFF4C2"][i%4], .8);
+  return `<defs><linearGradient id="gcgUR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140F3A"/><stop offset=".5" stop-color="#2A1A63"/><stop offset="1" stop-color="#0D2347"/></linearGradient>
+    <radialGradient id="gcnUR1"><stop offset="0" stop-color="#FF5EA8" stop-opacity=".75"/><stop offset="1" stop-color="#FF5EA8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gcnUR2"><stop offset="0" stop-color="#3DD8FF" stop-opacity=".7"/><stop offset="1" stop-color="#3DD8FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gcnUR3"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#FFF3C9" stop-opacity=".55"/><stop offset="1" stop-color="#FFF3C9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gcrUR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFB43C"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#A06BFF"/></linearGradient></defs>
+    <rect width="200" height="200" fill="url(#gcgUR)"/>
+    <circle cx="40" cy="50" r="80" fill="url(#gcnUR1)"/><circle cx="170" cy="160" r="85" fill="url(#gcnUR2)"/>
+    ${stars}
+    ${rays(24,"#FFFFFF",.07)}
+    <circle cx="100" cy="104" r="84" fill="none" stroke="url(#gcrUR)" stroke-width="4" opacity=".9"/>
+    <circle cx="100" cy="104" r="76" fill="none" stroke="url(#gcrUR)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
+    <circle cx="100" cy="104" r="72" fill="url(#gcnUR3)"/>${sp}`;
+}
+function gcCardHTML(c, big, unknown){
+  const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
+  const sp = (!unknown && (c.r==="SSR"||c.r==="UR")) ? Array.from({length: c.r==="UR"?7:5},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
+  return `<div class="gc-card r-${c.r} ${big?'big':''} ${unknown?'unknown':''}" ${big&&!unknown?'onpointermove="gcTilt(event,this)" onpointerleave="gcTilt(null,this)"':''}>
+    <div class="gc-frame">
+      <div class="gc-head"><span class="gc-rb">${c.r}</span><span class="gc-stars">${"★".repeat(GC_STARN[c.r])}</span></div>
+      <div class="gc-win">
+        <svg class="gc-bg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${unknown ? `<rect width="200" height="200" fill="#3A3F4A"/>` : gcBg(c.r, GC_CHARS.indexOf(c)+1)}</svg>
+        <svg class="gc-chr" viewBox="0 0 200 200" aria-hidden="true">${c.svg}</svg>
+        ${unknown ? "" : `<div class="gc-holo"></div>`}
+      </div>
+      <div class="gc-plate"><span class="gc-name">${unknown ? "？？？" : c.name}</span></div>
+      <div class="gc-foot"><span>${unknown ? "" : c.type}</span><span>No.${no}</span></div>
+    </div>${sp}
+  </div>`;
+}
+/* 大きいカードは、指やマウスの位置に合わせて少しかたむき、ホロの光が動く */
+function gcTilt(e, el){
+  if(!el) return;
+  if(!e){ el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); el.style.removeProperty("--mx"); return; }
+  const b = el.getBoundingClientRect(); const x = (e.clientX - b.left)/b.width, y = (e.clientY - b.top)/b.height;
+  el.style.setProperty("--rx", ((x-.5)*16).toFixed(1)+"deg"); el.style.setProperty("--ry", ((.5-y)*16).toFixed(1)+"deg"); el.style.setProperty("--mx", (x*100).toFixed(0)+"%");
+}
+/* ---- 演出 ---- */
+function gcShowFx(c, isNew, kak){
+  gcCloseFx(true);
+  const r = gcRare(c.r);
+  const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r; el.setAttribute("role","dialog");
+  el.innerHTML = `
+    <div class="gc-fx-bg"></div>
+    <div class="gc-fx-stage">
+      <div class="gc-cap"><div class="gc-cap-top"></div><div class="gc-cap-bot"></div><div class="gc-cap-band"></div></div>
+      <div class="gc-burst"></div>
+      <div class="gc-rays"></div>
+      <div class="gc-reveal">
+        <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
+        ${gcCardHTML(c, true)}
+        <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
+        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:""}</div>
+      </div>
+    </div>
+    <div class="gc-skip">タップでとばす</div>`;
+  document.body.appendChild(el);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hi = c.r==="SSR" || c.r==="UR";
+  const t1 = reduce ? 50 : 900, t2 = reduce ? 100 : (hi ? 2300 : (c.r==="SR" ? 1800 : 1500));
+  GC.fx = { timers: [], done:false };
+  /* SR以上は、カプセルがゆれる途中で色が変わる（期待させる演出） */
+  if(!reduce && (c.r==="SR"||hi)) GC.fx.timers.push(setTimeout(()=>el.classList.add("up"), t1+250));
+  if(!reduce && c.r==="UR") GC.fx.timers.push(setTimeout(()=>el.classList.add("up2"), t1+800));
+  GC.fx.timers.push(setTimeout(()=>el.classList.add("open"), t2));
+  GC.fx.timers.push(setTimeout(()=>{ el.classList.add("show"); if(GC.fx) GC.fx.done = true; }, t2+450));
+  el.addEventListener("click", e=>{ if(GC.fx && !GC.fx.done && !e.target.closest("button")){ GC.fx.timers.forEach(clearTimeout); el.classList.add("up","open","show","fast"); GC.fx.done = true; } });
+  requestAnimationFrame(()=>el.classList.add("go"));
+}
+function gcCloseFx(silent){
+  const el = document.getElementById("gcFx");
+  if(GC.fx){ GC.fx.timers.forEach(clearTimeout); GC.fx = null; }
+  if(el) el.remove();
+  if(!silent && state.view==="gacha") render();
+}
+function gcExchange(id){
+  const c = gcChar(id); if(!c) return; const st = gcLoad(); const r = gcRare(c.r);
+  if(st.got[id]){ return; }
+  if(st.kak < r.ex){ GC.msg = `かけらが ${r.ex - st.kak}こ たりないよ。`; render(); return; }
+  st.kak -= r.ex; st.got[id] = 1; gcSave(st); GC.detail = id; GC.msg = `「${c.name}」と交換したよ！`; render();
+}
+function gcOpenDetail(id){ GC.detail = id; GC.msg = ""; render(); }
+function renderGacha(){
+  const st = gcEnsureInit();
+  const own = GC_CHARS.filter(c=>st.got[c.id]).length;
+  const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button></div>`;
+  const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>ガチャ用の星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
+  let body = "";
+  if(GC.tab==="main"){
+    const can = st.stars >= GC_COST;
+    body = `
+    <div class="gc-main">
+      <div class="gc-machine-wrap">
+        <svg class="gc-machine" viewBox="0 0 220 260" aria-hidden="true">
+          <g stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round">
+            <rect x="34" y="150" width="152" height="96" rx="16" fill="#E2554B"/>
+            <circle cx="110" cy="92" r="78" fill="#EAF6FF"/>
+            <g stroke-width="3.5">
+              <circle cx="78" cy="118" r="17" fill="#F2C230"/><circle cx="114" cy="128" r="17" fill="#6FA8E8"/><circle cx="148" cy="112" r="17" fill="#F28AA0"/>
+              <circle cx="92" cy="86" r="17" fill="#8FD3A5"/><circle cx="130" cy="80" r="17" fill="#B48FE6"/><circle cx="104" cy="54" r="15" fill="#FFB25A"/>
+            </g>
+            <path d="M60 46 q20 -26 50 -28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+            <rect x="58" y="164" width="104" height="22" rx="8" fill="#FFF3E0"/>
+            <circle class="gc-handle" cx="110" cy="214" r="20" fill="#F2C230"/>
+            <rect x="84" y="208" width="52" height="12" rx="6" fill="#fff" class="gc-handle"/>
+          </g>
+          <text x="110" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#B23A31" font-family="sans-serif">ほしガチャ</text>
+        </svg>
+      </div>
+      <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">⭐${GC_COST}で 1回まわす</button>
+      ${can ? "" : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`}
+      ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
+      ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
+      <details class="gc-help" open><summary>ガチャ用の星のため方</summary>
+        <div>・テストで もらった星（⭐1〜3こ）が たまります。<b>同じ単元の星は、1日1回目だけ</b> たまります。いろいろな単元にチャレンジしよう。</div>
+        <div>・自主学習サイクルを完了すると、ボーナスで ⭐${GC_CYCLE_BONUS}こ もらえます。</div>
+        <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
+      </details>
+      <details class="gc-help"><summary>出る確率</summary>
+        <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.rate}%</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
+      </details>
+    </div>`;
+  } else {
+    const d = GC.detail ? gcChar(GC.detail) : null;
+    body = `
+    ${GC.msg ? `<div class="peer-note ${/したよ/.test(GC.msg)?'ok':'warn'}">${pEsc(GC.msg)}</div>` : ""}
+    ${d ? (()=>{ const has = st.got[d.id]; const r = gcRare(d.r);
+      return `<div class="gc-detail">
+        ${gcCardHTML(d, true, !has)}
+        <div class="gc-detail-txt">
+          ${has ? `<div class="gc-own">持っている数：${has}まい</div><p>${d.desc}</p>${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
+            : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
+          <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
+        </div></div>`; })() : `
+    <div class="gc-dex">${GC_CHARS.map(c=>{ const has = st.got[c.id];
+      return `<button class="gc-cell" onclick="gcOpenDetail('${c.id}')">${gcCardHTML(c, false, !has)}${has>1?`<span class="gc-cnt">×${has}</span>`:""}</button>`; }).join("")}</div>`}`;
+  }
+  screenEl.innerHTML = `
+    <h1 class="page-title">🎰 ほしガチャ</h1>
+    ${wallet}${tabs}${body}
+    <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
+}
+
 /* ===================== 描画 ===================== */
 function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", kanji:"復習", yomi:"ふくしゅう", color:"nyushi", emoji:"📝" }; }
 
@@ -18946,6 +19496,7 @@ function render(){
   if(state.view==='kanji'){ screenEl.style.setProperty('--accent','#3B5BA9'); screenEl.style.setProperty('--accent-soft','#E6ECF8'); }
   else if(state.view==='vtest'){ screenEl.style.setProperty('--accent','#6B4FB3'); screenEl.style.setProperty('--accent-soft','#EFEAFB'); }
   else if(state.view==='idea'){ screenEl.style.setProperty('--accent','#2C7A7B'); screenEl.style.setProperty('--accent-soft','#E2F3F2'); }
+  else if(state.view==='gacha'){ screenEl.style.setProperty('--accent','#C9820F'); screenEl.style.setProperty('--accent-soft','#FFF4DA'); }
   else if(state.view==='cycle_pick'||state.view==='cycle_review'||state.view==='cycle_done'||state.view==='share'||state.view==='peer'||isPeerQuiz()){ screenEl.style.setProperty('--accent','#2F8F57'); screenEl.style.setProperty('--accent-soft','#E1F3E6'); }
   else { screenEl.style.removeProperty('--accent'); screenEl.style.removeProperty('--accent-soft'); }
   renderCrumb();
@@ -18973,6 +19524,7 @@ function render(){
   if(state.view==="vtest") return renderVtest();
   if(state.view==="idea") return renderIdea();
   if(state.view==="ctest") return renderCtest();
+  if(state.view==="gacha") return renderGacha();
 }
 
 
@@ -19326,6 +19878,7 @@ function renderCrumb(){
   if(state.view==="home"){ crumbEl.innerHTML=""; return; }
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
+  if(state.view==="gacha"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ほしガチャ</span>`; return; }
   if(state.view==="ctest"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goCtest('menu')">挑戦テスト</button>`; return; }
   if(state.view==="vtest"){ crumbEl.innerHTML = VT.form ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goVtest()">まとめテスト</button> <span>›</span> <span>${vtForm(VT.form).no}</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>まとめテスト</span>`; return; }
   if(state.view==="peer"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>もんだいづくり</span>`; return; }
@@ -19451,6 +20004,7 @@ function renderHome(){
     <div class="hm-mini-grid">
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
+      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `ガチャ用の星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
@@ -19906,6 +20460,9 @@ function renderResult(){
           <span class="badge-text">ずかんに「${state.dexUnlockedThisQuiz.name}」があらわれた！図鑑に登録されたよ。</span>
         </div>
       ` : ""}
+      ${state.gcEarned ? (state.gcEarned.already
+        ? `<div class="gc-earn dim">🎰 この単元のガチャ用の星は、きょうはもうもらったよ。ほかの単元にもチャレンジしよう！</div>`
+        : `<div class="gc-earn">🎰 ガチャ用の星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）</div>`) : ""}
 
       <div class="stats-bar">
         <div class="stat">⭐ <span class="n">${progress.totalStars}</span> ためた星</div>
