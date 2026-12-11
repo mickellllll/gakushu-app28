@@ -1237,6 +1237,49 @@
   .gc-tbadge{ font-size:13px; font-weight:700; color:#6B4FB3; background:#EFEAFB; border:1.5px solid #B9A6E8; border-radius:99px; padding:4px 12px; }
   .gc-trow{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .gc-trow input{ flex:1; min-width:140px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; }
+
+  /* ---------- そだてる・表彰板 ---------- */
+  .gc-tabs .peer-tab small{ font-weight:400; }
+  .pt-lead{ font-size:14px; line-height:1.7; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+  .pt-pick .gc-cell{ display:flex; flex-direction:column; gap:4px; }
+  .pt-rt{ font-size:11.5px; text-align:center; color:var(--ink-soft); }
+  .pt-wrap{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; justify-content:center; }
+  .pt-card{ position:relative; }
+  .pt-pop{ position:absolute; left:50%; top:38%; transform:translateX(-50%); font-size:30px; font-weight:900; color:#fff; text-shadow:3px 3px 0 #2B2B2B, 0 0 12px #FF9A3C; white-space:nowrap; animation:ptPop 1.6s ease-out forwards; pointer-events:none; text-align:center; }
+  .pt-pop b{ display:block; font-size:22px; color:#FFD84A; }
+  @keyframes ptPop{ 0%{ opacity:0; transform:translate(-50%,10px) scale(.6); } 20%{ opacity:1; transform:translate(-50%,0) scale(1.15); } 70%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-40px) scale(1); } }
+  .pt-panel{ flex:1; min-width:260px; max-width:480px; display:flex; flex-direction:column; gap:10px; }
+  .pt-name{ font-size:20px; } .pt-name small{ font-size:13px; color:var(--ink-soft); margin-left:6px; }
+  .pt-top{ display:flex; gap:8px; flex-wrap:wrap; font-size:13px; }
+  .pt-top span{ background:#fff; border:1.5px solid var(--line); border-radius:99px; padding:3px 10px; }
+  .pt-top b{ font-size:16px; } .pt-lv{ font-weight:800; color:#6B4FB3; }
+  .pt-stat{ background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; }
+  .pt-sh{ display:flex; align-items:center; gap:8px; font-size:14px; } .pt-sh b{ font-size:18px; margin-left:auto; }
+  .pt-gr{ font-size:11.5px; font-weight:800; padding:1px 7px; border-radius:6px; background:#EEF0F3; color:#6B7280; }
+  .pt-gr.g-S{ background:#FFE7A0; color:#9C6B00; } .pt-gr.g-A{ background:#E6DBFF; color:#5A2DA6; } .pt-gr.g-B{ background:#DCEBFF; color:#1F5AA6; }
+  .pt-bar{ height:10px; background:#F1F2F5; border-radius:99px; overflow:hidden; }
+  .pt-bar i{ display:block; height:100%; border-radius:99px; transition:width .5s; }
+  .pt-bar .b-atk{ background:linear-gradient(90deg,#FF9A7A,#E2554B); } .pt-bar .b-def{ background:linear-gradient(90deg,#9CC4F2,#3D8BD9); } .pt-bar .b-hp{ background:linear-gradient(90deg,#9EE2C9,#2E8B57); }
+  .pt-train{ padding:8px 12px; font-size:14px; } .pt-train small{ font-weight:400; margin-left:6px; }
+  .pt-train:disabled{ opacity:.5; cursor:not-allowed; }
+  .pt-note{ font-size:12px; color:var(--ink-soft); line-height:1.6; }
+  .pt-row{ display:flex; gap:6px; } .pt-row input{ flex:1; min-width:0; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; }
+  .pt-board{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .pt-cat{ background:#fff; border:2px solid var(--ink,#2B2B2B); border-radius:14px; padding:10px 12px; box-shadow:3px 3px 0 var(--ink,#2B2B2B); }
+  .pt-cat:first-child{ background:linear-gradient(180deg,#FFF9E6,#fff); border-color:#C9820F; box-shadow:3px 3px 0 #C9820F; }
+  .pt-cat-h{ font-weight:800; margin-bottom:6px; }
+  .pt-rank{ display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px dashed var(--line); }
+  .pt-rank:first-of-type{ border-top:none; }
+  .pt-md{ font-size:22px; width:28px; text-align:center; }
+  .pt-mini{ width:40px; height:40px; border-radius:8px; border:2px solid #9AA3AD; background:#fff; flex:none; }
+  .pt-mini svg{ width:100%; height:100%; display:block; }
+  .pt-mini.r-R{ border-color:#3D8BD9; } .pt-mini.r-SR{ border-color:#8E5BD6; } .pt-mini.r-SSR{ border-color:#E0A526; } .pt-mini.r-UR{ border-color:#A06BFF; }
+  .pt-who{ display:flex; flex-direction:column; line-height:1.3; min-width:0; } .pt-who b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pt-who small{ font-size:11.5px; color:var(--ink-soft); }
+  .pt-val{ margin-left:auto; font-weight:800; font-size:16px; white-space:nowrap; }
+  .pt-empty{ font-size:13px; color:var(--ink-soft); padding:6px 0; }
+  .linkish{ border:none; background:none; color:#2C5E99; text-decoration:underline; cursor:pointer; font:inherit; padding:0; }
+  .gc-daily{ font-size:13px; color:var(--ink-soft); }
+  .gc-daily b{ color:#2B2B2B; }
   .gc-pity{ width:100%; max-width:360px; text-align:center; font-size:14px; }
   .gc-pity b{ color:#C9820F; font-size:16px; }
   .gc-pity-bar{ height:8px; background:#F1E7CF; border:1.5px solid #E0C27A; border-radius:99px; overflow:hidden; margin-top:4px; }
@@ -18103,7 +18146,7 @@ function renderCycleDone(){
       ${d.earned ? `<div class="new-badge-banner"><span class="badge-emoji">🎫</span><span class="badge-text">あそびチケットを ${d.earned}枚 ゲット！「ご褒美学習アプリ♡」で使えるよ。</span></div>`
         : (d.reason==="full" ? `<div class="rec-reason">🎫 チケットがいっぱい（${TICKET_MAX}枚）なので、今回はもらえませんでした。先にあそんで使おう。</div>`
         : `<div class="rec-reason">🎫 きょうのサイクルチケットは${CYCLE_TICKETS_PER_DAY}枚までです。また明日、チャレンジしよう！</div>`)}
-      ${d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！ガチャ用の星 +${d.gc}</div>` : ""}
+      ${d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！使える星 +${d.gc}</div>` : ""}
     </div>
     ${syncUrl() ? `<div class="share-msg" id="cycleSendStatus">📤 先生に送っています…</div>` : ""}
     <div class="btn-row"><button class="btn primary" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>
@@ -20043,6 +20086,149 @@ const GC_DEX = {
   ssr07:{ k:"つきみや族", h:"1.5m", w:"20kg（着物が重い）", home:"平安の都の月夜", t:"月の夜にだけあらわれ、仮名文字で和歌をよむ。よまれた和歌は、朝になると夜空の星になるという。着物は十二まいも重ねているので、とても重い。" },
   ur03:{ k:"でんせつ鳥族", h:"8m", w:"虹ひとつ分", home:"雲の上の虹のはし", t:"百年に一度だけ空をわたる、伝説の鳥。その羽が落ちた場所には、七色の花がさく。羽を拾った人は、一生に一度だけ、どんな色の夢でも見られるという。" }
 };
+
+/* ===================== そだてる（ほしガチャのキャラ育成）と表彰板 =====================
+   ・持っているキャラから「育てる子」を1匹だけ選ぶ（⭐PT_PICK）。別の子に乗りかえるときは ⭐PT_SWITCH で、育成はリセット。
+   ・星を使って「こうげき・ぼうぎょ・たいりょく」をきたえる。1回の星は少しずつ上がる（最大 ⭐PT_COST_MAX）。
+   ・のび方（成長率）はキャラごとにちがう。レア度が低いほどよくのびるので、SSRやURを引いた子だけが勝つことはない。
+   ・ニックネームの変更も ⭐PT_NICK。みんなの表彰板には、先生がOKしたニックネームだけが出る（それまではキャラの名前）。
+   ・育成の状態は、受け取りシート「そだて」に1人1行で送る（先生モードのときは送らない）。
+   ・表彰板は週ごと（月曜はじまり）。部門：今週いちばん育てた（今週の成長）／総合力／こうげき／ぼうぎょ／たいりょく。 */
+const PT_PICK = 10, PT_SWITCH = 30, PT_NICK = 5, PT_COST_MAX = 10, PT_NICK_MAX = 8;
+const PT_BASE = { C:10, R:13, SR:16, SSR:20, UR:24 };
+const PT_RMUL = { C:1.12, R:1.08, SR:1.04, SSR:1.0, UR:1.0 };
+const PT_STATS = [
+  { k:"atk", name:"こうげき", em:"⚔️", gain:3 },
+  { k:"def", name:"ぼうぎょ", em:"🛡️", gain:3 },
+  { k:"hp",  name:"たいりょく", em:"❤️", gain:8 }
+];
+const PT = { msg:"", err:"", pop:null, picking:false, board:null, boardAt:0, boardErr:false, fetching:false };
+function ptHash(s){ let h = 2166136261; for(const ch of String(s)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+/* キャラごとの成長率（こうげき・ぼうぎょ・たいりょく）。レア度とタイプで決まり、キャラごとに少しずつちがう */
+function ptRates(c){
+  const R = gcRng(ptHash(c.id) % 100000 + 11);
+  const t = { "かっこいい":"atk", "おもしろい":"def", "かわいい":"hp" }[c.type];
+  const o = {};
+  PT_STATS.forEach(s=>{ o[s.k] = Math.round(PT_RMUL[c.r] * (s.k===t ? 1.3 : 1.0) * (0.85 + R()*0.3) * 100) / 100; });
+  return o;
+}
+function ptGrade(v){ return v >= 1.45 ? "S" : v >= 1.25 ? "A" : v >= 1.05 ? "B" : "C"; }
+function ptBase(c){ const b = PT_BASE[c.r]; return { atk:b, def:b, hp:b*3 }; }
+function ptPower(p){ return (p.atk||0) + (p.def||0) + Math.round((p.hp||0)/3); }
+function ptLv(p){ return 1 + Math.floor((p.n||0)/3); }
+function ptCost(p){ return Math.min(PT_COST_MAX, 3 + Math.floor((p.n||0)/10)); }
+/* 週のしるし（月曜はじまり、日本時間）。受け取りスクリプトと同じ計算 */
+function ptWeek(d){
+  d = d ? new Date(d) : new Date();
+  const j = new Date(d.getTime() + (9*60 + d.getTimezoneOffset())*60000);   // 日本時間にそろえる
+  const day = (j.getDay() + 6) % 7;                                          // 月曜=0
+  const mon = new Date(j.getFullYear(), j.getMonth(), j.getDate() - day);
+  return mon.getFullYear() + "-" + String(mon.getMonth()+1).padStart(2,"0") + "-" + String(mon.getDate()).padStart(2,"0");
+}
+function ptGet(st){ const p = st.pt; if(!p || !gcChar(p.id) || !st.got[p.id]) return null; if(p.wk !== ptWeek()){ p.wk = ptWeek(); p.wg = 0; } return p; }
+function ptSpend(st, n){ if(gcIsTeacher()) return true; if(st.stars < n){ PT.err = `星が ${n - st.stars}こ たりないよ。テストやサイクルで星をためよう！`; return false; } st.stars -= n; return true; }
+function ptSend(st){
+  if(gcIsTeacher() || !syncUrl()) return;
+  const p = st.pt; if(!p) return; const c = gcChar(p.id); if(!c) return;
+  const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
+  queueRow({ type:"partner", bid:"pt"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, cid:c.id, cname:c.name, nick:p.nick||"",
+    lv:ptLv(p), atk:p.atk, def:p.def, hp:p.hp, power:ptPower(p), wg:p.wg||0, wk:p.wk, at:Date.now() }, null);
+  flushOutbox();
+}
+function ptPick(id){
+  PT.err = ""; PT.msg = "";
+  const st = gcEnsureInit(); const c = gcChar(id); if(!c || !st.got[id]) return;
+  const had = ptGet(st); const cost = had ? PT_SWITCH : PT_PICK;
+  if(had && had.id === id){ PT.picking = false; render(); return; }
+  if(!ptSpend(st, cost)){ render(); return; }
+  const b = ptBase(c);
+  st.pt = { id, nick:"", atk:b.atk, def:b.def, hp:b.hp, n:0, wk:ptWeek(), wg:0, since:Date.now() };
+  gcSave(st); PT.picking = false; PT.msg = `「${c.name}」を育てることにしたよ！`; ptSend(st); render();
+}
+function ptTrain(k){
+  PT.err = ""; PT.msg = "";
+  const st = gcEnsureInit(); const p = ptGet(st); if(!p) return; const c = gcChar(p.id);
+  const s = PT_STATS.find(x=>x.k===k); if(!s) return;
+  if(!ptSpend(st, ptCost(p))){ render(); return; }
+  const before = ptPower(p), lvb = ptLv(p);
+  const g = Math.max(1, Math.round(s.gain * ptRates(c)[k] * (0.8 + Math.random()*0.45)));
+  p[k] += g; p.n = (p.n||0) + 1; p.wg = (p.wg||0) + (ptPower(p) - before);
+  gcSave(st);
+  PT.pop = { k, g, lvup: ptLv(p) > lvb, t: Date.now() };
+  ptSend(st); render();
+}
+function ptNick(){
+  PT.err = ""; PT.msg = "";
+  const el = document.getElementById("ptNick"); if(!el) return;
+  const v = el.value.replace(/[\s<>&"'`]/g, "").slice(0, PT_NICK_MAX);
+  const st = gcEnsureInit(); const p = ptGet(st); if(!p) return;
+  if(!v){ PT.err = "ニックネームを入れてね。"; render(); return; }
+  if(v === p.nick){ PT.err = "今と同じニックネームだよ。"; render(); return; }
+  if(!ptSpend(st, PT_NICK)){ render(); return; }
+  p.nick = v; gcSave(st); PT.msg = `ニックネームを「${v}」にしたよ！ みんなの表彰板には、先生がOKしてから出るよ。`; ptSend(st); render();
+}
+function ptGrowHTML(st){
+  const p = ptGet(st);
+  const owned = GC_CHARS.filter(c=>st.got[c.id]);
+  const note = `${PT.msg?`<div class="peer-note ok">${pEsc(PT.msg)}</div>`:""}${PT.err?`<div class="peer-note warn">${pEsc(PT.err)}</div>`:""}`;
+  if(!p || PT.picking){
+    return `${note}<div class="pt-lead">${p ? `べつの子に乗りかえると、今の子の育成は<b>リセット</b>されます（⭐${PT_SWITCH}）。` : `持っているキャラから、育てる子を<b>1匹だけ</b>えらぼう（⭐${PT_PICK}）。`}<br>えらんだ子は、星を使って「こうげき・ぼうぎょ・たいりょく」をきたえられるよ。</div>
+      ${owned.length ? `<div class="gc-dex pt-pick">${owned.map(c=>{ const rt = ptRates(c); return `<button class="gc-cell" onclick="ptPick('${c.id}')">${gcCardHTML(c,false)}<span class="pt-rt">${PT_STATS.map(s=>`${s.em}${ptGrade(rt[s.k])}`).join(" ")}</span></button>`; }).join("")}</div>` : `<div class="peer-note">まだキャラを持っていないよ。ガチャを回してみよう！</div>`}
+      ${p ? `<div class="btn-row"><button class="btn ghost" onclick="PT.picking=false;PT.err='';render()">今の子のままにする</button></div>` : ""}`;
+  }
+  const c = gcChar(p.id); const rt = ptRates(c); const cost = ptCost(p); const can = gcIsTeacher() || st.stars >= cost;
+  const mx = Math.max(60, p.atk, p.def, Math.round(p.hp/3)) * 1.15;
+  const pop = PT.pop && Date.now() - PT.pop.t < 3000 ? PT.pop : null; PT.pop = null;
+  return `${note}
+    <div class="pt-wrap">
+      <div class="pt-card">${gcCardHTML(c, true)}${pop?`<div class="pt-pop">${PT_STATS.find(s=>s.k===pop.k).em} +${pop.g}${pop.lvup?`<b>レベルアップ！</b>`:""}</div>`:""}</div>
+      <div class="pt-panel">
+        <div class="pt-name"><b>${pEsc(p.nick || c.name)}</b>${p.nick?`<small>（${c.name}）</small>`:""}</div>
+        <div class="pt-top"><span class="pt-lv">Lv.${ptLv(p)}</span><span class="pt-pow">総合力 <b>${ptPower(p)}</b></span><span class="pt-wg">今週の成長 <b>+${p.wg||0}</b></span></div>
+        ${PT_STATS.map(s=>{ const v = s.k==="hp" ? Math.round(p.hp/3) : p[s.k]; return `<div class="pt-stat">
+          <div class="pt-sh"><span>${s.em} ${s.name}</span><b>${p[s.k]}</b><span class="pt-gr g-${ptGrade(rt[s.k])}" title="成長率 ×${rt[s.k]}">成長率 ${ptGrade(rt[s.k])}</span></div>
+          <div class="pt-bar"><i class="b-${s.k}" style="width:${Math.min(100, v/mx*100).toFixed(1)}%"></i></div>
+          <button class="btn ${can?'primary':'ghost'} pt-train" ${can?"":"disabled"} onclick="ptTrain('${s.k}')">${s.name}を きたえる <small>${gcIsTeacher()?"先生モード":`⭐${cost}`}</small></button>
+        </div>`; }).join("")}
+        <div class="pt-note">きたえるのに使う星は、育てるほど少しずつ増えます（いま ⭐${cost}、最大 ⭐${PT_COST_MAX}）。成長率が高いほど、よくのびます。</div>
+        <div class="pt-row"><input type="text" id="ptNick" maxlength="${PT_NICK_MAX}" placeholder="ニックネーム（${PT_NICK_MAX}文字まで）" value="${pEsc(p.nick||"")}"><button class="btn ghost" onclick="ptNick()">変える ⭐${PT_NICK}</button></div>
+        <div class="pt-note">人をきずつける名前や、友だちの名前は使わないでね。表彰板には、先生がOKしたニックネームだけが出ます。</div>
+        <button class="btn ghost" onclick="PT.picking=true;PT.err='';PT.msg='';render()">べつの子に乗りかえる（⭐${PT_SWITCH}・育成はリセット）</button>
+      </div>
+    </div>`;
+}
+async function ptBoardFetch(force){
+  const url = syncUrl(); if(!url || PT.fetching) return;
+  if(!force && PT.board && Date.now() - PT.boardAt < 60000) return;
+  PT.fetching = true; PT.boardErr = false;
+  try{
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + "action=board&t=" + Date.now(), { cache:"no-store" });
+    const j = await r.json();
+    if(j && j.ok){ PT.board = j; PT.boardAt = Date.now(); } else PT.boardErr = true;
+  }catch(e){ PT.boardErr = true; }
+  PT.fetching = false; if(state.view==="gacha" && GC.tab==="board") render();
+}
+function ptBoardHTML(){
+  ptBoardFetch(false);
+  const b = PT.board;
+  const cats = [
+    { k:"weekTop", name:"🌱 今週いちばん育てた", unit:"成長 +", top:3 },
+    { k:"power", name:"👑 総合力", unit:"", top:3 },
+    { k:"atk", name:"⚔️ こうげき", unit:"", top:1 },
+    { k:"def", name:"🛡️ ぼうぎょ", unit:"", top:1 },
+    { k:"hp", name:"❤️ たいりょく", unit:"", top:1 }
+  ];
+  const medal = ["🥇","🥈","🥉"];
+  return `<div class="pt-lead">毎週（月曜から日曜まで）の表彰板です。「今週いちばん育てた」は、その週に育てた分だけでくらべるので、だれにでもチャンスがあるよ。</div>
+    ${!syncUrl() ? `<div class="peer-note">送り先が設定されていないので、表彰板は見られません。</div>` : ""}
+    ${PT.fetching && !b ? `<div class="peer-note">読みこみ中…</div>` : ""}
+    ${PT.boardErr && !b ? `<div class="peer-note">いまは表彰板を読みこめませんでした。あとでもう一度ひらいてね。</div>` : ""}
+    ${b ? `<div class="pt-board">${cats.map(ct=>{ const list = (b[ct.k]||[]).slice(0, ct.top);
+      return `<div class="pt-cat ${ct.top===1?'small':''}"><div class="pt-cat-h">${ct.name}</div>${list.length ? list.map((x,i)=>{ const c = gcChar(x.cid);
+        return `<div class="pt-rank"><span class="pt-md">${ct.top===1?"🏅":medal[i]}</span>${c?`<span class="pt-mini r-${c.r}"><svg viewBox="0 0 200 200">${c.svg}</svg></span>`:""}<span class="pt-who"><b>${pEsc(x.nick || (c?c.name:""))}</b><small>${pEsc(String(x.no||""))}番さん</small></span><span class="pt-val">${ct.unit?ct.unit:""}${x.v}</span></div>`; }).join("") : `<div class="pt-empty">まだいないよ</div>`}</div>`; }).join("")}</div>
+      <div class="pt-note">週：${pEsc(b.week||"")} から ／ <button class="linkish" onclick="ptBoardFetch(true)">🔄 読みこみ直す</button></div>` : ""}`;
+}
+
 function gcDexHTML(d){
   const x = GC_DEX[d.id]; if(!x) return `<p>${d.desc}</p>`;
   return `<div class="gc-zk">
@@ -20056,12 +20242,12 @@ function gcDexHTML(d){
 
 /* ===================== ほしガチャ =====================
    テストでためた星を使って、キャラクターカードを集める。
-   ・ガチャ用の星は「同じ単元は1日1回」だけたまる（星かせぎのくり返しを防ぐ）。サイクル完了でボーナス。
+   ・使える星は「同じ単元は1日1回」だけたまる（星かせぎのくり返しを防ぐ）。サイクル完了でボーナス。
    ・ガチャを回す回数に上限はない。1回 GC_COST こ。
    ・レア度は5段階（C／R／SR／SSR／UR）。出る確率は画面に表示する。
    ・同じキャラが出たら「かけら」になり、かけらで まだ持っていないキャラと交換できる（運だけで終わらない）。
    ・ほかの人のコレクションやランキングは出さない。記録はこの端末だけ（バックアップには入る）。
-   ・「きろく」の ⭐ためた星（totalStars）は今までどおり。ガチャ用の星はそれとは別に数える。 */
+   ・「きろく」の ⭐ためた星（totalStars）は今までどおり。使える星はそれとは別に数える。 */
 const GC_KEY = "manabi_check_gacha_v1";
 const GC_COST = 10;            // 1回に使う星
 const GC_CYCLE_BONUS = 5;      // サイクルを完了したときのボーナス
@@ -20091,7 +20277,8 @@ function gcLoad(){
   if(!o || typeof o!=="object") o = {};
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
     day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
-    pity: Number(o.pity)||0, last: String(o.last||"") };
+    pity: Number(o.pity)||0, last: String(o.last||""), pd: (o.pd && typeof o.pd==="object") ? o.pd : { d:"", n:0 },
+    pt: (o.pt && typeof o.pt==="object") ? o.pt : null };
 }
 function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
 /* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
@@ -20112,6 +20299,8 @@ function gcEarnFromQuiz(stars, key){
 function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; gcSave(st); return st.stars; }
 /* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR＝5:1）。SSR以上が出たら数え直し。 */
 const GC_PITY = 50;
+const GC_DAY_MAX = 10;   // 1日に回せる回数（先生モードは数えない）
+function gcTodayN(st){ return (st.pd && st.pd.d === todayKey()) ? (st.pd.n||0) : 0; }
 /* 1回分を選ぶ。
    ・レア度は表示どおりの確率（天井の回だけSSR以上）。
    ・同じレア度の中では、持っている枚数が多いキャラほど出にくくし（重み＝1÷(持っている数＋1)の1.5乗）、
@@ -20136,10 +20325,11 @@ function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "ma
 function gcPull(){
   if(GC.fx) return;
   const st = gcEnsureInit(); const tch = gcIsTeacher();
+  if(!tch && gcTodayN(st) >= GC_DAY_MAX){ GC.msg = `きょう回せるのは ${GC_DAY_MAX}回までだよ。また明日ね！ 星は「そだてる」でも使えるよ。`; render(); return; }
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   const c = gcPick(st); const isNew = !st.got[c.id]; const r = gcRare(c.r);
   st.pity = (c.r==="SSR"||c.r==="UR") ? 0 : (st.pity||0) + 1; st.last = c.id;
-  if(!tch) st.stars -= GC_COST; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  if(!tch){ st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
   gcSave(st); GC.msg = "";
   gcShowFx(c, isNew, kak);
@@ -20262,7 +20452,7 @@ function gcShowFx(c, isNew, kak){
         ${gcCardHTML(c, true)}
         <div class="gc-fx-desc">${GC_DEX[c.id] ? `<b>${GC_DEX[c.id].k}</b>` : ""}${c.desc}</div>
         <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
-        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:(gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
+        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:((gcLoad().stars>=GC_COST && gcTodayN(gcLoad()) < GC_DAY_MAX)?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
     </div>
     <div class="gc-crt"></div>
@@ -20326,11 +20516,11 @@ function gcOpenDetail(id){ GC.detail = id; GC.msg = ""; render(); }
 function renderGacha(){
   const st = gcEnsureInit();
   const own = GC_CHARS.filter(c=>st.got[c.id]).length;
-  const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button></div>`;
-  const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>ガチャ用の星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
+  const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button><button class="peer-tab ${GC.tab==="grow"?"on":""}" onclick="GC.tab='grow';GC.detail=null;GC.msg='';PT.msg='';PT.err='';render()">🐣 そだてる</button><button class="peer-tab ${GC.tab==="board"?"on":""}" onclick="GC.tab='board';GC.detail=null;GC.msg='';render()">🏆 表彰板</button></div>`;
+  const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
   let body = "";
   if(GC.tab==="main"){
-    const tch = gcIsTeacher(); const can = tch || st.stars >= GC_COST;
+    const tch = gcIsTeacher(); const left = GC_DAY_MAX - gcTodayN(st); const can = tch || (st.stars >= GC_COST && left > 0);
     body = `
     <div class="gc-main">
       <div class="gc-machine-wrap">
@@ -20353,14 +20543,16 @@ function renderGacha(){
       ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
       <div class="gc-pity">${(st.pity||0) >= GC_PITY-1 ? `<b>🌟 次の1回は SSR以上 確定！</b>` : `SSR以上 確定まで あと <b>${GC_PITY-(st.pity||0)}</b> 回`}<div class="gc-pity-bar"><i style="width:${Math.min(100,Math.round((st.pity||0)/(GC_PITY-1)*100))}%"></i></div></div>
       <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
-      ${can ? "" : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`}
+      ${tch ? "" : `<div class="gc-daily">きょう回せるのは あと <b>${Math.max(0,left)}</b> 回（1日 ${GC_DAY_MAX}回まで）</div>`}
+      ${can ? "" : (left <= 0 ? `<div class="peer-note">きょうはもう回せないよ。また明日ね！ 星は「🐣 そだてる」でも使えるよ。</div>` : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`)}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
-      <details class="gc-help" open><summary>ガチャ用の星のため方</summary>
+      <details class="gc-help" open><summary>使える星のため方</summary>
         <div>・テストで もらった星（⭐1〜3こ）が たまります。<b>同じ単元の星は、1日1回目だけ</b> たまります。いろいろな単元にチャレンジしよう。</div>
         <div>・自主学習サイクルを完了すると、ボーナスで ⭐${GC_CYCLE_BONUS}こ もらえます。</div>
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
         <div>・SSR以上が出ないまま${GC_PITY}回目になると、その回は<b>SSR以上が確定</b>します（天井）。</div>
+        <div>・ガチャを回せるのは、<b>1日 ${GC_DAY_MAX}回まで</b>です。星は「🐣 そだてる」でも使えます。</div>
         <div>・同じレア度の中では、まだ持っていないキャラほど出やすくなっています。</div>
       </details>
       <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
@@ -20374,6 +20566,10 @@ function renderGacha(){
         <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.rate}%</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
       </details>
     </div>`;
+  } else if(GC.tab==="grow"){
+    body = ptGrowHTML(st);
+  } else if(GC.tab==="board"){
+    body = ptBoardHTML();
   } else {
     const d = GC.detail ? gcChar(GC.detail) : null;
     body = `
@@ -20928,7 +21124,7 @@ function renderHome(){
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
       ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
-      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `ガチャ用の星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
+      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
@@ -21385,8 +21581,8 @@ function renderResult(){
         </div>
       ` : ""}
       ${state.gcEarned ? (state.gcEarned.already
-        ? `<div class="gc-earn dim">🎰 この単元のガチャ用の星は、きょうはもうもらったよ。ほかの単元にもチャレンジしよう！</div>`
-        : `<div class="gc-earn">🎰 ガチャ用の星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）</div>`) : ""}
+        ? `<div class="gc-earn dim">🎰 この単元の使える星は、きょうはもうもらったよ。ほかの単元にもチャレンジしよう！</div>`
+        : `<div class="gc-earn">🎰 使える星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）</div>`) : ""}
 
       <div class="stats-bar">
         <div class="stat">⭐ <span class="n">${progress.totalStars}</span> ためた星</div>

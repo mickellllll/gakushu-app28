@@ -71,7 +71,8 @@ const TABS = [
   { key:"idea", name:"💬 いけんボックス", flag:"掲示", on:"掲示中", off:"未掲示", doOn:"掲示する", doOff:"掲示をやめる" },
   { key:"q",    name:"✏️ もんだいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
-  { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" }
+  { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
+  { key:"pt",   name:"🐣 そだて（ニックネーム）", flag:"ニックネームOK", on:"OK", off:"未確認", doOn:"ニックネームをOKにする", doOff:"OKを取り消す", okMsg:"ニックネームをOKにしました。表彰板に出ます。", offMsg:"OKを取り消しました。表彰板にはキャラの名前が出ます。" }
 ];
 const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見送り"];
 const HIDE = ["ID","問題キー","問題データ","先生メモ","先生からの返事","じょうたい"];
@@ -120,6 +121,7 @@ function val(k, row, name){ const i = col(k, name); return i<0 ? "" : row.v[i]; 
 function isOn(k, row){ return val(k, row, tabConf(k).flag) === true; }
 function isTodo(k, row){
   if(k==="idea") return !isOn(k,row) && !String(val(k,row,"先生からの返事")).trim();
+  if(k==="pt") return !isOn(k,row) && !!String(val(k,row,"ニックネーム")).trim();
   return !isOn(k,row);
 }
 async function setCell(k, row, name, value, okMsg){
@@ -138,7 +140,7 @@ async function setCell(k, row, name, value, okMsg){
   if(i<0) await reload();
   S.err = ""; S.msg = okMsg || "保存しました。"; render(); return true;
 }
-function toggle(k, idx){ const row = S.data[k].rows[idx]; const t = tabConf(k); const on = !isOn(k,row); setCell(k, row, t.flag, on, on ? t.doOn.replace("する","しました") : t.doOff.replace("やめる","やめました").replace("取り消す","取り消しました")); }
+function toggle(k, idx){ const row = S.data[k].rows[idx]; const t = tabConf(k); const on = !isOn(k,row); setCell(k, row, t.flag, on, on ? (t.okMsg || t.doOn.replace("する","しました")) : (t.offMsg || t.doOff.replace("やめる","やめました").replace("取り消す","取り消しました"))); }
 async function saveReply(idx){
   const row = S.data.idea.rows[idx]; const d = S.drafts[row.row] || {};
   const rep = document.getElementById("rep"+row.row); const st = document.getElementById("st"+row.row);
@@ -182,6 +184,11 @@ function itemHTML(k, row, idx){
         <input type="text" id="st${row.row}" value="${esc(st)}" maxlength="20" style="width:140px" placeholder="自由に書く"></div>
       <div><button class="btn pri" ${S.busy?"disabled":""} onclick="saveReply(${idx})">返事・じょうたいを保存</button></div>
     </div>`;
+  } else if(k==="pt"){
+    const nick = String(val(k,row,"ニックネーム"));
+    main = `<div class="meta">${esc(val(k,row,"ID"))}番 ${esc(name)}　${esc(val(k,row,"最後に届いた日時"))}</div>
+      <div class="main"><b>${nick ? esc(nick) : "（ニックネームなし）"}</b>　<span class="note">キャラ：${esc(val(k,row,"キャラ"))}</span></div>
+      <div class="meta">Lv.${esc(val(k,row,"Lv"))}　総合力 ${esc(val(k,row,"総合力"))}（こうげき ${esc(val(k,row,"こうげき"))}・ぼうぎょ ${esc(val(k,row,"ぼうぎょ"))}・たいりょく ${esc(val(k,row,"たいりょく"))}）　今週の成長 +${esc(val(k,row,"今週の成長"))}</div>`;
   } else if(k==="ct"){
     main = `<div class="meta">${esc(no)}番 ${esc(name)}　${esc(val(k,row,"作成日時"))}</div><div class="main"><b>${esc(val(k,row,"テスト名"))}</b>（${esc(val(k,row,"問題数"))}問）</div>${fieldsHTML(k,row,["なまえ","出席番号","作成日時","テスト名","問題数"])}`;
     extra = ctQuestions(row);
@@ -222,7 +229,7 @@ function render(){
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
     <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="S.tab='${x.key}';S.msg='';S.err='';render()">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
     <div class="bar"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
-      <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : `「まだのもの」＝${t.off}のもの`}</span></div>
+      <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
     ${!d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
