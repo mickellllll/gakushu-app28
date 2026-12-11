@@ -1125,37 +1125,88 @@
   .gc-fact b{ display:block; color:#2C5E99; margin-bottom:2px; }
 
   /* 演出 */
-  .gc-fx{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+  .gc-fx{ position:fixed; inset:0; z-index:9999; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .gc-fx-bg{ position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, #2A2F5A, #0E1024); opacity:0; transition:opacity .35s; }
   .gc-fx.go .gc-fx-bg{ opacity:.96; }
-  .gc-fx-stage{ position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-  .gc-cap{ position:absolute; width:120px; height:120px; border-radius:50%; overflow:hidden; border:5px solid #2B2B2B; transform:translateY(-120vh); }
-  .gc-fx.go .gc-cap{ animation:gcDrop .8s cubic-bezier(.3,1.4,.6,1) forwards, gcShake .45s .9s ease-in-out infinite; }
+  .gc-fx.black .gc-fx-bg{ background:#000; opacity:1; transition:none; }
+  .gc-fx-stage{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .gc-fx-stage > *{ position:absolute; }
+  /* ガチャ台 */
+  .gc-fxm{ width:min(250px,58vw); height:auto; opacity:0; transform:translateY(30px) scale(.9); transition:opacity .35s, transform .35s; }
+  .gc-fx.go .gc-fxm{ opacity:1; transform:none; }
+  .gc-fxm .gc-hdl{ transform-box:fill-box; transform-origin:center; }
+  .gc-fx.turn .gc-fxm .gc-hdl{ animation:gcTurn .75s ease-in-out; }
+  @keyframes gcTurn{ to{ transform:rotate(360deg); } }
+  .gc-fx.pop .gc-fxm{ opacity:0; transform:translateY(60px) scale(.85); transition:opacity .4s .15s, transform .5s; }
+  /* カプセル */
+  .gc-cap{ width:120px; height:120px; border-radius:50%; overflow:hidden; border:5px solid #2B2B2B; opacity:0; transform:translateY(110px) scale(.25); }
+  .gc-fx.pop .gc-cap{ opacity:1; animation:gcPopOut .65s cubic-bezier(.3,1.5,.6,1) forwards; }
+  @keyframes gcPopOut{ 0%{ opacity:1; transform:translateY(110px) scale(.25); } 60%{ transform:translateY(-30px) scale(1.05); } 100%{ opacity:1; transform:translateY(0) scale(1); } }
+  .gc-fx.shake .gc-cap{ animation:gcPopOut .65s cubic-bezier(.3,1.5,.6,1) forwards, gcShake .42s .1s ease-in-out infinite; transform:none; opacity:1; }
+  .gc-fx.up .gc-cap{ animation:gcShake .2s ease-in-out infinite; transform:none; opacity:1; }
+  @keyframes gcShake{ 0%,100%{ rotate:0deg; } 25%{ rotate:-15deg; } 75%{ rotate:15deg; } }
   .gc-cap-top{ position:absolute; left:0; right:0; top:0; height:50%; background:#8A99A6; transition:background .3s; }
   .gc-cap-bot{ position:absolute; left:0; right:0; bottom:0; height:50%; background:#fff; }
   .gc-cap-band{ position:absolute; left:0; right:0; top:calc(50% - 4px); height:8px; background:#2B2B2B; }
-  .gc-fx.r-R .gc-cap-top{ background:#3D8BD9; }
-  .gc-fx.r-SR .gc-cap-top, .gc-fx.r-SSR .gc-cap-top, .gc-fx.r-UR .gc-cap-top{ background:#3D8BD9; }
+  .gc-cap-shine{ position:absolute; left:18%; top:12%; width:26%; height:18%; border-radius:50%; background:rgba(255,255,255,.7); transform:rotate(-30deg); }
+  .gc-fx.r-R .gc-cap-top, .gc-fx.r-SR .gc-cap-top, .gc-fx.hi .gc-cap-top{ background:#3D8BD9; }
   .gc-fx.r-SR.up .gc-cap-top{ background:#8E5BD6; }
-  .gc-fx.r-SSR.up .gc-cap-top, .gc-fx.r-UR.up .gc-cap-top{ background:#E0A526; }
-  .gc-fx.r-UR.up2 .gc-cap-top{ background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); }
-  .gc-fx.up .gc-cap{ animation:gcDrop .8s cubic-bezier(.3,1.4,.6,1) forwards, gcShake .22s ease-in-out infinite; }
-  @keyframes gcDrop{ 0%{ transform:translateY(-120vh); } 100%{ transform:translateY(0); } }
-  @keyframes gcShake{ 0%,100%{ rotate:0deg; } 25%{ rotate:-14deg; } 75%{ rotate:14deg; } }
-  .gc-burst{ position:absolute; width:40px; height:40px; border-radius:50%; background:#fff; opacity:0; }
-  .gc-fx.open .gc-cap{ animation:none; transform:scale(1.6); opacity:0; transition:transform .35s, opacity .35s; }
+  .gc-fx.r-SR.up .gc-cap{ box-shadow:0 0 30px 6px rgba(200,160,255,.7); }
+  /* プチュン（ブラウン管が消えるように） */
+  .gc-fx.crt .gc-fx-stage{ animation:gcCrt .5s ease-in forwards; }
+  @keyframes gcCrt{ 0%{ transform:scale(1,1); filter:brightness(1); } 35%{ transform:scale(1,.012); filter:brightness(4); } 70%{ transform:scale(.03,.012); filter:brightness(6); } 100%{ transform:scale(0,0); filter:brightness(6); } }
+  .gc-crt{ position:absolute; left:0; right:0; top:50%; height:3px; margin-top:-1px; background:#fff; box-shadow:0 0 18px 6px rgba(255,255,255,.8); opacity:0; pointer-events:none; }
+  .gc-fx.crt .gc-crt{ animation:gcCrtLine .5s ease-in forwards; }
+  @keyframes gcCrtLine{ 0%{ opacity:0; transform:scaleX(1); } 30%{ opacity:1; transform:scaleX(1); } 70%{ opacity:1; transform:scaleX(.04); } 100%{ opacity:0; transform:scaleX(0); } }
+  .gc-fx.black .gc-fxm, .gc-fx.black .gc-cap{ display:none; }
+  /* 確定演出 */
+  .gc-kk{ display:flex; flex-direction:column; align-items:center; gap:18px; opacity:0; pointer-events:none; }
+  .gc-fx.kk .gc-kk{ opacity:1; transition:opacity .3s; }
+  .gc-kk-stars{ display:flex; gap:10px; }
+  .gc-kk-s{ display:inline-block; font-size:min(72px,13vw); line-height:1; color:#2A2A2A; -webkit-text-stroke:2px #555; transition:color .2s; }
+  .gc-kk-s.on{ color:#FFD84A; -webkit-text-stroke:2px #FFF2B0; text-shadow:0 0 18px #FFC93C, 0 0 40px #FF9A3C; animation:gcStarOn .4s cubic-bezier(.2,1.6,.4,1); }
+  .gc-kk-s.rb{ color:transparent; background:linear-gradient(90deg,#FF7A93,#FFC24D,#7BE385,#5CC4FF,#B488FF); -webkit-background-clip:text; background-clip:text; -webkit-text-stroke:2px #fff; text-shadow:none; filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 34px #B488FF) drop-shadow(0 0 60px #5CC4FF); animation:gcStarBig .6s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes gcStarBig{ 0%{ transform:scale(3.2); opacity:0; } 100%{ transform:scale(1.35); opacity:1; } }
+  .gc-kk-s.fizz{ animation:gcFizz .5s steps(2) 3; }
+  @keyframes gcStarOn{ 0%{ transform:scale(2.4); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+  @keyframes gcFizz{ 0%{ color:#FFF2B0; text-shadow:0 0 14px #FFC93C; } 100%{ color:#2A2A2A; text-shadow:none; } }
+  .gc-kk-txt{ font-size:min(38px,7.5vw); font-weight:900; letter-spacing:2px; color:#FFD84A; text-shadow:0 0 14px #FF9A3C, 3px 3px 0 #2B2B2B; opacity:0; transform:scale(2); }
+  .gc-fx.r-UR .gc-kk-txt{ background:linear-gradient(90deg,#FF7A93,#FFC24D,#7BE385,#5CC4FF,#B488FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(3px 3px 0 #2B2B2B) drop-shadow(0 0 14px rgba(255,255,255,.6)); }
+  .gc-fx.kktxt .gc-kk-txt{ opacity:1; transform:none; transition:opacity .25s, transform .45s cubic-bezier(.2,1.6,.4,1); }
+  .gc-fx.quake .gc-fx-stage{ animation:gcQuake .09s linear 8; }
+  @keyframes gcQuake{ 0%{ transform:translate(0,0); } 25%{ transform:translate(-7px,4px); } 50%{ transform:translate(6px,-5px); } 75%{ transform:translate(-4px,-3px); } 100%{ transform:translate(0,0); } }
+  /* 光の柱（確定中）と、カプセルのため */
+  .gc-beams{ width:100vw; height:100vh; opacity:0; pointer-events:none; }
+  .gc-fx.kk .gc-beams{ opacity:.55; transition:opacity .6s; background:repeating-linear-gradient(90deg, transparent 0 9%, rgba(255,210,90,.0) 9% 10%, rgba(255,210,90,.35) 10% 11.5%, transparent 11.5% 20%); -webkit-mask:linear-gradient(to top,#000,transparent 85%); mask:linear-gradient(to top,#000,transparent 85%); animation:gcRise 1.6s linear infinite; }
+  .gc-fx.r-UR.kk .gc-beams{ background:repeating-linear-gradient(90deg, transparent 0 8%, rgba(255,94,126,.4) 8% 9.5%, transparent 9.5% 16%, rgba(61,181,255,.4) 16% 17.5%, transparent 17.5% 24%, rgba(95,211,107,.4) 24% 25.5%, transparent 25.5% 32%); }
+  @keyframes gcRise{ from{ background-position:0 0; filter:brightness(1); } 50%{ filter:brightness(1.6); } to{ background-position:0 0; filter:brightness(1); } }
+  .gc-fx.charge .gc-cap{ display:block; opacity:1; transform:scale(1.15); animation:gcShake .1s linear infinite, gcGlow .5s ease-in-out infinite alternate; }
+  .gc-fx.charge.r-SSR .gc-cap-top{ background:#E0A526; }
+  .gc-fx.charge.r-UR .gc-cap-top{ background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); }
+  @keyframes gcGlow{ from{ box-shadow:0 0 20px 6px rgba(255,220,120,.6); } to{ box-shadow:0 0 70px 26px rgba(255,236,170,.95); } }
+  .gc-fx.r-UR.charge .gc-cap{ animation:gcShake .08s linear infinite, gcGlowU .4s ease-in-out infinite alternate; }
+  @keyframes gcGlowU{ from{ box-shadow:0 0 24px 8px rgba(255,120,200,.7); } to{ box-shadow:0 0 80px 30px rgba(120,220,255,.95); } }
+  .gc-fx.charge .gc-rays{ opacity:.8; transform:scale(.35); animation:gcSpin 2s linear infinite; transition:transform 1.2s ease-in;
+    background:repeating-conic-gradient(rgba(255,226,122,.7) 0 6deg, transparent 6deg 18deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 62%); mask:radial-gradient(circle,#000 0,transparent 62%); }
+  .gc-fx.r-UR.charge .gc-rays{ background:repeating-conic-gradient(rgba(255,94,126,.6) 0 5deg, rgba(95,211,107,.55) 5deg 10deg, transparent 10deg 16deg, rgba(61,181,255,.6) 16deg 21deg, transparent 21deg 30deg); }
+  .gc-flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  .gc-fx.flash .gc-flash{ animation:gcFlash .7s ease-out forwards; }
+  @keyframes gcFlash{ 0%{ opacity:0; } 30%{ opacity:1; } 100%{ opacity:0; } }
+  /* 開く・カード */
+  .gc-burst{ width:40px; height:40px; border-radius:50%; background:#fff; opacity:0; pointer-events:none; }
+  .gc-fx.open .gc-cap, .gc-fx.open .gc-fxm{ display:none; }
   .gc-fx.open .gc-burst{ animation:gcBurst .7s ease-out forwards; }
   .gc-fx.r-R .gc-burst{ background:#9CCBFF; } .gc-fx.r-SR .gc-burst{ background:#C9A6FF; }
   .gc-fx.r-SSR .gc-burst{ background:#FFE07A; } .gc-fx.r-UR .gc-burst{ background:conic-gradient(#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF,#FF5E7E); }
   @keyframes gcBurst{ 0%{ opacity:1; transform:scale(.2); } 100%{ opacity:0; transform:scale(30); } }
-  .gc-rays{ position:absolute; width:900px; height:900px; opacity:0; pointer-events:none; }
-  .gc-fx.r-SSR.show .gc-rays, .gc-fx.r-UR.show .gc-rays{ opacity:.55; animation:gcSpin 14s linear infinite;
-    background:repeating-conic-gradient(rgba(255,226,122,.55) 0 8deg, transparent 8deg 22deg); -webkit-mask:radial-gradient(circle, #000 0, transparent 60%); mask:radial-gradient(circle, #000 0, transparent 60%); }
+  .gc-rays{ width:900px; height:900px; opacity:0; pointer-events:none; }
+  .gc-fx.hi.show .gc-rays{ opacity:.55; transform:none; animation:gcSpin 14s linear infinite;
+    background:repeating-conic-gradient(rgba(255,226,122,.55) 0 8deg, transparent 8deg 22deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 60%); mask:radial-gradient(circle,#000 0,transparent 60%); }
   .gc-fx.r-UR.show .gc-rays{ background:repeating-conic-gradient(rgba(255,94,126,.5) 0 6deg, rgba(95,211,107,.45) 6deg 12deg, transparent 12deg 20deg, rgba(61,181,255,.5) 20deg 26deg, transparent 26deg 36deg); }
   @keyframes gcSpin{ to{ transform:rotate(360deg); } }
-  .gc-reveal{ position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; opacity:0; transform:scale(.6) rotateY(90deg); transition:opacity .4s, transform .55s cubic-bezier(.2,1.4,.5,1); pointer-events:none; max-height:96vh; }
+  .gc-reveal{ display:flex; flex-direction:column; align-items:center; gap:10px; opacity:0; transform:scale(.6) rotateY(90deg); transition:opacity .4s, transform .55s cubic-bezier(.2,1.4,.5,1); pointer-events:none; max-height:96vh; }
   .gc-fx.show .gc-reveal{ opacity:1; transform:none; pointer-events:auto; }
-  .gc-fx.fast .gc-reveal, .gc-fx.fast .gc-cap{ transition:none; }
+  .gc-fx.fast .gc-reveal, .gc-fx.fast .gc-cap, .gc-fx.fast .gc-fx-bg{ transition:none; }
   .gc-fx-rare{ color:#fff; font-size:44px; font-weight:900; letter-spacing:2px; line-height:1; text-shadow:3px 3px 0 #2B2B2B; text-align:center; }
   .gc-fx-rare small{ display:block; font-size:14px; letter-spacing:1px; margin-top:4px; }
   .gc-fx.r-SSR .gc-fx-rare{ color:#FFD84A; } .gc-fx.r-SR .gc-fx-rare{ color:#D7BDFF; } .gc-fx.r-R .gc-fx-rare{ color:#A9D2FF; }
@@ -1165,9 +1216,12 @@
   @keyframes gcPop{ to{ transform:scale(1.12); } }
   .gc-fx-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
   .gc-fx-btns .btn.ghost{ background:#fff; }
-  .gc-skip{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:rgba(255,255,255,.6); font-size:12px; }
+  .gc-skip{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:rgba(255,255,255,.55); font-size:12px; pointer-events:none; }
   .gc-fx.show .gc-skip{ display:none; }
   @media (max-height:640px){ .gc-card.big{ width:min(200px,60vw); } .gc-fx-rare{ font-size:32px; } }
+  /* ずかんの一覧は軽くするため、カードの動きを止める（大きく開いたカードと演出では動く） */
+  .gc-dex .gc-card, .gc-dex .gc-card *{ animation:none !important; }
+  .gc-dex .gc-sp{ display:none; }
   .gc-tbadge{ font-size:13px; font-weight:700; color:#6B4FB3; background:#EFEAFB; border:1.5px solid #B9A6E8; border-radius:99px; padding:4px 12px; }
   .gc-trow{ display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .gc-trow input{ flex:1; min-width:140px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; }
@@ -19694,17 +19748,47 @@ function gcTilt(e, el){
   const b = el.getBoundingClientRect(); const x = (e.clientX - b.left)/b.width, y = (e.clientY - b.top)/b.height;
   el.style.setProperty("--rx", ((x-.5)*16).toFixed(1)+"deg"); el.style.setProperty("--ry", ((.5-y)*16).toFixed(1)+"deg"); el.style.setProperty("--mx", (x*100).toFixed(0)+"%");
 }
-/* ---- 演出 ---- */
+/* ---- 演出 ----
+   ふつう：ガチャのハンドルが回る → カプセルが出てくる → ゆれる → 開いてカードが出る。
+   SR：ゆれている途中でカプセルが紫に変わる。
+   SSR・UR：ゆれている途中で画面が「プチュン」と消えて暗転 → 確定演出。
+     ★が1つずつ光り、4つ目のあと少しためて5つ目へ。SSRは5つ目が消え、URは虹色に光って画面がゆれる。
+     そのあと光るカプセルがためて、白い光とともにカードが出る。
+   どの演出も、画面をタップするととばせる。 */
+function gcMachineSVG(cls){
+  return `<svg class="${cls||''}" viewBox="0 0 220 260" aria-hidden="true">
+    <g stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round">
+      <rect x="34" y="150" width="152" height="96" rx="16" fill="#E2554B"/>
+      <circle cx="110" cy="92" r="78" fill="#EAF6FF"/>
+      <g stroke-width="3.5">
+        <circle cx="78" cy="118" r="17" fill="#F2C230"/><circle cx="114" cy="128" r="17" fill="#6FA8E8"/><circle cx="148" cy="112" r="17" fill="#F28AA0"/>
+        <circle cx="92" cy="86" r="17" fill="#8FD3A5"/><circle cx="130" cy="80" r="17" fill="#B48FE6"/><circle cx="104" cy="54" r="15" fill="#FFB25A"/>
+      </g>
+      <path d="M60 46 q20 -26 50 -28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <rect x="58" y="164" width="104" height="22" rx="8" fill="#FFF3E0"/>
+      <rect x="92" y="224" width="36" height="16" rx="6" fill="#2B2B2B"/>
+      <g class="gc-hdl"><circle cx="110" cy="204" r="18" fill="#F2C230"/><rect x="86" y="198" width="48" height="12" rx="6" fill="#fff"/></g>
+    </g>
+    <text x="110" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#B23A31" font-family="sans-serif">ほしガチャ</text>
+  </svg>`;
+}
 function gcShowFx(c, isNew, kak){
   gcCloseFx(true);
   const r = gcRare(c.r);
-  const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r; el.setAttribute("role","dialog");
+  const hi = c.r==="SSR" || c.r==="UR";
+  const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r+(hi?" hi":""); el.setAttribute("role","dialog");
   el.innerHTML = `
     <div class="gc-fx-bg"></div>
     <div class="gc-fx-stage">
-      <div class="gc-cap"><div class="gc-cap-top"></div><div class="gc-cap-bot"></div><div class="gc-cap-band"></div></div>
+      ${gcMachineSVG("gc-fxm")}
+      <div class="gc-cap"><div class="gc-cap-top"></div><div class="gc-cap-bot"></div><div class="gc-cap-band"></div><div class="gc-cap-shine"></div></div>
+      <div class="gc-beams"></div>
       <div class="gc-burst"></div>
       <div class="gc-rays"></div>
+      ${hi ? `<div class="gc-kk">
+          <div class="gc-kk-stars">${[0,1,2,3,4].map(i=>`<span class="gc-kk-s" data-i="${i}">★</span>`).join("")}</div>
+          <div class="gc-kk-txt">${c.r==="UR" ? "ウルトラレア確定！！" : "スーパースーパーレア確定！"}</div>
+        </div>` : ""}
       <div class="gc-reveal">
         <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
         ${gcCardHTML(c, true)}
@@ -19712,19 +19796,50 @@ function gcShowFx(c, isNew, kak){
         <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:(gcLoad().stars>=GC_COST?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
     </div>
+    <div class="gc-crt"></div>
+    <div class="gc-flash"></div>
     <div class="gc-skip">タップでとばす</div>`;
   document.body.appendChild(el);
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hi = c.r==="SSR" || c.r==="UR";
-  const t1 = reduce ? 50 : 900, t2 = reduce ? 100 : (hi ? 2300 : (c.r==="SR" ? 1800 : 1500));
   GC.fx = { timers: [], done:false };
-  /* SR以上は、カプセルがゆれる途中で色が変わる（期待させる演出） */
-  if(!reduce && (c.r==="SR"||hi)) GC.fx.timers.push(setTimeout(()=>el.classList.add("up"), t1+250));
-  if(!reduce && c.r==="UR") GC.fx.timers.push(setTimeout(()=>el.classList.add("up2"), t1+800));
-  GC.fx.timers.push(setTimeout(()=>el.classList.add("open"), t2));
-  GC.fx.timers.push(setTimeout(()=>{ el.classList.add("show"); if(GC.fx) GC.fx.done = true; }, t2+450));
-  el.addEventListener("click", e=>{ if(GC.fx && !GC.fx.done && !e.target.closest("button")){ GC.fx.timers.forEach(clearTimeout); el.classList.add("up","open","show","fast"); GC.fx.done = true; } });
-  requestAnimationFrame(()=>el.classList.add("go"));
+  const at = (ms, fn)=>GC.fx.timers.push(setTimeout(fn, ms));
+  const add = (...k)=>el.classList.add(...k), rm = (...k)=>el.classList.remove(...k);
+  const finish = ()=>{ add("open","show"); if(GC.fx) GC.fx.done = true; };
+  if(reduce){ at(60, finish); }
+  else {
+    at(20,   ()=>add("go"));            // 背景とガチャ台
+    at(350,  ()=>add("turn"));          // ハンドルが回る
+    at(1150, ()=>add("pop"));           // カプセルが出る
+    at(1800, ()=>add("shake"));         // ゆれる
+    if(c.r==="C" || c.r==="R"){ at(2700, ()=>add("open")); at(3150, finish); }
+    else if(c.r==="SR"){ at(2400, ()=>add("up")); at(3300, ()=>add("open")); at(3750, finish); }
+    else {
+      /* プチュン → 暗転 → 確定演出 */
+      at(2500, ()=>add("crt"));
+      at(3000, ()=>{ rm("crt","shake","pop","turn"); add("black"); });
+      at(3700, ()=>add("kk"));
+      [0,1,2,3].forEach(i=>at(4000 + i*380, ()=>{ const s = el.querySelector(`.gc-kk-s[data-i="${i}"]`); if(s) s.classList.add("on"); }));
+      const t5 = 4000 + 3*380 + 1000;   // 4つ目のあと、少しためる
+      if(c.r==="UR"){
+        at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("on","rb"); add("quake"); });
+        at(t5+700, ()=>add("kktxt"));
+      } else {
+        at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("fizz"); });
+        at(t5+500, ()=>add("kktxt"));
+      }
+      const tc = t5 + 1900;
+      at(tc, ()=>{ rm("kk","kktxt","quake"); add("charge"); });   // 光るカプセルがためる
+      at(tc+1300, ()=>add("flash"));
+      at(tc+1500, ()=>{ rm("charge","black"); add("open"); });
+      at(tc+1950, finish);
+    }
+  }
+  el.addEventListener("click", e=>{
+    if(!GC.fx || GC.fx.done || e.target.closest("button")) return;
+    GC.fx.timers.forEach(clearTimeout); GC.fx.timers = [];
+    rm("crt","black","kk","kktxt","quake","charge","flash","shake","turn","pop");
+    add("go","up","open","show","fast"); GC.fx.done = true;
+  });
 }
 function gcCloseFx(silent){
   const el = document.getElementById("gcFx");
