@@ -17202,6 +17202,267 @@ const EGO_JUMP = [
   RK.q("{文|ぶん}のしくみ（{発展|はってん}）","{英語|えいご}として{正|ただ}しくない{文|ぶん}はどれかな。",["I am play tennis.","I play tennis.","I am a tennis player.","I can play tennis."],"play は{動作|どうさ}の{言葉|ことば}なので、am といっしょには{使|つか}いません。「わたしはテニスをします」は I play tennis.、「わたしはテニスの{選手|せんしゅ}です」なら I am a tennis player. です。am と{動作|どうさ}の{言葉|ことば}をいっしょに{使|つか}うまちがいは、{中学|ちゅうがく}1{年生|ねんせい}でとても{多|おお}いものです。")
 ];
 
+/* ---------- NEW HORIZON Elementary 6（令和6年度版）の単元に合わせた問題 ----------
+   教科書の本文はそのまま使わず、単元で扱う表現・語彙に合わせて新しく作った文だけを使う。 */
+(function(){
+  const C = (k,name,grp)=>{ EG_CATS[k] = { name, grp }; };
+  C("freq","{回数|かいすう}（どのくらい）","adv");
+  C("wear","{身|み}につけるもの","thing");
+  C("stat","{文房具|ぶんぼうぐ}","thing");
+  C("country","{国|くに}","country");
+  C("region","{世界|せかい}の{地域|ちいき}","country");
+  C("animal","{生|い}き{物|もの}","animal");
+  C("nature","{自然|しぜん}・すむ{場所|ばしょ}","nature");
+  const W = (en,ja,cat,st)=>EG_WORDS.push({ en, ja, cat, st:st||"e" });
+  [["always","いつも"],["usually","ふだん・たいてい"],["often","よく"],["sometimes","ときどき"],["never","{一度|いちど}も〜ない"]].forEach(a=>W(a[0],a[1],"freq"));
+  [["T-shirt","Tシャツ"],["cap","（つばのある）ぼうし"],["shoes","くつ"],["jacket","{上着|うわぎ}・ジャケット"],["sweater","セーター"],["socks","くつした"]].forEach(a=>W(a[0],a[1],"wear"));
+  [["pencil","えんぴつ"],["eraser","{消|け}しゴム"],["notebook","ノート"],["ruler","{定規|じょうぎ}"],["scissors","はさみ"],["pencil case","{筆箱|ふでばこ}"],["glue","のり"],["textbook","{教科書|きょうかしょ}"]].forEach(a=>W(a[0],a[1],"stat"));
+  [["Japan","{日本|にほん}"],["America","アメリカ"],["China","{中国|ちゅうごく}"],["Korea","{韓国|かんこく}"],["India","インド"],["Italy","イタリア"],["France","フランス"],["Australia","オーストラリア"],
+   ["Brazil","ブラジル"],["Canada","カナダ"],["Egypt","エジプト"],["Vietnam","ベトナム"],["Thailand","タイ"],["Germany","ドイツ"],["Kenya","ケニア"]].forEach(a=>W(a[0],a[1],"country"));
+  [["Asia","アジア"],["Europe","ヨーロッパ"],["Africa","アフリカ"],["North America","{北|きた}アメリカ"],["South America","{南|みなみ}アメリカ"],["Oceania","オセアニア"]].forEach(a=>W(a[0],a[1],"region","j"));
+  [["beef","{牛肉|ぎゅうにく}"],["salmon","サケ"],["shrimp","エビ"],["chocolate","チョコレート"]].forEach(a=>W(a[0],a[1],"food"));
+  [["sea turtle","ウミガメ"],["whale","クジラ"],["dolphin","イルカ"],["shark","サメ"],["jellyfish","クラゲ"],["tiger","トラ"],["polar bear","ホッキョクグマ"],
+   ["koala","コアラ"],["panda","パンダ"],["elephant","ゾウ"],["lion","ライオン"],["gorilla","ゴリラ"],["owl","フクロウ"],["frog","カエル"]].forEach(a=>W(a[0],a[1],"animal"));
+  [["sea","{海|うみ}"],["river","{川|かわ}"],["forest","{森|もり}"],["mountain","{山|やま}"],["lake","{湖|みずうみ}"],["desert","{砂漠|さばく}"],["savanna","サバンナ"]].forEach(a=>W(a[0],a[1],"nature"));
+  const fun = EG_WORDS.find(w=>w.en==="fun"); if(fun) fun.ja = "{楽|たの}しい";
+  [["walk my dog","{犬|いぬ}の{散歩|さんぽ}をする","I ___ every morning.","わたしは{毎朝|まいあさ}{犬|いぬ}の{散歩|さんぽ}をします。"],
+   ["wash the dishes","{皿|さら}を{洗|あら}う","I ___ after dinner.","わたしは{夕食|ゆうしょく}のあとに{皿|さら}を{洗|あら}います。"],
+   ["clean my room","{自分|じぶん}の{部屋|へや}をそうじする","I ___ on Sundays.","わたしは{日曜日|にちようび}に{自分|じぶん}の{部屋|へや}をそうじします。"],
+   ["take out the garbage","ごみを{出|だ}す","I ___ on Mondays.","わたしは{月曜日|げつようび}にごみを{出|だ}します。"],
+   ["brush my teeth","{歯|は}をみがく","I ___ before bed.","わたしはねる{前|まえ}に{歯|は}をみがきます。"]]
+   .forEach(a=>EG_PHRASES.push({ en:a[0], ja:a[1], ex:a[2], exj:a[3], st:"e", daily:true }));
+  ["get up","go to bed","go to school","go home","do my homework","take a bath"].forEach(e=>{ const p = EG_PHRASES.find(x=>x.en===e); if(p) p.daily = true; });
+})();
+
+/* 「大文字で書き始める言葉」の問題：選択肢が初めから大文字だと答えが見えてしまうので、すべて小文字で示す */
+(function(){
+  const i = EGO_HOP.findIndex(q=>Array.isArray(q.choices) && q.choices.includes("Monday") && q.choices.includes("dog"));
+  if(i<0) console.warn("EG: 大文字の問題が見つかりません");
+  if(i>=0) EGO_HOP[i] = RK.q("{大文字|おおもじ}・{小文字|こもじ}",
+    "{下|した}の4つの{言葉|ことば}は、わざとすべて{小文字|こもじ}で{書|か}いてあります。{文|ぶん}のとちゅうでも、{本当|ほんとう}は{大文字|おおもじ}で{書|か}き{始|はじ}めなければならない{言葉|ことば}はどれかな。",
+    ["monday（{月曜日|げつようび}）","dog（{犬|いぬ}）","apple（りんご）","school（{学校|がっこう}）"],
+    "{曜日|ようび}は、{文|ぶん}のとちゅうでも{大文字|おおもじ}で{書|か}き{始|はじ}めるので、{正|ただ}しくは Monday です。{月|つき}（January など）、{人|ひと}や{国|くに}・{町|まち}の{名前|なまえ}も{同|おな}じです。dog・apple・school は、{文|ぶん}の{最初|さいしょ}でなければ{小文字|こもじ}のままで{書|か}きます。「{日本語|にほんご}で{大事|だいじ}そうな{言葉|ことば}」が{大文字|おおもじ}になるわけではないことに{注意|ちゅうい}しよう。");
+})();
+
+const EGNH = (function(){
+  const R = s => RK.R(s);
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const shuf = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const others = (list, ans, n, key) => shuf(list.filter(x=>(key?key(x):x)!==(key?key(ans):ans))).slice(0,n);
+  const P = [["Sota","ぼく"],["Yuna","わたし"]];
+  const G = "Ms. Green";
+  const T = {};
+  let n = 0; const id = p => "eg_nh_"+p+"_"+(++n);
+  const tpl = (p, cat, gen) => ({ id:id(p), isTemplate:true, cat, generate:gen });
+
+  /* Unit 1：宝物 */
+  const TREAS = [["this glove","このグローブ"],["this ball","このボール"],["this watch","この{腕時計|うでどけい}"],["this book","この{本|ほん}"],["this cap","このぼうし"],["this racket","このラケット"],["this pencil case","この{筆箱|ふでばこ}"],["this cup","このコップ"]];
+  const GIVER = [["my grandfather","{祖父|そふ}（おじいさん）"],["my grandmother","{祖母|そぼ}（おばあさん）"],["my father","{父|ちち}"],["my mother","{母|はは}"],["my uncle","おじ"],["my aunt","おば"],["my friend","{友|とも}だち"]];
+  T.treasure = () => tpl("u1","{会話|かいわ}の{読|よ}み{取|と}り（{宝物|たからもの}）（ランダム）", function(){
+    const p = pick(P), t = pick(TREAS), g = pick(GIVER), mode = Math.random()<0.5 ? "what" : "who";
+    const q = DLG([[G,"What is your treasure?"],[p[0],`My treasure is ${t[0]}. It’s from ${g[0]}.`]]) +
+      (mode==="what" ? `${p[0]} の{宝物|たからもの}は{何|なん}ですか。` : `${p[0]} の{宝物|たからもの}は、だれからもらったものですか。`);
+    const ans = mode==="what" ? t : g, list = mode==="what" ? TREAS : GIVER;
+    return { q:R(q), choices:[R(ans[1])].concat(others(list,ans,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+      explain:R(`My treasure is ${t[0]}.（わたしの{宝物|たからもの}は${t[1]}です）、It’s from ${g[0]}.（${g[1]}からもらったものです）と{言|い}っています。` +
+        `ここでの It’s from 〜. は「〜からもらった」という{意味|いみ}です。Unit 5 で{学|まな}ぶ It’s from Vietnam.（ベトナム{産|さん}です）のように、from の{後|あと}に{国|くに}の{名前|なまえ}が{来|く}ると「どこの{国|くに}から{来|き}たか」の{意味|いみ}になるので、from の{後|あと}の{言葉|ことば}をよく{見|み}て{区別|くべつ}しよう。`) };
+  });
+
+  /* Unit 2：回数（always / usually / sometimes / never） */
+  const ACT = [["walk your dog","walk my dog","{犬|いぬ}の{散歩|さんぽ}をする"],["wash the dishes","wash the dishes","{皿|さら}を{洗|あら}う"],["clean your room","clean my room","{部屋|へや}をそうじする"],
+    ["take out the garbage","take out the garbage","ごみを{出|だ}す"],["play the piano","play the piano","ピアノをひく"],["read books","read books","{本|ほん}を{読|よ}む"],["watch TV","watch TV","テレビを{見|み}る"],["help your family","help my family","{家族|かぞく}の{手伝|てつだ}いをする"]];
+  const FREQ = [["always","いつもする"],["usually","たいていする"],["sometimes","ときどきする"],["never","{一度|いちど}もしない"]];
+  const DAYS = [["on Sundays","{日曜日|にちようび}"],["on Saturdays","{土曜日|どようび}"],["after school","{放課後|ほうかご}"]];
+  const FREQ_EX = "{回数|かいすう}の{多|おお}い{順|じゅん}に always（いつも）→ usually（たいてい）→ sometimes（ときどき）→ never（{一度|いちど}も〜ない）です。usually と sometimes は{意味|いみ}が{近|ちか}く{感|かん}じますが、usually は「ほとんどいつも」、sometimes は「ときどき」で、{回数|かいすう}がちがいます。また、これらの{言葉|ことば}はふつう play や read などの{動作|どうさ}を{表|あらわ}す{言葉|ことば}の{前|まえ}に{置|お}きます。";
+  T.freq = () => tpl("u2","{会話|かいわ}の{読|よ}み{取|と}り（どのくらいするか）（ランダム）", function(){
+    const p = pick(P), a = pick(ACT), f = pick(FREQ), d = pick(DAYS);
+    const q = DLG([[G,`Do you ${a[0]} ${d[0]}?`],[p[0],`I ${f[0]} ${a[1]} ${d[0]}.`]]) + `${p[0]} は${d[1]}に、${a[2]}ことをどのくらいしますか。`;
+    return { q:R(q), choices:[R(f[1])].concat(others(FREQ,f,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+      explain:R(`I <b>${f[0]}</b> ${a[1]} ${d[0]}. と{言|い}っているので「${f[1]}」です。${FREQ_EX}`) };
+  });
+  T.freqEn = () => tpl("u2","どのくらいするかを{英語|えいご}で{言|い}う（ランダム）", function(){
+    const a = pick(ACT), f = pick(FREQ), d = pick(DAYS);
+    const ja = { always:"いつも", usually:"たいてい", sometimes:"ときどき", never:"{一度|いちど}も〜ない" };
+    const jaS = f[0]==="never" ? `わたしは${d[1]}に${a[2]}ことは{一度|いちど}もない。` : `わたしは${d[1]}に${ja[f[0]]}${a[2]}。`;
+    const sent = x => `I ${x} ${a[1]} ${d[0]}.`;
+    return { q:R(`「${jaS}」を{英語|えいご}で{言|い}うと、どれかな。`), choices:[sent(f[0])].concat(others(FREQ,f,3,x=>x[0]).map(x=>sent(x[0]))), answer:0,
+      explain:R(`「${ja[f[0]]}」は <b>${f[0]}</b> です。${FREQ_EX}`) };
+  });
+
+  /* Unit 3：週末にしたこと */
+  const WKND = [["the zoo","{動物園|どうぶつえん}","I saw pandas.","パンダを{見|み}た"],["the aquarium","{水族館|すいぞくかん}","I saw dolphins.","イルカを{見|み}た"],["the park","{公園|こうえん}","I played soccer.","サッカーをした"],
+    ["the library","{図書館|としょかん}","I read many books.","{本|ほん}をたくさん{読|よ}んだ"],["the beach","{浜辺|はまべ}","I swam in the sea.","{海|うみ}で{泳|およ}いだ"],["the art museum","{美術館|びじゅつかん}","I saw beautiful pictures.","{美|うつく}しい{絵|え}を{見|み}た"],
+    ["my grandmother’s house","おばあさんの{家|いえ}","I ate a big cake.","{大|おお}きなケーキを{食|た}べた"],["the mountains","{山|やま}","I enjoyed camping.","キャンプを{楽|たの}しんだ"]];
+  T.weekend = () => tpl("u3","{会話|かいわ}の{読|よ}み{取|と}り（{週末|しゅうまつ}）（ランダム）", function(){
+    const p = pick(P), w = pick(WKND), mode = Math.random()<0.5 ? "where" : "did";
+    const q = DLG([[G,"How was your weekend?"],[p[0],`It was great. I went to ${w[0]}. ${w[2]}`]]) +
+      (mode==="where" ? `${p[0]} は{週末|しゅうまつ}にどこへ{行|い}きましたか。` : `${p[0]} が{週末|しゅうまつ}にしたことはどれですか。`);
+    const k = mode==="where" ? 1 : 3;
+    return { q:R(q), choices:[R(w[k])].concat(others(WKND,w,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+      explain:R(`I went to ${w[0]}.（${w[1]}へ{行|い}った）、${w[2]}（${w[3]}）と{言|い}っています。went は go、saw は see、ate は eat、swam は swim、read は read（{形|かたち}は{同|おな}じで{読|よ}み{方|かた}が「レッド」に{変|か}わる）の「〜した」の{形|かたち}です。{過去|かこ}の{形|かたち}は、もとの{形|かたち}と{見|み}た{目|め}が{大|おお}きく{変|か}わるものがあるので、セットで{覚|おぼ}えよう。`) };
+  });
+
+  /* Unit 4：行きたい国 */
+  const TRIP = [["Italy","イタリア","I want to eat pizza.","ピザを{食|た}べたい"],["France","フランス","I want to see the Eiffel Tower.","エッフェル{塔|とう}を{見|み}たい"],["Egypt","エジプト","I want to see the pyramids.","ピラミッドを{見|み}たい"],
+    ["India","インド","I want to eat curry.","カレーを{食|た}べたい"],["China","{中国|ちゅうごく}","I want to see the Great Wall.","{万里|ばんり}の{長城|ちょうじょう}を{見|み}たい"],["Australia","オーストラリア","I want to see koalas.","コアラを{見|み}たい"],
+    ["Brazil","ブラジル","I want to watch soccer games.","サッカーの{試合|しあい}を{見|み}たい"],["Kenya","ケニア","I want to see lions.","ライオンを{見|み}たい"]];
+  T.trip = () => tpl("u4","{会話|かいわ}の{読|よ}み{取|と}り（{行|い}きたい{国|くに}）（ランダム）", function(){
+    const p = pick(P), t = pick(TRIP), mode = Math.random()<0.5 ? "where" : "what";
+    const q = DLG([[G,"Where do you want to go?"],[p[0],`I want to go to ${t[0]}. ${t[2]} ${t[0]} is a nice country.`]]) +
+      (mode==="where" ? `${p[0]} が{行|い}きたい{国|くに}はどこですか。` : `${p[0]} がその{国|くに}でしたいことはどれですか。`);
+    const k = mode==="where" ? 1 : 3;
+    return { q:R(q), choices:[R(t[k])].concat(others(TRIP,t,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+      explain:R(`I want to go to ${t[0]}.（${t[1]}に{行|い}きたい）、${t[2]}（${t[3]}）と{言|い}っています。I want to go to 〜. は「{行|い}きたい{場所|ばしょ}」、I want to see / eat 〜. は「そこでしたいこと」です。${t[0]} is a nice country.（すてきな{国|くに}です）は{感想|かんそう}なので、{答|こた}えの{手|て}がかりと{区別|くべつ}しよう。`) };
+  });
+
+  /* Unit 5：生産国 */
+  const ITEM = [["T-shirt","Tシャツ"],["cap","ぼうし"],["soccer ball","サッカーボール"],["pencil case","{筆箱|ふでばこ}"],["jacket","{上着|うわぎ}"],["watch","{腕時計|うでどけい}"],["bag","かばん"]];
+  const MADE = [["Vietnam","ベトナム","Asia"],["China","{中国|ちゅうごく}","Asia"],["Thailand","タイ","Asia"],["India","インド","Asia"],["Italy","イタリア","Europe"],["Germany","ドイツ","Europe"],["America","アメリカ","North America"],["Brazil","ブラジル","South America"],["Australia","オーストラリア","Oceania"]];
+  const REG = { "Asia":"アジア", "Europe":"ヨーロッパ", "Africa":"アフリカ", "North America":"{北|きた}アメリカ", "South America":"{南|みなみ}アメリカ", "Oceania":"オセアニア" };
+  T.from = () => tpl("u5","{会話|かいわ}の{読|よ}み{取|と}り（どこの{国|くに}から{来|き}たか）（ランダム）", function(){
+    const p = pick(P), it = pick(ITEM), m = pick(MADE), mode = Math.random()<0.6 ? "country" : "region";
+    const q = DLG([[p[0],`This is my ${it[0]}.`],[G,"Nice! Where is it from?"],[p[0],`It’s from ${m[0]}. ${m[0]} is in ${m[2]}.`]]) +
+      (mode==="country" ? `${p[0]} の${it[1]}は、どこの{国|くに}でつくられたものですか。` : `${p[0]} の${it[1]}がつくられた{国|くに}は、{世界|せかい}のどの{地域|ちいき}にありますか。`);
+    const ch = mode==="country" ? [R(m[1])].concat(others(MADE,m,3,x=>x[0]).map(x=>R(x[1])))
+      : [R(REG[m[2]])].concat(shuf(Object.keys(REG).filter(r=>r!==m[2])).slice(0,3).map(r=>R(REG[r])));
+    return { q:R(q), choices:ch, answer:0,
+      explain:R(`Where is it from?（それはどこの{国|くに}から{来|き}たの？）に、It’s from ${m[0]}.（${m[1]}から{来|き}ました＝${m[1]}でつくられました）、${m[0]} is in ${m[2]}.（${m[1]}は${REG[m[2]]}にあります）と{答|こた}えています。` +
+        `「{国|くに}」は It’s from の{後|あと}、「{地域|ちいき}」は is in の{後|あと}に{来|き}ます。from と in のどちらの{後|あと}かを{見|み}て、{国|くに}の{名前|なまえ}と{地域|ちいき}の{名前|なまえ}を{区別|くべつ}しよう。`) };
+  });
+  const CREG = [["Japan","Asia"],["Korea","Asia"],["Vietnam","Asia"],["India","Asia"],["Italy","Europe"],["France","Europe"],["Germany","Europe"],["Egypt","Africa"],["Kenya","Africa"],["Brazil","South America"],["Canada","North America"],["America","North America"],["Australia","Oceania"]];
+  T.region = () => tpl("u5","{国|くに}と{地域|ちいき}（ランダム）", function(){
+    const c = pick(CREG), ja = EG_WORDS.find(w=>w.en===c[0]).ja;
+    const wr = shuf(Object.keys(REG).filter(r=>r!==c[1] && !(c[1].includes("America") && r.includes("America")))).slice(0,3);
+    return { q:R(`（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-mid">${c[0]} is in ( ? ). ${EGSAY(c[0]+" is in "+c[1]+".")}</div><small>（${ja}は（ ? ）にあります。）</small>`),
+      choices:[c[1]].concat(wr), answer:0,
+      explain:R(`${c[0]}（${ja}）は ${c[1]}（${REG[c[1]]}）にあります。〈{国|くに}の{名前|なまえ}〉 is in 〈{地域|ちいき}〉. で「〜は…にあります」と{言|い}えます。{社会|しゃかい}の{学習|がくしゅう}で{使|つか}う{世界地図|せかいちず}で{位置|いち}を{確|たし}かめよう。{北|きた}アメリカと{南|みなみ}アメリカ、ヨーロッパとアフリカなど、{近|ちか}くにある{地域|ちいき}を{混|ま}ぜないように{注意|ちゅうい}しよう。`) };
+  });
+
+  /* Unit 6：生き物のすむ場所 */
+  const LIVE = [["sea turtles","ウミガメ","the sea","{海|うみ}"],["whales","クジラ","the sea","{海|うみ}"],["koalas","コアラ","the forest","{森|もり}"],["tigers","トラ","the forest","{森|もり}"],
+    ["gorillas","ゴリラ","the forest","{森|もり}"],["camels","ラクダ","the desert","{砂漠|さばく}"],["lions","ライオン","the savanna","サバンナ"],["polar bears","ホッキョクグマ","the Arctic","{北極|ほっきょく}"]];
+  const HAB = [["the sea","{海|うみ}"],["the forest","{森|もり}"],["the desert","{砂漠|さばく}"],["the savanna","サバンナ"],["the Arctic","{北極|ほっきょく}"],["the river","{川|かわ}"]];
+  const cap = s => s[0].toUpperCase()+s.slice(1);
+  T.live = () => tpl("u6","{会話|かいわ}の{読|よ}み{取|と}り（{生|い}き{物|もの}のすむ{場所|ばしょ}）（ランダム）", function(){
+    const p = pick(P), a = pick(LIVE), h = HAB.find(x=>x[0]===a[2]);
+    const q = DLG([[p[0],`Let’s save the ${a[0]}!`],[G,`Where do ${a[0]} live?`],[p[0],`${cap(a[0])} live in ${a[2]}.`]]) + `${a[1]}は、どこにすんでいると{言|い}っていますか。`;
+    return { q:R(q), choices:[R(h[1])].concat(others(HAB,h,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+      explain:R(`Where do ${a[0]} live?（${a[1]}はどこにすんでいますか）に、${cap(a[0])} live in ${a[2]}.（${h[1]}にすんでいます）と{答|こた}えています。live in 〜 で「〜にすんでいる」です。Let’s save the ${a[0]}!（${a[1]}を{守|まも}ろう！）の save は「{守|まも}る・{救|すく}う」という{意味|いみ}で、すむ{場所|ばしょ}ではありません。`) };
+  });
+  const LIVE2 = [["sea turtles","ウミガメ","the sea"],["whales","クジラ","the sea"],["camels","ラクダ","the desert"],["polar bears","ホッキョクグマ","the Arctic"],["koalas","コアラ","the forest"]];
+  const H2 = ["the sea","the desert","the Arctic","the forest"];
+  T.live2 = () => tpl("u6","{生|い}き{物|もの}とすむ{場所|ばしょ}（ランダム）", function(){
+    const a = pick(LIVE2), s = h => `They live in ${h}.`;
+    return { q:R(`Where do ${a[0]} live? ${EGSAY("Where do "+a[0]+" live?")} への{答|こた}えとして{正|ただ}しいものはどれかな。<small>（${a[0]}：${a[1]}）</small>`),
+      choices:[s(a[2])].concat(H2.filter(h=>h!==a[2]).map(s)), answer:0,
+      explain:R(`${a[1]}は ${a[2]}（${HAB.find(x=>x[0]===a[2])[1]}）にすんでいます。Where do 〜 live? には They live in 〜.（それらは〜にすんでいます）と{答|こた}えます。{生|い}き{物|もの}が{何匹|なんびき}もいることを{表|あらわ}すので、${a[0]} のように s が{付|つ}いた{形|かたち}を{使|つか}い、{答|こた}えでは They で{言|い}いかえます。{理科|りか}の「{生物|せいぶつ}と{環境|かんきょう}」の{学習|がくしゅう}とつなげて{考|かんが}えよう。`) };
+  });
+
+  /* Unit 7：いちばんの思い出 */
+  const MEM = [["school trip","{修学旅行|しゅうがくりょこう}","We went to Kyoto. We saw old temples.","{京都|きょうと}で{古|ふる}いお{寺|てら}を{見|み}た"],["sports day","{運動会|うんどうかい}","I ran in the relay.","リレーで{走|はし}った"],
+    ["music festival","{音楽会|おんがくかい}","We sang a song together.","みんなで{歌|うた}を{歌|うた}った"],["field trip","{遠足|えんそく}","We went to the zoo. We saw elephants.","{動物園|どうぶつえん}でゾウを{見|み}た"],
+    ["swimming meet","{水泳大会|すいえいたいかい}","I swam 50 meters.","50メートル{泳|およ}いだ"],["drama festival","{学芸会|がくげいかい}","I was the main character in our play.","{劇|げき}で{主役|しゅやく}をした"]];
+  T.memory = () => tpl("u7","{会話|かいわ}の{読|よ}み{取|と}り（いちばんの{思|おも}い{出|で}）（ランダム）", function(){
+    const p = pick(P), m = pick(MEM), mode = Math.random()<0.5 ? "what" : "did";
+    const q = DLG([[G,"What’s your best memory?"],[p[0],`My best memory is our ${m[0]}. ${m[2]} It was fun.`]]) +
+      (mode==="what" ? `${p[0]} のいちばんの{思|おも}い{出|で}は{何|なん}ですか。` : `${p[0]} がその{行事|ぎょうじ}でしたことはどれですか。`);
+    const k = mode==="what" ? 1 : 3;
+    return { q:R(q), choices:[R(m[k])].concat(others(MEM,m,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+      explain:R(`My best memory is our ${m[0]}.（いちばんの{思|おも}い{出|で}は${m[1]}です）、${m[2]}（${m[3]}）と{言|い}っています。My best memory is 〜. で「いちばんの{思|おも}い{出|で}」、そのあとの went・saw・sang・ran・swam・was などの「〜した」の{形|かたち}で、{何|なに}をしたかを{伝|つた}えます。{行事|ぎょうじ}の{名前|なまえ}（${m[0]}）と、したことの{文|ぶん}を{分|わ}けて{読|よ}もう。`) };
+  });
+
+  /* Unit 8：将来の夢・中学校でしたいこと */
+  const JOBS = [["a doctor","{医者|いしゃ}","I want to help sick people."],["a vet","{獣医|じゅうい}","I like animals."],["a pilot","パイロット","I like planes."],["a teacher","{先生|せんせい}","I like children."],
+    ["a baker","パン{屋|や}さん","I like bread."],["a scientist","{科学者|かがくしゃ}","I like science."],["a singer","{歌手|かしゅ}","I like singing."],["a firefighter","{消防士|しょうぼうし}","I want to help people."]];
+  const CLUB = [["the tennis club","テニス{部|ぶ}"],["the brass band","{吹奏楽部|すいそうがくぶ}"],["the art club","{美術部|びじゅつぶ}"],["the science club","{科学部|かがくぶ}"],["the basketball team","バスケットボール{部|ぶ}"],["the track and field team","{陸上部|りくじょうぶ}"]];
+  T.dream = () => tpl("u8","{会話|かいわ}の{読|よ}み{取|と}り（{将来|しょうらい}の{夢|ゆめ}・{中学校|ちゅうがっこう}）（ランダム）", function(){
+    const p = pick(P), j = pick(JOBS), c = pick(CLUB), mode = Math.random()<0.5 ? "job" : "club";
+    const q = DLG([[G,"What do you want to be?"],[p[0],`I want to be ${j[0]}. ${j[2]}`],[G,"What do you want to do in junior high school?"],[p[0],`I want to join ${c[0]}.`]]) +
+      (mode==="job" ? `${p[0]} は{将来|しょうらい}、{何|なに}になりたいですか。` : `${p[0]} は{中学校|ちゅうがっこう}で{何|なに}をしたいですか。`);
+    const ch = mode==="job" ? [R(j[1])].concat(others(JOBS,j,3,x=>x[0]).map(x=>R(x[1]))) : [R(c[1]+"に{入|はい}る")].concat(others(CLUB,c,3,x=>x[0]).map(x=>R(x[1]+"に{入|はい}る")));
+    return { q:R(q), choices:ch, answer:0,
+      explain:R(`I want to be ${j[0]}.（${j[1]}になりたい）、I want to join ${c[0]}.（${c[1]}に{入|はい}りたい）と{言|い}っています。want to be 〜 は「〜になりたい」、want to join 〜 は「（{部活動|ぶかつどう}など）に{入|はい}りたい」です。be と join のちがいに{注意|ちゅうい}して、どちらの{質問|しつもん}への{答|こた}えかを{確|たし}かめよう。`) };
+  });
+
+  /* 手書きの問題（単元ごと） */
+  const q = RK.q;
+  const F = {
+    u1:[
+      q("{表現|ひょうげん}（{宝物|たからもの}）","What is your treasure? と{聞|き}かれたときの{答|こた}えとして、もっとも{合|あ}うものはどれかな。",["My treasure is this racket.","My birthday is May 5th.","I want to be a pilot.","I’m from Japan."],
+        "What is your treasure? は「あなたの{宝物|たからもの}は{何|なん}ですか」です。My treasure is 〜.（わたしの{宝物|たからもの}は〜です）で{答|こた}えます。My birthday is 〜.（{誕生日|たんじょうび}）、I want to be 〜.（なりたいもの）、I’m from 〜.（{出身|しゅっしん}）は、ちがう{質問|しつもん}への{答|こた}えです。"),
+      q("{表現|ひょうげん}（{誕生日|たんじょうび}）","When is your birthday? への{答|こた}えとして{正|ただ}しいものはどれかな。",["My birthday is July 7th.","My birthday is Tuesday.","I’m twelve years old.","It’s from my mother."],
+        "When is your birthday? は「{誕生日|たんじょうび}はいつですか」で、My birthday is 〈{月|つき}〉〈{日|ひ}〉. と{答|こた}えます。Tuesday は{曜日|ようび}なので{誕生日|たんじょうび}の{答|こた}えにはなりません。I’m twelve years old. は{年齢|ねんれい}（How old are you? への{答|こた}え）です。"),
+      q("{表現|ひょうげん}（{得意|とくい}なこと）","「わたしは{料理|りょうり}が{得意|とくい}です」はどれかな。",["I’m good at cooking.","I like cooking.","I can’t cook.","I’m from cooking."],
+        "I’m good at 〜. で「〜が{得意|とくい}です」です。I like 〜.（{好|す}き）は{得意|とくい}かどうかとは{別|べつ}のことなので{区別|くべつ}しよう。good at の{後|あと}に{動作|どうさ}を{入|い}れるときは、cooking のように ing の{形|かたち}にします。")
+    ],
+    u2:[
+      q("{表現|ひょうげん}（{一日|いちにち}の{生活|せいかつ}）","What time do you get up? への{答|こた}えとして{正|ただ}しいものはどれかな。",["I usually get up at six.","I usually get up on Sundays.","I get up in my room.","Yes, I get up."],
+        "What time 〜? は「{何時|なんじ}に〜しますか」なので、at six（6{時|じ}に）のように{時刻|じこく}で{答|こた}えます。on Sundays（{日曜日|にちようび}に）は{曜日|ようび}、in my room は{場所|ばしょ}です。What time の{質問|しつもん}には Yes / No では{答|こた}えません。"),
+      q("{表現|ひょうげん}（{回数|かいすう}）","{回数|かいすう}がいちばん{多|おお}いことを{表|あらわ}す{言葉|ことば}はどれかな。",["always","usually","sometimes","never"],
+        "always は「いつも」で、{回数|かいすう}がいちばん{多|おお}い{言葉|ことば}です。usually（たいてい）→ sometimes（ときどき）→ never（{一度|いちど}も〜ない）の{順|じゅん}に{少|すく}なくなります。usually も{多|おお}いですが、always ほどではありません。"),
+      q("{表現|ひょうげん}（{回数|かいすう}）","「わたしは{朝|あさ}ごはんを{食|た}べないことは{一度|いちど}もありません」に{近|ちか}い{英語|えいご}はどれかな。",["I always eat breakfast.","I never eat breakfast.","I sometimes eat breakfast.","I don’t eat breakfast."],
+        "「{食|た}べないことは{一度|いちど}もない」は「いつも{食|た}べる」と{同|おな}じ{意味|いみ}なので I always eat breakfast. です。never は「{一度|いちど}も〜ない」なので、I never eat breakfast. は「{朝|あさ}ごはんを{一度|いちど}も{食|た}べない」という{反対|はんたい}の{意味|いみ}になります。「ない」という{言葉|ことば}につられないようにしよう。"),
+      q("{表現|ひょうげん}（{語順|ごじゅん}）","usually を{入|い}れて「わたしはたいてい7{時|じ}に{学校|がっこう}へ{行|い}きます」とするとき、{正|ただ}しい{文|ぶん}はどれかな。",["I usually go to school at seven.","I go usually to school at seven.","Usually I go school at seven.","I go to school at usually seven."],
+        "usually などの{回数|かいすう}を{表|あらわ}す{言葉|ことば}は、ふつう go などの{動作|どうさ}の{言葉|ことば}のすぐ{前|まえ}に{置|お}きます。また、「{学校|がっこう}へ{行|い}く」は go to school で、to をぬかすことはできません。")
+    ],
+    u3:[
+      q("{過去|かこ}の{形|かたち}","「わたしは{週末|しゅうまつ}にサッカーを{楽|たの}しみました」はどれかな。",["I enjoyed soccer on the weekend.","I enjoy soccer on the weekend.","I want to enjoy soccer on the weekend.","I can enjoy soccer on the weekend."],
+        "enjoyed は enjoy（{楽|たの}しむ）の「{楽|たの}しんだ」の{形|かたち}で、ed を{付|つ}けて{過去|かこ}を{表|あらわ}します。went（{行|い}った）や saw（{見|み}た）のように{形|かたち}が{大|おお}きく{変|か}わる{言葉|ことば}もありますが、enjoy・play・watch などは ed を{付|つ}けるだけです。")
+    ],
+    u4:[
+      q("{表現|ひょうげん}（{行|い}きたい{国|くに}）","「あなたはどこに{行|い}きたいですか」とたずねる{英語|えいご}はどれかな。",["Where do you want to go?","Where did you go?","Where are you from?","Where do you live?"],
+        "Where do you want to go? で「どこに{行|い}きたいですか」です。Where did you go?（どこに{行|い}ったの？）は{過去|かこ}のこと、Where are you from?（どこの{出身|しゅっしん}？）、Where do you live?（どこに{住|す}んでいるの？）と{区別|くべつ}しよう。want to が「〜したい」の{意味|いみ}をもちます。"),
+      q("{表現|ひょうげん}（その{国|くに}でできること）","You can see the pyramids in Egypt. の{意味|いみ}はどれかな。",["エジプトではピラミッドを{見|み}ることができます。","エジプトでピラミッドを{見|み}ました。","エジプトでピラミッドを{見|み}たいです。","エジプトにはピラミッドがありません。"],
+        "You can 〜. は「（あなたは）〜できます」で、その{国|くに}でできることをしょうかいするときに{使|つか}います。saw（{見|み}た）なら{過去|かこ}、want to see（{見|み}たい）なら{希望|きぼう}になるので、can・saw・want to のどれが{使|つか}われているかで{区別|くべつ}しよう。")
+    ],
+    u5:[
+      q("{表現|ひょうげん}（{生産国|せいさんこく}）","Where is it from? の{意味|いみ}はどれかな。",["それはどこの{国|くに}から{来|き}たものですか。","あなたはどこの{出身|しゅっしん}ですか。","それはどこにありますか。","あなたはどこに{行|い}きたいですか。"],
+        "Where is it from? の it は「それ（{物|もの}）」で、from は「〜から」なので「それはどこから{来|き}たものですか」です。you（あなた）が{入|はい}った Where are you from? は「どこの{出身|しゅっしん}ですか」、from がない Where is it? は「それはどこにありますか」です。"),
+      q("{表現|ひょうげん}（{生産国|せいさんこく}）","My shoes are from Vietnam. の{意味|いみ}はどれかな。",["わたしのくつはベトナムでつくられたものです。","わたしはベトナムでくつを{買|か}いました。","わたしのくつはベトナムに{送|おく}ります。","わたしはベトナムに{行|い}きたいです。"],
+        "〈{物|もの}〉 is / are from 〈{国|くに}〉. で「〈{物|もの}〉は〈{国|くに}〉から{来|き}たもの（〈{国|くに}〉でつくられたもの）です」という{意味|いみ}です。shoes（くつ）は2つで{1組|ひとくみ}なので、is ではなく are を{使|つか}っています。{買|か}った{場所|ばしょ}や{行|い}きたい{場所|ばしょ}とは{区別|くべつ}しよう。")
+    ],
+    u6:[
+      q("{表現|ひょうげん}（{生|い}き{物|もの}を{守|まも}る）","Let’s save the sea turtles. の{意味|いみ}はどれかな。",["ウミガメを{守|まも}ろう。","ウミガメを{見|み}に{行|い}こう。","ウミガメはどこにすんでいるの？","ウミガメを{飼|か}おう。"],
+        "Let’s 〜. は「〜しよう」、save は「{守|まも}る・{救|すく}う」です。Let’s go to see 〜.（{見|み}に{行|い}こう）や Where do 〜 live?（どこにすんでいるの？）と{区別|くべつ}しよう。save には「お{金|かね}をためる」という{意味|いみ}もありますが、{生|い}き{物|もの}について{使|つか}うときは「{守|まも}る」の{意味|いみ}になります。"),
+      q("{表現|ひょうげん}（{環境|かんきょう}の{問題|もんだい}）","Plastic bags are a big problem for sea turtles. の{意味|いみ}はどれかな。",["ビニールぶくろはウミガメにとって{大|おお}きな{問題|もんだい}です。","ウミガメはビニールぶくろが{好|す}きです。","ビニールぶくろはウミガメを{守|まも}ります。","ウミガメは{大|おお}きなふくろにすんでいます。"],
+        "〜 is / are a big problem. で「〜は{大|おお}きな{問題|もんだい}です」、for sea turtles は「ウミガメにとって」です。ウミガメがビニールぶくろをクラゲとまちがえて{食|た}べてしまうことが{問題|もんだい}になっています。big は problem（{問題|もんだい}）をくわしくしている{言葉|ことば}で、ふくろの{大|おお}きさではありません。"),
+      q("{表現|ひょうげん}（できること）","What can we do? と{聞|き}かれたときの{答|こた}えとして、もっとも{合|あ}うものはどれかな。",["We can use eco bags.","We went to the sea.","Sea turtles live in the sea.","Yes, we can’t."],
+        "What can we do? は「わたしたちに{何|なに}ができるかな」です。We can 〜.（わたしたちは〜できます）で、エコバッグを{使|つか}うなど{自分|じぶん}たちにできることを{答|こた}えます。We went 〜. は{過去|かこ}にしたこと、〜 live in … はすむ{場所|ばしょ}です。Yes, we can’t. は、Yes と can’t（できない）が{合|あ}っていないので{正|ただ}しくありません。")
+    ],
+    u7:[
+      q("{表現|ひょうげん}（いちばんの{思|おも}い{出|で}）","What’s your best memory? の{意味|いみ}はどれかな。",["あなたのいちばんの{思|おも}い{出|で}は{何|なん}ですか。","あなたのいちばんの{友|とも}だちはだれですか。","あなたはいちばん{何|なに}が{得意|とくい}ですか。","あなたは{何|なに}になりたいですか。"],
+        "memory は「{思|おも}い{出|で}」、best は「いちばんよい」です。What’s は What is を{短|みじか}くした{形|かたち}です。best friend（いちばんの{友|とも}だち）と{形|かたち}が{似|に}ているので、best の{後|あと}の{言葉|ことば}を{確|たし}かめよう。"),
+      q("{過去|かこ}の{形|かたち}","{次|つぎ}のうち、「〜した」（{過去|かこ}）の{形|かたち}ではないものはどれかな。",["sing","saw","went","ate"],
+        "sing は「{歌|うた}う」で、{今|いま}やふだんのことを{表|あらわ}す{形|かたち}です。「{歌|うた}った」は sang になります。saw は see（{見|み}る）、went は go（{行|い}く）、ate は eat（{食|た}べる）の{過去|かこ}の{形|かたち}です。")
+    ],
+    u8:[
+      q("{表現|ひょうげん}（{中学校|ちゅうがっこう}でしたいこと）","「わたしは{中学校|ちゅうがっこう}で{英語|えいご}を{一生懸命|いっしょうけんめい}{勉強|べんきょう}したいです」はどれかな。",["I want to study English hard in junior high school.","I studied English hard in junior high school.","I want to be English in junior high school.","I can study English in elementary school."],
+        "I want to 〜. で「〜したい」、study English hard で「{英語|えいご}を{一生懸命|いっしょうけんめい}{勉強|べんきょう}する」、in junior high school で「{中学校|ちゅうがっこう}で」です。studied は「{勉強|べんきょう}した」で{過去|かこ}、want to be は「〜になりたい」です。elementary school は「{小学校|しょうがっこう}」なので{区別|くべつ}しよう。")
+    ]
+  };
+  return { T, F };
+})();
+/* ALTとの会話：Unit 5・6 の場面 */
+(function(){
+  const G="Ms. Green", S="Sota", Y="Yuna";
+  EGD_STEP.push(
+    RK.q("{会話|かいわ}の{読|よ}み{取|と}り（{生産国|せいさんこく}）", DLG([[Y,"Look! This is my new T-shirt."],[G,"It’s cute. Where is it from?"],[Y,"It’s from Thailand. My bag is from Thailand, too."],[G,"Thailand is in Asia. It’s a nice country."]])+"Yuna の{話|はなし}から{分|わ}かることはどれですか。",
+      ["Tシャツもかばんもタイでつくられた","Tシャツはタイ、かばんは{日本|にほん}でつくられた","Yuna はタイでTシャツを{買|か}った","Ms. Green はタイの{出身|しゅっしん}だ"],
+      "It’s from Thailand.（タイ{産|さん}です）の{後|あと}に My bag is from Thailand, too.（かばんもタイ{産|さん}です）と{言|い}っています。too は「〜も」という{意味|いみ}で、{同|おな}じであることを{表|あらわ}します。どこで{買|か}ったか、だれの{出身|しゅっしん}かは{話|はな}されていないので、{書|か}かれていないことを{選|えら}ばないようにしよう。"),
+    RK.q("{会話|かいわ}の{読|よ}み{取|と}り（{生|い}き{物|もの}を{守|まも}る）", DLG([[S,"Let’s save the tigers."],[G,"Where do tigers live?"],[S,"They live in the forest. But people cut down the trees."],[G,"Oh, that’s a big problem."]])+"トラにとって{問題|もんだい}になっていることはどれですか。",
+      ["すんでいる{森|もり}の{木|き}が{切|き}られている","{海|うみ}のごみがふえている","{食|た}べ{物|もの}のクラゲが{減|へ}っている","{砂漠|さばく}が{広|ひろ}がっている"],
+      "They live in the forest.（{森|もり}にすんでいる）、But people cut down the trees.（でも、{人|ひと}が{木|き}を{切|き}りたおしている）と{言|い}い、それを that’s a big problem（それは{大|おお}きな{問題|もんだい}だ）と{受|う}けています。cut down は「{切|き}りたおす」です。{海|うみ}のごみはウミガメの{問題|もんだい}としてよく{出|で}てくるので、どの{生|い}き{物|もの}の{話|はなし}かを{確|たし}かめよう。")
+  );
+  EGD_JUMP.push(
+    RK.q("{会話|かいわ}の{読|よ}み{取|と}り（{考|かんが}えて{答|こた}える）", DLG([[G,"This is my favorite chocolate."],[S,"Where is it from?"],[G,"The chocolate is from Japan. But the cacao is from Ghana."],[S,"Ghana? Where is it?"],[G,"It’s in Africa."]])+"この{会話|かいわ}から{分|わ}かることとして{正|ただ}しいものはどれですか。",
+      ["チョコレートは{日本|にほん}でつくられ、{材料|ざいりょう}のカカオはアフリカの{国|くに}から{来|き}ている","チョコレートもカカオもガーナでつくられた","Sota はガーナの{場所|ばしょ}を{知|し}っていた","ガーナはアジアにある"],
+      "The chocolate is from Japan.（チョコレートは{日本|にほん}{産|さん}）、But the cacao is from Ghana.（でもカカオはガーナ{産|さん}）、It’s in Africa.（アフリカにある）と{言|い}っています。But（でも）の{後|あと}で{話|はなし}が{変|か}わるので、チョコレートとカカオを{混|ま}ぜないようにしよう。Sota が Where is it?（どこにあるの？）とたずねているので、ガーナの{場所|ばしょ}は{知|し}らなかったと{分|わ}かります。"),
+    RK.q("{会話|かいわ}の{読|よ}み{取|と}り（{考|かんが}えて{答|こた}える）", DLG([[Y,"Sea turtles live in the sea. They eat jellyfish."],[G,"Yes. But sometimes they eat plastic bags."],[Y,"Why?"],[G,"Plastic bags look like jellyfish."],[Y,"Oh no! We can use eco bags."]])+"Yuna がエコバッグを{使|つか}おうと{考|かんが}えた{理由|りゆう}として、もっとも{合|あ}うものはどれですか。",
+      ["ビニールぶくろがクラゲに{似|に}ていて、ウミガメが{食|た}べてしまうから","ウミガメがクラゲを{食|た}べなくなったから","エコバッグがクラゲに{似|に}ているから","ウミガメが{森|もり}にすんでいるから"],
+      "Plastic bags look like jellyfish.（ビニールぶくろはクラゲのように{見|み}える）ので、ウミガメがまちがえて{食|た}べてしまう、という{話|はなし}の{流|なが}れです。look like 〜 は「〜のように{見|み}える」です。そこで Yuna は We can use eco bags.（エコバッグを{使|つか}える）と、{自分|じぶん}たちにできることを{考|かんが}えました。{何|なに}がクラゲに{似|に}ているのかを{取|と}りちがえないようにしよう。")
+  );
+})();
+
 /* ---------- 教科「外国語」の単元 ---------- */
 (function(){
   const inUnit3 = w => ["subj","event","day","month","family","job","place","sport","food"].includes(w.cat);
@@ -17213,11 +17474,26 @@ const EGO_JUMP = [
   const L = (lid, name, qs, hard) => ({ id:lid, name, questions:qs, hardQuestions:hard||[] });
   SUBJECTS.splice(SUBJECTS.findIndex(s=>s.id==="nyushi"), 0, { id:"eigo", kanji:"外国語", yomi:"がいこくご", color:"eigo", emoji:"🔤" });
   DATA.eigo = { units:[
-    { id:"eg_kaiwa", name:"会話を読み取ろう（ALTとの会話）", levels:[
+    { id:"eg_kaiwa", name:"ALTの先生との会話を読み取ろう", levels:[
       L("hop","ホップ：短い会話", EGD_HOP), L("step","ステップ：長めの会話", EGD_STEP), L("jump","ジャンプ：考えて読み取る", EGD_JUMP, EGD_HARD) ]},
-    { id:"eg_hyogen", name:"6年生の表現ふくしゅう", levels:[
-      L("hop","ホップ：基本の表現", EGE_HOP), L("step","ステップ：受け答え・過去のこと", EGE_STEP), L("jump","ジャンプ：会話を続ける", EGE_JUMP) ]},
-    { id:"eg_tango1", name:"単語①：学校・くらし（中学校へ）", levels:[
+    { id:"eg_hyogen", name:"教科書の表現（Unit 1〜4）", levels:[
+      L("hop","Unit 1 This is me!（自己紹介・宝物）", [EGE_HOP[0],EGE_HOP[7],EGE_HOP[9],EGE_STEP[2],EGE_STEP[6],EGE_JUMP[2]].concat(EGNH.F.u1,[EGNH.T.treasure(),EGNH.T.treasure()])),
+      L("step","Unit 2 My Daily Schedule（一日の生活）", [EGE_JUMP[4]].concat(EGNH.F.u2,[EGNH.T.freq(),EGNH.T.freq(),EGNH.T.freqEn(),EGNH.T.freqEn(),
+        egTplMeaning(id("u2"), grp("freq")), egTplPh(id("u2"),"blank",p=>p.daily), egTplPh(id("u2"),"rev",p=>p.daily)])),
+      L("jump","Unit 3 My Weekend（週末にしたこと）", [EGE_HOP[3],EGE_HOP[4],EGE_STEP[0],EGE_STEP[3],EGE_STEP[4],EGE_JUMP[0]].concat(EGNH.F.u3,[EGNH.T.weekend(),EGNH.T.weekend()])),
+      L("u4","Unit 4 Let’s see the world.（行きたい国）", [EGE_HOP[2],EGE_STEP[5]].concat(EGNH.F.u4,[EGNH.T.trip(),EGNH.T.trip(),
+        egTplMeaning(id("u4"), grp("country")), egTplMeaning(id("u4"), grp("country"), true), egTplSpell(id("u4"), grp("country"))])) ]},
+    { id:"eg_nh2", name:"教科書の表現（Unit 5〜8・5年生のふりかえり）", levels:[
+      L("u5","Unit 5 Where is it from?（どこの国から来たか）", EGNH.F.u5.concat([EGNH.T.from(),EGNH.T.from(),EGNH.T.from(),EGNH.T.region(),EGNH.T.region(),
+        egTplMeaning(id("u5"), grp("wear","stat")), egTplListenSpell(id("u5"), grp("wear","stat")), egTplSpell(id("u5"), w=>["wear","stat"].includes(w.cat) && /^[a-z ]+$/.test(w.en))])),
+      L("u6","Unit 6 Save the animals.（生き物とくらし）", EGNH.F.u6.concat([EGNH.T.live(),EGNH.T.live(),EGNH.T.live2(),
+        egTplMeaning(id("u6"), grp("animal")), egTplMeaning(id("u6"), grp("nature")), egTplListenSpell(id("u6"), grp("animal")), egTplSpell(id("u6"), grp("animal","nature"))])),
+      L("u7","Unit 7 My Best Memory（いちばんの思い出）", [EGE_STEP[7]].concat(EGNH.F.u7,[EGNH.T.memory(),EGNH.T.memory(),EGNH.T.memory(),
+        egTplMeaning(id("u7"), and(E,grp("event"))), egTplSpell(id("u7"), and(E,grp("event")))])),
+      L("u8","Unit 8 My Future, My Dream（将来の夢）", [EGE_HOP[6],EGE_HOP[8],EGE_JUMP[1],EGE_JUMP[3]].concat(EGNH.F.u8,[EGNH.T.dream(),EGNH.T.dream(),
+        egTplMeaning(id("u8"), and(E,grp("job")))])),
+      L("g5","5年生の表現のふりかえり", [EGE_HOP[1],EGE_HOP[5],EGE_STEP[1],EGE_STEP[8],EGE_STEP[9],EGE_JUMP[5],EGE_JUMP[6],EGE_JUMP[7]]) ]},
+    { id:"eg_tango1", name:"英単語①　学校・くらしの言葉", levels:[
       L("hop","ホップ：読む・聞く（小学校の単語）", [
         egTplMeaning(id("t1h"), and(E,grp("subj","event"))), egTplMeaning(id("t1h"), and(E,grp("day","month"))), egTplMeaning(id("t1h"), and(E,grp("family","job"))),
         egTplMeaning(id("t1h"), and(E,grp("place"))), egTplMeaning(id("t1h"), and(E,grp("sport","food"))),
@@ -17226,11 +17502,11 @@ const EGO_JUMP = [
       L("step","ステップ：つづり・聞き分け・仲間わけ", [
         egTplSpell(id("t1s"), and(E,grp("subj","event"))), egTplSpell(id("t1s"), and(E,grp("day","month"))), egTplSpell(id("t1s"), and(E,grp("family","job"))), egTplSpell(id("t1s"), and(E,grp("place","sport","food"))),
         egTplListenSpell(id("t1s"), and(E,inUnit3)), egTplListenSpell(id("t1s"), and(E,inUnit3)), egTplOdd(id("t1s"), and(E,inUnit3)), egTplOdd(id("t1s"), and(E,inUnit3)), egTplOrder(id("t1s")) ]),
-      L("jump","ジャンプ：中学1年の単語・英語の説明", [
+      L("jump","ジャンプ：中学1年生で習う単語・英語での説明", [
         egTplMeaning(id("t1j"), and(J,inUnit3)), egTplSpell(id("t1j"), and(J,inUnit3)), egTplDef(id("t1j")), egTplDef(id("t1j")), egTplDef(id("t1j")),
         egTplMeaning(id("t1j"), inUnit3, true), egTplSpell(id("t1j"), inUnit3), egTplSpell(id("t1j"), inUnit3), egTplOdd(id("t1j"), inUnit3) ],
         [ egTplSpell(id("t1x"), w=>inUnit3(w) && !!EG_TIPS[w.en]), egTplDef(id("t1x")) ]) ]},
-    { id:"eg_tango2", name:"単語②：動作・ようす・気持ち（中学校へ）", levels:[
+    { id:"eg_tango2", name:"英単語②　動作・ようす・気持ちの言葉", levels:[
       L("hop","ホップ：読む・聞く（小学校の単語）", [
         egTplMeaning(id("t2h"), and(E,grp("verb"))), egTplMeaning(id("t2h"), and(E,grp("verb"))), egTplMeaning(id("t2h"), and(E,grp("verb"))),
         egTplMeaning(id("t2h"), and(E,grp("adj"))), egTplMeaning(id("t2h"), and(E,grp("adj"))), egTplMeaning(id("t2h"), and(E,grp("feel"))),
@@ -17239,23 +17515,23 @@ const EGO_JUMP = [
         egTplSpell(id("t2s"), and(E,grp("verb"))), egTplSpell(id("t2s"), and(E,grp("verb"))), egTplSpell(id("t2s"), and(E,grp("verb"))),
         egTplSpell(id("t2s"), and(E,grp("adj","feel"))), egTplSpell(id("t2s"), and(E,grp("adj","feel"))),
         egTplListenSpell(id("t2s"), and(E,inUnit4)), egTplListenSpell(id("t2s"), and(E,inUnit4)), egTplOpp(id("t2s")), egTplOpp(id("t2s")) ]),
-      L("jump","ジャンプ：中学1年の単語・使い方", [
+      L("jump","ジャンプ：中学1年生で習う単語・使い方", [
         egTplMeaning(id("t2j"), and(J,inUnit4)), egTplMeaning(id("t2j"), and(J,inUnit4)), egTplSpell(id("t2j"), and(J,inUnit4)), egTplSpell(id("t2j"), and(J,inUnit4)),
         egTplVO(id("t2j")), egTplVO(id("t2j")), egTplVO(id("t2j")), egTplOpp(id("t2j")), egTplOdd(id("t2j"), inUnit4) ],
         [ egTplSpell(id("t2x"), w=>inUnit4(w) && !!EG_TIPS[w.en]), egTplVO(id("t2x")) ]) ]},
-    { id:"eg_jukugo", name:"熟語・よく使う表現（中学校へ）", levels:[
+    { id:"eg_jukugo", name:"よく使う英語のまとまり（熟語）", levels:[
       L("hop","ホップ：意味をつかむ", [
         egTplPh(id("ph"),"mean",E), egTplPh(id("ph"),"mean",E), egTplPh(id("ph"),"mean",E), egTplPh(id("ph"),"mean",E), egTplPh(id("ph"),"mean",E),
         egTplPh(id("ph"),"rev",E), egTplPh(id("ph"),"rev",E), egTplPh(id("ph"),"rev",E), egTplPh(id("ph"),"rev",E) ]),
       L("step","ステップ：文の中で使う", [
         egTplPh(id("ph"),"rev",()=>true), egTplPh(id("ph"),"rev",()=>true), egTplPh(id("ph"),"rev",()=>true),
         egTplPh(id("ph"),"blank",E), egTplPh(id("ph"),"blank",E), egTplPh(id("ph"),"blank",E), egTplPh(id("ph"),"blank",E), egTplPh(id("ph"),"blank",E), egTplPh(id("ph"),"blank",E) ]),
-      L("jump","ジャンプ：中学1年の表現", [
+      L("jump","ジャンプ：中学1年生で習う表現", [
         egTplPh(id("ph"),"blank",()=>true), egTplPh(id("ph"),"blank",()=>true), egTplPh(id("ph"),"blank",()=>true), egTplPh(id("ph"),"blank",()=>true), egTplPh(id("ph"),"blank",()=>true),
         egTplPh(id("ph"),"mean",J), egTplPh(id("ph"),"mean",J), egTplPh(id("ph"),"rev",J), egTplPh(id("ph"),"rev",J) ],
         [ egTplPh(id("phx"),"blank",J) ]) ]},
-    { id:"eg_junjo", name:"中学校へのかけ橋：文のならび", levels:[
-      L("hop","ホップ：英語の語順と書き方", EGO_HOP), L("step","ステップ：am・is・are／過去の形", EGO_STEP), L("jump","ジャンプ：中学1年のきまり", EGO_JUMP) ]}
+    { id:"eg_junjo", name:"英語の文のきまり（中学校の準備）", levels:[
+      L("hop","ホップ：英語の語順と書き方", EGO_HOP), L("step","ステップ：am・is・are／過去の形", EGO_STEP), L("jump","ジャンプ：中学1年生で習うきまり", EGO_JUMP) ]}
   ]};
   /* 観点（cat）はふりがなを付けずに表示されるので、{漢字|よみ} の形を漢字だけにする */
   const plainCat = c => String(c||"").replace(/\{([^|{}]+)\|[^{}]+\}/g,"$1");
@@ -17616,8 +17892,22 @@ function pickQuestions(unit, bagKeyPrefix){
   }
   saveQuestionBags(bags);
   // 各問題ごとに選択肢の順番もシャッフルする（テンプレート問題は先にgenerate()で具体化してから）
+  // 1回のテストの中で、同じ問題文・同じ読み上げ（同じ単語）・同じ答え（外国語）が重ならないようにする
+  const seenQ = new Set();
+  const dupKeys = (rawQ, q) => {
+    const strip = s => String(s==null?"":s).replace(/<rt>[^<]*<\/rt>|<[^>]+>/g,"").replace(/\s+/g,"");
+    const ks = ["Q:"+String(q.q==null?"":q.q).replace(/\s+/g," ")+"|"+strip(q.choices && q.choices[q.answer])];
+    const m = String(q.q||"").match(/data-say="([^"]*)"/); if(m) ks.push("S:"+m[1].toLowerCase());
+    if(/^eg_/.test(rawQ.id||"") && q.choices) ks.push("A:"+strip(q.choices[q.answer]));
+    return ks;
+  };
+  picked.filter(r=>!r.isTemplate).forEach(r=>dupKeys(r,r).forEach(k=>seenQ.add(k)));
   return picked.map(rawQ=>{
-    const q = materializeQuestion(rawQ);
+    let q = materializeQuestion(rawQ);
+    if(rawQ.isTemplate){
+      for(let t=0; t<30 && dupKeys(rawQ,q).some(k=>seenQ.has(k)); t++) q = materializeQuestion(rawQ);
+      dupKeys(rawQ,q).forEach(k=>seenQ.add(k));
+    }
     const order = shuffle(q.choices.map((c,i)=>i));
     return {
       cat: q.cat,
