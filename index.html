@@ -1061,6 +1061,7 @@
   .gc-rb.r-R, .gc-card.r-R .gc-rb{ background:#3D8BD9; }
   .gc-rb.r-SR, .gc-card.r-SR .gc-rb{ background:#8E5BD6; }
   .gc-rb.r-SSR, .gc-card.r-SSR .gc-rb{ background:#E0A526; }
+  .gc-rb.r-LR, .gc-card.r-LR .gc-rb{ background:linear-gradient(90deg,#2B2B2B,#000); color:#FFD84A; border-color:#F2C230; box-shadow:0 0 6px rgba(242,194,48,.8); }
   .gc-rb.r-UR, .gc-card.r-UR .gc-rb{ background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); }
 
   .gc-card{ --rx:0deg; --ry:0deg; --mx:50%; position:relative; aspect-ratio:63/88; border-radius:12px; padding:5px; background:linear-gradient(160deg,#D6DAE0,#9AA3AD); box-shadow:0 3px 0 rgba(0,0,0,.18); text-align:center; transform:perspective(700px) rotateX(var(--ry)) rotateY(var(--rx)); transition:transform .15s; }
@@ -1069,6 +1070,16 @@
   .gc-card.r-SSR{ background:linear-gradient(135deg,#FFF5C4,#C99212 22%,#FFE27A 40%,#A87200 60%,#FFE9A0 80%,#B98410); box-shadow:0 3px 0 rgba(0,0,0,.2), 0 0 14px rgba(255,200,60,.55); }
   .gc-card.r-UR{ background:linear-gradient(120deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF,#FF5E7E); background-size:300% 300%; animation:gcRainbow 4s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.25), 0 0 18px rgba(160,107,255,.6); }
   @keyframes gcRainbow{ to{ background-position:300% 0; } }
+  .gc-card.r-LR{ background:linear-gradient(120deg,#1A1406,#F2C230 18%,#000 32%,#FFF2B0 48%,#7A5410 62%,#000 76%,#F2C230 90%,#1A1406); background-size:300% 300%; animation:gcRainbow 5s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.35), 0 0 22px rgba(242,194,48,.85), 0 0 46px rgba(255,120,200,.35); }
+  .gc-card.r-LR .gc-frame{ background:linear-gradient(180deg,#14100A,#000); box-shadow:inset 0 0 0 1.5px #F2C230, inset 0 0 0 4px #000, inset 0 0 0 5px rgba(242,194,48,.5); }
+  .gc-card.r-LR .gc-stars{ color:#FFD84A; text-shadow:0 0 6px #F2C230; letter-spacing:-2px; }
+  .gc-card.r-LR .gc-win{ border:2px solid #F2C230; box-shadow:0 0 10px rgba(242,194,48,.6) inset; }
+  .gc-card.r-LR .gc-chr{ filter:drop-shadow(0 0 8px rgba(255,226,122,.85)); }
+  .gc-card.r-LR .gc-holo{ background:linear-gradient(115deg,transparent 28%,rgba(255,240,180,.75) 44%,rgba(255,130,200,.4) 50%,rgba(120,220,255,.4) 56%,transparent 70%); background-size:250% 100%; animation:gcSweep 2.4s linear infinite; mix-blend-mode:screen; }
+  .gc-card.r-LR .gc-plate{ background:linear-gradient(90deg,#2B2208,#5A4410,#2B2208); box-shadow:inset 0 0 0 1px #F2C230; }
+  .gc-card.r-LR .gc-name{ background:linear-gradient(90deg,#FFF2B0,#F2C230,#FFF2B0); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(0 0 4px rgba(242,194,48,.7)); }
+  .gc-card.r-LR .gc-foot{ color:#E8C46A; }
+  .gc-card.r-LR .gc-sp{ background:#FFE27A; }
   .gc-frame{ position:relative; height:100%; display:flex; flex-direction:column; gap:3px; background:#FFFFFF; border-radius:8px; padding:4px; overflow:hidden; }
   .gc-card.r-SSR .gc-frame{ background:linear-gradient(180deg,#FFFBEA,#FFF1C4); box-shadow:inset 0 0 0 1.5px #E0A526; }
   .gc-card.r-UR .gc-frame{ background:linear-gradient(180deg,#1C1440,#0E1A36); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35); }
@@ -1201,6 +1212,23 @@
   .gc-flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
   .gc-fx.flash .gc-flash{ animation:gcFlash .7s ease-out forwards; }
   @keyframes gcFlash{ 0%{ opacity:0; } 30%{ opacity:1; } 100%{ opacity:0; } }
+  /* LR：6つ目の星・黄金の降臨 */
+  .gc-kk-s.lr6{ display:none; }
+  .gc-fx.r-LR.lr6on .gc-kk-s.lr6{ display:inline-block; }
+  .gc-kk-s.lr6.on{ color:#14100A; -webkit-text-stroke:3px #FFD84A; text-shadow:0 0 18px #FFD84A, 0 0 40px #FF9A3C, 0 0 80px #FFF2B0; animation:gcStarLR .9s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes gcStarLR{ 0%{ transform:scale(5) rotate(-90deg); opacity:0; } 100%{ transform:scale(1.55) rotate(0); opacity:1; } }
+  .gc-fx.lrdark .gc-kk{ opacity:.15; transition:opacity .3s; }
+  .gc-fx.lrdark .gc-fx-bg{ background:#000; }
+  .gc-fx.lrgold .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #5A4410, #0A0700 70%); opacity:1; }
+  .gc-fx.r-LR .gc-kk-txt{ background:linear-gradient(90deg,#FFF2B0,#F2C230,#FFF2B0); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(3px 3px 0 #000) drop-shadow(0 0 16px rgba(242,194,48,.9)); font-size:min(42px,8vw); }
+  .gc-fx.r-LR.kk .gc-beams{ background:repeating-linear-gradient(90deg, transparent 0 7%, rgba(255,216,74,.55) 7% 8.5%, transparent 8.5% 15%); }
+  .gc-fx.charge.r-LR .gc-cap-top{ background:linear-gradient(90deg,#000,#F2C230,#000); }
+  .gc-fx.r-LR.charge .gc-cap{ animation:gcShake .07s linear infinite, gcGlowL .35s ease-in-out infinite alternate; }
+  @keyframes gcGlowL{ from{ box-shadow:0 0 30px 10px rgba(242,194,48,.8); } to{ box-shadow:0 0 100px 40px rgba(255,242,176,1); } }
+  .gc-fx.r-LR.charge .gc-rays, .gc-fx.r-LR.show .gc-rays{ opacity:.7; background:repeating-conic-gradient(rgba(255,216,74,.7) 0 4deg, rgba(0,0,0,0) 4deg 10deg, rgba(255,242,176,.5) 10deg 13deg, transparent 13deg 22deg); }
+  .gc-fx.r-LR .gc-burst{ background:radial-gradient(circle,#FFF2B0,#F2C230 60%,#000); }
+  .gc-fx.r-LR .gc-fx-rare{ background:linear-gradient(90deg,#FFF2B0,#F2C230,#FFF2B0); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(3px 3px 0 #000) drop-shadow(0 0 12px rgba(242,194,48,.9)); }
+  .gc-fx.r-LR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #3A2A08, #000 75%); }
   /* 開く・カード */
   .gc-burst{ width:40px; height:40px; border-radius:50%; background:#fff; opacity:0; pointer-events:none; }
   .gc-fx.open .gc-cap, .gc-fx.open .gc-fxm{ display:none; }
@@ -1273,7 +1301,7 @@
   .pt-md{ font-size:22px; width:28px; text-align:center; }
   .pt-mini{ width:40px; height:40px; border-radius:8px; border:2px solid #9AA3AD; background:#fff; flex:none; }
   .pt-mini svg{ width:100%; height:100%; display:block; }
-  .pt-mini.r-R{ border-color:#3D8BD9; } .pt-mini.r-SR{ border-color:#8E5BD6; } .pt-mini.r-SSR{ border-color:#E0A526; } .pt-mini.r-UR{ border-color:#A06BFF; }
+  .pt-mini.r-R{ border-color:#3D8BD9; } .pt-mini.r-SR{ border-color:#8E5BD6; } .pt-mini.r-SSR{ border-color:#E0A526; } .pt-mini.r-UR{ border-color:#A06BFF; } .pt-mini.r-LR{ border-color:#F2C230; background:#14100A; box-shadow:0 0 6px rgba(242,194,48,.8); }
   .pt-who{ display:flex; flex-direction:column; line-height:1.3; min-width:0; } .pt-who b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pt-who small{ font-size:11.5px; color:var(--ink-soft); }
   .pt-val{ margin-left:auto; font-weight:800; font-size:16px; white-space:nowrap; }
   .pt-empty{ font-size:13px; color:var(--ink-soft); padding:6px 0; }
@@ -17666,7 +17694,7 @@ function finishQuiz(){
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId : "");
-    if(stars>=1 && gk) state.gcEarned = gcEarnFromQuiz(stars, gk);
+    if(gk) state.gcEarned = gcEarnFromQuiz(stars, gk, !!state.cycleMode);
   }catch(e){ state.gcEarned = null; }
   if(state.cycleMode) cycleRecordAttempt();
   state.dexUnlockedThisQuiz = null;
@@ -18299,10 +18327,10 @@ async function postRow(url, row){
     catch(e2){ return { ok:false, confirmed:false }; }
   }
 }
-let _flushing = false;
+let _flushing = false, _flushAgain = false;
 async function flushOutbox(){
   const url = syncUrl(); if(!url) return { sent:0, failed:0 };
-  if(_flushing) return { sent:0, failed:0, busy:true };
+  if(_flushing){ _flushAgain = true; return { sent:0, failed:0, busy:true }; }   /* 送信中に積まれた行は、終わったあとにもう一度送る */
   _flushing = true;
   let sent = 0, failed = 0;
   try{
@@ -18318,7 +18346,7 @@ async function flushOutbox(){
     /* 送信中に新しく積まれた行を消さないよう、送れた行だけを取り除く */
     saveOutbox(loadOutbox().filter(x=>!sentIds.has(x.id)));
     if(sent){ const cur = loadCycle(); store.history.forEach(d=>{ if(d.sentAt){ const t = cur.history.find(x=>x.id===d.id); if(t) t.sentAt = d.sentAt; } }); saveCycle(cur); const ss = loadSyncState(); ss.lastAt = Date.now(); saveSyncState(ss); }
-  } finally { _flushing = false; }
+  } finally { _flushing = false; if(_flushAgain){ _flushAgain = false; setTimeout(()=>{ flushOutbox(); }, 300); } }
   return { sent, failed };
 }
 function queueRow(row, cid){
@@ -20023,10 +20051,320 @@ const GC_CHARS = [
   <path d="M114 64 l14 4 l-14 4z" fill="#F2B035"/>
   </g>
   <circle cx="104" cy="62" r="3.5" fill="#2B2B2B"/><circle cx="105" cy="61" r="1.2" fill="#fff"/>
-  <g fill="#FFFFFF" stroke="#FFE27A" stroke-width="1.5"><path d="M30 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M170 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M150 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` }
+  <g fill="#FFFFFF" stroke="#FFE27A" stroke-width="1.5"><path d="M30 150 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M170 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M150 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+{ id:"c22", r:"C", name:"黒板消しのケッシー", type:"おもしろい",
+  desc:"黒板をきれいにするのが生きがい。チョークの粉をあびると、くしゃみが止まらない。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="36" y="70" width="128" height="50" rx="10" fill="#3E5C8A"/>
+  <rect x="36" y="110" width="128" height="36" rx="6" fill="#E8EBEF"/>
+  <path d="M44 146 v8 M60 146 v8 M76 146 v8 M92 146 v8 M108 146 v8 M124 146 v8 M140 146 v8 M156 146 v8" stroke-width="3"/>
+  <path d="M76 96 q6 -6 12 0 M112 96 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3.5"/>
+  <ellipse cx="100" cy="106" rx="6" ry="4" fill="#fff" stroke="none"/>
+  </g>
+  <g fill="#fff" opacity=".9"><circle cx="40" cy="50" r="7"/><circle cx="56" cy="38" r="5"/><circle cx="30" cy="34" r="4"/><circle cx="170" cy="48" r="6"/><circle cx="160" cy="34" r="3.5"/></g>
+  <text x="128" y="44" font-size="15" font-weight="900" fill="#6B7BB5" font-family="sans-serif">へっくし！</text>` },
+
+{ id:"c23", r:"C", name:"しおりのペラ", type:"かわいい",
+  desc:"本の、いちばんいいところにはさまっている。読む人が来るまで、じっと待っている。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 150 L100 120 L170 150 L170 176 L100 150 L30 176z" fill="#FFFBEA"/>
+  <path d="M100 120 v30" stroke-width="3"/>
+  <path d="M80 30 h40 v110 l-20 -16 l-20 16z" fill="#F7A7C4"/>
+  <path d="M100 30 q-6 -16 6 -22" fill="none" stroke="#E2554B" stroke-width="3"/>
+  <circle cx="100" cy="44" r="5" fill="#E2554B"/>
+  </g>
+  <circle cx="91" cy="78" r="4" fill="#2B2B2B"/><circle cx="109" cy="78" r="4" fill="#2B2B2B"/>
+  <path d="M95 90 q5 4 10 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="86" cy="88" rx="4" ry="2.5" fill="#E85C8A" opacity=".6"/><ellipse cx="114" cy="88" rx="4" ry="2.5" fill="#E85C8A" opacity=".6"/>` },
+
+{ id:"c24", r:"C", name:"プリン王子", type:"かわいい",
+  desc:"給食にたまにしか出てこない、みんなのあこがれ。ぷるぷるふるえるのは、きんちょうしているから。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="100" cy="172" rx="70" ry="10" fill="#E8EBEF"/>
+  <path d="M56 168 L70 74 h60 L144 168z" fill="#FFD77A"/>
+  <path d="M70 74 q30 -16 60 0 l3 22 q-10 10 -20 0 q-10 12 -22 0 q-12 10 -22 0z" fill="#8A4E1E"/>
+  <path d="M78 64 l6 -24 l10 14 l6 -20 l6 20 l10 -14 l6 24z" fill="#F2C230"/>
+  </g>
+  <circle cx="86" cy="124" r="5" fill="#2B2B2B"/><circle cx="114" cy="124" r="5" fill="#2B2B2B"/>
+  <path d="M94 138 q6 5 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="74" cy="136" rx="6" ry="3.5" fill="#F29A7A"/><ellipse cx="126" cy="136" rx="6" ry="3.5" fill="#F29A7A"/>
+  <path d="M40 120 q-6 -6 0 -12 M160 120 q6 -6 0 -12" fill="none" stroke="#6B7BB5" stroke-width="3" stroke-linecap="round"/>` },
+
+{ id:"c25", r:"C", name:"アサガオのツルル", type:"かわいい",
+  desc:"朝早くにさいて、お昼にはねむってしまう。つるはいつも、左まきにくるくるのびる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 186 v-60 q-20 -10 -6 -24 q16 -10 6 -24" fill="none" stroke="#3E8E57" stroke-width="5"/>
+  <path d="M100 150 q-30 -10 -34 -30 q24 -4 34 20z M100 160 q30 -6 38 -24 q-26 -6 -38 14z" fill="#6CC27F"/>
+  <path d="M100 78 L58 34 q42 -20 84 0z" fill="#6B8FE8"/>
+  <circle cx="100" cy="46" r="34" fill="#6B8FE8"/>
+  <circle cx="100" cy="46" r="14" fill="#FFFFFF"/>
+  </g>
+  <circle cx="94" cy="44" r="3" fill="#2B2B2B"/><circle cx="106" cy="44" r="3" fill="#2B2B2B"/>
+  <path d="M97 51 q3 3 6 0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+  <g stroke="#fff" stroke-width="2.5" opacity=".7"><path d="M100 12 v20 M70 28 l14 14 M130 28 l-14 14"/></g>` },
+
+{ id:"c26", r:"C", name:"ふりこのブラン", type:"おもしろい",
+  desc:"右へ左へ、ずっとゆれている。どんなに大きくゆれても、1往復の時間は変わらないのが自まん。",
+  fact:"ふりこが1往復する時間は、ふりこの長さによって変わり、おもりの重さやふれはばを変えても変わりません。ふりこを長くすると、1往復の時間は長くなります。（5年の学習）",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="30" y="20" width="140" height="12" rx="4" fill="#C98F4E"/>
+  <path d="M100 32 L140 140" stroke-width="3"/>
+  <path d="M100 32 L60 140 M100 32 L100 146" stroke="#9AA3AD" stroke-width="2" stroke-dasharray="4 5"/>
+  <circle cx="144" cy="150" r="24" fill="#F28AA0"/>
+  </g>
+  <circle cx="137" cy="148" r="3.5" fill="#2B2B2B"/><circle cx="151" cy="148" r="3.5" fill="#2B2B2B"/>
+  <path d="M139 158 q5 4 10 0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="60" cy="146" r="18" fill="#F28AA0" opacity=".2"/><circle cx="100" cy="150" r="20" fill="#F28AA0" opacity=".15"/>
+  <path d="M40 176 q60 20 120 0" fill="none" stroke="#6B7BB5" stroke-width="3" stroke-dasharray="6 6"/>` },
+
+{ id:"c27", r:"C", name:"アルミのアルミン", type:"おもしろい",
+  desc:"いつもぴかぴかで元気いっぱい。でも塩酸を見ると、あわをふいて消えてしまう。",
+  fact:"アルミニウムは塩酸にとけて、あわを出します。とけた液を蒸発させると、もとのアルミニウムとはちがう白いものが出てきます。水よう液には、金属を別のものに変えるものがあります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="100" cy="40" rx="40" ry="12" fill="#D8DCE2"/>
+  <path d="M60 40 v118 q0 12 40 12 q40 0 40 -12 v-118" fill="#C7CDD6"/>
+  <ellipse cx="100" cy="40" rx="28" ry="7" fill="#B0B7C2"/>
+  <path d="M60 80 q40 12 80 0 M60 130 q40 12 80 0" fill="none" stroke="#9AA3AD" stroke-width="3"/>
+  <path d="M74 50 v100" stroke="#fff" stroke-width="6" opacity=".7"/>
+  </g>
+  <circle cx="88" cy="102" r="5" fill="#2B2B2B"/><circle cx="114" cy="102" r="5" fill="#2B2B2B"/>
+  <path d="M92 116 q9 7 18 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#9AA3AD" stroke-width="2"><circle cx="150" cy="150" r="6"/><circle cx="162" cy="130" r="4"/><circle cx="156" cy="112" r="3"/></g>` },
+
+{ id:"c28", r:"C", name:"コンデンサーのためるん", type:"かわいい",
+  desc:"電気をおなかにため込むのが大好き。ためすぎると、ほっぺがピリピリする。",
+  fact:"コンデンサーには、電気をためることができます。手回し発電機などでためた電気で、豆電球や発光ダイオードを光らせることができます。発光ダイオードは、豆電球より少ない電気で長く光ります。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M84 160 v26 M116 160 v18" stroke-width="5"/>
+  <rect x="56" y="40" width="88" height="124" rx="40" fill="#3D8BD9"/>
+  <path d="M56 70 h88" stroke="#2D6FC2" stroke-width="10"/>
+  <rect x="56" y="40" width="88" height="124" rx="40" fill="none"/>
+  </g>
+  <circle cx="84" cy="104" r="5" fill="#2B2B2B"/><circle cx="116" cy="104" r="5" fill="#2B2B2B"/>
+  <path d="M92 118 q8 6 16 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="72" cy="116" rx="7" ry="4" fill="#FFD84A"/><ellipse cx="128" cy="116" rx="7" ry="4" fill="#FFD84A"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"><path d="M32 70 l-8 14 h7 l-4 12 l12 -16 h-7 l4 -10z"/><path d="M172 80 l-8 14 h7 l-4 12 l12 -16 h-7 l4 -10z"/></g>
+  <text x="100" y="146" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="sans-serif">＋　−</text>` },
+
+{ id:"c29", r:"C", name:"たて穴ハウス", type:"おもしろい",
+  desc:"地面をほって、屋根をかぶせたおうちのおばけ。中に入ると、なぜか木の実のにおいがする。",
+  fact:"縄文時代の人々は、地面をほって柱を立て、屋根をかけた「たて穴住居」に住んでいました。狩りや漁、木の実の採集をして食べ物を手に入れていました。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 170 h160" stroke="#8A6A4A" stroke-width="8"/>
+  <path d="M100 30 L30 168 h140z" fill="#C9A86A"/>
+  <path d="M100 30 L56 110 M100 30 L144 110 M70 80 l-10 22 M130 80 l10 22" stroke="#9C7A3A" stroke-width="3"/>
+  <path d="M84 168 v-32 q16 -14 32 0 v32z" fill="#3A2A22"/>
+  <path d="M94 24 l6 -14 l6 14" fill="none"/>
+  </g>
+  <ellipse cx="88" cy="100" rx="6" ry="8" fill="#2B2B2B"/><ellipse cx="112" cy="100" rx="6" ry="8" fill="#2B2B2B"/>
+  <circle cx="90" cy="98" r="2" fill="#fff"/><circle cx="114" cy="98" r="2" fill="#fff"/>
+  <path d="M100 4 q-6 -2 -2 -6 M106 2 q4 -4 8 -2" fill="none" stroke="#9AA3AD" stroke-width="2.5" stroke-linecap="round"/>` },
+
+{ id:"r17", r:"R", name:"黒船クロッチ", type:"かっこいい",
+  desc:"煙をもくもくはきながら、遠い海の向こうからやってきた。「開国してください」が口ぐせ。",
+  fact:"1853年、アメリカのペリーが4せきの軍艦（黒船）を率いて浦賀に来て、日本に開国を求めました。次の年、幕府は日米和親条約を結び、鎖国の時代が終わりました。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 150 q80 14 160 0" fill="none" stroke="#6FA8E8" stroke-width="8"/>
+  <path d="M30 120 h140 l-18 34 H48z" fill="#2B2B2B"/>
+  <rect x="64" y="70" width="18" height="50" fill="#5A5A6A"/><rect x="104" y="60" width="18" height="60" fill="#5A5A6A"/>
+  <path d="M140 120 V40 M140 46 l-24 30 h24 M140 52 l20 26 h-20" fill="#FFFFFF" stroke-width="3"/>
+  </g>
+  <g fill="#8A8F99" opacity=".85"><circle cx="74" cy="56" r="10"/><circle cx="66" cy="40" r="13"/><circle cx="112" cy="46" r="11"/><circle cx="104" cy="28" r="14"/></g>
+  <circle cx="80" cy="138" r="5" fill="#fff"/><circle cx="118" cy="138" r="5" fill="#fff"/>
+  <path d="M90 146 h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` },
+
+{ id:"r18", r:"R", name:"火縄じゅうのテッポン", type:"かっこいい",
+  desc:"遠い南の国から、船に乗ってやってきた。大きな音を出すが、本人はとてもこわがり。",
+  fact:"1543年、種子島に流れ着いたポルトガル人によって、日本に鉄砲が伝えられました。鉄砲は各地でつくられるようになり、戦いの仕方が大きく変わりました。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 120 L150 70 l10 16 L36 140z" fill="#8A4E1E"/>
+  <path d="M100 90 L170 64 l6 12 L104 104z" fill="#5A5A6A"/>
+  <path d="M36 140 l-16 26 l26 -6 l10 -26z" fill="#8A4E1E"/>
+  <path d="M88 110 q6 14 -4 24" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="64" cy="118" r="4" fill="#fff"/><circle cx="80" cy="112" r="4" fill="#fff"/>
+  <path d="M64 128 q8 -4 16 -6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#BDE7FF" stroke="#2B2B2B" stroke-width="2"><path d="M60 100 q4 8 0 12 q-4 -4 0 -12z"/></g>
+  <text x="140" y="44" font-size="18" font-weight="900" fill="#E2554B" font-family="sans-serif">ドン！</text>` },
+
+{ id:"r19", r:"R", name:"ホタルのヒカリ", type:"かわいい",
+  desc:"夏の夜、川のほとりで光る。光り方で、その日の気分がだいたい分かる。",
+  svg:`<defs><radialGradient id="gcHotaruG"><stop offset="0" stop-color="#F6FF9A"/><stop offset="1" stop-color="#F6FF9A" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="132" r="64" fill="url(#gcHotaruG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M80 70 q-20 -40 -40 -30 q12 26 40 38z M120 70 q20 -40 40 -30 q-12 26 -40 38z" fill="#E7F3FF" opacity=".9"/>
+  <ellipse cx="100" cy="132" rx="26" ry="32" fill="#F6FF9A"/>
+  <ellipse cx="100" cy="90" rx="24" ry="22" fill="#2F2F3A"/>
+  <circle cx="100" cy="66" r="16" fill="#E2554B"/>
+  <path d="M92 52 q-8 -16 -18 -16 M108 52 q8 -16 18 -16" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="94" cy="66" r="3" fill="#2B2B2B"/><circle cx="106" cy="66" r="3" fill="#2B2B2B"/>
+  <g fill="#F6FF9A"><circle cx="40" cy="150" r="4"/><circle cx="160" cy="110" r="3"/><circle cx="150" cy="170" r="3.5"/><circle cx="30" cy="100" r="2.5"/></g>` },
+
+{ id:"r20", r:"R", name:"こうもりのバッツ", type:"おもしろい",
+  desc:"昼間は天井にぶら下がってねている。逆さまのまま本を読むのが得意。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 20 h140" stroke="#8A6A4A" stroke-width="8"/>
+  <path d="M90 20 v12 M110 20 v12" stroke-width="5"/>
+  <path d="M100 40 q-30 0 -40 30 q-20 -14 -40 6 q14 6 18 22 q14 -10 26 4 q12 -8 20 4 q8 -14 16 -14 q8 0 16 14 q8 -12 20 -4 q12 -14 26 -4 q4 -16 18 -22 q-20 -20 -40 -6 q-10 -30 -40 -30z" fill="#5A4E7A"/>
+  <circle cx="100" cy="110" r="26" fill="#6B5E8E"/>
+  <path d="M82 132 l-6 16 l12 -8 M118 132 l6 16 l-12 -8" fill="#6B5E8E"/>
+  </g>
+  <circle cx="90" cy="108" r="5" fill="#FFE27A"/><circle cx="110" cy="108" r="5" fill="#FFE27A"/>
+  <path d="M94 96 l4 6 l4 -6" fill="#fff" stroke="#2B2B2B" stroke-width="2"/>
+  <text x="140" y="180" font-size="14" font-weight="900" fill="#6B7BB5" font-family="sans-serif">zzZ</text>` },
+
+{ id:"r21", r:"R", name:"けんぽう先生", type:"かっこいい",
+  desc:"国のいちばん大切なきまりを、いつもかかえている。3つの大事なことは、何度聞かれても答えられる。",
+  fact:"日本国憲法は、1946年11月3日に公布され、1947年5月3日に施行されました。「国民主権」「基本的人権の尊重」「平和主義」の3つを、大切な原則としています。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="50" y="40" width="100" height="130" rx="8" fill="#B23A31"/>
+  <rect x="58" y="48" width="84" height="114" rx="4" fill="#FFF6E3"/>
+  <path d="M70 120 h60 M70 134 h60 M70 148 h40" stroke="#C9A86A" stroke-width="3"/>
+  <circle cx="100" cy="40" r="10" fill="#F2C230"/>
+  </g>
+  <circle cx="86" cy="84" r="5" fill="#2B2B2B"/><circle cx="114" cy="84" r="5" fill="#2B2B2B"/>
+  <path d="M76 70 l14 4 M124 70 l-14 4" stroke="#2B2B2B" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M90 100 q10 6 20 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#F2C230" stroke="#2B2B2B" stroke-width="2"><circle cx="30" cy="80" r="8"/><circle cx="170" cy="80" r="8"/><circle cx="100" cy="190" r="0"/></g>
+  <text x="30" y="85" text-anchor="middle" font-size="10" font-weight="900" fill="#2B2B2B" font-family="sans-serif">1</text><text x="170" y="85" text-anchor="middle" font-size="10" font-weight="900" fill="#2B2B2B" font-family="sans-serif">3</text>` },
+
+{ id:"r22", r:"R", name:"すいせいのスイ", type:"かっこいい",
+  desc:"長いしっぽを引いて、何十年もかけて宇宙を一周する。次に会えるのは、きみが大人になったころ。",
+  svg:`<path d="M40 170 Q90 110 130 70" stroke="#9CD8FF" stroke-width="30" stroke-linecap="round" opacity=".35" fill="none"/>
+  <path d="M60 160 Q100 110 130 70" stroke="#E7F7FF" stroke-width="12" stroke-linecap="round" opacity=".8" fill="none"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round">
+  <circle cx="138" cy="62" r="30" fill="#BDE7FF"/>
+  </g>
+  <circle cx="130" cy="60" r="4.5" fill="#2B2B2B"/><circle cx="148" cy="60" r="4.5" fill="#2B2B2B"/>
+  <path d="M132 72 q6 5 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#9CD8FF" stroke-width="1.5"><path d="M30 40 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M176 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"sr10", r:"SR", name:"からくり忍者 ゼンマイ丸", type:"かっこいい",
+  desc:"背中のゼンマイをまくと動き出す、からくりの忍者。ゼンマイが切れると、その場でぴたりと止まる。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M150 90 h20 M160 80 v20 M152 82 l16 16 M168 82 l-16 16" stroke="#C98F4E" stroke-width="5"/>
+  <circle cx="160" cy="90" r="6" fill="#F2C230"/>
+  <rect x="60" y="100" width="80" height="70" rx="12" fill="#5A5A6A"/>
+  <path d="M60 130 h80" stroke="#B23A31" stroke-width="8"/>
+  <circle cx="100" cy="70" r="38" fill="#5A5A6A"/>
+  <rect x="64" y="58" width="72" height="22" rx="10" fill="#2B2B2B"/>
+  <path d="M70 170 v18 M130 170 v18" stroke-width="10"/>
+  <path d="M60 110 l-22 30 M140 110 l14 26" stroke-width="9"/>
+  </g>
+  <rect x="74" y="64" width="18" height="8" rx="4" fill="#FF6A2A"/><rect x="108" y="64" width="18" height="8" rx="4" fill="#FF6A2A"/>
+  <g transform="translate(34 150) rotate(15)"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3z" fill="#B9BEC4" stroke="#2B2B2B" stroke-width="2.5"/></g>
+  <g fill="#C98F4E"><circle cx="80" cy="150" r="4"/><circle cx="100" cy="150" r="4"/><circle cx="120" cy="150" r="4"/></g>` },
+
+{ id:"sr11", r:"SR", name:"参勤交代の殿 トノマル", type:"おもしろい",
+  desc:"1年おきに、大行列で江戸と国を行ったり来たり。「したにー、したにー」の声が聞こえたら、近くにいる。",
+  fact:"江戸幕府は、大名に、1年おきに自分の領地と江戸とを行き来させる参勤交代を命じました。大名行列には多くの費用がかかり、大名にとって大きな負担になりました。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 170 h160" stroke="#C98F4E" stroke-width="6"/>
+  <rect x="40" y="90" width="120" height="70" rx="8" fill="#2B2B2B"/>
+  <path d="M30 90 q70 -30 140 0z" fill="#B23A31"/>
+  <path d="M20 108 h160" stroke="#8A4E1E" stroke-width="8"/>
+  <rect x="80" y="110" width="40" height="34" fill="#FFF3E0"/>
+  <path d="M86 120 q14 -12 28 0" fill="#2B2B2B"/>
+  </g>
+  <circle cx="94" cy="130" r="3" fill="#2B2B2B"/><circle cx="106" cy="130" r="3" fill="#2B2B2B"/>
+  <path d="M96 138 h8" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#F2C230" stroke="#2B2B2B" stroke-width="2"><circle cx="100" cy="66" r="8"/></g>
+  <text x="100" y="40" text-anchor="middle" font-size="14" font-weight="900" fill="#6B7BB5" font-family="sans-serif">したにー、したにー</text>` },
+
+{ id:"sr12", r:"SR", name:"オーロラくじら アウロ", type:"かっこいい",
+  desc:"北の夜空を、ゆうゆうと泳ぐ大きなくじら。通ったあとには、七色の光のカーテンがのこる。",
+  svg:`<path d="M10 70 q40 -30 90 -10 q50 20 90 -20" fill="none" stroke="#7BE385" stroke-width="18" opacity=".35" stroke-linecap="round"/>
+  <path d="M10 90 q40 -26 90 -8 q50 18 90 -18" fill="none" stroke="#B488FF" stroke-width="12" opacity=".3" stroke-linecap="round"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 130 q0 -40 60 -40 q50 0 70 30 l20 -20 l-4 40 l-20 -8 q-20 30 -70 30 q-56 0 -56 -32z" fill="#3D6FB3"/>
+  <path d="M34 140 q60 30 120 -4 q-10 22 -60 22 q-50 0 -60 -18z" fill="#DCEBFF"/>
+  <path d="M70 128 q-10 22 -26 26" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="56" cy="120" r="4" fill="#fff"/>
+  <g fill="#FFFFFF"><circle cx="40" cy="30" r="2"/><circle cx="160" cy="30" r="2.5"/><circle cx="120" cy="20" r="1.8"/><circle cx="70" cy="22" r="1.5"/></g>
+  <path d="M60 86 q-4 -16 4 -24 M66 84 q6 -14 16 -16" fill="none" stroke="#BDE7FF" stroke-width="3" stroke-linecap="round"/>` },
+
+{ id:"ssr08", r:"SSR", name:"水の精霊 ミナモ", type:"かわいい",
+  desc:"川や海、雲や雨のあいだを、すがたを変えながら旅している。最後はいつも、ふるさとの海に帰ってくる。",
+  svg:`<defs><radialGradient id="gcMinamoG"><stop offset="0" stop-color="#E7F7FF"/><stop offset="1" stop-color="#9CD8FF" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="90" fill="url(#gcMinamoG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 20 q50 60 50 100 q0 50 -50 54 q-50 -4 -50 -54 q0 -40 50 -100z" fill="#7FC7F2"/>
+  <path d="M70 118 q30 -16 60 0" fill="none" stroke="#E7F7FF" stroke-width="4"/>
+  <path d="M40 170 q20 -10 40 0 q20 10 40 0 q20 -10 40 0" fill="none" stroke="#3D8BD9" stroke-width="5"/>
+  </g>
+  <circle cx="88" cy="128" r="5" fill="#2B2B2B"/><circle cx="112" cy="128" r="5" fill="#2B2B2B"/>
+  <circle cx="90" cy="126" r="1.8" fill="#fff"/><circle cx="114" cy="126" r="1.8" fill="#fff"/>
+  <path d="M94 142 q6 5 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="78" cy="140" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="122" cy="140" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <path d="M82 60 q8 -14 18 -16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  <g fill="#FFFFFF" stroke="#7FC7F2" stroke-width="1.5"><path d="M30 60 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M168 50 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"ssr09", r:"SSR", name:"星よみの魔女 ステラ", type:"かわいい",
+  desc:"星の並びから、明日の天気と、きみの忘れ物を言い当てる。ただし、当たるのは半分くらい。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 196 q20 -70 70 -70 q50 0 70 70z" fill="#3A2A7A"/>
+  <circle cx="100" cy="100" r="34" fill="#FFF3E6"/>
+  <path d="M100 4 L56 82 h88z" fill="#3A2A7A"/>
+  <path d="M40 86 q60 -14 120 0 q-60 14 -120 0z" fill="#2A1A5A"/>
+  <path d="M100 4 q16 6 26 -2" fill="none" stroke="#3A2A7A" stroke-width="5"/>
+  <path d="M70 100 q-6 30 -18 40 M130 100 q6 30 18 40" fill="none" stroke="#F7D96B" stroke-width="7"/>
+  </g>
+  <path d="M86 102 q5 -5 10 0 M104 102 q5 -5 10 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M96 114 q4 3 8 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="82" cy="112" rx="5" ry="3" fill="#F7A7C4"/><ellipse cx="118" cy="112" rx="5" ry="3" fill="#F7A7C4"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M88 40 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M168 30 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4z"/><path d="M26 140 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>
+  <circle cx="100" cy="170" r="12" fill="#BDE7FF" stroke="#2B2B2B" stroke-width="3"/>` },
+
+{ id:"ur04", r:"UR", name:"時空竜 エターナ", type:"かっこいい",
+  desc:"過去と未来のあいだを泳ぐ、時の竜。その背中には、まだだれも知らない明日の景色がうつっている。",
+  svg:`<defs><linearGradient id="gcEtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CC4FF"/><stop offset=".5" stop-color="#B488FF"/><stop offset="1" stop-color="#FF7AB8"/></linearGradient></defs>
+  <g fill="none" stroke="#FFE27A" stroke-width="2" opacity=".7"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78" stroke-dasharray="4 6"/></g>
+  <g stroke="#FFE27A" stroke-width="2" opacity=".8">${Array.from({length:12},(_,i)=>`<path d="M100 14 v8" transform="rotate(${i*30} 100 100)"/>`).join("")}</g>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M40 160 q30 10 50 -20 q16 -26 44 -26" fill="none" stroke-width="20"/>
+  <path d="M40 160 q30 10 50 -20 q16 -26 44 -26" fill="none" stroke="url(#gcEtG)" stroke-width="12"/>
+  <path d="M96 110 q-40 -40 -72 -34 q20 18 40 24 q-26 2 -34 16 q30 8 66 -6z" fill="url(#gcEtG)"/>
+  <path d="M120 104 q-4 -38 24 -52 q30 -6 40 18 q4 22 -16 32 q-22 12 -48 2z" fill="#E8EBFF"/>
+  <path d="M150 54 l2 -26 l12 22 M136 58 l-10 -20 l18 14" fill="#FFE27A"/>
+  </g>
+  <path d="M154 72 l12 -4 l-4 10z" fill="#5CC4FF" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M100 100 v-30 M100 100 l20 12" stroke="#FFE27A" stroke-width="3" stroke-linecap="round" opacity=".8"/>` },
+
+{ id:"lr01", r:"LR", name:"始まりの神獣 アルケー", type:"かっこいい",
+  desc:"この世界でいちばん最初に生まれたとされる、伝説の神獣。そのたてがみには、すべての色がやどっている。",
+  svg:`<defs><linearGradient id="gcArkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".5" stop-color="#E0A526"/><stop offset="1" stop-color="#8A5A00"/></linearGradient>
+    <linearGradient id="gcArkM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFB43C"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#A06BFF"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  ${Array.from({length:14},(_,i)=>`<path d="M100 92 q${(Math.cos(i*0.449)*30).toFixed(0)} ${(-40+Math.sin(i*0.449)*10).toFixed(0)} ${(Math.cos(i*0.449)*70).toFixed(0)} ${(Math.sin(i*0.449)*70-10).toFixed(0)}" fill="none" stroke="url(#gcArkM)" stroke-width="12"/>`).join("")}
+  <path d="M60 196 l6 -50 q34 -20 68 0 l6 50z" fill="url(#gcArkG)"/>
+  <path d="M100 52 q40 0 44 40 q2 30 -18 46 l-26 18 l-26 -18 q-20 -16 -18 -46 q4 -40 44 -40z" fill="url(#gcArkG)"/>
+  <path d="M76 52 L62 14 L88 42z M124 52 L138 14 L112 42z" fill="#FFF3B0"/>
+  <path d="M84 126 q16 14 32 0 q-4 18 -16 20 q-12 -2 -16 -20z" fill="#FFF3B0"/>
+  <ellipse cx="100" cy="122" rx="8" ry="5" fill="#2B2B2B"/>
+  </g>
+  <path d="M78 94 l14 4 M122 94 l-14 4" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M82 102 l10 -3 l-2 7z M118 102 l-10 -3 l2 7z" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2"/>
+  <circle cx="100" cy="74" r="7" fill="#FF5E7E" stroke="#2B2B2B" stroke-width="3"/>` },
+
+{ id:"lr02", r:"LR", name:"黄金竜王 オーリア", type:"かっこいい",
+  desc:"千年にいちど目をさます、黄金のうろこの竜の王。その羽ばたきひとつで、空の雲がすべて金色にそまる。",
+  svg:`<defs><linearGradient id="gcAurG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".45" stop-color="#F2C230"/><stop offset="1" stop-color="#9C6B00"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M96 100 q-56 -70 -90 -60 q20 26 46 40 q-36 -6 -50 14 q30 16 56 10 q-26 10 -30 30 q40 4 68 -34z" fill="url(#gcAurG)"/>
+  <path d="M104 100 q56 -70 90 -60 q-20 26 -46 40 q36 -6 50 14 q-30 16 -56 10 q26 10 30 30 q-40 4 -68 -34z" fill="url(#gcAurG)"/>
+  <path d="M70 196 q-4 -60 30 -80 q34 20 30 80z" fill="url(#gcAurG)"/>
+  <path d="M100 116 q-16 30 0 74 q16 -44 0 -74z" fill="#FFF6CF" stroke-width="3"/>
+  <path d="M100 40 q30 4 32 34 q0 22 -18 34 h-28 q-18 -12 -18 -34 q2 -30 32 -34z" fill="url(#gcAurG)"/>
+  <path d="M82 46 L70 10 L92 36z M118 46 L130 10 L108 36z M100 40 L100 14" fill="#FFF6CF"/>
+  <path d="M86 98 q14 10 28 0" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M80 70 l14 4 l-12 6z M120 70 l-14 4 l12 6z" fill="#E2554B" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#FFF6CF">${[[30,160],[170,160],[40,40],[160,30],[100,6],[20,100],[180,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>` }
 ];
 /* レア度の順（C→UR）に並べる。カード番号はこの順になる */
-GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR"].indexOf(a.r)-["C","R","SR","SSR","UR"].indexOf(b.r));
+GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR","LR"].indexOf(a.r)-["C","R","SR","SSR","UR","LR"].indexOf(b.r));
 /* ---- ずかんデータ（分類・たかさ・おもさ・すみか・ずかんの説明） ---- */
 const GC_DEX = {
   c01:{ k:"けしかす族", h:"0.1m", w:"0.02kg", home:"机の上・筆箱のすみ", t:"消しゴムで消された字のなごりが集まって生まれる。夜中の教室で、消された答えをひとつずつ読み上げているという。持ち主が消してしまった「本当は合っていた答え」が、いちばんの宝物。" },
@@ -20084,7 +20422,29 @@ const GC_DEX = {
   ssr05:{ k:"もりがみ族", h:"40m", w:"はかれない", home:"古い森のおく", t:"日の光をあびると、森じゅうに新しい空気を配って歩く。千年をこえる森の守り神で、木を大切にする人の前にだけ、すがたを見せる。" },
   ssr06:{ k:"ときもり族", h:"25m", w:"はかれない", home:"古い時計塔のてっぺん", t:"世界じゅうの時間を見張っている。12時ちょうどにだけまばたきをする。その一しゅんだけ、世界の時間が止まっていることに、だれも気づいていない。" },
   ssr07:{ k:"つきみや族", h:"1.5m", w:"20kg（着物が重い）", home:"平安の都の月夜", t:"月の夜にだけあらわれ、仮名文字で和歌をよむ。よまれた和歌は、朝になると夜空の星になるという。着物は十二まいも重ねているので、とても重い。" },
-  ur03:{ k:"でんせつ鳥族", h:"8m", w:"虹ひとつ分", home:"雲の上の虹のはし", t:"百年に一度だけ空をわたる、伝説の鳥。その羽が落ちた場所には、七色の花がさく。羽を拾った人は、一生に一度だけ、どんな色の夢でも見られるという。" }
+  ur03:{ k:"でんせつ鳥族", h:"8m", w:"虹ひとつ分", home:"雲の上の虹のはし", t:"百年に一度だけ空をわたる、伝説の鳥。その羽が落ちた場所には、七色の花がさく。羽を拾った人は、一生に一度だけ、どんな色の夢でも見られるという。" },
+  c22:{ k:"そうじ道具族", h:"0.13m", w:"0.1kg", home:"黒板の下のみぞ", t:"黒板をきれいにするのが生きがい。放課後、だれもいない教室で、黒板にのこった落書きを、こっそり読んでから消している。" },
+  c23:{ k:"ほんのむし族", h:"0.15m", w:"0.002kg", home:"図書室の本の中", t:"本のいちばんいいところに、自分からはさまりにいく。読みかけのまま返された本の中で、続きを読みに来てくれる人を、何年でも待っている。" },
+  c24:{ k:"きゅうしょく族", h:"0.07m", w:"0.08kg", home:"給食の冷蔵庫", t:"給食にたまにしか出てこない、みんなのあこがれ。休んだ子のプリンをめぐるじゃんけんが始まると、ぷるぷるふるえて結果を見守っている。" },
+  c25:{ k:"なつのはな族", h:"1.5m", w:"0.3kg", home:"教室のまどべ", t:"朝早くにさいて、お昼にはねむってしまう。夏休みにだれも水をくれなかった年のことを、ずっとおぼえている。" },
+  c26:{ k:"ゆらゆら族", h:"1m", w:"0.1kg", home:"理科室の天じょう", t:"右へ左へ、ずっとゆれている。おもりを重くされても、大きくゆらされても、1往復の時間は変わらない。長さを変えられたときだけ、少しあわてる。" },
+  c27:{ k:"きんぞく族", h:"0.12m", w:"0.015kg", home:"資源ごみの日のかご", t:"いつもぴかぴかで元気いっぱい。でも塩酸を見ると、あわをふいて消えてしまう。消えたあとにのこる白いこなは、もうアルミンではないらしい。" },
+  c28:{ k:"でんき族", h:"0.06m", w:"0.01kg", home:"理科の実験セット", t:"電気をおなかにため込むのが大好き。豆電球に分けるとすぐになくなるが、発光ダイオードに分けると長持ちするので、そっちのほうが好き。" },
+  c29:{ k:"じょうもん族", h:"3m", w:"はかれない", home:"縄文時代のむら", t:"地面をほって、屋根をかぶせたおうちのおばけ。中に入ると、なぜか木の実のにおいがする。夜になると、たき火のあとが、ほんのりあたたかい。" },
+  r17:{ k:"かいこく族", h:"20m", w:"はかれない", home:"浦賀の沖", t:"煙をもくもくはきながら、遠い海の向こうからやってきた。見た人はみんなおどろいて、夜もねむれなかったという。本人は、そんなにこわがられるとは思っていなかった。" },
+  r18:{ k:"せんごく族", h:"1.3m", w:"4kg", home:"種子島", t:"遠い南の国から、船に乗ってやってきた。大きな音を出すが、本人はとてもこわがり。雨の日は火がつかないので、一日中ふてねしている。" },
+  r19:{ k:"よるのひかり族", h:"0.015m", w:"ほぼ0kg", home:"夏の夜の川辺", t:"夏の夜、川のほとりで光る。光り方で、その日の気分がだいたい分かる。きれいな水がなくなると、二度ともどってこない。" },
+  r20:{ k:"さかさま族", h:"0.1m", w:"0.02kg", home:"体育館のうら", t:"昼間は天井にぶら下がってねている。逆さまのまま本を読むのが得意で、上下が正しい本は、逆に読めない。" },
+  r21:{ k:"きまり族", h:"0.3m", w:"0.5kg", home:"国会図書館の本だな", t:"国のいちばん大切なきまりを、いつもかかえている。「国民主権・基本的人権の尊重・平和主義」を、ねごとでも言える。" },
+  r22:{ k:"うちゅう旅族", h:"10km", w:"はかれない", home:"太陽系のはしっこ", t:"長いしっぽを引いて、何十年もかけて宇宙を一周する。次に会えるのは、きみが大人になったころ。そのとき、きみのことをおぼえているかは分からない。" },
+  sr10:{ k:"からくり族", h:"1.4m", w:"40kg", home:"からくり屋しき", t:"背中のゼンマイをまくと動き出す、からくりの忍者。ゼンマイが切れると、その場でぴたりと止まる。止まった場所によっては、何年も見つけてもらえない。" },
+  sr11:{ k:"だいみょう族", h:"1.6m", w:"かごをふくめて80kg", home:"江戸と国のあいだの街道", t:"1年おきに、大行列で江戸と国を行ったり来たり。お金がかかりすぎて、実はいつも財布がからっぽ。「したにー、したにー」の声が聞こえたら、近くにいる。" },
+  sr12:{ k:"そらくじら族", h:"30m", w:"はかれない", home:"北の夜空", t:"北の夜空を、ゆうゆうと泳ぐ大きなくじら。通ったあとには、七色の光のカーテンがのこる。とても寒い夜にしか、すがたを見せない。" },
+  ssr08:{ k:"みずの精霊族", h:"0.5m", w:"1kg（日によってかわる）", home:"川と海と雲のあいだ", t:"川や海、雲や雨のあいだを、すがたを変えながら旅している。きみが今朝飲んだ水も、むかしミナモの一部だったかもしれない。" },
+  ssr09:{ k:"ほしよみ族", h:"1.3m", w:"30kg", home:"天文台の屋根の上", t:"星の並びから、明日の天気と、きみのわすれ物を言い当てる。ただし、当たるのは半分くらい。外れた日は、星のせいにする。" },
+  ur04:{ k:"じくう竜族", h:"はかれない", w:"はかれない", home:"過去と未来のすきま", t:"過去と未来のあいだを泳ぐ、時の竜。その背中には、まだだれも知らない明日の景色がうつっている。のぞきこむと、ほんの一しゅんだけ、未来の自分と目が合う。" },
+  lr01:{ k:"しんじゅう族", h:"はかれない", w:"はかれない", home:"世界のはじまりの場所", t:"この世界でいちばん最初に生まれたとされる、伝説の神獣。そのたてがみには、すべての色がやどっている。アルケーが目をとじると、世界から色が一つずつ消えていくという。" },
+  lr02:{ k:"おうりゅう族", h:"100m", w:"はかれない", home:"黄金の雲の上", t:"千年にいちど目をさます、黄金のうろこの竜の王。その羽ばたきひとつで、空の雲がすべて金色にそまる。うろこを一枚でも持っている者は、一生まいごにならないという。" }
 };
 
 /* ===================== そだてる（ほしガチャのキャラ育成）と表彰板 =====================
@@ -20095,8 +20455,8 @@ const GC_DEX = {
    ・育成の状態は、受け取りシート「そだて」に1人1行で送る（先生モードのときは送らない）。
    ・表彰板は週ごと（月曜はじまり）。部門：今週いちばん育てた（今週の成長）／総合力／こうげき／ぼうぎょ／たいりょく。 */
 const PT_PICK = 10, PT_SWITCH = 30, PT_NICK = 5, PT_COST_MAX = 10, PT_NICK_MAX = 8;
-const PT_BASE = { C:10, R:13, SR:16, SSR:20, UR:24 };
-const PT_RMUL = { C:1.12, R:1.08, SR:1.04, SSR:1.0, UR:1.0 };
+const PT_BASE = { C:10, R:13, SR:16, SSR:20, UR:24, LR:28 };
+const PT_RMUL = { C:1.12, R:1.08, SR:1.04, SSR:1.0, UR:1.0, LR:0.97 };
 const PT_STATS = [
   { k:"atk", name:"こうげき", em:"⚔️", gain:3 },
   { k:"def", name:"ぼうぎょ", em:"🛡️", gain:3 },
@@ -20126,14 +20486,14 @@ function ptWeek(d){
   return mon.getFullYear() + "-" + String(mon.getMonth()+1).padStart(2,"0") + "-" + String(mon.getDate()).padStart(2,"0");
 }
 function ptGet(st){ const p = st.pt; if(!p || !gcChar(p.id) || !st.got[p.id]) return null; if(p.wk !== ptWeek()){ p.wk = ptWeek(); p.wg = 0; } return p; }
-function ptSpend(st, n){ if(gcIsTeacher()) return true; if(st.stars < n){ PT.err = `星が ${n - st.stars}こ たりないよ。テストやサイクルで星をためよう！`; return false; } st.stars -= n; return true; }
+function ptSpend(st, n){ if(gcIsTeacher()) return true; if(st.stars < n){ PT.err = `星が ${n - st.stars}こ たりないよ。ノートを使ったサイクルで星をためよう！`; return false; } st.stars -= n; gcWk(st).sp += n; return true; }
 function ptSend(st){
   if(gcIsTeacher() || !syncUrl()) return;
   const p = st.pt; if(!p) return; const c = gcChar(p.id); if(!c) return;
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
   queueRow({ type:"partner", bid:"pt"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, cid:c.id, cname:c.name, nick:p.nick||"",
     lv:ptLv(p), atk:p.atk, def:p.def, hp:p.hp, power:ptPower(p), wg:p.wg||0, wk:p.wk, at:Date.now() }, null);
-  flushOutbox();
+  gsSend(st);
 }
 function ptPick(id){
   PT.err = ""; PT.msg = "";
@@ -20250,14 +20610,16 @@ function gcDexHTML(d){
    ・「きろく」の ⭐ためた星（totalStars）は今までどおり。使える星はそれとは別に数える。 */
 const GC_KEY = "manabi_check_gacha_v1";
 const GC_COST = 10;            // 1回に使う星
-const GC_CYCLE_BONUS = 5;      // サイクルを完了したときのボーナス
+const GC_CYCLE_BONUS = 15;     // サイクルを完了したときのボーナス（ノートを使った学習をいちばん大切にする）
+const GC_FULL_PER_DAY = 3, GC_HALF_PER_DAY = 3;   // ふつうのテスト：1日の3単元目までは満額、6単元目までは半分、そのあとは0
 const GC_START_MAX = 100;      // はじめて開いたとき、これまでにためた星から持ちこめる上限
 const GC_RARES = [
-  { id:"C",   name:"コモン",           rate:50, kak:1,  ex:10  },
+  { id:"C",   name:"コモン",           rate:49.5, kak:1,  ex:10  },
   { id:"R",   name:"レア",             rate:30, kak:2,  ex:20  },
   { id:"SR",  name:"スーパーレア",     rate:14, kak:5,  ex:50  },
   { id:"SSR", name:"スーパースーパーレア", rate:5, kak:15, ex:150 },
-  { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 }
+  { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 },
+  { id:"LR",  name:"レジェンドレア",   rate:0.5, kak:80, ex:800 }
 ];
 const GC = { tab:"main", detail:null, fx:null, msg:"", tmsg:"", teacher:false, reveal:false };
 try{ localStorage.removeItem("mc_gacha_teacher"); }catch(e){}
@@ -20278,7 +20640,7 @@ function gcLoad(){
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
     day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
     pity: Number(o.pity)||0, last: String(o.last||""), pd: (o.pd && typeof o.pd==="object") ? o.pd : { d:"", n:0 },
-    pt: (o.pt && typeof o.pt==="object") ? o.pt : null };
+    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null };
 }
 function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
 /* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
@@ -20287,17 +20649,41 @@ function gcEnsureInit(){
   let total = 0; try{ total = Number(loadProgress().totalStars)||0; }catch(e){}
   st.carried = Math.min(GC_START_MAX, Math.max(0, total)); st.stars += st.carried; st.init = true; gcSave(st); return st;
 }
-/* テストの星をガチャ用にためる（同じ単元は1日1回）。結果画面に出す内容を返す */
-function gcEarnFromQuiz(stars, key){
-  if(!stars || !key) return null;
-  const st = gcEnsureInit(); const d = todayKey();
-  if(st.day.d !== d) st.day = { d, u:{} };
-  if(st.day.u[key]) return { n:0, already:true };
-  st.day.u[key] = 1; st.stars += stars; gcSave(st);
-  return { n:stars, already:false, total:st.stars };
+/* 今週の取り組み（先生用ページの「がんばり」に送る） */
+function gcWk(st){ const w = ptWeek(); if(!st.wkst || st.wkst.w !== w) st.wkst = { w, q:0, cy:0, e:0, sg:0, sp:0 }; return st.wkst; }
+function gsSend(st){
+  if(gcIsTeacher() || !syncUrl()) return;
+  const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
+  const k = gcWk(st);
+  const row = { type:"gstat", bid:"gs"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, wk:k.w, q:k.q, cy:k.cy, e:k.e, sg:k.sg, sp:k.sp,
+    stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
+  const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
+  flushOutbox();
 }
-function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; gcSave(st); return st.stars; }
-/* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR＝5:1）。SSR以上が出たら数え直し。 */
+/* テストの星をためる。結果画面に出す内容を返す
+   ・同じ単元は1日1回だけ。
+   ・サイクルの中のテストは、いつでも満額。
+   ・ふつうのテストは、1日の中で解くほど減る（3単元目まで満額 → 6単元目まで半分 → そのあとは0）。 */
+function gcEarnFromQuiz(stars, key, cyc){
+  if(!key) return null;
+  const st = gcEnsureInit(); const d = todayKey();
+  if(st.day.d !== d) st.day = { d, u:{}, n:0 };
+  const wk = gcWk(st); wk.q++;
+  if(!stars){ gcSave(st); gsSend(st); return null; }
+  if(st.day.u[key]){ gcSave(st); gsSend(st); return { n:0, already:true }; }
+  st.day.u[key] = 1;
+  let n = stars, tier = "cycle";
+  if(!cyc){
+    const k = st.day.n || 0; st.day.n = k + 1;
+    if(k >= GC_FULL_PER_DAY + GC_HALF_PER_DAY){ n = 0; tier = "zero"; }
+    else if(k >= GC_FULL_PER_DAY){ n = Math.floor(stars/2); tier = "half"; }
+    else tier = "full";
+  }
+  st.stars += n; wk.e += n; gcSave(st); gsSend(st);
+  return { n, tier, already:false, total:st.stars, k: st.day.n || 0 };
+}
+function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; const wk = gcWk(st); wk.cy++; wk.e += n; gcSave(st); gsSend(st); return st.stars; }
+/* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR:LR＝5:1:0.5）。SSR以上が出たら数え直し。 */
 const GC_PITY = 50;
 const GC_DAY_MAX = 10;   // 1日に回せる回数（先生モードは数えない）
 function gcTodayN(st){ return (st.pd && st.pd.d === todayKey()) ? (st.pd.n||0) : 0; }
@@ -20308,7 +20694,7 @@ function gcTodayN(st){ return (st.pd && st.pd.d === todayKey()) ? (st.pd.n||0) :
 function gcPick(st){
   st = st || gcLoad();
   const hiOnly = (st.pity||0) >= GC_PITY - 1;
-  const rares = hiOnly ? GC_RARES.filter(t=>t.id==="SSR"||t.id==="UR") : GC_RARES;
+  const rares = hiOnly ? GC_RARES.filter(t=>gcHi(t.id)) : GC_RARES;
   const total = rares.reduce((a,t)=>a+t.rate,0);
   let x = Math.random()*total, r = rares[0];
   for(const t of rares){ if(x < t.rate){ r = t; break; } x -= t.rate; }
@@ -20328,14 +20714,15 @@ function gcPull(){
   if(!tch && gcTodayN(st) >= GC_DAY_MAX){ GC.msg = `きょう回せるのは ${GC_DAY_MAX}回までだよ。また明日ね！ 星は「そだてる」でも使えるよ。`; render(); return; }
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   const c = gcPick(st); const isNew = !st.got[c.id]; const r = gcRare(c.r);
-  st.pity = (c.r==="SSR"||c.r==="UR") ? 0 : (st.pity||0) + 1; st.last = c.id;
-  if(!tch){ st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  st.pity = gcHi(c.r) ? 0 : (st.pity||0) + 1; st.last = c.id;
+  if(!tch){ st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
-  gcSave(st); GC.msg = "";
+  gcSave(st); gsSend(st); GC.msg = "";
   gcShowFx(c, isNew, kak);
 }
 /* ---- カードの見た目：レア度が高いほど、背景の書きこみ・キラキラ・ホロ加工が増える ---- */
-const GC_STARN = { C:1, R:2, SR:3, SSR:4, UR:5 };
+const GC_STARN = { C:1, R:2, SR:3, SSR:4, UR:5, LR:6 };
+function gcHi(rr){ return rr==="SSR" || rr==="UR" || rr==="LR"; }
 function gcRng(seed){ let a = seed*2654435761 >>> 0; return ()=>{ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
 function gcSpark(x, y, s, fill, op){ return `<path d="M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z" fill="${fill}" opacity="${op}"/>`; }
 function gcBg(r, seed){
@@ -20367,6 +20754,23 @@ function gcBg(r, seed){
     <g fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55">${Array.from({length:24},(_,i)=>`<path d="M100 22 l3 8 l-3 4 l-3 -4z" transform="rotate(${i*15} 100 104)"/>`).join("")}</g>
     <circle cx="100" cy="104" r="60" fill="#FFFFFF" opacity=".42"/>${dust}${sp}`;
   }
+  /* LR：漆黒と黄金の魔法陣 */
+  if(r==="LR"){
+    let dust = ""; for(let i=0;i<50;i++) dust += `<circle cx="${(R()*200).toFixed(1)}" cy="${(R()*200).toFixed(1)}" r="${(0.5+R()*1.8).toFixed(1)}" fill="${R()<.6?'#FFE27A':'#FFFFFF'}" opacity="${(.4+R()*.6).toFixed(2)}"/>`;
+    let sp = ""; for(let i=0;i<10;i++) sp += gcSpark(8+R()*184, 8+R()*184, 4+R()*11, i%2?"#FFF2B0":"#FFFFFF", .9);
+    const runes = Array.from({length:16},(_,i)=>`<path d="M100 18 l4 8 h-8z M96 30 h8" transform="rotate(${i*22.5} 100 104)"/>`).join("");
+    return `<defs><radialGradient id="gcgLR" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3A2A08"/><stop offset=".55" stop-color="#120C02"/><stop offset="1" stop-color="#000000"/></radialGradient>
+      <radialGradient id="gcgLR2"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".95"/><stop offset=".45" stop-color="#F2C230" stop-opacity=".55"/><stop offset="1" stop-color="#F2C230" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gcgLR3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFB43C"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#A06BFF"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#gcgLR)"/>
+      ${rays(32,"#F2C230",.12)}
+      <g fill="none" stroke="#F2C230" stroke-width="1.6" opacity=".85">
+        <circle cx="100" cy="104" r="90"/><circle cx="100" cy="104" r="82" stroke-dasharray="2 4"/><circle cx="100" cy="104" r="62"/>
+        <path d="M100 22 L171 145 L29 145Z"/><path d="M100 186 L29 63 L171 63Z"/>${runes}
+      </g>
+      <circle cx="100" cy="104" r="86" fill="none" stroke="url(#gcgLR3)" stroke-width="2.5" opacity=".7"/>
+      <circle cx="100" cy="104" r="70" fill="url(#gcgLR2)"/>${dust}${sp}`;
+  }
   /* UR：夜空・星雲・虹の輪 */
   let stars = ""; for(let i=0;i<60;i++) stars += `<circle cx="${(R()*200).toFixed(1)}" cy="${(R()*200).toFixed(1)}" r="${(0.4+R()*1.4).toFixed(1)}" fill="#FFFFFF" opacity="${(.35+R()*.65).toFixed(2)}"/>`;
   let sp = ""; for(let i=0;i<10;i++) sp += gcSpark(8+R()*184, 8+R()*184, 4+R()*10, ["#FFFFFF","#FFE0F0","#D8F4FF","#FFF4C2"][i%4], .8);
@@ -20385,7 +20789,7 @@ function gcBg(r, seed){
 }
 function gcCardHTML(c, big, unknown){
   const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
-  const sp = (!unknown && (c.r==="SSR"||c.r==="UR")) ? Array.from({length: c.r==="UR"?7:5},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
+  const sp = (!unknown && gcHi(c.r)) ? Array.from({length: c.r==="SSR"?5:7},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
   return `<div class="gc-card r-${c.r} ${big?'big':''} ${unknown?'unknown':''}" ${big&&!unknown?'onpointermove="gcTilt(event,this)" onpointerleave="gcTilt(null,this)"':''}>
     <div class="gc-frame">
       <div class="gc-head"><span class="gc-rb">${c.r}</span><span class="gc-stars">${"★".repeat(GC_STARN[c.r])}</span></div>
@@ -20433,7 +20837,7 @@ function gcMachineSVG(cls){
 function gcShowFx(c, isNew, kak){
   gcCloseFx(true);
   const r = gcRare(c.r);
-  const hi = c.r==="SSR" || c.r==="UR";
+  const hi = gcHi(c.r);
   const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r+(hi?" hi":""); el.setAttribute("role","dialog");
   el.innerHTML = `
     <div class="gc-fx-bg"></div>
@@ -20444,8 +20848,8 @@ function gcShowFx(c, isNew, kak){
       <div class="gc-burst"></div>
       <div class="gc-rays"></div>
       ${hi ? `<div class="gc-kk">
-          <div class="gc-kk-stars">${[0,1,2,3,4].map(i=>`<span class="gc-kk-s" data-i="${i}">★</span>`).join("")}</div>
-          <div class="gc-kk-txt">${c.r==="UR" ? "ウルトラレア確定！！" : "スーパースーパーレア確定！"}</div>
+          <div class="gc-kk-stars">${[0,1,2,3,4].map(i=>`<span class="gc-kk-s" data-i="${i}">★</span>`).join("")}<span class="gc-kk-s lr6" data-i="5">★</span></div>
+          <div class="gc-kk-txt">${c.r==="LR" ? "レジェンドレア 降臨！！！" : c.r==="UR" ? "ウルトラレア確定！！" : "スーパースーパーレア確定！"}</div>
         </div>` : ""}
       <div class="gc-reveal">
         <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
@@ -20479,15 +20883,23 @@ function gcShowFx(c, isNew, kak){
       at(3700, ()=>add("kk"));
       [0,1,2,3].forEach(i=>at(4000 + i*380, ()=>{ const s = el.querySelector(`.gc-kk-s[data-i="${i}"]`); if(s) s.classList.add("on"); }));
       const t5 = 4000 + 3*380 + 1000;   // 4つ目のあと、少しためる
-      if(c.r==="UR"){
+      let extra = 0;
+      if(c.r==="LR"){
+        /* URと同じく5つ目が虹色に光る → 画面が一度まっ暗になり、6つ目の黄金の星が「降臨」する */
+        at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("on","rb"); add("quake"); });
+        at(t5+1100, ()=>{ rm("quake"); add("lrdark"); });
+        at(t5+2100, ()=>{ rm("lrdark"); add("lr6on","quake","lrgold"); const s = el.querySelector('.gc-kk-s[data-i="5"]'); if(s) s.classList.add("on"); });
+        at(t5+2900, ()=>add("kktxt"));
+        extra = 2200;
+      } else if(c.r==="UR"){
         at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("on","rb"); add("quake"); });
         at(t5+700, ()=>add("kktxt"));
       } else {
         at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("fizz"); });
         at(t5+500, ()=>add("kktxt"));
       }
-      const tc = t5 + 1900;
-      at(tc, ()=>{ rm("kk","kktxt","quake"); add("charge"); });   // 光るカプセルがためる
+      const tc = t5 + 1900 + extra;
+      at(tc, ()=>{ rm("kk","kktxt","quake","lrgold"); add("charge"); });   // 光るカプセルがためる
       at(tc+1300, ()=>add("flash"));
       at(tc+1500, ()=>{ rm("charge","black"); add("open"); });
       at(tc+1950, finish);
@@ -20496,7 +20908,7 @@ function gcShowFx(c, isNew, kak){
   el.addEventListener("click", e=>{
     if(!GC.fx || GC.fx.done || e.target.closest("button")) return;
     GC.fx.timers.forEach(clearTimeout); GC.fx.timers = [];
-    rm("crt","black","kk","kktxt","quake","charge","flash","shake","turn","pop");
+    rm("crt","black","kk","kktxt","quake","charge","flash","shake","turn","pop","lrdark","lrgold");
     add("go","up","open","show","fast"); GC.fx.done = true;
   });
 }
@@ -20548,8 +20960,8 @@ function renderGacha(){
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
       <details class="gc-help" open><summary>使える星のため方</summary>
-        <div>・テストで もらった星（⭐1〜3こ）が たまります。<b>同じ単元の星は、1日1回目だけ</b> たまります。いろいろな単元にチャレンジしよう。</div>
-        <div>・自主学習サイクルを完了すると、ボーナスで ⭐${GC_CYCLE_BONUS}こ もらえます。</div>
+        <div>・<b>いちばんたまるのは、ノートを使った自主学習サイクル</b>です。サイクルを完了すると ⭐${GC_CYCLE_BONUS}こ。サイクルの中のテストの星も満額です。</div>
+        <div>・ふつうのテストの星（⭐1〜3こ）は、1日の中で解くほど減ります（3単元目までは満額 → 6単元目までは半分 → そのあとは0）。同じ単元の星は、1日1回目だけです。</div>
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
         <div>・SSR以上が出ないまま${GC_PITY}回目になると、その回は<b>SSR以上が確定</b>します（天井）。</div>
         <div>・ガチャを回せるのは、<b>1日 ${GC_DAY_MAX}回まで</b>です。星は「🐣 そだてる」でも使えます。</div>
@@ -21581,8 +21993,11 @@ function renderResult(){
         </div>
       ` : ""}
       ${state.gcEarned ? (state.gcEarned.already
-        ? `<div class="gc-earn dim">🎰 この単元の使える星は、きょうはもうもらったよ。ほかの単元にもチャレンジしよう！</div>`
-        : `<div class="gc-earn">🎰 使える星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）</div>`) : ""}
+        ? `<div class="gc-earn dim">🎰 この単元の星は、きょうはもうもらったよ。ノートを使ったサイクルなら ⭐${GC_CYCLE_BONUS} もらえるよ！</div>`
+        : state.gcEarned.tier==="cycle" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（サイクルの中のテストは満額！ いま ⭐${state.gcEarned.total}こ）</div>`
+        : state.gcEarned.tier==="full" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）<br><small>ふつうのテストで満額もらえるのは、1日 ${GC_FULL_PER_DAY}単元まで（いま ${state.gcEarned.k}単元目）</small></div>`
+        : state.gcEarned.tier==="half" ? `<div class="gc-earn dim">🎰 星 +${state.gcEarned.n}（きょうは半分）<br><small>ノートを使ったサイクルを完了すると ⭐${GC_CYCLE_BONUS} もらえるよ！</small></div>`
+        : `<div class="gc-earn dim">🎰 きょうは、ふつうのテストではもう星がたまらないよ。<br><small>ノートを使ったサイクルなら、サイクル中のテストも満額＋完了で ⭐${GC_CYCLE_BONUS}！</small></div>`) : ""}
 
       <div class="stats-bar">
         <div class="stat">⭐ <span class="n">${progress.totalStars}</span> ためた星</div>

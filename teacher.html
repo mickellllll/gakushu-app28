@@ -54,6 +54,12 @@
   .msg.ok{ background:#E5F4EC; color:var(--ok); } .msg.ng{ background:#FDECEA; color:var(--ng); }
   .empty{ color:var(--soft); text-align:center; padding:30px 0; }
   .note{ font-size:12px; color:var(--soft); line-height:1.6; }
+  table.act{ border-collapse:collapse; width:100%; font-size:13px; }
+  table.act th, table.act td{ border-bottom:1px solid var(--line); padding:6px 8px; text-align:center; white-space:nowrap; }
+  table.act th{ background:#F6F5FA; font-size:12px; color:var(--soft); }
+  table.act td:nth-child(2){ text-align:left; }
+  table.act tr.old td{ color:#B0B5BD; }
+  table.act tr.warn td{ background:#FFF4E5; } table.act tr.warn td:last-child{ color:#C0392B; font-weight:700; }
   @media (max-width:640px){ .item{ grid-template-columns:1fr; } .side{ flex-direction:row; flex-wrap:wrap; } }
 </style>
 </head>
@@ -72,6 +78,7 @@ const TABS = [
   { key:"q",    name:"✏️ もんだいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
+  { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
   { key:"pt",   name:"🐣 そだて（ニックネーム）", flag:"ニックネームOK", on:"OK", off:"未確認", doOn:"ニックネームをOKにする", doOff:"OKを取り消す", okMsg:"ニックネームをOKにしました。表彰板に出ます。", offMsg:"OKを取り消しました。表彰板にはキャラの名前が出ます。" }
 ];
 const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見送り"];
@@ -120,6 +127,7 @@ function col(k, name){ const d = S.data && S.data[k]; return d ? d.head.indexOf(
 function val(k, row, name){ const i = col(k, name); return i<0 ? "" : row.v[i]; }
 function isOn(k, row){ return val(k, row, tabConf(k).flag) === true; }
 function isTodo(k, row){
+  if(k==="act") return false;
   if(k==="idea") return !isOn(k,row) && !String(val(k,row,"先生からの返事")).trim();
   if(k==="pt") return !isOn(k,row) && !!String(val(k,row,"ニックネーム")).trim();
   return !isOn(k,row);
@@ -203,6 +211,25 @@ function itemHTML(k, row, idx){
     ${extra}
   </div>`;
 }
+function weekKey(){
+  const d = new Date(); const j = new Date(d.getTime() + (9*60 + d.getTimezoneOffset())*60000);
+  const day = (j.getDay() + 6) % 7; const mon = new Date(j.getFullYear(), j.getMonth(), j.getDate() - day);
+  return mon.getFullYear() + "-" + String(mon.getMonth()+1).padStart(2,"0") + "-" + String(mon.getDate()).padStart(2,"0");
+}
+function actHTML(){
+  const d = S.data.act; if(!d || !d.exists || !d.rows.length) return `<div class="card empty">まだデータはありません（児童がテストやガチャをすると、ここに出てきます）。</div>`;
+  const wk = weekKey();
+  const rows = d.rows.slice().sort((a,b)=>Number(val("act",a,"ID"))-Number(val("act",b,"ID")));
+  const num = (row,h)=>Number(val("act",row,h))||0;
+  const cur = row=>String(val("act",row,"週"))===wk;
+  const sum = (h)=>rows.filter(cur).reduce((a,row)=>a+num(row,h),0);
+  return `<div class="card"><div class="note" style="margin-bottom:8px">今週（${wk}〜）の取り組みです。「⚠ テストだけ」は、今週テストを10回以上しているのにサイクルが0回の児童です。ノートを使ったサイクルへの声かけの目安にしてください。<br>学級の合計：テスト ${sum("今週のテスト")}回／サイクル ${sum("今週のサイクル")}回</div>
+    <div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th><th>テスト</th><th>サイクル</th><th>もらった星</th><th>ガチャに<br>使った星</th><th>そだてに<br>使った星</th><th>いまの星</th><th>ガチャ<br>累計</th><th>集めた<br>種類</th><th>最後に届いた</th><th></th></tr>
+    ${rows.map(row=>{ const c = cur(row); const q = c?num(row,"今週のテスト"):0, cy = c?num(row,"今週のサイクル"):0;
+      const warn = c && q>=10 && cy===0;
+      return `<tr class="${c?'':'old'} ${warn?'warn':''}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td>${q}</td><td><b>${cy}</b></td><td>${c?num(row,"今週もらった星"):0}</td><td>${c?num(row,"ガチャに使った星"):0}</td><td>${c?num(row,"そだてに使った星"):0}</td><td>${num(row,"いまの星")}</td><td>${num(row,"ガチャ回数（累計）")}</td><td>${num(row,"集めた種類")}</td><td>${esc(val("act",row,"最後に届いた日時"))}</td><td>${warn?'⚠ テストだけ':(c?'':'今週はまだ')}</td></tr>`; }).join("")}
+    </table></div></div>`;
+}
 function render(){
   const app = document.getElementById("app");
   if(!PASS || !S.data){
@@ -228,10 +255,10 @@ function render(){
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
     <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="S.tab='${x.key}';S.msg='';S.err='';render()">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
-    <div class="bar"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
+    <div class="bar" style="${S.tab==='act'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
-    ${!d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+    ${S.tab==="act" ? actHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
 }
