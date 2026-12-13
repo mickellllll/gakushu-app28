@@ -1838,6 +1838,57 @@ body.lay-wide .hm-subj .hm-wide .kanji{ white-space:normal; }
 body.lay-wide .dlg{ font-size:15px; padding:6px 10px; }
 body.lay-wide .en-big{ font-size:24px; }
 </style>
+<style id="gq-style">
+.gq-box{background:#fff;border:3px solid #2B2B2B;border-radius:18px;box-shadow:0 5px 0 #2B2B2B;padding:14px 16px;max-width:860px;margin:0 auto;text-align:left}
+.gq-title{font-size:20px;font-weight:900;text-align:center}
+.gq-lead{font-size:14px;text-align:center;margin:4px 0 10px;color:#444}
+.gq-grid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center}
+.gq-hd{text-align:center;font-weight:800;font-size:14px}
+.gq-hd small{display:block;font-size:11px;color:#B23A31;font-weight:800}
+.gq-sj{font-weight:800;font-size:15px;padding-right:6px;white-space:nowrap}
+.gq-pk{border:2.5px solid #2B2B2B;border-radius:12px;padding:9px 4px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #2B2B2B;font-family:inherit}
+.gq-pk:active{transform:translateY(2px);box-shadow:0 1px 0 #2B2B2B}
+.gq-pk.lv-easy,.gq-tag.lv-easy{background:#DFF5E3}.gq-pk.lv-norm,.gq-tag.lv-norm{background:#FFE9C7}.gq-pk.lv-hard,.gq-tag.lv-hard{background:#FFD6DC}
+.gq-box .btn-row{margin-top:10px;justify-content:center}
+.gq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.gq-tag{border:2px solid #2B2B2B;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:#F4F5F7}
+.gq-tag.sub{background:#EAF6FF}
+.gq-q{font-size:17px;font-weight:700;line-height:1.9;margin-bottom:10px}
+.gq-sent{background:#FFF8E1;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-weight:600}
+.gq-sent u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#E2554B}
+.gq-big{font-size:24px;text-align:center;font-weight:900}
+.gq-chs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gq-ch{display:flex;align-items:center;gap:8px;text-align:left;border:2.5px solid #2B2B2B;border-radius:12px;background:#fff;padding:7px 10px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #2B2B2B;font-family:inherit;min-height:44px}
+.gq-ch:active{transform:translateY(2px);box-shadow:0 1px 0 #2B2B2B}
+.gq-no{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#F2C230;border:2px solid #2B2B2B;display:grid;place-items:center;font-size:12px;font-weight:900}
+.gq-ch.ok{background:#C9F2D8}.gq-ch.ng{background:#FFD6DC}.gq-ch.dim{opacity:.55}
+.gq-ch[disabled]{cursor:default;color:inherit}
+.gq-cols{display:block}
+.gq-r{margin-top:8px}
+.gq-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 2px}
+.gq-fr i{font-style:normal;padding:0 3px}.gq-fr i:first-child{border-bottom:2px solid currentColor}
+.gq-res{margin-top:10px;border:2.5px solid #2B2B2B;border-radius:14px;padding:10px 12px}
+.gq-res.ok{background:#EFFFF4}.gq-res.ng{background:#FFF3F3}
+.gq-res-t{font-weight:900;font-size:16px;margin-bottom:4px}
+.gq-ex{font-size:14px;line-height:1.8}
+.gq-go{display:block;margin:8px auto 0;min-width:220px}
+.gq-en .say-btn{font-size:16px}
+body.lay-wide .gq-box{max-width:1080px;padding:10px 14px}
+body.lay-wide .gq-cols{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:14px;align-items:start}
+body.lay-wide .gq-l{grid-column:1;grid-row:1}
+body.lay-wide .gq-r{grid-column:2;grid-row:1 / span 2}
+body.lay-wide .gq-cols>.gq-res{grid-column:1;grid-row:2}
+body.lay-wide .gq-r{margin-top:0}
+body.lay-wide .gq-res{margin-top:6px;padding:8px 10px}
+body.lay-wide .gq-ex{font-size:13px;line-height:1.65}
+body.lay-wide .gq-big{font-size:22px}
+body.lay-wide .gq-pk{padding:7px 4px}
+body.lay-wide .gq-grid{gap:5px}
+body.lay-wide .gq-q{font-size:16px;line-height:1.7;margin-bottom:6px}
+body.lay-wide .gq-ch{min-height:38px;padding:5px 10px;font-size:15px}
+@media (max-width:560px){ .gq-box{padding:12px 10px} .gq-grid{gap:4px} .gq-hd{font-size:12px} .gq-pk{font-size:11px;padding:9px 1px;white-space:nowrap;letter-spacing:-.02em} .gq-sj{font-size:12px;white-space:normal} .gq-ch{font-size:14px;padding:6px 7px;gap:6px} .gq-no{width:20px;height:20px;font-size:11px} }
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -21454,10 +21505,10 @@ function gcTodayN(st){ return (st.pd && st.pd.d === todayKey()) ? (st.pd.n||0) :
    ・レア度は表示どおりの確率（天井の回だけSSR以上）。
    ・同じレア度の中では、持っている枚数が多いキャラほど出にくくし（重み＝1÷(持っている数＋1)の1.5乗）、
      直前と同じキャラは続けて出ないようにする（ダブりの連続を減らす）。 */
-function gcPick(st){
+function gcPick(st, mul){
   st = st || gcLoad();
   const hiOnly = (st.pity||0) >= GC_PITY - 1;
-  const rares = hiOnly ? GC_RARES.filter(t=>gcHi(t.id)) : GC_RARES;
+  const rr = gqRates(mul); const rares = hiOnly ? rr.filter(t=>gcHi(t.id)) : rr;
   const total = rares.reduce((a,t)=>a+t.rate,0);
   let x = Math.random()*total, r = rares[0];
   for(const t of rares){ if(x < t.rate){ r = t; break; } x -= t.rate; }
@@ -21469,14 +21520,339 @@ function gcPick(st){
   for(let i=0;i<pool.length;i++){ if(y < w[i]) return pool[i]; y -= w[i]; }
   return pool[pool.length-1];
 }
-function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; render(); window.scrollTo(0,0); }
-/* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
-function gcPull(){
+/*GQ_BEGIN*/
+/* ===================== ほしガチャ：まわす前の1問（8択） =====================
+   ・まわす前に、むずかしさ（かんたん／ふつう／むずかしい）を選んで1問解く。
+   ・正解すると、その1回だけ UR・LR の確率に倍率がかかる（かんたん×1.3／ふつう×1.5／むずかしい×2.0）。
+     ふえた分はCから引くので、合計は100%のまま。画面の確率表どおりに本当に計算する。
+   ・まちがえても損はなく、ふつうの確率でまわる。
+   ・解いた問題は記録しない（きろく・バックアップ・先生への送信に含めない）。
+   ・出す問題：漢字（読み・書き）、計算、社会、英単語・熟語。選択肢は8つ。 */
+const GQ_LV = [
+  { id:"easy", name:"かんたん", mul:1.3, emo:"🌱" },
+  { id:"norm", name:"ふつう",   mul:1.5, emo:"🔥" },
+  { id:"hard", name:"むずかしい", mul:2.0, emo:"👑" }
+];
+const GQ_SUBJ = [
+  { id:"kanji", name:"漢字", emo:"✏️" },
+  { id:"calc",  name:"計算", emo:"🧮" },
+  { id:"shakai",name:"社会", emo:"🗾" },
+  { id:"eigo",  name:"英単語・熟語", emo:"🔤" }
+];
+const GQ_N = 8;
+const GQ = { r:(a)=>a[Math.floor(Math.random()*a.length)],
+  shuf:(a)=>{ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; },
+  esc:(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) };
+function gqRuby(s){ return (typeof EG_R==="function") ? EG_R(s) : String(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>"); }
+
+/* ---------- 漢字 ---------- */
+function gqKanjiWords(){
+  if(GQ._kw) return GQ._kw;
+  const out = [];
+  try{ Object.keys(KJ_BANK).forEach(k=>KJ_BANK[k].forEach(w=>{ if(w && w[0] && w[1] && Array.isArray(w[3])) out.push({ k, w:w[0], y:w[1], m:w[2], s:w[3] }); })); }catch(e){}
+  return (GQ._kw = out);
+}
+function gqKanji(lv){
+  const all = gqKanjiWords(); if(all.length < 20) return null;
+  let t, sent;
+  for(let i=0;i<40;i++){
+    t = GQ.r(all);
+    const ok = t.s.filter(x=>x.includes("{"+t.w+"}"));
+    if(ok.length){ sent = GQ.r(ok); break; }
+  }
+  if(!sent) return null;
+  const others = all.filter(o=>o.w!==t.w && o.y!==t.y);
+  const same = all.filter(o=>o.k===t.k && o.w!==t.w);
+  const rel = same.length ? `同じ「${t.k}」を使う言葉に「${same[0].w}（${same[0].y}）」もあります。` : "";
+  const plain = s => s.replace(/\{([^|{}]+)\|[^{}]+\}/g,"$1").replace(/\{([^{}]+)\}/g,"$1");
+  if(lv==="easy"){
+    /* 読み：文の中の言葉の読みを選ぶ */
+    const near = GQ.shuf(others.filter(o=>Math.abs(o.y.length - t.y.length) <= 1));
+    const ys = []; for(const o of near.concat(GQ.shuf(others))){ if(o.y!==t.y && !ys.includes(o.y)) ys.push(o.y); if(ys.length>=GQ_N-1) break; }
+    const s = plain(sent.replace("{"+t.w+"}", "<u>"+t.w+"</u>"));
+    return { cat:"漢字の読み", q:`<div class="gq-sent">${s}</div>線を引いた言葉の読みはどれかな。`, choices:[t.y].concat(ys), answer:0,
+      explain:`「${t.w}」は「${t.y}」と読みます（意味：${t.m}）。${rel}一つの漢字にいくつも読み方があるので、言葉ごとに読み方を覚えよう。` };
+  }
+  /* 書き：文の中のひらがなを漢字にする。読みが同じ言葉は選択肢に入れない（答えが一つに決まるように） */
+  let pool;
+  if(lv==="hard"){
+    const share = others.filter(o=>[...o.w].some(ch=>/[一-鿿]/.test(ch) && t.w.includes(ch)));
+    const len = others.filter(o=>o.w.length===t.w.length);
+    pool = GQ.shuf(share).concat(GQ.shuf(len), GQ.shuf(others));
+  } else pool = GQ.shuf(others.filter(o=>o.w.length===t.w.length)).concat(GQ.shuf(others));
+  const ws = []; for(const o of pool){ if(!ws.includes(o.w) && o.w!==t.w) ws.push(o.w); if(ws.length>=GQ_N-1) break; }
+  const s = plain(sent.replace("{"+t.w+"}", "<u>"+t.y+"</u>"));
+  return { cat: lv==="hard" ? "漢字の書き（形のにた言葉）" : "漢字の書き", q:`<div class="gq-sent">${s}</div>線を引いたところを漢字で書くと、どれかな。`, choices:[t.w].concat(ws), answer:0,
+    explain:`「${t.y}」は「${t.w}」と書きます（意味：${t.m}）。${rel}${lv==="hard"?"同じ漢字をふくむ、にた言葉がまざっているので、一字ずつ形と意味を確かめよう。":"意味を考えながら、どの漢字が合うかを確かめよう。"}` };
+}
+
+/* ---------- 計算 ---------- */
+function gqGcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=b; b=a%b; a=t; } return a||1; }
+function gqRed(n,d){ if(d<0){ n=-n; d=-d; } const g=gqGcd(n,d); return { n:n/g, d:d/g }; }
+function gqMul(a,b){ return gqRed(a.n*b.n, a.d*b.d); }
+function gqDiv(a,b){ return gqRed(a.n*b.d, a.d*b.n); }
+function gqAdd(a,b){ return gqRed(a.n*b.d+b.n*a.d, a.d*b.d); }
+
+function gqF(f){ return f.d===1 ? String(f.n) : `<span class="gq-fr"><i>${f.n}</i><i>${f.d}</i></span>`; }
+function gqFS(f){ return f.d===1 ? String(f.n) : `${f.n}/${f.d}`; }
+function gqRnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function gqFracWrongs(ans, cands){
+  const key = f => f.n/f.d;
+  const seen = new Set([key(ans).toFixed(9)]); const out = [];
+  const add = f => { if(!f || !isFinite(f.n) || !isFinite(f.d) || f.d<=0 || f.n<=0) return; f = gqRed(f.n,f.d); const k = key(f).toFixed(9); if(seen.has(k)) return; seen.add(k); out.push(f); };
+  cands.forEach(add);
+  let guard = 0;
+  while(out.length < GQ_N-1 && guard++ < 200){ const d = ans.d * GQ.r([1,1,2]) + GQ.r([0,1,2,3]); add({ n: Math.max(1, ans.n + GQ.r([-3,-2,-1,1,2,3])), d: Math.max(2,d) }); }
+  return out.slice(0, GQ_N-1);
+}
+function gqNumWrongs(ans, cands, fmt){
+  const seen = new Set([fmt(ans)]); const out = [];
+  const add = v => { if(!(v>0) || !isFinite(v)) return; const s = fmt(v); if(seen.has(s)) return; seen.add(s); out.push(s); };
+  cands.forEach(add);
+  let g = 0; while(out.length < GQ_N-1 && g++ < 200) add(ans + GQ.r([-1,1]) * GQ.r([1,2,3,4,5,10,11,20]) * (ans<10 ? 0.1 : 1));
+  return out.slice(0, GQ_N-1);
+}
+const gqDec = v => { let s = (Math.round(v*1000)/1000).toFixed(3).replace(/0+$/,"").replace(/\.$/,""); return s; };
+function gqCalc(lv){
+  if(lv==="easy"){
+    const k = GQ.r(["mul2","decmul","decdiv"]);
+    if(k==="mul2"){
+      const a = gqRnd(12,89), b = gqRnd(12,89), ans = a*b, mis = a*Math.floor(b/10) + a*(b%10);
+      const w = gqNumWrongs(ans, [mis, ans+10, ans-10, ans+100, ans-100, ans+a, ans-a, ans+b], gqDec);
+      return { cat:"整数のかけ算", q:`<div class="gq-sent gq-big">${a} × ${b}</div>計算の答えはどれかな。`, choices:[String(ans)].concat(w), answer:0,
+        explain:`${a}×${Math.floor(b/10)*10}＝${a*Math.floor(b/10)*10}、${a}×${b%10}＝${a*(b%10)} なので、合わせて ${ans} です。筆算で、十の位をかけた答えを1けた左にずらして書くのをわすれると ${mis} のようにまちがえるので注意しよう。` };
+    }
+    if(k==="decmul"){
+      let a10 = gqRnd(11,99); if(a10%10===0) a10 += gqRnd(1,9); const b = gqRnd(3,9), a = a10/10, ans = a10*b/10;
+      const w = gqNumWrongs(ans, [ans*10, ans/10, ans+1, ans-1, ans+0.2, ans-0.2, a10*b/100, (a10+1)*b/10], gqDec);
+      return { cat:"小数のかけ算", q:`<div class="gq-sent gq-big">${gqDec(a)} × ${b}</div>計算の答えはどれかな。`, choices:[gqDec(ans)].concat(w), answer:0,
+        explain:`小数点がないものとして ${a10}×${b}＝${a10*b} を計算し、かけられる数の小数点以下のけた数（1けた）だけ小数点をうつして ${gqDec(ans)} です。小数点をうつすのをわすれると ${a10*b}、うつしすぎると ${gqDec(a10*b/100)} になるので注意しよう。` };
+    }
+    const b = gqRnd(2,9); let q10 = gqRnd(11,49); if(q10%10===0) q10 += gqRnd(1,9); const ans = q10/10, a = q10*b/10;
+    const w = gqNumWrongs(ans, [ans*10, ans/10, ans+1, ans-1, ans+0.1, ans-0.1, ans+0.2, ans-0.2], gqDec);
+    return { cat:"小数のわり算", q:`<div class="gq-sent gq-big">${gqDec(a)} ÷ ${b}</div>計算の答えはどれかな。`, choices:[gqDec(ans)].concat(w), answer:0,
+      explain:`わられる数の小数点の位置にそろえて、商の小数点をうちます。${gqDec(a)}÷${b}＝${gqDec(ans)} です（たしかめ：${gqDec(ans)}×${b}＝${gqDec(a)}）。商の小数点をうちわすれると ${q10} になるので、たしかめ算で大きさを確認しよう。` };
+  }
+  const pf = () => { const d = gqRnd(2,9); return gqRed(gqRnd(1,d-1), d); };
+  if(lv==="norm"){
+    const a = pf(), b = pf(), mul = Math.random()<0.5;
+    const ans = mul ? gqMul(a,b) : gqDiv(a,b);
+    const cands = mul
+      ? [{n:a.n*b.d,d:a.d*b.n}, {n:a.n+b.n,d:a.d+b.d}, {n:a.n*b.n,d:a.d+b.d}, {n:ans.d,d:ans.n}, {n:ans.n+1,d:ans.d}, {n:ans.n,d:ans.d+1}]
+      : [{n:a.n*b.n,d:a.d*b.d}, {n:ans.d,d:ans.n}, {n:a.n+b.d,d:a.d+b.n}, {n:ans.n+1,d:ans.d}, {n:ans.n,d:ans.d+1}, {n:a.n*b.d,d:a.d}];
+    const w = gqFracWrongs(ans, cands);
+    return { cat: mul ? "分数のかけ算" : "分数のわり算", q:`<div class="gq-sent gq-big">${gqF(a)} ${mul?"×":"÷"} ${gqF(b)}</div>計算の答えはどれかな。`, choices:[gqF(ans)].concat(w.map(gqF)), answer:0, fx:true,
+      explain: mul ? `分数のかけ算は、分母どうし・分子どうしをかけます。${gqFS(a)}×${gqFS(b)}＝${a.n*b.n}/${a.d*b.d}${(a.n*b.n)!==ans.n||(a.d*b.d)!==ans.d?`、約分して ${gqFS(ans)}`:""} です。わり算のように、かける数をひっくり返してはいけません。約分できるときは、とちゅうで約分すると計算が楽になります。`
+        : `分数のわり算は、わる数の分母と分子を入れかえて（逆数にして）かけます。${gqFS(a)}÷${gqFS(b)}＝${gqFS(a)}×${b.d}/${b.n}＝${gqFS(ans)} です。わる数をひっくり返さずにそのままかけると ${gqFS(gqRed(a.n*b.n,a.d*b.d))} とまちがえるので注意しよう。` };
+  }
+  /* むずかしい：小数と分数のまじった計算／計算の順じょ */
+  const k = GQ.r(["mix","order"]);
+  if(k==="mix"){
+    const dec = GQ.r([[0.2,{n:1,d:5}],[0.4,{n:2,d:5}],[0.5,{n:1,d:2}],[0.6,{n:3,d:5}],[0.8,{n:4,d:5}],[0.25,{n:1,d:4}],[0.75,{n:3,d:4}],[1.2,{n:6,d:5}]]);
+    const b = pf(), mul = Math.random()<0.5; const ans = mul ? gqMul(dec[1],b) : gqDiv(dec[1],b);
+    const w = gqFracWrongs(ans, mul ? [{n:dec[1].n*b.d,d:dec[1].d*b.n},{n:ans.d,d:ans.n},{n:ans.n+1,d:ans.d}] : [gqMul(dec[1],b),{n:ans.d,d:ans.n},{n:ans.n,d:ans.d+1}]);
+    return { cat:"小数と分数の計算", q:`<div class="gq-sent gq-big">${gqDec(dec[0])} ${mul?"×":"÷"} ${gqF(b)}</div>計算の答えを分数で表すと、どれかな。`, choices:[gqF(ans)].concat(w.map(gqF)), answer:0, fx:true,
+      explain:`小数を分数になおすと ${gqDec(dec[0])}＝${gqFS(dec[1])} です。${gqFS(dec[1])}${mul?"×":"÷"}${gqFS(b)}＝${gqFS(ans)} になります。${mul?"かけ算では、かける数をひっくり返さない":"わり算では、わる数の分母と分子を入れかえてかける"}ことに注意しよう。小数は、10や100を分母にした分数になおしてから約分するのがコツです。` };
+  }
+  let a, b, c, ans, wrong;
+  for(let g=0; g<200; g++){ a = pf(); b = pf(); c = pf(); ans = gqAdd(a, gqMul(b,c)); wrong = gqMul(gqAdd(a,b), c); if(ans.d <= 24 && wrong.d <= 36 && gqMul(b,c).d <= 12) break; }
+  const w = gqFracWrongs(ans, [wrong, gqAdd(a,gqAdd(b,c)), gqMul(a,gqMul(b,c)), {n:ans.n+1,d:ans.d}, {n:ans.n,d:ans.d+1}]);
+  return { cat:"計算の順じょ", q:`<div class="gq-sent gq-big">${gqF(a)} ＋ ${gqF(b)} × ${gqF(c)}</div>計算の答えはどれかな。`, choices:[gqF(ans)].concat(w.map(gqF)), answer:0, fx:true,
+    explain:`たし算とかけ算がまじった式では、かけ算を先に計算します。${gqFS(b)}×${gqFS(c)}＝${gqFS(gqMul(b,c))}、それに ${gqFS(a)} をたして ${gqFS(ans)} です。左から順に（${gqFS(a)}＋${gqFS(b)}）を先に計算すると ${gqFS(wrong)} とまちがえるので注意しよう。` };
+}
+
+/* ---------- 社会（一問一答） ----------
+   [むずかしさ(1〜3), なかま, 問題, 答え, 解説（まちがえやすい点）]
+   選択肢は同じ「なかま」の答えから選ぶ。どの問題も、なかまの中で答えが一つに決まるものだけにしている。 */
+const GQ_SHAKAI = [
+  [1,"人","邪馬台国の女王で、30ほどのくにを従えていた人物はだれかな。","卑弥呼","中国の古い歴史の本に記録が残っています。のちに大和朝廷（大和政権）の中心となった大王とは別の人物です。"],
+  [1,"人","十七条の憲法や冠位十二階を定め、天皇中心の国づくりを進めた人物はだれかな。","聖徳太子","法隆寺を建てたことでも知られます。蘇我氏をたおして大化の改新を始めた中大兄皇子と取りちがえないようにしよう。"],
+  [2,"人","中臣鎌足とともに蘇我氏をたおし、大化の改新を始めた人物はだれかな。","中大兄皇子","のちに天智天皇になります。十七条の憲法を定めた聖徳太子とは、時代も行ったこともちがいます。"],
+  [1,"人","全国に国分寺を建て、奈良の大仏をつくる命令を出した天皇はだれかな。","聖武天皇","命令を出したのは聖武天皇で、人々に呼びかけて大仏づくりに協力した僧は行基です。役わりのちがいに注意しよう。"],
+  [2,"人","人々のために橋や池をつくり、奈良の大仏づくりにも協力した僧はだれかな。","行基","聖武天皇にたのまれて大仏づくりに協力しました。何度も失敗しながら中国から来日した鑑真と区別しよう。"],
+  [2,"人","何度も航海に失敗しながら中国（唐）から来日し、唐招提寺を開いた僧はだれかな。","鑑真","正しい仏教を広めるために来日しました。大仏づくりに協力した日本の僧・行基と取りちがえないようにしよう。"],
+  [2,"人","「この世をば　わが世とぞ思ふ　望月の…」という歌をよみ、大きな力をもった平安時代の貴族はだれかな。","藤原道長","むすめを天皇のきさきにして力をもちました。同じようにむすめを天皇のきさきにした平清盛は、貴族ではなく武士です。"],
+  [1,"人","「源氏物語」を書いた人物はだれかな。","紫式部","かな文字を使って書かれた長い物語です。「枕草子」を書いた清少納言と、作品の組み合わせをまちがえないようにしよう。"],
+  [1,"人","「枕草子」を書いた人物はだれかな。","清少納言","宮中でのくらしや自然を、かな文字で生き生きと書いた随筆です。「源氏物語」の紫式部と区別しよう。"],
+  [2,"人","武士として初めて太政大臣になり、中国（宋）との貿易を進めた人物はだれかな。","平清盛","平氏の中心人物です。のちに平氏をほろぼして鎌倉に幕府を開いたのは源頼朝なので、源氏と平氏を取りちがえないようにしよう。"],
+  [1,"人","鎌倉に幕府を開き、征夷大将軍になった人物はだれかな。","源頼朝","御家人と「御恩と奉公」の関係で結ばれました。平氏をほろぼす戦いで活やくした弟の源義経と区別しよう。"],
+  [2,"人","源頼朝の弟で、壇ノ浦の戦いなどで平氏をほろぼすのに活やくした人物はだれかな。","源義経","戦いで活やくしましたが、のちに兄の頼朝と対立しました。幕府を開いたのは兄の頼朝です。"],
+  [3,"人","承久の乱のとき、御家人たちに頼朝の御恩を説いて、団結をよびかけた人物はだれかな。","北条政子","源頼朝の妻です。元がせめてきたときの執権・北条時宗と、同じ北条氏なのでまちがえやすいので注意しよう。"],
+  [3,"人","元の大軍が2度せめてきたとき、鎌倉幕府の執権として戦いを指導した人物はだれかな。","北条時宗","御家人たちは命がけで戦いましたが、ほうびの土地を十分にもらえず、幕府への不満が高まりました。承久の乱の北条政子と区別しよう。"],
+  [2,"人","京都の北山に金閣を建てた室町幕府の将軍はだれかな。","足利義満","中国（明）との貿易も行いました。東山に銀閣を建てたのは足利義政なので、「北山＝金閣＝義満」とセットで覚えよう。"],
+  [2,"人","京都の東山に銀閣を建てた室町幕府の将軍はだれかな。","足利義政","銀閣のとなりの東求堂には、たたみやふすまのある書院造の部屋があります。金閣を建てた足利義満と区別しよう。"],
+  [3,"人","日本各地の風景を、すみのこいうすいで表す水墨画にえがいた人物はだれかな。","雪舟","室町時代に、中国（明）でも絵を学びました。浮世絵をえがいた歌川広重とは、時代も絵の種類もちがいます。"],
+  [2,"人","鹿児島に来て、日本に初めてキリスト教を伝えた宣教師はだれかな。","フランシスコ・ザビエル","スペイン人の宣教師です。開国を求めて黒船で来たアメリカのペリーとは、時代も目的もちがいます。"],
+  [1,"人","長篠の戦いで鉄砲を有効に使い、安土城を築いた人物はだれかな。","織田信長","楽市・楽座で商工業を盛んにしました。全国統一を成しとげたのは、あとをついだ豊臣秀吉です。"],
+  [1,"人","検地や刀狩を行い、全国を統一した人物はだれかな。","豊臣秀吉","大阪城を築きました。安土城を築いた織田信長、江戸幕府を開いた徳川家康と、行ったことを区別しよう。"],
+  [1,"人","関ヶ原の戦いに勝ち、江戸幕府を開いた人物はだれかな。","徳川家康","約260年続く江戸幕府を開きました。参勤交代を制度として定めたのは、3代将軍の徳川家光です。"],
+  [2,"人","大名に1年おきに江戸と領地を行き来させる参勤交代を、制度として定めた将軍はだれかな。","徳川家光","江戸幕府の3代将軍です。幕府を開いた初代将軍の徳川家康と取りちがえないようにしよう。"],
+  [2,"人","オランダ語の医学書をほん訳して「解体新書」を出版した人物の一人はだれかな。","杉田玄白","前野良沢らと協力して、4年かけてほん訳しました。日本地図をつくった伊能忠敬など、同じ江戸時代の学者と区別しよう。"],
+  [3,"人","「古事記伝」を書き、日本古来の考え方を研究する国学を大成した人物はだれかな。","本居宣長","オランダ語で西洋の学問を学ぶ蘭学とは別の学問です。蘭学の杉田玄白と区別しよう。"],
+  [1,"人","全国を歩いて測量し、正確な日本地図をつくった人物はだれかな。","伊能忠敬","50才をすぎてから天文学や測量を学び始めました。「解体新書」の杉田玄白と、学問の分野がちがいます。"],
+  [2,"人","浮世絵「東海道五十三次」をえがいた人物はだれかな。","歌川広重","東海道の宿場の風景をえがいた浮世絵です。水墨画をえがいた室町時代の雪舟とは、時代も絵の種類もちがいます。"],
+  [1,"人","黒船を率いて浦賀に来航し、日本に開国を求めたアメリカの使節はだれかな。","ペリー","次の年に日米和親条約が結ばれ、日本は開国しました。キリスト教を伝えたザビエルとは、時代も目的もちがいます。"],
+  [2,"人","薩摩藩と長州藩の同盟（薩長同盟）の仲立ちをした、土佐藩出身の人物はだれかな。","坂本龍馬","薩摩藩の西郷隆盛と長州藩の木戸孝允を結びつけました。坂本龍馬自身は、どちらの藩の出身でもありません。"],
+  [1,"人","「天は人の上に人をつくらず…」で始まる「学問のすゝめ」を書いた人物はだれかな。","福沢諭吉","人は生まれながらに平等で、学問によって差がつくと説きました。初代内閣総理大臣の伊藤博文と区別しよう。"],
+  [1,"人","初代の内閣総理大臣になった人物はだれかな。","伊藤博文","大日本帝国憲法づくりの中心になりました。国会を開くことを求めた自由民権運動の中心人物・板垣退助と区別しよう。"],
+  [2,"人","自由民権運動の中心となり、国会を開くことを求めた人物はだれかな。","板垣退助","政府に国会の開設を求め、のちに政党をつくりました。憲法をつくる側の中心だった伊藤博文と、立場のちがいに注意しよう。"],
+  [3,"人","イギリスと交しょうし、領事裁判権（治外法権）をなくすことに成功した外務大臣はだれかな。","陸奥宗光","不平等条約の改正の一つめです。関税自主権の回復に成功したのは小村寿太郎なので、どちらを改正したかで区別しよう。"],
+  [3,"人","不平等条約のうち、関税自主権の回復に成功した外務大臣はだれかな。","小村寿太郎","これで不平等条約の改正が完成しました。領事裁判権をなくしたのは陸奥宗光です。"],
+  [2,"人","アフリカで黄熱病の研究を行った医学者はだれかな。","野口英世","研究の中で、自らも黄熱病にかかって亡くなりました。破傷風の治りょう法を発見した北里柴三郎とまちがえやすいので注意しよう。"],
+  [3,"人","破傷風の治りょう法を発見し、伝染病の研究で世界的に活やくした医学者はだれかな。","北里柴三郎","伝染病研究所をつくりました。黄熱病を研究した野口英世と、研究した病気で区別しよう。"],
+  [3,"人","足尾銅山の鉱毒で苦しむ人々を救うため、生がいをかけてうったえた人物はだれかな。","田中正造","衆議院議員をやめて、天皇に直接うったえようとしました。日本の公害問題の原点といわれます。"],
+  [3,"人","日露戦争に出かけた弟を思い、「君死にたまふことなかれ」という詩を発表した人物はだれかな。","与謝野晶子","戦争に反対する気持ちをこめた詩です。女性の地位向上の運動を進めた平塚らいてうと区別しよう。"],
+  [3,"人","「元始、女性は太陽であった」とうったえ、女性の地位を高める運動を進めた人物はだれかな。","平塚らいてう","女性の選挙権などを求める運動を進めました。詩を発表した与謝野晶子と、行ったことを区別しよう。"],
+  [1,"時代","狩りや漁、木の実の採集でくらし、縄目の模様のある土器が使われた時代はどれかな。","縄文時代","土器の表面に縄を転がしてつけた模様があるので、縄文土器とよびます。米づくりが広まったのは次の弥生時代です。"],
+  [2,"時代","大陸から伝わった米づくりが広まり、むらどうしの争いが起こるようになった時代はどれかな。","弥生時代","たくわえた米や土地をめぐって争いが起こりました。縄目の模様の土器が使われたのは、その前の縄文時代です。"],
+  [2,"時代","前方後円墳などの大きな古墳がつくられ、大和朝廷（大和政権）が力を広げた時代はどれかな。","古墳時代","古墳の周りには、はにわが置かれました。米づくりが広まった弥生時代のあとの時代です。"],
+  [2,"時代","都が平城京に置かれ、奈良の大仏がつくられた時代はどれかな。","奈良時代","聖武天皇の命令で大仏がつくられました。平安京に都がうつったのは、次の平安時代です。"],
+  [2,"時代","かな文字が生まれ、貴族が寝殿造のやしきでくらした時代はどれかな。","平安時代","日本風の文化（国風文化）が生まれ、紫式部や清少納言が活やくしました。たたみのある書院造が広まったのは室町時代です。"],
+  [2,"時代","元の大軍が2度にわたってせめてきた時代はどれかな。","鎌倉時代","鎌倉幕府の御家人たちが戦いました。室町時代とまちがえないよう、「執権の北条時宗」とセットで覚えよう。"],
+  [3,"時代","書院造の部屋がつくられ、雪舟が水墨画をえがいた時代はどれかな。","室町時代","今の和室のもとになる書院造が広まりました。かな文字や寝殿造の平安時代と区別しよう。"],
+  [2,"時代","歌舞伎や浮世絵が、町人の楽しみとして広まった時代はどれかな。","江戸時代","大阪や江戸の町人が文化のにない手になりました。西洋の文化を取り入れた文明開化は、明治時代のことです。"],
+  [3,"時代","25才以上のすべての男子に選挙権があたえられた時代はどれかな。","大正時代","1925年のことです。女性にも選挙権があたえられたのは、第二次世界大戦後の昭和時代です。"],
+  [2,"時代","東京オリンピック・パラリンピックが初めて開かれた（1964年）時代はどれかな。","昭和時代","戦後の復興を世界に示しました。同じころ東海道新幹線も開通しました。2021年の東京大会は令和時代です。"],
+  [1,"言葉","大名に、1年おきに江戸と領地を行き来させた制度を何というかな。","参勤交代","大名は多くの費用を使い、幕府に反抗する力が弱まりました。キリスト教を禁止し、貿易の相手を限った鎖国と区別しよう。"],
+  [1,"言葉","キリスト教を禁止し、貿易の相手をオランダと中国に限った江戸幕府の政策を何というかな。","鎖国","長崎の出島でオランダと貿易を行いました。大名を江戸と領地に行き来させた参勤交代と区別しよう。"],
+  [1,"言葉","百姓から刀や鉄砲などの武器を取り上げた豊臣秀吉の政策を何というかな。","刀狩","百姓が武器を持てなくなり、武士と百姓の身分の区別がはっきりしました。田畑を調べた検地と区別しよう。"],
+  [2,"言葉","田畑の広さや土地のよしあしを調べ、とれる米の量を記録した豊臣秀吉の政策を何というかな。","検地","百姓は記録された量に応じて年貢を納めました。武器を取り上げた刀狩と区別しよう。"],
+  [2,"言葉","市場の税をなくし、だれでも自由に商売ができるようにした織田信長の政策を何というかな。","楽市・楽座","安土の城下町を栄えさせました。豊臣秀吉の検地や刀狩と、だれの政策かを区別しよう。"],
+  [2,"言葉","将軍が御家人の土地を守り、御家人が戦いのときに将軍のために戦う関係を何というかな。","御恩と奉公","土地を守るのが「御恩」、命がけで戦うのが「奉公」です。どちらがどちらかを取りちがえないようにしよう。"],
+  [2,"言葉","明治政府が、藩をなくして県を置き、政府が任命した役人に治めさせた改革を何というかな。","廃藩置県","全国を政府が直接治めるしくみになりました。土地の税のしくみを変えた地租改正と区別しよう。"],
+  [3,"言葉","土地の値段に応じて、税を米ではなく現金で納めさせた明治政府の改革を何というかな。","地租改正","国の収入が安定しました。藩をなくして県を置いた廃藩置県と区別しよう。"],
+  [2,"言葉","国の産業を盛んにして国を豊かにし、強い軍隊をもとうとした明治政府の政策を何というかな。","富国強兵","「富国」が国を豊かにすること、「強兵」が軍隊を強くすることです。くらしが西洋風に変わった文明開化と区別しよう。"],
+  [2,"言葉","明治時代の初め、西洋の文化を取り入れて、まちのようすやくらしが変わったことを何というかな。","文明開化","れんがづくりの建物やガス灯、洋服が広まりました。国の政策である富国強兵とは意味がちがいます。"],
+  [1,"言葉","古墳の周りに並べられた、人や家、馬などの形をした焼き物を何というかな。","はにわ","古墳時代のものです。縄文時代の土偶とは、時代も使われ方もちがいます。"],
+  [2,"言葉","縄文時代の人々が食べた貝のからなどが積み重なってできたあとを何というかな。","貝塚","当時の人々の食べ物やくらしが分かります。米をたくわえた高床倉庫は弥生時代のものです。"],
+  [2,"言葉","ねずみや湿気から米を守るため、床を高くしてつくった弥生時代の倉庫を何というかな。","高床倉庫","とれた米をたくわえるために建てられました。縄文時代の貝塚と時代を取りちがえないようにしよう。"],
+  [2,"言葉","国の政治のあり方を最終的に決める力が、国民にあることを何というかな。","国民主権","日本国憲法の三つの原則の一つです。戦争をしないことを定めた平和主義、だれもが人間らしく生きる権利を大切にする基本的人権の尊重と区別しよう。"],
+  [2,"言葉","戦争を放棄し、戦力をもたないことを定めた日本国憲法の原則を何というかな。","平和主義","憲法第9条に定められています。国民主権、基本的人権の尊重とあわせて、日本国憲法の三つの原則です。"],
+  [2,"言葉","だれもが生まれながらにもつ、人間らしく生きる権利を大切にすることを何というかな。","基本的人権の尊重","日本国憲法の三つの原則の一つです。政治を決める力が国民にあるという国民主権と区別しよう。"],
+  [2,"言葉","国の権力を、国会・内閣・裁判所の三つに分けるしくみを何というかな。","三権分立","一つの機関に力が集中しないように、たがいに確かめ合うしくみです。国会が衆議院と参議院に分かれている二院制と区別しよう。"],
+  [3,"言葉","国会が衆議院と参議院の二つの議院からなるしくみを何というかな。","二院制","二つの議院で話し合うことで、より慎重に決められます。国会・内閣・裁判所に権力を分ける三権分立と区別しよう。"],
+  [3,"言葉","裁判に国民が参加し、裁判官といっしょに判決を考える制度を何というかな。","裁判員制度","18才以上の国民の中から、くじで選ばれます。国会議員を選ぶ選挙とは別の、国民が政治や裁判に関わるしくみです。"]
+];
+function gqShakai(lv){
+  const d = { easy:1, norm:2, hard:3 }[lv];
+  const pool = GQ_SHAKAI.filter(x=>x[0]===d);
+  const t = GQ.r(pool);
+  const mates = GQ.shuf(GQ_SHAKAI.filter(x=>x[1]===t[1] && x[3]!==t[3]).map(x=>x[3]));
+  const ws = []; mates.forEach(a=>{ if(!ws.includes(a) && ws.length < GQ_N-1) ws.push(a); });
+  return { cat:"社会（"+(t[1]==="人"?"人物":t[1])+"）", q:t[2], choices:[t[3]].concat(ws), answer:0, explain:`答えは「${t[3]}」です。${t[4]}` };
+}
+
+/* ---------- 英単語・熟語 ---------- */
+function gqEigo(lv){
+  if(typeof EG_WORDS==="undefined") return null;
+  const R = gqRuby;
+  const plain = s => String(s).replace(/\{([^|{}]+)\|[^{}]+\}/g,"$1");
+  const st = lv==="hard" ? "j" : "e";
+  const usePh = Math.random() < (lv==="easy" ? 0.15 : 0.35) && typeof EG_PHRASES!=="undefined";
+  let items = usePh ? EG_PHRASES.filter(p=>p.st===st).map(p=>({ en:p.en, ja:p.ja, cat:"ph" })) : EG_WORDS.filter(w=>w.st===st);
+  if(items.length < GQ_N) items = usePh ? EG_PHRASES.map(p=>({ en:p.en, ja:p.ja, cat:"ph" })) : EG_WORDS.slice();
+  const t = GQ.r(items);
+  const pool = items.filter(x=>x.en.toLowerCase()!==t.en.toLowerCase() && plain(x.ja)!==plain(t.ja));
+  const same = GQ.shuf(pool.filter(x=>x.cat===t.cat)), rest = GQ.shuf(pool.filter(x=>x.cat!==t.cat));
+  const ds = []; for(const x of same.concat(rest)){ if(ds.some(y=>plain(y.ja)===plain(x.ja) || y.en===x.en)) continue; ds.push(x); if(ds.length>=GQ_N-1) break; }
+  const toEn = lv!=="easy" && Math.random()<0.5;
+  const say = (typeof EGSAY==="function") ? EGSAY(t.en) : "";
+  const kind = usePh ? "熟語" : "英単語";
+  const cmp = ds.slice(0,2).map(x=>`${x.en}（${plain(x.ja)}）`).join("、");
+  if(toEn){
+    return { cat:kind+"（日本語→英語）", q:R(`「${t.ja}」を表す英語はどれかな。`), choices:[t.en].concat(ds.map(x=>x.en)), answer:0,
+      explain:R(`「${t.ja}」は <b>${t.en}</b> です。${say}　つづりや意味のにている ${cmp} などと区別しよう。声に出して言いながら書くと覚えやすいよ。`) };
+  }
+  return { cat:kind+"（英語→日本語）", q:R(`<div class="gq-sent gq-big gq-en">${t.en} ${say}</div>この英語の意味はどれかな。`), choices:[R(t.ja)].concat(ds.map(x=>R(x.ja))), answer:0,
+    explain:R(`${t.en} は「${t.ja}」という意味です。${cmp} など、同じ場面で使う言葉とまちがえないようにしよう。`) };
+}
+
+function gqMake(subj, lv){
+  const f = { kanji:gqKanji, calc:gqCalc, shakai:gqShakai, eigo:gqEigo }[subj];
+  for(let i=0;i<10;i++){
+    let q = null; try{ q = f(lv); }catch(e){ console.warn("gq", e); }
+    if(!q || !q.choices || q.choices.length < GQ_N) continue;
+    const strip = s => String(s).replace(/<rt>[^<]*<\/rt>|<[^>]+>/g,"").trim();
+    const keys = q.choices.map(strip); if(new Set(keys).size !== keys.length) continue;
+    const order = GQ.shuf(q.choices.map((c,i)=>i));
+    return { cat:q.cat, q:q.q, choices:order.map(i=>q.choices[i]), answer:order.indexOf(0), explain:q.explain };
+  }
+  return null;
+}
+
+/* ---------- 確率 ---------- */
+function gqRates(mul){
+  const m = mul || 1; const base = GC_RARES.map(r=>({ id:r.id, rate:r.rate }));
+  if(m === 1) return base;
+  let add = 0; base.forEach(r=>{ if(r.id==="UR" || r.id==="LR"){ const nr = r.rate*m; add += nr - r.rate; r.rate = nr; } });
+  const c = base.find(r=>r.id==="C"); c.rate -= add;
+  return base;
+}
+const gqPct = v => (Math.round(v*100)/100).toString();
+
+/* ---------- 画面 ---------- */
+function gqStart(){
   if(GC.fx) return;
   const st = gcEnsureInit(); const tch = gcIsTeacher();
   if(!tch && gcTodayN(st) >= GC_DAY_MAX){ GC.msg = `きょう回せるのは ${GC_DAY_MAX}回までだよ。また明日ね！ 星は「そだてる」でも使えるよ。`; render(); return; }
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
-  const c = gcPick(st); const isNew = !st.got[c.id]; const r = gcRare(c.r);
+  GC.quiz = { step:"pick", subj:null, lv:null }; GC.msg = ""; render();
+}
+function gqCancel(){ GC.quiz = null; render(); }
+function gqPick(subj, lv){
+  const q = gqMake(subj, lv);
+  if(!q){ GC.quiz = null; GC.msg = "問題を用意できませんでした。もう一度おしてね。"; render(); return; }
+  GC.quiz = { step:"q", subj, lv, q, sel:null, ok:false }; render();
+}
+function gqAnswer(i){
+  const z = GC.quiz; if(!z || z.step!=="q") return;
+  z.sel = i; z.ok = (i === z.q.answer); z.step = "res"; render();
+}
+function gqGo(){
+  const z = GC.quiz; if(!z) return;
+  const mul = (z.step==="res" && z.ok) ? GQ_LV.find(l=>l.id===z.lv).mul : 1;
+  GC.quiz = null; gcPull(mul);
+}
+function gqHTML(){
+  const z = GC.quiz;
+  if(z.step==="pick"){
+    return `<div class="gq-box">
+      <div class="gq-title">🎯 まわす前に1問チャレンジ！</div>
+      <div class="gq-lead">正解すると、この1回だけ <b>UR・LR</b> が出やすくなるよ。まちがえても、ふつうにまわせるよ。</div>
+      <div class="gq-grid">
+        <div class="gq-hd"></div>${GQ_LV.map(l=>`<div class="gq-hd">${l.emo} ${l.name}<small>UR・LR ×${l.mul.toFixed(1)}</small></div>`).join("")}
+        ${GQ_SUBJ.map(s=>`<div class="gq-sj">${s.emo} ${s.name}</div>${GQ_LV.map(l=>`<button class="gq-pk lv-${l.id}" onclick="gqPick('${s.id}','${l.id}')">${l.name}</button>`).join("")}`).join("")}
+      </div>
+      <div class="btn-row"><button class="btn ghost" onclick="gqCancel()">もどる</button></div>
+    </div>`;
+  }
+  const lv = GQ_LV.find(l=>l.id===z.lv), sj = GQ_SUBJ.find(s=>s.id===z.subj);
+  const head = `<div class="gq-tags"><span class="gq-tag">${sj.emo} ${sj.name}</span><span class="gq-tag lv-${lv.id}">${lv.emo} ${lv.name}（UR・LR ×${lv.mul.toFixed(1)}）</span><span class="gq-tag sub">${GQ.esc(z.q.cat)}</span></div>`;
+  const ch = z.q.choices.map((c,i)=>{
+    let cls = "";
+    if(z.step==="res"){ if(i===z.q.answer) cls = "ok"; else if(i===z.sel) cls = "ng"; else cls = "dim"; }
+    return `<button class="gq-ch ${cls}" ${z.step==="res"?"disabled":""} onclick="gqAnswer(${i})"><span class="gq-no">${i+1}</span><span>${c}</span></button>`;
+  }).join("");
+  const res = z.step!=="res" ? "" : (()=>{
+    const rt = gqRates(z.ok ? lv.mul : 1), base = gqRates(1);
+    const ur = rt.find(r=>r.id==="UR").rate, lr = rt.find(r=>r.id==="LR").rate;
+    return `<div class="gq-res ${z.ok?"ok":"ng"}">
+      <div class="gq-res-t">${z.ok ? `⭕ 正解！ この1回は UR ${gqPct(base.find(r=>r.id==="UR").rate)}%→<b>${gqPct(ur)}%</b>、LR ${gqPct(base.find(r=>r.id==="LR").rate)}%→<b>${gqPct(lr)}%</b>` : "❌ ざんねん！ この1回は、ふつうの確率でまわすよ"}</div>
+      <div class="gq-ex">${z.q.explain}</div>
+      <button class="btn primary gq-go" onclick="gqGo()">🎰 ガチャをまわす</button>
+    </div>`; })();
+  return `<div class="gq-box"><div class="gq-cols"><div class="gq-l">${head}<div class="gq-q">${z.q.q}</div></div><div class="gq-r"><div class="gq-chs">${ch}</div></div>${res}</div></div>`;
+}
+
+/*GQ_END*/
+function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; GC.quiz = null; render(); window.scrollTo(0,0); }
+/* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
+function gcPull(mul){
+  if(GC.fx) return;
+  const st = gcEnsureInit(); const tch = gcIsTeacher();
+  if(!tch && gcTodayN(st) >= GC_DAY_MAX){ GC.msg = `きょう回せるのは ${GC_DAY_MAX}回までだよ。また明日ね！ 星は「そだてる」でも使えるよ。`; render(); return; }
+  if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
+  const c = gcPick(st, mul); const isNew = !st.got[c.id]; const r = gcRare(c.r);
   st.pity = gcHi(c.r) ? 0 : (st.pity||0) + 1; st.last = c.id;
   if(!tch){ st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
@@ -21619,7 +21995,7 @@ function gcShowFx(c, isNew, kak){
         ${gcCardHTML(c, true)}
         <div class="gc-fx-desc">${GC_DEX[c.id] ? `<b>${GC_DEX[c.id].k}</b>` : ""}${c.desc}</div>
         <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
-        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:((gcLoad().stars>=GC_COST && gcTodayN(gcLoad()) < GC_DAY_MAX)?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
+        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:((gcLoad().stars>=GC_COST && gcTodayN(gcLoad()) < GC_DAY_MAX)?`<button class="btn ghost" onclick="gcCloseFx();gqStart()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
     </div>
     <div class="gc-crt"></div>
@@ -21694,7 +22070,8 @@ function renderGacha(){
   const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button><button class="peer-tab ${GC.tab==="grow"?"on":""}" onclick="GC.tab='grow';GC.detail=null;GC.msg='';PT.msg='';PT.err='';render()">🐣 そだてる</button><button class="peer-tab ${GC.tab==="board"?"on":""}" onclick="GC.tab='board';GC.detail=null;GC.msg='';render()">🏆 表彰板</button></div>`;
   const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
   let body = "";
-  if(GC.tab==="main"){
+  if(GC.tab==="main" && GC.quiz){ body = `<div class="gc-main">${gqHTML()}</div>`; }
+  else if(GC.tab==="main"){
     const tch = gcIsTeacher(); const left = GC_DAY_MAX - gcTodayN(st); const can = tch || (st.stars >= GC_COST && left > 0);
     body = `
     <div class="gc-main">
@@ -21717,7 +22094,7 @@ function renderGacha(){
       </div>
       ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
       <div class="gc-pity">${(st.pity||0) >= GC_PITY-1 ? `<b>🌟 次の1回は SSR以上 確定！</b>` : `SSR以上 確定まで あと <b>${GC_PITY-(st.pity||0)}</b> 回`}<div class="gc-pity-bar"><i style="width:${Math.min(100,Math.round((st.pity||0)/(GC_PITY-1)*100))}%"></i></div></div>
-      <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gcPull()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
+      <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gqStart()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
       ${tch ? "" : `<div class="gc-daily">きょう回せるのは あと <b>${Math.max(0,left)}</b> 回（1日 ${GC_DAY_MAX}回まで）</div>`}
       ${can ? "" : (left <= 0 ? `<div class="peer-note">きょうはもう回せないよ。また明日ね！ 星は「🐣 そだてる」でも使えるよ。</div>` : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`)}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
@@ -21739,6 +22116,7 @@ function renderGacha(){
       </details>
       <details class="gc-help"><summary>出る確率</summary>
         <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.rate}%</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
+        <div style="margin-top:6px">・まわす前の1問に正解すると、その1回だけ UR と LR の確率が、かんたん ×1.3／ふつう ×1.5／むずかしい ×2.0 になります（ふえた分は C から引きます）。</div>
       </details>
     </div>`;
   } else if(GC.tab==="grow"){
@@ -21763,7 +22141,7 @@ function renderGacha(){
   }
   screenEl.innerHTML = `
     <h1 class="page-title">🎰 ほしガチャ</h1>
-    ${wallet}${tabs}${body}
+    ${(GC.tab==="main" && GC.quiz) ? "" : wallet+tabs}${body}
     <div class="btn-row"><button class="btn ghost" onclick="goHome()">ホームへ</button></div>`;
 }
 
