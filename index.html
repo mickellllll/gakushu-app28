@@ -1313,6 +1313,7 @@
   .gc-pity-bar{ height:8px; background:#F1E7CF; border:1.5px solid #E0C27A; border-radius:99px; overflow:hidden; margin-top:4px; }
   .gc-pity-bar i{ display:block; height:100%; background:linear-gradient(90deg,#FFD84A,#FF9A3C); }
   .gc-earn{ margin-top:8px; font-size:14px; font-weight:700; color:#7A5410; background:#FFF6D8; border:1.5px solid #E0A526; border-radius:10px; padding:6px 10px; text-align:center; }
+  .gc-earn.gc-warn, .gc-earn.dim.gc-warn{ color:#9B2C1F; background:#FDECEA; border-color:#E8A39A; font-weight:400; line-height:1.6; }
   .gc-earn.dim{ color:var(--ink-soft); background:#F6F6F6; border-color:var(--line); font-weight:400; }
 </style>
 <style id="pop-theme">
@@ -18433,7 +18434,7 @@ function answerQuestion(choiceIdx){
   if(state.locked) return; // フィードバック表示中の二重クリックを防ぐ
   const cur = state.quiz[state.qIndex];
   const correct = choiceIdx===cur.answerIndex;
-  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur });
+  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null });
   if(correct && !state.cycleMode && !isPeerQuiz()) recordCorrectForTicket();
   state.streak = correct ? state.streak+1 : 0;
   state.locked = true;
@@ -18527,7 +18528,7 @@ function finishQuiz(){
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId : "");
-    if(gk) state.gcEarned = gcEarnFromQuiz(stars, gk, !!state.cycleMode);
+    if(gk) state.gcEarned = gcEarnFromQuiz(stars, gk, !!state.cycleMode, gcRushCheck());
   }catch(e){ state.gcEarned = null; }
   if(state.cycleMode) cycleRecordAttempt();
   state.dexUnlockedThisQuiz = null;
@@ -18983,8 +18984,8 @@ function cycleComplete(){
   store.history = store.history.slice(0, 60);
   store.active = null;
   saveCycle(store);
-  let gcB = 0; try{ gcAddBonus(GC_CYCLE_BONUS); gcB = GC_CYCLE_BONUS; }catch(e){}
-  state.cycleDone = { cycle: done, earned, reason, gc: gcB };
+  let gcB = 0, gcR = null; try{ const a = c.attempts||[]; gcR = gcCycleBonus(a.length>=2 ? a[a.length-1].at - a[0].at : null); gcB = gcR.n; }catch(e){}
+  state.cycleDone = { cycle: done, earned, reason, gc: gcB, gcR };
   try{ if(syncUrl()) queueRow(buildSummaryRow(), null); state.sendPromise = queueSend(cycleRowFrom(done), done.id); }catch(e){ state.sendPromise = null; }
   state.cycleMode = null;
   state.view = "cycle_done";
@@ -19007,7 +19008,9 @@ function renderCycleDone(){
       ${d.earned ? `<div class="new-badge-banner"><span class="badge-emoji">🎫</span><span class="badge-text">あそびチケットを ${d.earned}枚 ゲット！「ご褒美学習アプリ♡」で使えるよ。</span></div>`
         : (d.reason==="full" ? `<div class="rec-reason">🎫 チケットがいっぱい（${TICKET_MAX}枚）なので、今回はもらえませんでした。先にあそんで使おう。</div>`
         : `<div class="rec-reason">🎫 きょうのサイクルチケットは${CYCLE_TICKETS_PER_DAY}枚までです。また明日、チャレンジしよう！</div>`)}
-      ${d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！使える星 +${d.gc}</div>` : ""}
+      ${d.gcR && d.gcR.why==="rush" ? `<div class="gc-earn dim gc-warn">⚠ 1回目のテストから再テストまでが、とても速かったので、今回はボーナスの星がもらえないよ。ノートにめあてを書いて、ふくしゅうしてから再テストしよう。${d.gcR.strike && d.gcR.strike.level===2 ? `<br><b>きょう2回目なので、${PEN_HOURS}時間 もらえる星が半分になり、⭐${d.gcR.strike.take} ぼっしゅうされたよ。</b>` : ""}</div>`
+        : d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！使える星 +${d.gc}${d.gcR && d.gcR.why==="half" ? "（きょう4回目からは半分）" : d.gcR && d.gcR.why==="pen" ? "（ペナルティ中なので半分）" : ""}</div>`
+        : d.gcR && d.gcR.why==="many" ? `<div class="gc-earn dim">🎰 サイクルのボーナスは、1日 ${GC_CYCLE_FULL_PER_DAY + GC_CYCLE_HALF_PER_DAY}回までだよ。また明日ね！</div>` : ""}
     </div>
     ${syncUrl() ? `<div class="share-msg" id="cycleSendStatus">📤 先生に送っています…</div>` : ""}
     <div class="btn-row"><button class="btn primary" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>
@@ -21474,7 +21477,7 @@ function gcLoad(){
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
     day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
     pity: Number(o.pity)||0, last: String(o.last||""), pd: (o.pd && typeof o.pd==="object") ? o.pd : { d:"", n:0 },
-    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null };
+    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 } };
 }
 function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
 /* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
@@ -21483,13 +21486,53 @@ function gcEnsureInit(){
   let total = 0; try{ total = Number(loadProgress().totalStars)||0; }catch(e){}
   st.carried = Math.min(GC_START_MAX, Math.max(0, total)); st.stars += st.carried; st.init = true; gcSave(st); return st;
 }
+/* ===================== 考えずに解く・速すぎるサイクルへのペナルティ =====================
+   ・テスト中に、2秒のあいだにボタンを7回以上タップしていたら「連打」（算数のメモ欄に書くのは数えない）。
+   ・5問以上のテストで、6割以上の問題を2秒未満で答えて正答率が7割未満、または平均0.8秒未満なら「考えずに解いた」。
+   ・サイクルで、1回目のテストのあと再テストが終わるまでが3分未満なら「ノートを使っていない速さ」。
+   → その回の星は0。同じ日に2回目からは、24時間「もらえる星が半分」＋⭐5ぼっしゅう（0より下にはしない）。
+   ・ペナルティの状態はガチャの記録に入るので、クラウドほぞんでも引きつがれる。 */
+const RUSH_FAST_MS = 2000, RUSH_AVG_MS = 800, RUSH_TAPS = 7, RUSH_TAP_WIN = 2000;
+const RUSH_CYCLE_MS = 3 * 60 * 1000, PEN_HOURS = 24, PEN_TAKE = 5;
+const GC_CYCLE_FULL_PER_DAY = 3, GC_CYCLE_HALF_PER_DAY = 2;   // サイクル完了ボーナス：1日3回目まで満額、5回目まで半分、そのあとは0
+document.addEventListener("pointerdown", e=>{
+  if(state.view !== "quiz") return;
+  /* 数えるのは、ボタン（選択肢・次へ）へのタップだけ。算数のメモ欄に書くのは数えない */
+  const t0 = e.target; if(!t0 || !t0.closest || t0.closest("canvas, input, textarea") || !t0.closest("button, [onclick]")) return;
+  const now = Date.now(); const t = (state._taps || []).filter(x=>now - x < RUSH_TAP_WIN); t.push(now); state._taps = t;
+  if(t.length >= RUSH_TAPS) state._burst = true;
+}, true);
+function gcRushCheck(){
+  const a = state.answers || []; const n = a.length; if(!n) return null;
+  if(state._burst) return "tap";
+  if(n < 5) return null;
+  const ts = a.map(x=>x.dt).filter(x=>typeof x==="number");
+  if(ts.length < n) return null;
+  const fast = ts.filter(x=>x < RUSH_FAST_MS).length, acc = a.filter(x=>x.correct).length / n, avg = ts.reduce((p,q)=>p+q,0) / n;
+  if(avg < RUSH_AVG_MS) return "fast";
+  if(fast >= Math.ceil(n*0.6) && acc < 0.7) return "fast";
+  return null;
+}
+function gcPenOn(st){ return !!(st.pen && st.pen.until > Date.now()); }
+function gcPenText(st){ const d = new Date(st.pen.until); return `${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}時${String(d.getMinutes()).padStart(2,"0")}分`; }
+/* 注意を1つ記録する。同じ日に2回目からはペナルティ。結果を返す */
+function gcStrike(st, why){
+  const now = Date.now(); st.pen = st.pen || { strikes:[], until:0 };
+  st.pen.strikes = (st.pen.strikes||[]).filter(x=>now - x.t < 7*86400000); st.pen.strikes.push({ t:now, why });
+  const dk = t=>{ const d = new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+  const n = st.pen.strikes.filter(x=>dk(x.t)===dk(now)).length;
+  const wk = gcWk(st); wk.wn = (wk.wn||0) + 1;
+  if(n >= 2){ const take = Math.min(st.stars, PEN_TAKE); st.stars -= take; st.pen.until = Math.max(st.pen.until||0, now + PEN_HOURS*3600000); return { level:2, take, n }; }
+  return { level:1, take:0, n };
+}
+
 /* 今週の取り組み（先生用ページの「がんばり」に送る） */
 function gcWk(st){ const w = ptWeek(); if(!st.wkst || st.wkst.w !== w) st.wkst = { w, q:0, cy:0, e:0, sg:0, sp:0 }; return st.wkst; }
 function gsSend(st){
   if(gcIsTeacher() || !syncUrl()) return;
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
   const k = gcWk(st);
-  const row = { type:"gstat", bid:"gs"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, wk:k.w, q:k.q, cy:k.cy, e:k.e, sg:k.sg, sp:k.sp,
+  const row = { type:"gstat", bid:"gs"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, wk:k.w, q:k.q, cy:k.cy, e:k.e, sg:k.sg, sp:k.sp, warn:k.wn||0,
     stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
   const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
   flushOutbox();
@@ -21498,11 +21541,12 @@ function gsSend(st){
    ・同じ単元は1日1回だけ。
    ・サイクルの中のテストは、いつでも満額。
    ・ふつうのテストは、1日の中で解くほど減る（3単元目まで満額 → 6単元目まで半分 → そのあとは0）。 */
-function gcEarnFromQuiz(stars, key, cyc){
+function gcEarnFromQuiz(stars, key, cyc, rush){
   if(!key) return null;
   const st = gcEnsureInit(); const d = todayKey();
   if(st.day.d !== d) st.day = { d, u:{}, n:0 };
   const wk = gcWk(st); wk.q++;
+  if(rush){ const sk = gcStrike(st, rush); gcSave(st); gsSend(st); return { n:0, rush, strike:sk, total:st.stars }; }
   if(!stars){ gcSave(st); gsSend(st); return null; }
   if(st.day.u[key]){ gcSave(st); gsSend(st); return { n:0, already:true }; }
   st.day.u[key] = 1;
@@ -21513,8 +21557,21 @@ function gcEarnFromQuiz(stars, key, cyc){
     else if(k >= GC_FULL_PER_DAY){ n = Math.floor(stars/2); tier = "half"; }
     else tier = "full";
   }
+  const pen = gcPenOn(st); if(pen) n = Math.floor(n/2);
   st.stars += n; wk.e += n; gcSave(st); gsSend(st);
-  return { n, tier, already:false, total:st.stars, k: st.day.n || 0 };
+  return { n, tier, already:false, total:st.stars, k: st.day.n || 0, pen };
+}
+/* サイクル完了ボーナス。速すぎるサイクルは0（注意）。1日の回数で減り、ペナルティ中は半分。もらえた数と理由を返す */
+function gcCycleBonus(gapMs){
+  const st = gcEnsureInit(); const d = todayKey(); const wk = gcWk(st); wk.cy++;
+  if(st.day.d !== d) st.day = { d, u:{}, n:0 };
+  if(gapMs != null && gapMs < RUSH_CYCLE_MS){ const sk = gcStrike(st, "cycle"); gcSave(st); gsSend(st); return { n:0, why:"rush", strike:sk }; }
+  const c = st.day.c || 0; st.day.c = c + 1;
+  let n = GC_CYCLE_BONUS, why = "";
+  if(c >= GC_CYCLE_FULL_PER_DAY + GC_CYCLE_HALF_PER_DAY){ n = 0; why = "many"; }
+  else if(c >= GC_CYCLE_FULL_PER_DAY){ n = Math.floor(n/2); why = "half"; }
+  if(gcPenOn(st)){ n = Math.floor(n/2); why = why || "pen"; }
+  st.stars += n; wk.e += n; gcSave(st); gsSend(st); return { n, why };
 }
 function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; const wk = gcWk(st); wk.cy++; wk.e += n; gcSave(st); gsSend(st); return st.stars; }
 /* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR:LR＝5:1:0.5）。SSR以上が出たら数え直し。 */
@@ -22113,6 +22170,7 @@ function renderGacha(){
         </svg>
       </div>
       ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
+      ${gcPenOn(st) ? `<div class="peer-note warn gc-warn">⚠ ペナルティ中：${gcPenText(st)}まで、もらえる星が半分になります。1問ずつよく考えて、ノートを使ったサイクルをしよう。</div>` : ""}
       <div class="gc-pity">${(st.pity||0) >= GC_PITY-1 ? `<b>🌟 次の1回は SSR以上 確定！</b>` : `SSR以上 確定まで あと <b>${GC_PITY-(st.pity||0)}</b> 回`}<div class="gc-pity-bar"><i style="width:${Math.min(100,Math.round((st.pity||0)/(GC_PITY-1)*100))}%"></i></div></div>
       <button class="btn primary gc-pull" ${can?"":"disabled"} onclick="gqStart()">${tch ? "1回まわす（先生モード）" : `⭐${GC_COST}で 1回まわす`}</button>
       ${tch ? "" : `<div class="gc-daily">きょう回せるのは あと <b>${Math.max(0,left)}</b> 回（1日 ${GC_DAY_MAX}回まで）</div>`}
@@ -22122,6 +22180,8 @@ function renderGacha(){
       <details class="gc-help" open><summary>使える星のため方</summary>
         <div>・<b>いちばんたまるのは、ノートを使った自主学習サイクル</b>です。サイクルを完了すると ⭐${GC_CYCLE_BONUS}こ。サイクルの中のテストの星も満額です。</div>
         <div>・ふつうのテストの星（⭐1〜3こ）は、1日の中で解くほど減ります（3単元目までは満額 → 6単元目までは半分 → そのあとは0）。同じ単元の星は、1日1回目だけです。</div>
+        <div>・サイクル完了のボーナスは、1日3回目まで満額、5回目まで半分です。</div>
+        <div>・<b>よく考えずに速く答えたり、画面を連打したり、ノートを使わずにすぐ再テストしたりすると、星はもらえません。</b>同じ日に2回あると、${PEN_HOURS}時間 星が半分になり、⭐${PEN_TAKE} ぼっしゅうされます。</div>
         <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
         <div>・SSR以上が出ないまま${GC_PITY}回目になると、その回は<b>SSR以上が確定</b>します（天井）。</div>
         <div>・ガチャを回せるのは、<b>1日 ${GC_DAY_MAX}回まで</b>です。星は「🐣 そだてる」でも使えます。</div>
@@ -23028,6 +23088,8 @@ function renderLevels(){
 function renderQuiz(){
   const s = subjectMeta(state.subjectId);
   const cur = state.quiz[state.qIndex];
+  /* 問題が表示された時刻（答えるまでの時間を測る）。新しいテストの1問目で、連打の記録もリセット */
+  if(!state.locked && state._shownQ !== cur){ state._shownQ = cur; state.qShownAt = Date.now(); if(state.qIndex === 0){ state._taps = []; state._burst = false; } }
   const letters = ["ア","イ","ウ","エ"];
   const showMemo = s.id === "sansu";
   const locked = state.locked;
@@ -23155,7 +23217,8 @@ function renderResult(){
           <span class="badge-text">ずかんに「${state.dexUnlockedThisQuiz.name}」があらわれた！図鑑に登録されたよ。</span>
         </div>
       ` : ""}
-      ${state.gcEarned ? (state.gcEarned.already
+      ${state.gcEarned && state.gcEarned.rush ? `<div class="gc-earn dim gc-warn">⚠ ${state.gcEarned.rush==="tap" ? "画面を何度も続けてタップしていた" : "とても速く答えていて、よく考えていないように見えた"}ので、今回は星がもらえないよ。1問ずつ、よく読んで考えて答えよう。${state.gcEarned.strike && state.gcEarned.strike.level===2 ? `<br><b>きょう2回目なので、${PEN_HOURS}時間 もらえる星が半分になり、⭐${state.gcEarned.strike.take} ぼっしゅうされたよ。</b>` : `<br><small>同じ日にもう一度あると、${PEN_HOURS}時間 星が半分になり、星もへるよ。</small>`}</div>`
+      : state.gcEarned ? (state.gcEarned.already
         ? `<div class="gc-earn dim">🎰 この単元の星は、きょうはもうもらったよ。ノートを使ったサイクルなら ⭐${GC_CYCLE_BONUS} もらえるよ！</div>`
         : state.gcEarned.tier==="cycle" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（サイクルの中のテストは満額！ いま ⭐${state.gcEarned.total}こ）</div>`
         : state.gcEarned.tier==="full" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）<br><small>ふつうのテストで満額もらえるのは、1日 ${GC_FULL_PER_DAY}単元まで（いま ${state.gcEarned.k}単元目）</small></div>`
