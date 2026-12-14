@@ -207,6 +207,13 @@
   .cat-bar-fill.high{ background: var(--correct); }
   .cat-bar-fill.mid{ background: var(--accent); }
   .cat-bar-fill.low{ background: var(--wrong); }
+  .mm-units{ display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .mm-row{ display:flex; align-items:center; gap:10px; }
+  .mm-name{ flex:1; min-width:0; font-weight:700; }
+  .mm-name small{ font-weight:400; margin-left:8px; color:var(--sub,#666); }
+  .mm-go{ flex:none; padding:8px 12px; min-height:44px; }
+  .mm-ok{ flex:none; font-weight:700; color:var(--correct); padding:0 12px; }
+  .unit-card.mm-chk.on{ outline:3px solid var(--correct); }
 
   .insight-box{
     margin-top:16px; padding:14px 16px; border-radius:10px;
@@ -19854,11 +19861,196 @@ function startMockExam(){
   state.levelId = null;
   state.isReviewQuiz = false; state.isTargetQuiz = false;
   state.isMockExam = true;
+  state.matome = null;
   state.cycleMode = null;
   // 実力チェックテストに含まれる単元も「学習した単元」として数える
   touchedUnitKeys.forEach(k=>registerUnitStudied(k));
   state.view = "quiz";
   render();
+}
+
+/* ===================== 教科まとめ（実力チェックテストの教科別版）：2026年12月追加 =====================
+   実力チェックテストの入口からメニューを開き、「4教科ミックス」か「教科まとめ」をえらぶ。
+   教科まとめは、A：その教科のぜんぶの単元から／B：範囲（なかま）をえらぶ／自分で単元をえらぶ の3通り。
+   記録のあつかいは実力チェックテストと同じ（isMockExam）。範囲の区切りは小学校学習指導要領（平成29年告示）の内容の区分による。 */
+const MATOME_LENGTH = 20;
+const MATOME_RANGES = {
+  kokugo: [
+    { label:"漢字", sub:"漢字の読み書き・同じ読みの漢字", ids:["kanji","dokun"] },
+    { label:"言葉", sub:"言葉の意味・和語・漢語・外来語・ことわざ・慣用句", ids:["kotoba","wago_fukugo","goku_kotowaza","goku_kanyouku"] }
+  ],
+  sansu: [
+    { label:"数と計算", sub:"文字と式・分数のかけ算・分数のわり算", ids:["moji","bunsuu_kake","bunsuu_wari"] },
+    { label:"図形", sub:"円の面積・角柱と円柱の体積・およその面積と体積", ids:["en","taiseki","oyoso"] },
+    { label:"変化と関係", sub:"比・比例と反比例", ids:["hi","hirei"] },
+    { label:"データの活用", sub:"並べ方と組み合わせ方・データの調べ方", ids:["narabekata","data"] }
+  ],
+  rika: [
+    { label:"エネルギー", sub:"てこ・電気", ids:["teko","denki","seikatsu_denki"] },
+    { label:"粒子", sub:"ものの燃え方・水よう液", ids:["moekata","mizuyoeki"] },
+    { label:"生命", sub:"植物・体のつくり・生物と環境", ids:["shokubutsu","nikko","mizu_kanwari","karada","seibutsu_kakawari","chikyu_kankyo"] },
+    { label:"地球", sub:"土地のつくり・月と太陽", ids:["tochi_henka","tsuki_taiyo"] }
+  ],
+  shakai: [
+    { label:"政治", sub:"くらしと政治", ids:["kurashi_seiji"] },
+    { label:"歴史①　縄文〜平安", sub:"年代の表し方・縄文〜平安時代", ids:["nendai_jidai","jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai"] },
+    { label:"歴史②　鎌倉〜江戸", sub:"鎌倉・室町・安土桃山・江戸時代", ids:["kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon"] },
+    { label:"歴史③　幕末〜昭和", sub:"幕末・明治・大正・昭和", ids:["bakumatsu_ishin","meiji_kindaika","meiji_kenpou_kokkai","kokusaiteki_chii","showa_senso","showa_sengo"] }
+  ],
+  eigo: [
+    { label:"単語・熟語", sub:"英単語①②・よく使う英語のまとまり", ids:["eg_tango1","eg_tango2","eg_jukugo"] },
+    { label:"表現・会話", sub:"教科書の表現・ALTの先生との会話", ids:["eg_hyogen","eg_nh2","eg_kaiwa"] },
+    { label:"文のきまり", sub:"英語の文のきまり", ids:["eg_junjo"] }
+  ]
+};
+/* まとめに使える単元（問題があり、漢検・入試などの別メニューの単元は入れない） */
+function matomeUnits(subjectId){
+  const subj = DATA[subjectId];
+  if(!subj || !subj.units) return [];
+  return subj.units.filter(u=>{
+    if(u.kind==="kanken" || u.kind==="nyushi") return false;
+    if(u.levels) return u.levels.some(l=>(l.questions||[]).length>0);
+    return (u.questions||[]).length>0;
+  });
+}
+function goMockMenu(subjectId){
+  state.view = "mock_menu";
+  state.mmSubject = subjectId || null;
+  state.mmPick = null;
+  render();
+}
+function mmPickMode(){ state.mmPick = []; render(); }
+function mmToggle(id){
+  const a = state.mmPick || (state.mmPick = []);
+  const i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id);
+  render();
+}
+function renderMockMenu(){
+  const sid = state.mmSubject;
+  if(!sid){
+    const subs = MAIN_SUBJECTS.filter(id=>matomeUnits(id).length>0);
+    screenEl.innerHTML = `
+      <h1 class="page-title">実力チェックテスト</h1>
+      <div class="unit-list">
+        <button class="unit-card" onclick="startMockExam()">
+          <div class="info"><div class="name">📝 4教科ミックス</div><div class="meta">ぜんぶの教科から ${MOCK_EXAM_LENGTH}問</div></div><div class="arrow">→</div>
+        </button>
+      </div>
+      <h2 class="section-title" style="margin-top:18px">教科まとめ（1つの教科から ${MATOME_LENGTH}問）</h2>
+      <div class="unit-list">
+        ${subs.map(id=>{ const s=subjectMeta(id); return `
+        <button class="unit-card" style="--accent:var(--${s.color})" onclick="goMockMenu('${id}')">
+          <div class="info"><div class="name">${s.emoji||""} ${s.kanji}のまとめ</div><div class="meta">${matomeUnits(id).length}単元</div></div><div class="arrow">→</div>
+        </button>`; }).join("")}
+      </div>
+      <div class="btn-row" style="margin-top:18px"><button class="btn ghost" onclick="goHome()">◀ トップにもどる</button></div>`;
+    return;
+  }
+  const s = subjectMeta(sid);
+  const units = matomeUnits(sid);
+  const have = new Set(units.map(u=>u.id));
+  if(state.mmPick){
+    const n = state.mmPick.length;
+    screenEl.innerHTML = `
+      <h1 class="page-title">${s.kanji}のまとめ：単元をえらぶ</h1>
+      <p class="hm-note">まとめたい単元をタップしてえらぼう（いくつでもOK）。</p>
+      <div class="unit-list">
+        ${units.map(u=>{ const on=state.mmPick.includes(u.id); return `
+        <button class="unit-card mm-chk ${on?'on':''}" style="--accent:var(--${s.color})" onclick="mmToggle('${u.id}')" aria-pressed="${on}">
+          <div class="info"><div class="name">${on?'✅':'⬜'} ${u.name}</div></div>
+        </button>`; }).join("")}
+      </div>
+      <div class="btn-row" style="margin-top:18px">
+        <button class="btn ghost" onclick="goMockMenu('${sid}')">◀ もどる</button>
+        <button class="btn primary" ${n?'':'disabled'} onclick="startMatome('${sid}', state.mmPick.slice(), '自分でえらんだ${n}単元')">${n?`${n}単元でスタート`:'単元をえらんでね'}</button>
+      </div>`;
+    return;
+  }
+  const ranges = (MATOME_RANGES[sid]||[]).map(r=>({ ...r, ids:r.ids.filter(id=>have.has(id)) })).filter(r=>r.ids.length);
+  screenEl.innerHTML = `
+    <h1 class="page-title">${s.kanji}のまとめ：範囲をえらぶ</h1>
+    <div class="unit-list">
+      <button class="unit-card" style="--accent:var(--${s.color})" onclick="startMatome('${sid}', null, 'ぜんぶの単元')">
+        <div class="info"><div class="name">🌈 ぜんぶの単元から</div><div class="meta">${units.length}単元から ${MATOME_LENGTH}問</div></div><div class="arrow">→</div>
+      </button>
+      ${ranges.map((r,i)=>`
+      <button class="unit-card" style="--accent:var(--${s.color})" onclick="startMatomeRange('${sid}',${i})">
+        <div class="info"><div class="name">${r.label}</div><div class="meta">${r.sub}（${r.ids.length}単元）</div></div><div class="arrow">→</div>
+      </button>`).join("")}
+      <button class="unit-card" style="--accent:var(--${s.color})" onclick="mmPickMode()">
+        <div class="info"><div class="name">✋ 自分で単元をえらぶ</div><div class="meta">テストの前に、出る単元だけをまとめよう</div></div><div class="arrow">→</div>
+      </button>
+    </div>
+    <div class="btn-row" style="margin-top:18px"><button class="btn ghost" onclick="goMockMenu()">◀ 教科をえらびなおす</button></div>`;
+}
+function startMatomeRange(sid, i){
+  const have = new Set(matomeUnits(sid).map(u=>u.id));
+  const ranges = (MATOME_RANGES[sid]||[]).map(r=>({ ...r, ids:r.ids.filter(id=>have.has(id)) })).filter(r=>r.ids.length);
+  const r = ranges[i]; if(!r) return;
+  startMatome(sid, r.ids, r.label);
+}
+/* 単元ごとに順番に1問ずつ取り、${MATOME_LENGTH}問になるまでくり返す（どの単元からもかたよりなく出る） */
+function startMatome(subjectId, unitIds, label){
+  let units = matomeUnits(subjectId);
+  if(unitIds) units = units.filter(u=>unitIds.includes(u.id));
+  if(!units.length) return;
+  const piles = shuffle(units.slice()).map(u=>{
+    const sources = u.levels ? u.levels.filter(l=>(l.questions||[]).length).map(l=>({ src:{ questions:l.questions, hardQuestions:l.hardQuestions||[] }, levelId:l.id, levelName:l.name }))
+                             : [{ src:u, levelId:null, levelName:null }];
+    let qs = [];
+    const seen = new Set();
+    /* 範囲が1〜2単元だけのときも${MATOME_LENGTH}問そろうように、同じ単元から重ならないように何回か取り出す */
+    const need = Math.ceil(MATOME_LENGTH / units.length);
+    for(let k=0; k<4 && qs.length<need; k++){
+      sources.forEach(o=>{
+        const picked = pickQuestions(o.src, subjectId+":"+u.id+(o.levelId?(":"+o.levelId):"")+":matome");
+        const meta = { subjectId, unitId:u.id, levelId:o.levelId, unitName:u.name+(o.levelName?`（${o.levelName}）`:"") };
+        picked.forEach(q=>{ const key = q.q+"|"+q.choices.slice().sort().join("|"); if(seen.has(key)) return; seen.add(key); q._meta = meta; qs.push(q); });
+      });
+    }
+    return shuffle(qs);
+  });
+  const items = [];
+  for(let round=0; items.length<MATOME_LENGTH; round++){
+    let added = false;
+    for(const p of piles){ if(items.length>=MATOME_LENGTH) break; if(p[round]){ items.push(p[round]); added = true; } }
+    if(!added) break;
+  }
+  state.quiz = shuffle(items);
+  state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
+  state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
+  state.subjectId = null; state.unitId = null; state.levelId = null;
+  state.isReviewQuiz = false; state.isTargetQuiz = false;
+  state.isMockExam = true;
+  state.matome = { subjectId, unitIds: unitIds ? unitIds.slice() : null, label };
+  state.cycleMode = null;
+  units.forEach(u=>registerUnitStudied(subjectId+":"+u.id));
+  state.view = "quiz";
+  render();
+}
+function retryMatome(){ const m = state.matome; if(m) startMatome(m.subjectId, m.unitIds, m.label); }
+/* 結果画面：単元ごとの正答率と、苦手な単元の練習へのボタン */
+function matomeUnitBlock(){
+  const agg = {};
+  state.quiz.forEach((q,i)=>{
+    const m = q._meta; if(!m) return;
+    const k = m.unitId;
+    if(!agg[k]) agg[k] = { subjectId:m.subjectId, unitId:m.unitId, name:(DATA[m.subjectId].units.find(u=>u.id===m.unitId)||{}).name||m.unitName, c:0, t:0 };
+    agg[k].t++; if(state.answers[i] && state.answers[i].correct) agg[k].c++;
+  });
+  const rows = Object.values(agg).sort((a,b)=>(a.c/a.t)-(b.c/b.t));
+  return `
+    <h2 class="section-title">単元ごとのせいとう率</h2>
+    <p class="hm-note">正答率が低い単元から順にならんでいるよ。ノートのめあてを決めるヒントにしよう。</p>
+    <div class="mm-units">
+      ${rows.map(r=>{ const pct=Math.round(r.c/r.t*100); const lv = pct>=80?'high':pct>=50?'mid':'low'; return `
+      <div class="mm-row">
+        <div class="mm-name">${r.name}<small>${r.c} / ${r.t}問（${pct}%）</small>
+          <div class="cat-bar-track"><div class="cat-bar-fill ${lv}" style="width:${pct}%"></div></div>
+        </div>
+        ${pct<100?`<button class="btn ghost mm-go" onclick="goToRecommendedUnit('${r.subjectId}','${r.unitId}')">練習する</button>`:`<span class="mm-ok">満点</span>`}
+      </div>`; }).join("")}
+    </div>`;
 }
 
 /* ===================== きょうのおすすめ単元（苦手単元の自動検出） ===================== */
@@ -22641,6 +22833,7 @@ function render(){
   else if(location.hash==="#tokkun"){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
   if(state.view==="home") return renderHome();
   if(state.view==="tokkun") return renderTokkun();
+  if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
   if(state.view==="review") return renderReview();
   if(state.view==="kokugo_kind") return renderKokugoKind();
@@ -23031,6 +23224,8 @@ function renderCrumb(){
   if(state.view==="review"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <span>復習リスト</span>`; return; }
   if(state.view==="reward_entry"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ご褒美学習アプリ♡</span>`; return; }
   if(state.view==="dex_view"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goGame()">ご褒美学習アプリ♡</button> <span>›</span> <span>モンスター図鑑</span>`; return; }
+  if(state.view==="mock_menu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> ${state.mmSubject?`<button onclick="goMockMenu()">実力チェックテスト</button> <span>›</span> <span>${subjectMeta(state.mmSubject).kanji}のまとめ</span>`:`<span>実力チェックテスト</span>`}`; return; }
+  if(state.isMockExam && state.matome && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goMockMenu('${state.matome.subjectId}')">${subjectMeta(state.matome.subjectId).kanji}のまとめ</button> <span>›</span> <span>${state.matome.label}</span>`; return; }
   if(state.isMockExam && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>実力チェックテスト</span>`; return; }
   if(state.isTargetQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="vtBackToReview()">まとめテストのふりかえり</button> <span>›</span> <span>ねらいうち練習</span>`; return; }
   if(state.isReviewQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <button onclick="goReview()">復習リスト</button> <span>›</span> <span>れんしゅう中</span>`; return; }
@@ -23149,7 +23344,7 @@ function renderHome(){
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
-      ${hasHistory ? `<button class="hm-mini hm-mock" onclick="startMockExam()"><span class="e">📝</span><span class="t"><b>実力チェックテスト</b><small>4教科ミックス ${MOCK_EXAM_LENGTH}問</small></span></button>` : ""}
+      ${hasHistory ? `<button class="hm-mini hm-mock" onclick="goMockMenu()"><span class="e">📝</span><span class="t"><b>実力チェックテスト</b><small>4教科ミックス・教科まとめ</small></span></button>` : ""}
       <button class="hm-mini hm-reward ${gameState.ticketBalance>=1?'':'locked'}" onclick="goGame()"><span class="e">🎫</span><span class="t"><b>ご褒美学習アプリ♡</b><small>チケット ${gameState.ticketBalance}枚</small></span></button>
     </div>
 
@@ -23576,7 +23771,7 @@ function renderResult(){
 
   screenEl.innerHTML = `
     <div style="--accent:var(--${s.color}); --accent-soft:var(--${s.color}-soft)">
-      <h1 class="page-title">${s.kanji}：けっか</h1>
+      <h1 class="page-title">${(state.isMockExam && state.matome) ? `${subjectMeta(state.matome.subjectId).kanji}のまとめ（${state.matome.label}）` : state.isMockExam ? "実力チェックテスト" : s.kanji}：けっか</h1>
       <div class="rs-cols"><div class="rs-l">
 
       <div class="stars-row">
@@ -23628,6 +23823,7 @@ function renderResult(){
       </div>
 
       </div><div class="rs-m">
+      ${state.isMockExam && state.matome ? matomeUnitBlock() : ""}
       <h2 class="section-title">観点別のせいとう率</h2>
       <div class="cat-list">
         ${catStats.map(c=>{
@@ -23691,6 +23887,11 @@ function renderResult(){
       <div class="btn-row">
         <button class="btn ghost" onclick="goRecords()">きろくへもどる</button>
         <button class="btn primary" onclick="goReview()">復習リストへもどる</button>
+      </div>
+      ` : (state.isMockExam && state.matome) ? `
+      <div class="btn-row">
+        <button class="btn ghost" onclick="goMockMenu('${state.matome.subjectId}')">範囲をえらびなおす</button>
+        <button class="btn primary" onclick="retryMatome()">もう一度（同じ範囲）</button>
       </div>
       ` : state.isMockExam ? `
       <div class="btn-row">
