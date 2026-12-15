@@ -20805,6 +20805,12 @@ async function vtFinish(){
     hard: items.filter(q=>q.hard).map(q=>q.id+":"+(c.ans[q.id]===q.a?1:0)).join(","),
     marks: marks.join(","), picks: picks.join(","), sec: res.sec
   };
+  // 学力検証の分析用：受けた時点の取り組みの量（受け取り側の「まとめテスト_取り組み」に残る）
+  try{
+    const pg = loadProgress(); row.u_q = pg.totalQuizzes||0; row.u_days = Object.keys(pg.dailyLog||{}).length;
+    row.u_cy = (loadCycle().history||[]).length;
+    const gs = gcLoad(); if(gs){ row.u_stars = gs.stars||0; row.u_pulls = gs.pulls||0; }
+  }catch(e){}
   queueRow(row, "vt-"+c.form);
   const r = await flushOutbox();
   const st2 = vtLoad(); if(st2.done[c.form] && !r.failed){ st2.done[c.form].sentAt = Date.now(); vtSave(st2); }
