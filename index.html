@@ -1331,6 +1331,38 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .pt-md{ font-size:22px; width:28px; text-align:center; }
   .pt-mini{ width:40px; height:40px; border-radius:8px; border:2px solid #9AA3AD; background:#fff; flex:none; }
   .pt-mini svg{ width:100%; height:100%; display:block; }
+  /* GR：ゲキムズレア（プリズム） */
+  .gc-rb.r-GR, .gc-card.r-GR .gc-rb{ background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); color:#14102E; border-color:#FFFFFF; box-shadow:0 0 8px rgba(192,140,255,.9); font-weight:900; }
+  .gc-card.r-GR{ background:linear-gradient(120deg,#E9F6FF,#FF9EC4 14%,#FFF2A8 28%,#A8F0C0 42%,#9ED8FF 56%,#D8B8FF 70%,#FFFFFF 84%,#E9F6FF); background-size:300% 300%; animation:gcRainbow 3s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.35), 0 0 24px rgba(192,140,255,.9), 0 0 50px rgba(120,220,255,.5); }
+  .gc-card.r-GR .gc-frame{ background:linear-gradient(180deg,#1A1440,#07051A); box-shadow:inset 0 0 0 1.5px #E9E1FF, inset 0 0 0 4px #07051A, inset 0 0 0 5px rgba(201,182,255,.6); }
+  .gc-card.r-GR .gc-stars{ background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:-3px; }
+  .gc-card.r-GR .gc-win{ border:2px solid #E9E1FF; box-shadow:0 0 12px rgba(201,182,255,.7) inset; }
+  .gc-card.r-GR .gc-chr{ filter:drop-shadow(0 0 9px rgba(201,182,255,.95)); }
+  .gc-card.r-GR .gc-holo{ background:linear-gradient(115deg,transparent 25%,rgba(255,150,200,.55) 38%,rgba(255,240,160,.55) 46%,rgba(150,240,190,.55) 54%,rgba(150,210,255,.55) 62%,transparent 75%); background-size:250% 100%; animation:gcSweep 1.8s linear infinite; mix-blend-mode:screen; }
+  .gc-card.r-GR .gc-plate{ background:linear-gradient(90deg,#1A1440,#3A2A7A,#1A1440); box-shadow:inset 0 0 0 1px #E9E1FF; }
+  .gc-card.r-GR .gc-name{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+  .gc-card.r-GR .gc-foot{ color:#C9B6FF; }
+  .gc-card.r-GR .gc-sp{ background:#FFFFFF; }
+  .gc-fx.r-GR .gc-kk-txt, .gc-fx.r-GR .gc-fx-rare{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .gc-fx.r-GR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #2A1F5A, #000 75%); }
+  .gc-fx.r-GR.charge .gc-rays, .gc-fx.r-GR.show .gc-rays{ background:repeating-conic-gradient(rgba(255,150,200,.6) 0 4deg, transparent 4deg 10deg, rgba(150,210,255,.6) 10deg 13deg, transparent 13deg 22deg); }
+  .pt-mini.r-GR{ border-color:#C08CFF; background:#14102E; box-shadow:0 0 8px rgba(192,140,255,.9); }
+  .gk-panel{ margin:12px 0; padding:12px 14px; border:2.5px dashed #8C7BD6; border-radius:14px; background:#F6F2FF; }
+  .gk-panel.open{ border-style:solid; border-color:#2B2B2B; background:linear-gradient(135deg,#1A1440,#3A2A7A); color:#F3EEFF; box-shadow:0 3px 0 #2B2B2B, 0 0 16px rgba(192,140,255,.6); }
+  .gk-panel.big{ padding:18px; }
+  .gk-t{ font-weight:900; font-size:17px; display:flex; align-items:center; gap:8px; }
+  .gk-p{ font-size:13.5px; margin:6px 0; line-height:1.6; }
+  .gk-s{ font-size:12px; opacity:.85; margin-top:4px; }
+  .gk-bar{ height:10px; border-radius:6px; background:#E0D8FF; overflow:hidden; border:1.5px solid #8C7BD6; }
+  .gk-bar i{ display:block; height:100%; background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); }
+  .btn.gk-go{ width:100%; margin-top:6px; background:linear-gradient(90deg,#FF5E7E,#FFB43C,#5FD36B,#3DB5FF,#A06BFF); color:#14102E; font-weight:900; border-color:#2B2B2B; }
+  .gk-rules{ margin:10px 0; font-size:14px; line-height:1.9; }
+  .gk-res{ text-align:center; padding:6px 0 10px; font-size:14px; line-height:1.7; }
+  .gk-big{ font-size:22px; font-weight:900; margin-bottom:4px; }
+  .gk-door{ font-size:64px; cursor:pointer; animation:gkDoor 1.2s ease-in-out infinite alternate; }
+  @keyframes gkDoor{ from{ transform:scale(1); filter:drop-shadow(0 0 6px #C9B6FF); } to{ transform:scale(1.08); filter:drop-shadow(0 0 22px #FFFFFF); } }
+  .gk-panel.open .gc-help{ background:#FFFFFF; color:#2B2B2B; }
+  .gk-w{ border-top:1px dashed #ccc; padding:8px 0; font-size:13.5px; } .gk-wq{ font-weight:700; margin-bottom:4px; } .gk-we{ color:#555; font-size:12.5px; margin-top:4px; }
   .pt-mini.r-R{ border-color:#3D8BD9; } .pt-mini.r-SR{ border-color:#8E5BD6; } .pt-mini.r-SSR{ border-color:#E0A526; } .pt-mini.r-UR{ border-color:#A06BFF; } .pt-mini.r-LR{ border-color:#F2C230; background:#14100A; box-shadow:0 0 6px rgba(242,194,48,.8); }
   .pt-who{ display:flex; flex-direction:column; line-height:1.3; min-width:0; } .pt-who b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pt-who small{ font-size:11.5px; color:var(--ink-soft); }
   .pt-val{ margin-left:auto; font-weight:800; font-size:16px; white-space:nowrap; }
@@ -19281,7 +19313,7 @@ function answerQuestion(choiceIdx){
   const cur = state.quiz[state.qIndex];
   const correct = choiceIdx===cur.answerIndex;
   state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null });
-  if(correct && !state.cycleMode && !isPeerQuiz()) recordCorrectForTicket();
+  if(correct && !state.cycleMode && !isPeerQuiz() && !gkActive()) recordCorrectForTicket();
   state.streak = correct ? state.streak+1 : 0;
   state.locked = true;
   state.lastChoice = choiceIdx;
@@ -19358,6 +19390,7 @@ function unlockDexEntry(subjectId, unitId){
 
 function finishQuiz(){
   if(isPeerQuiz()){ peerFinish(); return; }
+  if(gkActive()){ gkFinish(); return; }
   try{ qstatSend(state.answers); }catch(e){}
   const total = state.quiz.length;
   const correctCount = state.answers.filter(a=>a.correct).length;
@@ -22253,10 +22286,202 @@ const GC_CHARS = [
   <path d="M86 98 q14 10 28 0" fill="none" stroke-width="3"/>
   </g>
   <path d="M80 70 l14 4 l-12 6z M120 70 l-14 4 l12 6z" fill="#E2554B" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
-  <g fill="#FFF6CF">${[[30,160],[170,160],[40,40],[160,30],[100,6],[20,100],[180,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>` }
+  <g fill="#FFF6CF">${[[30,160],[170,160],[40,40],[160,30],[100,6],[20,100],[180,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>` },
+{ id:"ssr10", r:"SSR", name:"火山の子 マグマル", type:"かっこいい",
+  desc:"ねむっているように見えて、おなかの中ではマグマがぐつぐつ。くしゃみ一つで、山の形が変わってしまう。",
+  svg:`<defs><linearGradient id="gcMagG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#7A3A22"/></linearGradient></defs>
+  <g fill="#DADADA" stroke="#2B2B2B" stroke-width="3"><circle cx="92" cy="40" r="12"/><circle cx="112" cy="28" r="15"/><circle cx="134" cy="14" r="9"/></g>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M26 190 L78 62 h44 L174 190z" fill="url(#gcMagG)"/>
+  <path d="M78 62 q10 18 22 4 q12 16 22 -4 q-6 -10 -22 -10 q-16 0 -22 10z" fill="#FFB02E"/>
+  <path d="M84 84 q-8 22 0 34 M118 82 q8 20 -2 34" fill="none" stroke="#FFB02E" stroke-width="6"/>
+  <path d="M50 150 q-20 -4 -26 -22 M150 150 q20 -4 26 -22" fill="none" stroke="#7A3A22" stroke-width="10"/>
+  </g>
+  <circle cx="86" cy="134" r="6" fill="#2B2B2B"/><circle cx="114" cy="134" r="6" fill="#2B2B2B"/>
+  <circle cx="88" cy="132" r="2" fill="#fff"/><circle cx="116" cy="132" r="2" fill="#fff"/>
+  <path d="M88 152 l6 5 l6 -5 l6 5 l6 -5" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="74" cy="148" rx="6" ry="3.5" fill="#FFB02E"/><ellipse cx="126" cy="148" rx="6" ry="3.5" fill="#FFB02E"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M30 70 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M170 76 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"ssr11", r:"SSR", name:"はにわ姫 ハニー", type:"かわいい",
+  desc:"古墳の上で、ずっと王さまを見守ってきた。にこにこしているのか、泣いているのか、見る人によってちがう顔に見える。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M66 192 q-6 -60 6 -98 q28 -12 56 0 q12 38 6 98z" fill="#D9925A"/>
+  <path d="M70 124 q-30 -6 -36 -36 q6 -4 12 0 q6 18 26 22z" fill="#D9925A"/>
+  <path d="M130 124 q30 -6 36 -36 q-6 -4 -12 0 q-6 18 -26 22z" fill="#D9925A"/>
+  <ellipse cx="100" cy="72" rx="34" ry="38" fill="#E3A46B"/>
+  <path d="M68 58 q-18 6 -12 26 q10 -4 12 -12 M132 58 q18 6 12 26 q-10 -4 -12 -12" fill="#C47A42"/>
+  <path d="M68 46 q32 -28 64 0 q-32 -10 -64 0z" fill="#C47A42"/>
+  <path d="M72 150 h56 M74 170 h52" fill="none" stroke="#8C4F22" stroke-width="3"/>
+  </g>
+  <ellipse cx="86" cy="70" rx="7" ry="10" fill="#3A2412"/><ellipse cx="114" cy="70" rx="7" ry="10" fill="#3A2412"/>
+  <ellipse cx="100" cy="94" rx="7" ry="5" fill="#3A2412"/>
+  <ellipse cx="76" cy="86" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="124" cy="86" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <g fill="#5FD36B" stroke="#2B2B2B" stroke-width="2"><circle cx="82" cy="114" r="4.5"/><path d="M100 114 q8 0 6 8 q-4 4 -8 0 q-4 -4 2 -8z"/><circle cx="118" cy="114" r="4.5"/></g>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M28 40 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M172 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/></g>` },
+
+{ id:"ssr12", r:"SSR", name:"葉っぱの姫 ミドリ", type:"かわいい",
+  desc:"お日さまの光を食べて生きている。はき出した息で、まわりの生き物たちをこっそり助けている。",
+  svg:`<defs><radialGradient id="gcMidSun"><stop offset="0" stop-color="#FFF6B0"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="160" cy="38" r="34" fill="url(#gcMidSun)"/>
+  <circle cx="160" cy="38" r="13" fill="#FFD23F" stroke="#2B2B2B" stroke-width="3"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 192 v-36" fill="none" stroke="#3E8E41" stroke-width="7"/>
+  <path d="M100 162 q-72 -30 -52 -102 q30 -24 52 -36 q22 12 52 36 q20 72 -52 102z" fill="#6CCB5F"/>
+  <path d="M100 156 v-42 M100 76 v-44" fill="none" stroke="#3E8E41" stroke-width="3"/>
+  <path d="M100 60 l-20 -12 M100 52 l20 -12 M100 140 l-22 -14 M100 140 l22 -14" fill="none" stroke="#3E8E41" stroke-width="3"/>
+  <path d="M56 74 q-18 -8 -18 -26 q16 2 20 14 M144 74 q18 -8 18 -26 q-16 2 -20 14" fill="#9BE07F"/>
+  </g>
+  <circle cx="86" cy="98" r="5.5" fill="#2B2B2B"/><circle cx="114" cy="98" r="5.5" fill="#2B2B2B"/>
+  <circle cx="88" cy="96" r="2" fill="#fff"/><circle cx="116" cy="96" r="2" fill="#fff"/>
+  <path d="M93 110 q7 6 14 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="74" cy="108" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="126" cy="108" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <g fill="#E7F7FF" stroke="#7FC7F2" stroke-width="2"><circle cx="34" cy="124" r="6"/><circle cx="26" cy="100" r="4"/><circle cx="170" cy="124" r="5"/><circle cx="178" cy="104" r="3"/></g>` },
+
+{ id:"ur05", r:"UR", name:"雷神獣 イカズチ", type:"かっこいい",
+  desc:"いなずまの速さで空をかける、かみなりのけもの。そのたてがみ一本で、町じゅうの明かりを一晩ともせるという。",
+  svg:`<defs><linearGradient id="gcIkaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE9FF"/><stop offset="1" stop-color="#3A4FD9"/></linearGradient></defs>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round">
+  <path d="M24 30 l20 30 h-12 l16 36 l-36 -42 h13z"/><path d="M176 30 l-20 30 h12 l-16 36 l36 -42 h-13z"/></g>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 28 l14 22 l20 -14 l2 24 l24 -4 l-10 22 l22 10 l-22 12 l12 22 l-26 -2 l-6 24 l-30 -18 l-30 18 l-6 -24 l-26 2 l12 -22 l-22 -12 l22 -10 l-10 -22 l24 4 l2 -24 l20 14z" fill="#FFE27A"/>
+  <path d="M72 72 L58 34 L90 60z M128 72 L142 34 L110 60z" fill="url(#gcIkaG)"/>
+  <path d="M100 58 q38 0 42 40 q2 28 -18 44 l-24 14 l-24 -14 q-20 -16 -18 -44 q4 -40 42 -40z" fill="url(#gcIkaG)"/>
+  <path d="M84 122 q16 12 32 0 q-4 22 -16 24 q-12 -2 -16 -24z" fill="#E8F7FF"/>
+  <ellipse cx="100" cy="122" rx="7" ry="4.5" fill="#2B2B2B"/>
+  </g>
+  <path d="M74 96 l20 3 l-15 9z M126 96 l-20 3 l15 9z" fill="#FFE27A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M102 64 l-7 12 h9 l-7 13" fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#FFF6CF">${[[20,150],[180,150],[40,186],[160,186]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>` },
+
+{ id:"ur06", r:"UR", name:"てんびんの巨人 リブラ", type:"かっこいい",
+  desc:"どんなに重いものでも、てこのはたらきで軽々と持ち上げる石の巨人。うでの長さが、ほんの少しちがうのがひみつ。",
+  svg:`<defs><linearGradient id="gcLibG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEE9DD"/><stop offset="1" stop-color="#9C9384"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M74 132 q-22 -28 -12 -56 M126 132 q22 -28 12 -56" fill="none" stroke-width="20"/>
+  <path d="M74 132 q-22 -28 -12 -56 M126 132 q22 -28 12 -56" fill="none" stroke="#B9B1A2" stroke-width="12"/>
+  <path d="M60 196 l8 -72 q32 -14 64 0 l8 72z" fill="url(#gcLibG)"/>
+  <path d="M18 74 H182" fill="none" stroke-width="12"/>
+  <path d="M18 74 H182" fill="none" stroke="#E0B341" stroke-width="6"/>
+  <path d="M100 52 l-12 20 h24z" fill="#E0B341"/>
+  <path d="M28 74 l-14 42 M28 74 l14 42 M172 74 l-14 42 M172 74 l14 42" fill="none" stroke-width="2"/>
+  <path d="M6 116 h44 q-22 18 -44 0z M150 116 h44 q-22 18 -44 0z" fill="#E0B341"/>
+  <rect x="20" y="100" width="16" height="16" rx="2" fill="#8FB3FF"/>
+  <circle cx="172" cy="107" r="9" fill="#FF8FA3"/>
+  <rect x="76" y="86" width="48" height="44" rx="10" fill="url(#gcLibG)"/>
+  <path d="M84 168 l10 8 l-4 10 M118 150 l-8 10" fill="none" stroke-width="2.5"/>
+  </g>
+  <rect x="85" y="102" width="11" height="6" rx="2" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2"/><rect x="104" y="102" width="11" height="6" rx="2" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2"/>
+  <path d="M90 120 h20" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M100 16 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4z"/></g>` },
+
+{ id:"ur07", r:"UR", name:"サンゴ礁の女王 コーラル", type:"かわいい",
+  desc:"南の海のサンゴ礁を守る女王。かのじょが歌うと、色とりどりの魚たちがいっせいに集まってくる。",
+  svg:`<defs><radialGradient id="gcCorG"><stop offset="0" stop-color="#E0F7FF"/><stop offset="1" stop-color="#6EC6F0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="92" fill="url(#gcCorG)"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M66 98 q-8 42 -14 62 q16 0 24 -22 M134 98 q8 42 14 62 q-16 0 -24 -22" fill="#3FB8C9"/>
+  <path d="M54 196 q4 -56 46 -68 q42 12 46 68z" fill="#FF8FA3"/>
+  <path d="M70 70 q-6 -26 -20 -38 M68 56 q-14 -4 -22 4 M130 70 q6 -26 20 -38 M132 56 q14 -4 22 4 M100 58 v-38 M100 40 q-12 -8 -18 -2 M100 32 q12 -8 18 -2" fill="none" stroke-width="11"/>
+  <path d="M70 70 q-6 -26 -20 -38 M68 56 q-14 -4 -22 4 M130 70 q6 -26 20 -38 M132 56 q14 -4 22 4 M100 58 v-38 M100 40 q-12 -8 -18 -2 M100 32 q12 -8 18 -2" fill="none" stroke="#FF6F91" stroke-width="5"/>
+  <circle cx="100" cy="96" r="34" fill="#FFF0E6"/>
+  <path d="M66 98 q-4 -44 34 -44 q38 0 34 44 q-10 -26 -34 -28 q-24 2 -34 28z" fill="#3FB8C9"/>
+  <path d="M74 160 q26 14 52 0" fill="none" stroke="#FFD1DC" stroke-width="4"/>
+  </g>
+  <ellipse cx="87" cy="100" rx="5.5" ry="7" fill="#2B2B2B"/><ellipse cx="113" cy="100" rx="5.5" ry="7" fill="#2B2B2B"/>
+  <circle cx="89" cy="97" r="2.2" fill="#fff"/><circle cx="115" cy="97" r="2.2" fill="#fff"/>
+  <path d="M94 114 q6 5 12 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="76" cy="112" rx="6" ry="3.5" fill="#F7A7C4"/><ellipse cx="124" cy="112" rx="6" ry="3.5" fill="#F7A7C4"/>
+  <circle cx="100" cy="142" r="7" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="2.5"/>
+  <g stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"><path d="M22 132 q10 -8 20 0 q-10 8 -20 0z M22 132 l-8 -6 v12z" fill="#FFD23F"/><path d="M160 150 q10 -8 20 0 q-10 8 -20 0z M180 150 l8 -6 v12z" fill="#5CC4FF"/><path d="M150 40 q8 -6 16 0 q-8 6 -16 0z M166 40 l6 -5 v10z" fill="#FF8A3D"/></g>` },
+
+{ id:"lr03", r:"LR", name:"星の大樹 セカイジュ", type:"かっこいい",
+  desc:"枝の先に、星の実をつける大樹。すべての生き物は、この木の根っこでつながっているという。",
+  svg:`<defs><radialGradient id="gcSkjC" cx=".5" cy=".4"><stop offset="0" stop-color="#C9F7B0"/><stop offset=".6" stop-color="#3FA34D"/><stop offset="1" stop-color="#1F5E3A"/></radialGradient>
+    <linearGradient id="gcSkjT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A2B"/><stop offset=".5" stop-color="#D9A05A"/><stop offset="1" stop-color="#6B4220"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M34 196 q32 -10 48 -42 M166 196 q-32 -10 -48 -42 M100 196 v-30" fill="none" stroke-width="14"/>
+  <path d="M34 196 q32 -10 48 -42 M166 196 q-32 -10 -48 -42 M100 196 v-30" fill="none" stroke="#8A5A2B" stroke-width="8"/>
+  <path d="M76 190 q8 -50 4 -86 h40 q-4 36 4 86z" fill="url(#gcSkjT)"/>
+  <path d="M100 8 q50 0 70 40 q26 10 16 42 q-6 26 -42 24 q-14 16 -44 10 q-30 6 -44 -10 q-36 2 -42 -24 q-10 -32 16 -42 q20 -40 70 -40z" fill="url(#gcSkjC)"/>
+  <ellipse cx="100" cy="144" rx="14" ry="18" fill="#2B1A0E"/>
+  </g>
+  <circle cx="94" cy="142" r="3" fill="#FFE27A"/><circle cx="106" cy="142" r="3" fill="#FFE27A"/>
+  ${[[60,48],[100,30],[142,50],[78,84],[124,86],[42,90],[160,88]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -8 l2.4 5.6 l6 .6 l-4.6 4 l1.4 6 l-5.2 -3.2 l-5.2 3.2 l1.4 -6 l-4.6 -4 l6 -.6z" fill="#FFE27A" stroke="#2B2B2B" stroke-width="1.5"/>`).join("")}` },
+
+{ id:"lr04", r:"LR", name:"深淵の大海竜 アビス", type:"かっこいい",
+  desc:"深い海の底からあらわれる、伝説の大海竜。その目が開くとき、海のすべての波が一度だけ止まる。",
+  svg:`<defs><linearGradient id="gcAbyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1E8"/><stop offset=".5" stop-color="#2B4FB8"/><stop offset="1" stop-color="#1A1A5E"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M60 150 l-8 -24 l20 12z M120 172 l2 -24 l16 16z" fill="#FFD23F"/>
+  <path d="M18 172 q30 -40 70 -10 q40 30 72 -10 q20 -30 0 -62" fill="none" stroke-width="28"/>
+  <path d="M18 172 q30 -40 70 -10 q40 30 72 -10 q20 -30 0 -62" fill="none" stroke="url(#gcAbyG)" stroke-width="20"/>
+  <path d="M136 32 l-12 -26 l24 16 M158 34 l6 -28 l10 26" fill="#FFD23F"/>
+  <path d="M164 100 q-34 -4 -54 -32 q-4 -28 22 -34 q32 -6 48 20 q12 24 -16 46z" fill="url(#gcAbyG)"/>
+  <path d="M114 66 q22 12 48 6" fill="none" stroke-width="3"/>
+  <path d="M0 194 q20 -12 40 0 q20 12 40 0 q20 -12 40 0 q20 12 40 0 q20 -12 40 0" fill="none" stroke="#7FC7F2" stroke-width="6"/>
+  </g>
+  <path d="M138 48 l16 2 l-11 9z" fill="#FF5E7E" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#BFF8FF">${[[34,150],[60,140],[88,160],[112,170],[140,152],[166,122]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>
+  <g fill="#FFF6CF">${[[30,30],[70,16],[20,80],[186,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>` },
+
+{ id:"lr05", r:"LR", name:"白銀の天馬 シルヴァ", type:"かっこいい",
+  desc:"夜明けの空をかける、白銀のつばさの天馬。そのひづめが雲をけると、空に虹の道がかかる。",
+  svg:`<defs><linearGradient id="gcSilG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D6DEEA"/><stop offset="1" stop-color="#8E9BB0"/></linearGradient>
+    <linearGradient id="gcSilW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6CF"/><stop offset="1" stop-color="#BFE3FF"/></linearGradient>
+    <linearGradient id="gcSilR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".33" stop-color="#FFD23F"/><stop offset=".66" stop-color="#5FD36B"/><stop offset="1" stop-color="#3DB5FF"/></linearGradient></defs>
+  <path d="M0 186 q100 -60 200 0" fill="none" stroke="url(#gcSilR)" stroke-width="8" opacity=".85"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M116 108 q40 -70 76 -60 q-12 18 -26 26 q24 2 28 18 q-20 8 -36 6 q14 10 12 24 q-28 2 -54 -14z" fill="url(#gcSilW)"/>
+  <path d="M68 196 q-6 -50 22 -82 l32 -8 q18 40 8 90z" fill="url(#gcSilG)"/>
+  <path d="M88 118 q-50 -80 -80 -64 q14 18 30 26 q-26 0 -32 18 q22 10 40 8 q-18 10 -18 26 q30 4 60 -14z" fill="url(#gcSilW)"/>
+  <path d="M96 118 q-8 -42 12 -66 q22 -20 42 -6 q14 12 10 34 q-2 14 -14 18 q-14 4 -22 -6 q-12 10 -10 26z" fill="url(#gcSilG)"/>
+  <path d="M120 50 l2 -24 l12 20z" fill="url(#gcSilG)"/>
+  <path d="M108 52 q-20 12 -20 40 q0 16 6 26 M116 50 q-14 20 -10 48" fill="none" stroke="#E0A526" stroke-width="7"/>
+  </g>
+  <ellipse cx="138" cy="64" rx="4.5" ry="6" fill="#2B2B2B"/><circle cx="139.5" cy="61.5" r="1.8" fill="#fff"/>
+  <circle cx="152" cy="86" r="2.5" fill="#2B2B2B"/>
+  <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M40 20 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M176 20 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4z"/></g>` },
+{ id:"gr01", r:"GR", name:"万象の賢者 プリズマ", type:"ふしぎ",
+  desc:"世界じゅうの問題の答えを知っている、水晶のふくろう。ただし、答えを教えてくれたことは一度もない。",
+  svg:`<defs><linearGradient id="gcPrzB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FBFF"/><stop offset=".35" stop-color="#C9E9FF"/><stop offset=".65" stop-color="#E6D2FF"/><stop offset="1" stop-color="#9FB6FF"/></linearGradient>
+    <linearGradient id="gcPrzR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFD23F"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#A06BFF"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M58 118 L18 96 L34 140 L14 168 L62 156z" fill="url(#gcPrzB)"/>
+  <path d="M142 118 L182 96 L166 140 L186 168 L138 156z" fill="url(#gcPrzB)"/>
+  <path d="M100 34 L146 64 L152 132 L100 186 L48 132 L54 64z" fill="url(#gcPrzB)"/>
+  <path d="M54 64 L100 92 L146 64 M100 92 V186 M48 132 L100 92 L152 132" fill="none" stroke="#7FA8E8" stroke-width="2"/>
+  <path d="M60 60 L52 26 L82 48z M140 60 L148 26 L118 48z" fill="url(#gcPrzB)"/>
+  <circle cx="78" cy="88" r="17" fill="#FFFFFF"/><circle cx="122" cy="88" r="17" fill="#FFFFFF"/><circle cx="100" cy="58" r="10" fill="#FFFFFF"/>
+  <path d="M94 108 l6 12 l6 -12z" fill="#FFD23F"/>
+  <path d="M72 180 v10 M84 182 v10 M116 182 v10 M128 180 v10" fill="none" stroke="#FFD23F" stroke-width="5"/>
+  </g>
+  <circle cx="78" cy="88" r="9" fill="url(#gcPrzR)" stroke="#2B2B2B" stroke-width="2"/><circle cx="122" cy="88" r="9" fill="url(#gcPrzR)" stroke="#2B2B2B" stroke-width="2"/><circle cx="100" cy="58" r="5" fill="url(#gcPrzR)" stroke="#2B2B2B" stroke-width="2"/>
+  <circle cx="78" cy="88" r="3.5" fill="#2B2B2B"/><circle cx="122" cy="88" r="3.5" fill="#2B2B2B"/><circle cx="100" cy="58" r="2" fill="#2B2B2B"/>
+  <circle cx="81" cy="84" r="2" fill="#fff"/><circle cx="125" cy="84" r="2" fill="#fff"/>
+  <path d="M72 140 L100 128 L128 140" fill="none" stroke="url(#gcPrzR)" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#FFFFFF" stroke="#A06BFF" stroke-width="1.5">${[[24,40],[176,40],[100,14],[30,190],[170,190]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z"/>`).join("")}</g>` },
+
+{ id:"gr02", r:"GR", name:"なぞかけ獅子 リドル", type:"ふしぎ",
+  desc:"古い砂ばくの門を守る、なぞなぞの獅子。答えられた者だけが、門の向こうへ進めるという。",
+  svg:`<defs><linearGradient id="gcRidB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#C9932E"/></linearGradient>
+    <linearGradient id="gcRidM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DB5FF"/><stop offset=".5" stop-color="#A06BFF"/><stop offset="1" stop-color="#FF5E9E"/></linearGradient></defs>
+  <path d="M0 196 q50 -16 100 -6 q50 10 100 -4 v14 h-200z" fill="#F2D59A"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 192 q-4 -44 40 -56 h66 q40 10 40 56z" fill="url(#gcRidB)"/>
+  <path d="M168 170 q26 -6 22 -36 q-8 10 -16 10" fill="none" stroke-width="6"/>
+  <path d="M100 30 l16 14 l20 -6 l2 20 l20 6 l-10 18 l12 16 l-20 6 l-2 20 l-20 -4 l-18 14 l-18 -14 l-20 4 l-2 -20 l-20 -6 l12 -16 l-10 -18 l20 -6 l2 -20 l20 6z" fill="url(#gcRidM)"/>
+  <path d="M100 56 q30 0 32 30 q0 26 -32 38 q-32 -12 -32 -38 q2 -30 32 -30z" fill="url(#gcRidB)"/>
+  <path d="M90 104 q10 8 20 0 q-2 10 -10 12 q-8 -2 -10 -12z" fill="#FFF3D6"/>
+  <path d="M94 100 l6 4 l6 -4z" fill="#2B2B2B"/>
+  <path d="M66 192 v-26 M136 192 v-26" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M80 82 l14 3 l-12 6z M120 82 l-14 3 l12 6z" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="100" y="78" text-anchor="middle" font-size="16" font-weight="900" fill="#FFF3D6" stroke="#2B2B2B" stroke-width="1" font-family="sans-serif">？</text>
+  <g fill="#FFFFFF" stroke="#A06BFF" stroke-width="1.5">${[[24,30],[176,30],[16,110],[184,110]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z"/>`).join("")}</g>` }
 ];
 /* レア度の順（C→UR）に並べる。カード番号はこの順になる */
-GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR","LR"].indexOf(a.r)-["C","R","SR","SSR","UR","LR"].indexOf(b.r));
+GC_CHARS.sort((a,b)=>["C","R","SR","SSR","UR","LR","GR"].indexOf(a.r)-["C","R","SR","SSR","UR","LR","GR"].indexOf(b.r));
 /* ---- ずかんデータ（分類・たかさ・おもさ・すみか・ずかんの説明） ---- */
 const GC_DEX = {
   c01:{ k:"けしかす族", h:"0.1m", w:"0.02kg", home:"机の上・筆箱のすみ", t:"消しゴムで消された字のなごりが集まって生まれる。夜中の教室で、消された答えをひとつずつ読み上げているという。持ち主が消してしまった「本当は合っていた答え」が、いちばんの宝物。" },
@@ -22336,7 +22561,18 @@ const GC_DEX = {
   ssr09:{ k:"ほしよみ族", h:"1.3m", w:"30kg", home:"天文台の屋根の上", t:"星の並びから、明日の天気と、きみのわすれ物を言い当てる。ただし、当たるのは半分くらい。外れた日は、星のせいにする。" },
   ur04:{ k:"じくう竜族", h:"はかれない", w:"はかれない", home:"過去と未来のすきま", t:"過去と未来のあいだを泳ぐ、時の竜。その背中には、まだだれも知らない明日の景色がうつっている。のぞきこむと、ほんの一しゅんだけ、未来の自分と目が合う。" },
   lr01:{ k:"しんじゅう族", h:"はかれない", w:"はかれない", home:"世界のはじまりの場所", t:"この世界でいちばん最初に生まれたとされる、伝説の神獣。そのたてがみには、すべての色がやどっている。アルケーが目をとじると、世界から色が一つずつ消えていくという。" },
-  lr02:{ k:"おうりゅう族", h:"100m", w:"はかれない", home:"黄金の雲の上", t:"千年にいちど目をさます、黄金のうろこの竜の王。その羽ばたきひとつで、空の雲がすべて金色にそまる。うろこを一枚でも持っている者は、一生まいごにならないという。" }
+  lr02:{ k:"おうりゅう族", h:"100m", w:"はかれない", home:"黄金の雲の上", t:"千年にいちど目をさます、黄金のうろこの竜の王。その羽ばたきひとつで、空の雲がすべて金色にそまる。うろこを一枚でも持っている者は、一生まいごにならないという。" },
+  ssr10:{ k:"かざん族", h:"2m", w:"3000kg", home:"火山の火口の中", t:"おなかの中で、どろどろにとけた岩をぐつぐつ煮ている。きげんが悪くなると、てっぺんから火山灰をふき出す。ふき出した灰がつもって新しい地層ができることを、本人はひそかに自まんにしている。" },
+  ssr11:{ k:"はにわ族", h:"0.8m", w:"15kg", home:"古墳のまわり", t:"大むかし、王さまのお墓のまわりに、ずらりと並べられていた。目と口はぽっかり空いた穴で、のぞきこむと、千五百年前の風の音が聞こえる。夜になると、となりのはにわと小さな声でおしゃべりしている。" },
+  ssr12:{ k:"ようりょくそ族", h:"0.3m", w:"0.05kg", home:"日当たりのいい葉っぱの上", t:"日光をあびると、葉っぱの中ででんぷんを作る。ヨウ素液をかけられると、作ったでんぷんが青むらさき色になってばれてしまうので、とてもはずかしがる。くもりの日は、一日中ねむそう。" },
+  ur05:{ k:"らいじゅう族", h:"3m", w:"はかれない", home:"かみなり雲の中", t:"かみなり雲の中を走りまわる、いなずまのけもの。走ったあとの空気は、ぴりぴりとしびれる。電気をむだづかいする家には、決して近づかない。発電所の明かりを見ると、なつかしそうに目を細める。" },
+  ur06:{ k:"てんびん巨人族", h:"15m", w:"左右とも同じ（数はひみつ）", home:"古い神殿の広場", t:"両うでのさらに乗せたものがつり合うかどうかで、うそかまことかを見ぬく。いつも心の中で「重さ×支点からのきょり」を計算している。つり合わないものを乗せられると、三日三晩かたむいたまま動かない。" },
+  ur07:{ k:"さんごしょう族", h:"1.5m", w:"40kg", home:"南のあたたかい海", t:"サンゴのかんむりには、何百ぴきもの小さな魚がすんでいる。海の水があたたかくなりすぎると、かんむりが真っ白になって、何日も泣きつづける。海をよごさない人には、真珠を一つぶくれるという。" },
+  lr03:{ k:"たいじゅ族", h:"はかれない", w:"はかれない", home:"世界のまんなか", t:"葉は虫に食べられ、虫は鳥に食べられ、鳥はやがて土にかえり、また木を育てる。そのつながりを、何万年も見守ってきた。幹のあなの奥から、ときどき二つの光る目が、じっとこちらを見ている。" },
+  lr04:{ k:"しんかいりゅう族", h:"300m", w:"はかれない", home:"光のとどかない海の底", t:"日光がまったくとどかない、深い海の底でねむっている。からだに光る点は、千年分の星空をおぼえたもの。目をさますと海があれるので、海の生き物たちは、そっと子もり歌をうたいつづけている。" },
+  lr05:{ k:"てんば族", h:"4m", w:"羽根一枚より軽い", home:"雲の上の白銀の草原", t:"羽ばたくたびに、空から白銀の羽根がひとつだけ落ちてくる。ひろった人は一度だけ、ずっと遠くまで見わたせる目をもらえる。ただし羽根は、つぎの朝には雪のようにとけて消えている。" },
+  gr01:{ k:"ばんしょう族", h:"0.6m", w:"光と同じ（ほぼ0kg）", home:"ゲキムズテストの向こう側", t:"世界じゅうの問題と、その答えを、すべて水晶のからだの中にしまっている。三つ目の目でじっと見つめられると、自分がどこでまちがえたのかが、なぜか分かってしまう。答えは、決して教えてくれない。" },
+  gr02:{ k:"なぞかけ族", h:"5m", w:"10t", home:"砂ばくの古い門の前", t:"門の前に何千年もすわりつづけ、通る者になぞなぞを出す。まちがえた者は、門の前で千回ふりかえりをさせられるという。正しく答えた者を見ると、うれしそうにしっぽを三回ふる。" }
 };
 
 /* ===================== そだてる（ほしガチャのキャラ育成）と表彰板 =====================
@@ -22347,8 +22583,8 @@ const GC_DEX = {
    ・育成の状態は、受け取りシート「そだて」に1人1行で送る（先生モードのときは送らない）。
    ・表彰板は週ごと（月曜はじまり）。部門：今週いちばん育てた（今週の成長）／総合力／こうげき／ぼうぎょ／たいりょく。 */
 const PT_PICK = 10, PT_SWITCH = 30, PT_NICK = 5, PT_COST_MAX = 10, PT_NICK_MAX = 8;
-const PT_BASE = { C:10, R:13, SR:16, SSR:20, UR:24, LR:28 };
-const PT_RMUL = { C:1.12, R:1.08, SR:1.04, SSR:1.0, UR:1.0, LR:0.97 };
+const PT_BASE = { C:10, R:13, SR:16, SSR:20, UR:24, LR:28, GR:30 };
+const PT_RMUL = { C:1.12, R:1.08, SR:1.04, SSR:1.0, UR:1.0, LR:0.97, GR:0.95 };
 const PT_STATS = [
   { k:"atk", name:"こうげき", em:"⚔️", gain:3 },
   { k:"def", name:"ぼうぎょ", em:"🛡️", gain:3 },
@@ -22514,7 +22750,8 @@ const GC_RARES = [
   { id:"SR",  name:"スーパーレア",     rate:14, kak:5,  ex:50  },
   { id:"SSR", name:"スーパースーパーレア", rate:5, kak:15, ex:150 },
   { id:"UR",  name:"ウルトラレア",     rate:1,  kak:40, ex:400 },
-  { id:"LR",  name:"レジェンドレア",   rate:0.5, kak:80, ex:800 }
+  { id:"LR",  name:"レジェンドレア",   rate:0.5, kak:80, ex:800 },
+  { id:"GR",  name:"ゲキムズレア",     rate:0,   kak:150, ex:0 }   /* ガチャでは出ない。ゲキムズテストに合格したときだけ */
 ];
 const GC = { tab:"main", detail:null, fx:null, msg:"", tmsg:"", teacher:false, reveal:false };
 try{ localStorage.removeItem("mc_gacha_teacher"); }catch(e){}
@@ -22535,7 +22772,8 @@ function gcLoad(){
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
     day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
     pity: Number(o.pity)||0, last: String(o.last||""), pd: (o.pd && typeof o.pd==="object") ? o.pd : { d:"", n:0 },
-    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 }, log: Array.isArray(o.log) ? o.log : [] };
+    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 }, log: Array.isArray(o.log) ? o.log : [],
+    gk: (o.gk && typeof o.gk==="object") ? o.gk : { d:"", tries:0, pass:0, wins:0 } };
 }
 /* 星のりれき：保存のたびに、前に保存した星の数とくらべて、ふえた・へった分と理由を記録する（新しい150件まで）。
    理由は、星を動かす直前に gcWhy("…") で決めておく。決めていない変化は「そのほか」として残る。 */
@@ -22666,7 +22904,7 @@ function gcTodayN(st){ return (st.pd && st.pd.d === todayKey()) ? (st.pd.n||0) :
 function gcPick(st, mul){
   st = st || gcLoad();
   const hiOnly = (st.pity||0) >= GC_PITY - 1;
-  const rr = gqRates(mul); const rares = hiOnly ? rr.filter(t=>gcHi(t.id)) : rr;
+  const rr = gqRates(mul).filter(t=>t.rate > 0); const rares = hiOnly ? rr.filter(t=>gcHi(t.id)) : rr;
   const total = rares.reduce((a,t)=>a+t.rate,0);
   let x = Math.random()*total, r = rares[0];
   for(const t of rares){ if(x < t.rate){ r = t; break; } x -= t.rate; }
@@ -23018,8 +23256,8 @@ function gcPull(mul){
   gcShowFx(c, isNew, kak);
 }
 /* ---- カードの見た目：レア度が高いほど、背景の書きこみ・キラキラ・ホロ加工が増える ---- */
-const GC_STARN = { C:1, R:2, SR:3, SSR:4, UR:5, LR:6 };
-function gcHi(rr){ return rr==="SSR" || rr==="UR" || rr==="LR"; }
+const GC_STARN = { C:1, R:2, SR:3, SSR:4, UR:5, LR:6, GR:7 };
+function gcHi(rr){ return rr==="SSR" || rr==="UR" || rr==="LR" || rr==="GR"; }
 function gcRng(seed){ let a = seed*2654435761 >>> 0; return ()=>{ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
 function gcSpark(x, y, s, fill, op){ return `<path d="M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28}Z" fill="${fill}" opacity="${op}"/>`; }
 function gcBg(r, seed){
@@ -23050,6 +23288,21 @@ function gcBg(r, seed){
     <circle cx="100" cy="104" r="74" fill="none" stroke="#C88A10" stroke-width="1.2" opacity=".6"/>
     <g fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55">${Array.from({length:24},(_,i)=>`<path d="M100 22 l3 8 l-3 4 l-3 -4z" transform="rotate(${i*15} 100 104)"/>`).join("")}</g>
     <circle cx="100" cy="104" r="60" fill="#FFFFFF" opacity=".42"/>${dust}${sp}`;
+  }
+  /* GR：プリズム（虹の水晶）と、なぞの文様 */
+  if(r==="GR"){
+    let sh = ""; for(let i=0;i<26;i++){ const x = R()*200, y = R()*200, w = 3+R()*9, h = 8+R()*18, a = (R()*180).toFixed(0); sh += `<path d="M${x.toFixed(1)} ${(y-h/2).toFixed(1)} l${(w/2).toFixed(1)} ${(h/2).toFixed(1)} l${(-w/2).toFixed(1)} ${(h/2).toFixed(1)} l${(-w/2).toFixed(1)} ${(-h/2).toFixed(1)}z" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#gcgGR3)" opacity="${(.35+R()*.5).toFixed(2)}"/>`; }
+    let sp = ""; for(let i=0;i<12;i++) sp += gcSpark(8+R()*184, 8+R()*184, 4+R()*11, ["#FFFFFF","#FFE0F0","#D8F4FF","#FFF4C2"][i%4], .95);
+    const qm = Array.from({length:12},(_,i)=>`<text x="100" y="26" text-anchor="middle" font-size="10" font-weight="900" fill="#E9E1FF" opacity=".75" transform="rotate(${i*30} 100 104)" font-family="sans-serif">？</text>`).join("");
+    return `<defs><radialGradient id="gcgGR" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#2A1F5A"/><stop offset=".6" stop-color="#0E0A26"/><stop offset="1" stop-color="#000000"/></radialGradient>
+      <linearGradient id="gcgGR3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5E7E"/><stop offset=".25" stop-color="#FFD23F"/><stop offset=".5" stop-color="#5FD36B"/><stop offset=".75" stop-color="#3DB5FF"/><stop offset="1" stop-color="#C08CFF"/></linearGradient>
+      <radialGradient id="gcgGR2"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".5" stop-color="#C9B6FF" stop-opacity=".45"/><stop offset="1" stop-color="#C9B6FF" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="200" fill="url(#gcgGR)"/>
+      ${rays(24,"#C9B6FF",.10)}${sh}
+      <g fill="none" stroke="url(#gcgGR3)" stroke-width="2" opacity=".9"><circle cx="100" cy="104" r="90"/><circle cx="100" cy="104" r="66" stroke-dasharray="3 5"/>
+        <path d="M100 18 L174 104 L100 190 L26 104Z"/><path d="M40 50 L160 50 L160 158 L40 158Z" opacity=".5"/></g>
+      ${qm}
+      <circle cx="100" cy="104" r="72" fill="url(#gcgGR2)"/>${sp}`;
   }
   /* LR：漆黒と黄金の魔法陣 */
   if(r==="LR"){
@@ -23135,7 +23388,7 @@ function gcShowFx(c, isNew, kak){
   gcCloseFx(true);
   const r = gcRare(c.r);
   const hi = gcHi(c.r);
-  const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r+(hi?" hi":""); el.setAttribute("role","dialog");
+  const el = document.createElement("div"); el.id = "gcFx"; el.className = "gc-fx r-"+c.r+(c.r==="GR"?" r-LR":"")+(hi?" hi":""); el.setAttribute("role","dialog");
   el.innerHTML = `
     <div class="gc-fx-bg"></div>
     <div class="gc-fx-stage">
@@ -23146,14 +23399,14 @@ function gcShowFx(c, isNew, kak){
       <div class="gc-rays"></div>
       ${hi ? `<div class="gc-kk">
           <div class="gc-kk-stars">${[0,1,2,3,4].map(i=>`<span class="gc-kk-s" data-i="${i}">★</span>`).join("")}<span class="gc-kk-s lr6" data-i="5">★</span></div>
-          <div class="gc-kk-txt">${c.r==="LR" ? "レジェンドレア 降臨！！！" : c.r==="UR" ? "ウルトラレア確定！！" : "スーパースーパーレア確定！"}</div>
+          <div class="gc-kk-txt">${c.r==="GR" ? "ゲキムズレア 出現！！！！" : c.r==="LR" ? "レジェンドレア 降臨！！！" : c.r==="UR" ? "ウルトラレア確定！！" : "スーパースーパーレア確定！"}</div>
         </div>` : ""}
       <div class="gc-reveal">
         <div class="gc-fx-rare">${c.r}<small>${r.name}</small></div>
         ${gcCardHTML(c, true)}
         <div class="gc-fx-desc">${GC_DEX[c.id] ? `<b>${GC_DEX[c.id].k}</b>` : ""}${c.desc}</div>
         <div class="gc-fx-note">${isNew ? `<span class="gc-new">NEW!</span> ずかんに登録されたよ` : `もう持っているので、かけらを <b>${kak}こ</b> もらったよ`}</div>
-        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:((gcLoad().stars>=GC_COST && gcTodayN(gcLoad()) < GC_DAY_MAX)?`<button class="btn ghost" onclick="gcCloseFx();gqStart()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
+        <div class="gc-fx-btns"><button class="btn primary" onclick="gcCloseFx()">ずかんに入れる</button>${c.r==="GR" ? "" : gcIsTeacher()?`<button class="btn ghost" onclick="gcCloseFx();gcPull()">もう1回（先生モード）</button>`:((gcLoad().stars>=GC_COST && gcTodayN(gcLoad()) < GC_DAY_MAX)?`<button class="btn ghost" onclick="gcCloseFx();gqStart()">もう1回（⭐${GC_COST}）</button>`:"")}</div>
       </div>
     </div>
     <div class="gc-crt"></div>
@@ -23181,7 +23434,7 @@ function gcShowFx(c, isNew, kak){
       [0,1,2,3].forEach(i=>at(4000 + i*380, ()=>{ const s = el.querySelector(`.gc-kk-s[data-i="${i}"]`); if(s) s.classList.add("on"); }));
       const t5 = 4000 + 3*380 + 1000;   // 4つ目のあと、少しためる
       let extra = 0;
-      if(c.r==="LR"){
+      if(c.r==="LR" || c.r==="GR"){
         /* URと同じく5つ目が虹色に光る → 画面が一度まっ暗になり、6つ目の黄金の星が「降臨」する */
         at(t5, ()=>{ const s = el.querySelector('.gc-kk-s[data-i="4"]'); if(s) s.classList.add("on","rb"); add("quake"); });
         at(t5+1100, ()=>{ rm("quake"); add("lrdark"); });
@@ -23216,11 +23469,115 @@ function gcCloseFx(silent){
   if(!silent && state.view==="gacha") render();
 }
 function gcExchange(id){
+  if((gcChar(id)||{}).r === "GR") return;
   const c = gcChar(id); if(!c) return; const st = gcLoad(); const r = gcRare(c.r);
   if(st.got[id]){ return; }
   if(st.kak < r.ex){ GC.msg = `かけらが ${r.ex - st.kak}こ たりないよ。`; render(); return; }
   st.kak -= r.ex; st.got[id] = 1; gcSave(st); GC.detail = id; GC.msg = `「${c.name}」と交換したよ！`; render();
 }
+/* ===================== ゲキムズテスト（GR：ゲキムズレア） =====================
+   ・SSR・UR・LR をすべて集めると挑戦できる。1日1回（はじめた時点で1回と数える。途中でやめても同じ）。
+   ・国語・算数・理科・社会の「むずかしい問題（hardQuestions）」から10問。1単元1問まで。教科ごとに2〜3問。
+   ・全問正解で合格。考えずに速く答えた・連打した場合は不合格。
+   ・合格すると GK_P の確率で GR が出る（まだ持っていないGRを優先）。
+   ・このテストは、きろく・星・先生への送信には入れない（ガチャの中だけの遊び）。 */
+const GK_LEN = 10, GK_P = 0.5, GK_SUBJ = ["kokugo","sansu","rika","shakai"];
+const GK = { quiz:null, res:null };
+function gkNeed(){ return GC_CHARS.filter(c=>c.r==="SSR" || c.r==="UR" || c.r==="LR"); }
+function gkProg(st){ const n = gkNeed(); return { have: n.filter(c=>st.got[c.id]).length, need: n.length }; }
+function gkOpen(st){ const p = gkProg(st); return p.have >= p.need; }
+function gkDoneToday(st){ return st.gk && st.gk.d === todayKey(); }
+function gkBuild(){
+  const per = shuffle([3,3,2,2]); const out = [];
+  GK_SUBJ.forEach((sid, si)=>{
+    const subj = DATA[sid]; if(!subj || !subj.units) return;
+    const cand = [];
+    subj.units.forEach(u=>{
+      const srcs = u.levels ? u.levels.map(l=>({ L:l, name:u.name+"（"+l.name+"）" })) : [{ L:u, name:u.name }];
+      const hard = []; srcs.forEach(x=>(x.L.hardQuestions||[]).forEach(q=>hard.push({ q, name:x.name })));
+      if(hard.length) cand.push({ u, hard });
+    });
+    shuffle(cand).slice(0, per[si]).forEach(c=>{
+      const pick = c.hard[Math.floor(Math.random()*c.hard.length)];
+      const q = materializeQuestion(pick.q);
+      const order = shuffle(q.choices.map((x,i)=>i));
+      out.push({ cat:q.cat, q:q.q, explain:q.explain, choices:order.map(i=>q.choices[i]), answerIndex:order.indexOf(q.answer),
+        _meta:{ subjectId:sid, unitId:c.u.id, levelId:null, unitName:pick.name } });
+    });
+  });
+  return shuffle(out).slice(0, GK_LEN);
+}
+function gkIntro(){ GK.res = null; GC.gkStep = "intro"; GC.tab = "main"; render(); }
+function gkBegin(){
+  const st = gcEnsureInit(); const tch = gcIsTeacher();
+  if(!tch && (!gkOpen(st) || gkDoneToday(st))){ GC.gkStep = null; render(); return; }
+  if(!tch){ st.gk.d = todayKey(); st.gk.tries = (st.gk.tries||0) + 1; gcSave(st); }
+  const qz = gkBuild(); if(qz.length < GK_LEN){ GC.gkStep = null; GC.msg = "問題を用意できませんでした。"; render(); return; }
+  GK.quiz = qz; GC.gkStep = null;
+  state.quiz = qz; state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
+  state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
+  state.subjectId = null; state.unitId = null; state.levelId = null;
+  state.isReviewQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.matome = null; state.cycleMode = null;
+  state.isGekimuzu = true;
+  state.view = "quiz"; render();
+}
+function gkActive(){ return state.isGekimuzu === true && GK.quiz && state.quiz === GK.quiz; }
+function gkFinish(){
+  const total = state.quiz.length, ok = state.answers.filter(a=>a.correct).length;
+  let rush = null; try{ rush = gcRushCheck(); }catch(e){}
+  const pass = ok === total && !rush;
+  const st = gcEnsureInit(); const tch = gcIsTeacher();
+  let win = false, cid = null, isNew = false, kak = 0;
+  if(pass){
+    if(!tch) st.gk.pass = (st.gk.pass||0) + 1;
+    win = Math.random() < GK_P;
+    if(win){
+      const pool = GC_CHARS.filter(c=>c.r==="GR"); const fresh = pool.filter(c=>!st.got[c.id]);
+      const c = (fresh.length ? fresh : pool)[Math.floor(Math.random()*(fresh.length ? fresh.length : pool.length))];
+      cid = c.id; isNew = !st.got[c.id];
+      if(!tch){ if(isNew) st.got[c.id] = 1; else { st.got[c.id] = (st.got[c.id]||0) + 1; kak = gcRare("GR").kak; st.kak += kak; } st.gk.wins = (st.gk.wins||0) + 1; }
+    }
+  }
+  if(!tch) gcSave(st);
+  const wrong = state.quiz.map((q,i)=>({ q, a:state.answers[i] })).filter(x=>!x.a || !x.a.correct);
+  GK.res = { ok, total, pass, win, rush, cid, isNew, kak, wrong, opened:false };
+  state.isGekimuzu = false; GK.quiz = null;
+  GC.tab = "main"; GC.detail = null; GC.quiz = null; GC.gkStep = "result";
+  state.view = "gacha"; render();
+}
+function gkOpenDoor(){
+  const R = GK.res; if(!R || R.opened) return; R.opened = true; render();
+  if(R.win){ const c = gcChar(R.cid); setTimeout(()=>gcShowFx(c, R.isNew, R.kak), 300); }
+}
+function gkPanelHTML(st){
+  const p = gkProg(st), open = gkOpen(st), tch = gcIsTeacher(), done = gkDoneToday(st);
+  const pct = Math.round(p.have / p.need * 100);
+  return `<div class="gk-panel ${open?'open':''}">
+    <div class="gk-t">🔥 ゲキムズテスト <span class="gc-rb r-GR">GR</span></div>
+    ${open ? `<div class="gk-p">10問ぜんぶ正解で合格。合格すると、${Math.round(GK_P*100)}%の確率で <b>ゲキムズレア</b> に出会える。1日1回だけ挑戦できる。</div>
+      ${(done && !tch) ? `<div class="peer-note">きょうはもう挑戦したよ。また明日！</div>` : `<button class="btn gk-go" onclick="gkIntro()">🔥 ゲキムズテストに挑戦する${tch?"（先生モード）":""}</button>`}
+      ${(st.gk && st.gk.tries) ? `<div class="gk-s">これまで：挑戦 ${st.gk.tries}回 ／ 合格 ${st.gk.pass||0}回</div>` : ""}`
+    : `<div class="gk-p">SSR・UR・LR を <b>ぜんぶ</b> 集めると、ゲキムズテストに挑戦できる。合格した人だけが出会えるレアがいるらしい…。</div>
+      <div class="gk-bar"><i style="width:${pct}%"></i></div><div class="gk-s">SSR以上 ${p.have} / ${p.need}（あと ${p.need - p.have}体）</div>
+      ${tch ? `<button class="btn ghost" onclick="gkIntro()">先生モード：ためしに挑戦する</button>` : ""}`}
+  </div>`;
+}
+function gkStepHTML(){
+  if(GC.gkStep === "intro") return `<div class="gk-panel open big">
+    <div class="gk-t">🔥 ゲキムズテスト</div>
+    <div class="gk-rules"><div>・国語・算数・理科・社会の <b>むずかしい問題が10問</b></div><div>・<b>1問でもまちがえたら不合格</b></div><div>・合格すると、${Math.round(GK_P*100)}%の確率でゲキムズレア（GR）が出る</div><div>・<b>1日1回</b>。はじめたら、途中でやめても1回と数えるよ</div><div>・1問ずつよく考えて。速すぎる答え方や連打は不合格になるよ</div></div>
+    <div class="btn-row"><button class="btn ghost" onclick="GC.gkStep=null;render()">やめておく</button><button class="btn gk-go" onclick="gkBegin()">挑戦する！</button></div>
+  </div>`;
+  const R = GK.res; if(!R) return "";
+  const wrongHTML = R.wrong.length ? `<details class="gc-help"><summary>まちがえた問題と解説（${R.wrong.length}問）</summary>${R.wrong.map(x=>`<div class="gk-w"><div class="gk-wq">${x.q.q}</div><div>答え：<b>${x.q.choices[x.q.answerIndex]}</b></div><div class="gk-we">${x.q.explain||""}</div></div>`).join("")}</details>` : "";
+  let h;
+  if(!R.pass) h = `<div class="gk-res ng"><div class="gk-big">${R.ok} / ${R.total}</div><div>${R.rush ? "答えるのが速すぎたため、不合格です。1問ずつよく考えよう。" : "ざんねん、不合格…。まちがえた問題をノートでふくしゅうして、また明日挑戦しよう！"}</div></div>`;
+  else if(!R.opened) h = `<div class="gk-res ok"><div class="gk-big">🎉 合格！！ ${R.ok} / ${R.total}</div><div>目の前に、ふしぎな扉があらわれた…。</div><div class="gk-door" onclick="gkOpenDoor()">🚪</div><button class="btn gk-go" onclick="gkOpenDoor()">扉をあける</button></div>`;
+  else if(R.win) h = `<div class="gk-res ok"><div class="gk-big">ゲキムズレアに出会えた！</div><div>ずかんを見てみよう。</div></div>`;
+  else h = `<div class="gk-res ok"><div class="gk-big">扉の向こうには、だれもいなかった…</div><div>合格はしたけれど、きょうは出会えなかった（${Math.round(GK_P*100)}%）。また明日、挑戦しよう！</div></div>`;
+  return `<div class="gk-panel open big">${h}${wrongHTML}<div class="btn-row"><button class="btn ghost" onclick="GC.gkStep=null;GK.res=null;render()">ガチャの画面にもどる</button></div></div>`;
+}
+
 function gcOpenDetail(id){ GC.detail = id; GC.msg = ""; render(); }
 function renderGacha(){
   const st = gcEnsureInit();
@@ -23229,6 +23586,7 @@ function renderGacha(){
   const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
   let body = "";
   if(GC.tab==="main" && GC.quiz){ body = `<div class="gc-main">${gqHTML()}</div>`; }
+  else if(GC.tab==="main" && GC.gkStep){ body = `<div class="gc-main">${gkStepHTML()}</div>`; }
   else if(GC.tab==="main"){
     const tch = gcIsTeacher(); const left = GC_DAY_MAX - gcTodayN(st); const can = tch || (st.stars >= GC_COST && left > 0);
     body = `
@@ -23257,6 +23615,7 @@ function renderGacha(){
       ${tch ? "" : `<div class="gc-daily">きょう回せるのは あと <b>${Math.max(0,left)}</b> 回（1日 ${GC_DAY_MAX}回まで）</div>`}
       ${can ? "" : (left <= 0 ? `<div class="peer-note">きょうはもう回せないよ。また明日ね！ 星は「🐣 そだてる」でも使えるよ。</div>` : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`)}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
+      ${gkPanelHTML(st)}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
       <details class="gc-help gc-logbox"><summary>⭐ 星のりれき（ふえた・へった理由）</summary>${gcLogHTML(st)}</details>
       <details class="gc-help" open><summary>使える星のため方</summary>
@@ -23277,7 +23636,8 @@ function renderGacha(){
           ${GC.tmsg?`<div class="peer-note warn">${pEsc(GC.tmsg)}</div>`:""}`}
       </details>
       <details class="gc-help"><summary>出る確率</summary>
-        <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.rate}%</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
+        <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.id==="GR" ? "ガチャでは出ない" : r.rate+"%"}</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
+        <div style="margin-top:6px">・<b>GR（ゲキムズレア）</b>は、SSR・UR・LR をぜんぶ集めると挑戦できる「ゲキムズテスト」に合格したときだけ、${Math.round(GK_P*100)}%の確率で出会えます。</div>
         <div style="margin-top:6px">・まわす前の1問に正解すると、その1回だけ UR と LR の確率が、かんたん ×1.3／ふつう ×1.5／むずかしい ×2.0 になります（ふえた分は C から引きます）。</div>
       </details>
     </div>`;
@@ -23294,6 +23654,7 @@ function renderGacha(){
         ${gcCardHTML(d, true, !show)}
         <div class="gc-detail-txt">
           ${show ? `<div class="gc-own">No.${String(GC_CHARS.indexOf(d)+1).padStart(3,"0")}　持っている数：${has||0}まい</div>${gcDexHTML(d)}${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
+            : r.id==="GR" ? `<p>まだ出会っていないキャラだよ。<b>ゲキムズテストに合格した人だけ</b>が出会えるかもしれない…。かけらでは交換できません。</p>`
             : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
           <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
         </div></div>`; })() : `
@@ -23732,6 +24093,7 @@ function renderCrumb(){
   if(state.view==="dex_view"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goGame()">ご褒美学習アプリ♡</button> <span>›</span> <span>モンスター図鑑</span>`; return; }
   if(state.view==="mock_menu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> ${state.mmSubject?`<button onclick="goMockMenu()">実力チェックテスト</button> <span>›</span> <span>${subjectMeta(state.mmSubject).kanji}のまとめ</span>`:`<span>実力チェックテスト</span>`}`; return; }
   if(state.isMockExam && state.matome && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goMockMenu('${state.matome.subjectId}')">${subjectMeta(state.matome.subjectId).kanji}のまとめ</button> <span>›</span> <span>${state.matome.label}</span>`; return; }
+  if(state.view==="quiz" && gkActive()){ crumbEl.innerHTML = `<span>🔥 ゲキムズテスト</span>`; return; }
   if(state.isMockExam && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>実力チェックテスト</span>`; return; }
   if(state.isTargetQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="vtBackToReview()">まとめテストのふりかえり</button> <span>›</span> <span>ねらいうち練習</span>`; return; }
   if(state.isReviewQuiz && (state.view==="quiz" || state.view==="result")){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <button onclick="goReview()">復習リスト</button> <span>›</span> <span>れんしゅう中</span>`; return; }
