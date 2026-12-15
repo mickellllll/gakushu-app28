@@ -2117,7 +2117,7 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
       <svg class="card-icon" viewBox="0 0 46 46"><circle cx="15" cy="16" r="9" fill="#F2664B"/><circle cx="31" cy="30" r="10" fill="#2E9E96"/><circle cx="29" cy="14" r="5" fill="#F2664B" opacity=".7"/><circle cx="14" cy="32" r="5" fill="#2E9E96" opacity=".7"/></svg>
       <span class="card-tag">NEW・作戦バトル</span>
       <h2>🎨 ぬりかえバトル</h2>
-      <p>コンピューターと60秒で地面をぬり合おう。通った所が自分の色に。アイテムを使って、広くぬったほうが勝ち！</p>
+      <p>コンピューターと30秒で地面をぬり合おう。通った所が自分の色に。アイテムを使って、広くぬったほうが勝ち！</p>
       <div class="card-record" id="rec-paint">きろく：まだありません</div>
     </div>
 
@@ -2681,7 +2681,7 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
   </div>
   <div class="panel">
     <div id="paint-menu">
-      <p class="key-hint" style="font-size:14px">60秒で、コンピューターと地面をぬり合おう！ 通った所が自分の色（オレンジ）になるよ。<br>⚡スピードアップ・💣ペンキばくだん・❄️相手をこおらせる のアイテムもあるよ。</p>
+      <p class="key-hint" style="font-size:14px">30秒で、コンピューターと地面をぬり合おう！ 通った所が自分の色（オレンジ）になるよ。<br>⚡スピードアップ・💣ペンキばくだん・❄️相手をこおらせる のアイテムもあるよ。</p>
       <div class="btn-row">
         <button class="primary-btn" onclick="GHGAME.paintStart('easy')">かんたん</button>
         <button class="primary-btn" onclick="GHGAME.paintStart('norm')">ふつう</button>
@@ -2693,7 +2693,7 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
       <div class="ng-wrap">
         <div class="ng-stage"><canvas id="paint-canvas" width="640" height="416"></canvas></div>
         <div class="ng-side">
-          <div class="ng-paint-hud"><div class="ng-bar"><div id="paint-bar-me"></div><div id="paint-bar-cpu"></div></div><span id="paint-pct"></span><span>のこり <b id="paint-time">60</b>秒</span></div>
+          <div class="ng-paint-hud"><div class="ng-bar"><div id="paint-bar-me"></div><div id="paint-bar-cpu"></div></div><span id="paint-pct"></span><span>のこり <b id="paint-time">30</b>秒</span></div>
           <div class="ng-pad">
             <span></span><button onclick="GHGAME.paintDir(0,-1)">▲</button><span></span>
             <button onclick="GHGAME.paintDir(-1,0)">◀</button><button onclick="GHGAME.paintDir(0,1)">▼</button><button onclick="GHGAME.paintDir(1,0)">▶</button>
@@ -4566,7 +4566,7 @@ twCanvas.addEventListener('pointerdown', e=>{ e.preventDefault(); towerTap(); })
 /* ===================== ぬりかえバトル ===================== */
 const ptCanvas=document.getElementById('paint-canvas');
 const ptctx=ptCanvas.getContext('2d');
-const PT_C=20, PT_R=13, PT_S=32, PT_TIME=60;
+const PT_C=20, PT_R=13, PT_S=32, PT_TIME=30;
 const PT_COL=[null,'#F2664B','#2E9E96'];
 const PT_LV={ easy:{ name:'かんたん', cpu:3.4, look:2, rnd:0.6, agg:1.0 }, norm:{ name:'ふつう', cpu:4.6, look:3, rnd:0.25, agg:1.2 }, hard:{ name:'むずかしい', cpu:5.8, look:5, rnd:0.08, agg:1.4 } };
 const PT_DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -4603,7 +4603,7 @@ function paintStart(lv){
     n++;
   }
   const mk=(id,x,y,spd,dir)=>({ id, x, y, px:x, py:y, tx:x, ty:y, t:1, spd, dir, want:dir, boost:0, frozen:0 });
-  ptG={ phase:'count', lv, L, grid, wall, items:[], itemT:3, time:PT_TIME, count:3, cntT:0,
+  ptG={ phase:'count', lv, L, grid, wall, items:[], itemT:2, time:PT_TIME, count:3, cntT:0,
     me:mk(1,1,PT_R-2,6.2,[1,0]), cpu:mk(2,PT_C-2,1,L.cpu,[-1,0]), raf:0, last:performance.now(), pops:[], ended:false };
   ptG.grid[ptG.me.y][ptG.me.x]=1; ptG.grid[ptG.cpu.y][ptG.cpu.x]=2;
   document.getElementById('paint-menu').classList.add('hidden');
@@ -4672,7 +4672,7 @@ function ptLoop(now){
     ptMove(g.me,dt); ptMove(g.cpu,dt);
     g.itemT-=dt;
     if(g.itemT<=0 && g.items.length<2){
-      g.itemT=5+Math.random()*3;
+      g.itemT=3+Math.random()*2;
       for(let k=0;k<30;k++){ const x=Math.floor(Math.random()*PT_C), y=Math.floor(Math.random()*PT_R); if(ptFree(x,y) && !(x===g.me.x&&y===g.me.y) && !(x===g.cpu.x&&y===g.cpu.y)){ g.items.push({ x, y, k:['speed','bomb','ice'][Math.floor(Math.random()*3)], t:0 }); break; } }
     }
     if(g.time<=0){ g.time=0; ptEnd(); }
