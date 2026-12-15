@@ -1023,6 +1023,9 @@
   .idea-name{ display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--ink-soft); margin:6px 0; }
   .idea-name input{ font-size:15px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; }
   .idea-send{ width:100%; margin-top:8px; }
+  .idea-sorts{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+  .idea-sort{ padding:7px 12px; border-radius:99px; border:1.5px solid #A7D7D4; background:#fff; color:#1D5354; font-family:inherit; font-size:13px; cursor:pointer; }
+  .idea-sort.on{ background:#2C7A7B; border-color:#2C7A7B; color:#fff; font-weight:700; }
   .idea-h2{ font-size:17px; margin:8px 0 10px; }
   .idea-h2 small{ font-size:12px; color:var(--ink-soft); font-weight:400; }
   .idea-card{ background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
@@ -20570,7 +20573,8 @@ async function ideaRefresh(){
       st.board = j.ideas.map(x=>({ id:pId(x.id), cat:String(x.cat||""), text:String(x.text||"").slice(0,IDEA_MAX), reply:String(x.reply||"").slice(0,200),
         status:String(x.status||"").slice(0,20), likes:Number(x.likes)||0,
         reacts:IDEA_REACTS.slice(1).reduce((o,[k])=>{ o[k] = Number(x.reacts&&x.reacts[k])||0; return o; },{}),
-        date:String(x.date||"").slice(0,10) })).filter(x=>x.id && x.text);
+        date:String(x.date||"").slice(0,10),
+        ord:(x.ord===""||x.ord==null||isNaN(Number(x.ord))) ? null : Number(x.ord), n:Number(x.n)||0 })).filter(x=>x.id && x.text);
       st.boardAt = Date.now(); ideaSave(st);
     } else IDEA.fetchErr = true;
   }catch(e){ IDEA.fetchErr = true; }
@@ -20607,10 +20611,32 @@ function ideaLike(id, kind){
   if(syncUrl()){ queueRow({ type:"idealike", bid:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), iid:id, kind }, kind==="like" ? "il-"+id : "il-"+id+"-"+kind); flushOutbox(); }
   render();
 }
+/* 掲示板の並び順（児童が切りかえる。えらんだ順はこの端末に残る）
+   teacher＝先生がシートの「順番（先生）」に入れた数字の小さい順（数字のない意見はそのあとに新しい順）
+   new＝新しく届いた順／react＝リアクションの合計が多い順 */
+const IDEA_SORTS = [["teacher","📌 先生のおすすめ順"],["new","🆕 新しい順"],["react","🔥 リアクションが多い順"]];
+const IDEA_SORT_KEY = "manabi_check_idea_sort_v1";
+function ideaHasTeacherOrd(board){ return (board||[]).some(b=>b.ord!=null); }
+function ideaSortMode(board){
+  let m = ""; try{ m = localStorage.getItem(IDEA_SORT_KEY) || ""; }catch(e){}
+  if(!IDEA_SORTS.some(x=>x[0]===m)) m = ideaHasTeacherOrd(board) ? "teacher" : "react";
+  return m;
+}
+function ideaSetSort(m){ try{ localStorage.setItem(IDEA_SORT_KEY, m); }catch(e){} render(); }
+function ideaNewer(a,b){ return ((b.n||0)-(a.n||0)) || (b.date>a.date?1:b.date<a.date?-1:0); }
+function ideaSorted(board){
+  const list = (board||[]).slice(); const m = ideaSortMode(board);
+  if(m==="new") return list.sort(ideaNewer);
+  if(m==="teacher") return list.sort((a,b)=>{
+    const ao = a.ord==null ? Infinity : a.ord, bo = b.ord==null ? Infinity : b.ord;
+    return (ao-bo) || ideaNewer(a,b);
+  });
+  return list.sort((a,b)=>(ideaTotal(b)-ideaTotal(a)) || ideaNewer(a,b));
+}
 function renderIdea(){
   const st = ideaLoad(); const prof = loadProfile();
   const boardIds = new Set(st.board.map(b=>b.id));
-  const board = st.board.slice().sort((a,b)=>(ideaTotal(b)-ideaTotal(a)) || (b.date>a.date?1:-1));
+  const board = ideaSorted(st.board);
   screenEl.innerHTML = `
     <h1 class="page-title">💬 いけんボックス</h1>
     <div class="id-cols"><div class="id-l">
@@ -20628,6 +20654,7 @@ function renderIdea(){
 
     </div><div class="id-r">
     <h2 class="idea-h2">📋 みんなの意見けいじ板 ${IDEA.fetching?'<small>（読みこみ中…）</small>':''}</h2>
+    ${board.length > 1 ? `<div class="idea-sorts">${IDEA_SORTS.map(([k,lb])=>`<button class="idea-sort ${ideaSortMode(st.board)===k?'on':''}" onclick="ideaSetSort('${k}')">${lb}</button>`).join("")}</div>${ideaSortMode(st.board)==="teacher" && !ideaHasTeacherOrd(st.board) ? `<div class="note">先生がまだ順番を決めていないので、新しい順に出しているよ。</div>` : ""}` : ""}
     ${IDEA.fetchErr && !board.length ? `<div class="peer-note">いまは掲示板を読みこめませんでした。あとでもう一度開いてね。</div>` : ""}
     ${board.length ? board.map(b=>`
       <div class="idea-card">
