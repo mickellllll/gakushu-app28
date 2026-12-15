@@ -1900,6 +1900,15 @@ body.lay-wide .gq-ch{min-height:38px;padding:5px 10px;font-size:15px}
 <style id="cloud-style">
 .cl-chip{position:fixed;bottom:10px;right:12px;z-index:60;border:2px solid #2B2B2B;border-radius:999px;background:#EAF6FF;padding:4px 12px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #2B2B2B;font-family:inherit;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-chip.hide{display:none}
+.gc-log{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.gc-log td{padding:3px 6px;border-bottom:1px dashed #ccc;vertical-align:top}
+.gc-log td.n{text-align:right;white-space:nowrap;font-weight:800}
+.gc-log tr.up td.d{color:#1E8449}
+.gc-log tr.dn td.d{color:#C0392B}
+.gc-logbox{max-height:none}
+.cl-cmp{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.cl-cmp th,.cl-cmp td{border:2px solid #2B2B2B;padding:5px 8px;text-align:center}
+.cl-cmp tr.rec td{background:#E6F4EA;font-weight:800}
 .cl-chip.off{background:#FFE9C7}
 .cl-chip.warn{background:#FFD6DC}
 .cl-gate{position:fixed;inset:0;z-index:200;background:rgba(30,30,40,.55);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -21913,6 +21922,7 @@ function ptPick(id){
   const st = gcEnsureInit(); const c = gcChar(id); if(!c || !st.got[id]) return;
   const had = ptGet(st); const cost = had ? PT_SWITCH : PT_PICK;
   if(had && had.id === id){ PT.picking = false; render(); return; }
+  gcWhy(had ? "そだてる（のりかえ）" : "そだてる（キャラをえらんだ）");
   if(!ptSpend(st, cost)){ render(); return; }
   const b = ptBase(c);
   st.pt = { id, nick:"", atk:b.atk, def:b.def, hp:b.hp, n:0, wk:ptWeek(), wg:0, since:Date.now() };
@@ -21922,6 +21932,7 @@ function ptTrain(k){
   PT.err = ""; PT.msg = "";
   const st = gcEnsureInit(); const p = ptGet(st); if(!p) return; const c = gcChar(p.id);
   const s = PT_STATS.find(x=>x.k===k); if(!s) return;
+  gcWhy("そだてる（トレーニング）");
   if(!ptSpend(st, ptCost(p))){ render(); return; }
   const before = ptPower(p), lvb = ptLv(p);
   const g = Math.max(1, Math.round(s.gain * ptRates(c)[k] * (0.8 + Math.random()*0.45)));
@@ -21937,6 +21948,7 @@ function ptNick(){
   const st = gcEnsureInit(); const p = ptGet(st); if(!p) return;
   if(!v){ PT.err = "ニックネームを入れてね。"; render(); return; }
   if(v === p.nick){ PT.err = "今と同じニックネームだよ。"; render(); return; }
+  gcWhy("そだてる（ニックネーム）");
   if(!ptSpend(st, PT_NICK)){ render(); return; }
   p.nick = v; gcSave(st); PT.msg = `ニックネームを「${v}」にしたよ！ みんなの表彰板には、先生がOKしてから出るよ。`; ptSend(st); render();
 }
@@ -22053,14 +22065,33 @@ function gcLoad(){
   return { init: !!o.init, stars: Number(o.stars)||0, got: (o.got && typeof o.got==="object") ? o.got : {}, kak: Number(o.kak)||0,
     day: (o.day && typeof o.day==="object") ? o.day : { d:"", u:{} }, pulls: Number(o.pulls)||0, carried: Number(o.carried)||0,
     pity: Number(o.pity)||0, last: String(o.last||""), pd: (o.pd && typeof o.pd==="object") ? o.pd : { d:"", n:0 },
-    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 } };
+    pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 }, log: Array.isArray(o.log) ? o.log : [] };
 }
-function gcSave(st){ try{ localStorage.setItem(GC_KEY, JSON.stringify(st)); }catch(e){} }
+/* 星のりれき：保存のたびに、前に保存した星の数とくらべて、ふえた・へった分と理由を記録する（新しい150件まで）。
+   理由は、星を動かす直前に gcWhy("…") で決めておく。決めていない変化は「そのほか」として残る。 */
+const GC_LOG_MAX = 150; let GC_WHY = "";
+function gcWhy(w){ GC_WHY = w; }
+function gcSave(st){
+  try{
+    let prev = null; try{ const o = JSON.parse(localStorage.getItem(GC_KEY)); if(o && o.init) prev = Number(o.stars)||0; }catch(e){}
+    if(!Array.isArray(st.log)) st.log = [];
+    const before = prev==null ? 0 : prev;
+    if(st.stars !== before && !(prev==null && !st.stars)){ st.log.push({ t:Date.now(), d:st.stars - before, s:st.stars, w:GC_WHY || "そのほか" }); if(st.log.length > GC_LOG_MAX) st.log = st.log.slice(-GC_LOG_MAX); }
+    GC_WHY = "";
+    localStorage.setItem(GC_KEY, JSON.stringify(st));
+  }catch(e){}
+}
+function gcLogTime(t){ const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; }
+function gcLogHTML(st){
+  const L = (st.log||[]).slice(-40).reverse();
+  if(!L.length) return `<div>まだ記録はありません。</div>`;
+  return `<table class="gc-log">${L.map(x=>`<tr class="${x.d>0?'up':(x.d<0?'dn':'')}"><td>${gcLogTime(x.t)}</td><td>${pEsc(x.w)}</td><td class="n d">${x.d>0?'+':''}${x.d||''}</td><td class="n">⭐${x.s}</td></tr>`).join("")}</table>`;
+}
 /* はじめて使うとき：これまでにためた星から GC_START_MAX こまで持ちこむ */
 function gcEnsureInit(){
   const st = gcLoad(); if(st.init) return st;
   let total = 0; try{ total = Number(loadProgress().totalStars)||0; }catch(e){}
-  st.carried = Math.min(GC_START_MAX, Math.max(0, total)); st.stars += st.carried; st.init = true; gcSave(st); return st;
+  st.carried = Math.min(GC_START_MAX, Math.max(0, total)); st.stars += st.carried; st.init = true; gcWhy("これまでの星を持ってきた"); gcSave(st); return st;
 }
 /* ===================== 考えずに解く・速すぎるサイクルへのペナルティ =====================
    ・テスト中に、2秒のあいだにボタンを7回以上タップしていたら「連打」（算数のメモ欄に書くのは数えない）。
@@ -22098,7 +22129,7 @@ function gcStrike(st, why){
   const dk = t=>{ const d = new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
   const n = st.pen.strikes.filter(x=>dk(x.t)===dk(now)).length;
   const wk = gcWk(st); wk.wn = (wk.wn||0) + 1;
-  if(n >= 2){ const take = Math.min(st.stars, PEN_TAKE); st.stars -= take; st.pen.until = Math.max(st.pen.until||0, now + PEN_HOURS*3600000); return { level:2, take, n }; }
+  if(n >= 2){ const take = Math.min(st.stars, PEN_TAKE); st.stars -= take; gcWhy("ペナルティ（" + ({ tap:"連打", fast:"考えずに速く答えた", cycle:"速すぎるサイクル" }[why] || "注意") + "）"); st.pen.until = Math.max(st.pen.until||0, now + PEN_HOURS*3600000); return { level:2, take, n }; }
   return { level:1, take:0, n };
 }
 
@@ -22109,6 +22140,7 @@ function gsSend(st){
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
   const k = gcWk(st);
   const row = { type:"gstat", bid:"gs"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, wk:k.w, q:k.q, cy:k.cy, e:k.e, sg:k.sg, sp:k.sp, warn:k.wn||0,
+    hist:(st.log||[]).slice(-20).reverse().map(x=>`${gcLogTime(x.t)} ${x.w} ${x.d>0?'+':''}${x.d} →${x.s}`).join("\n"),
     stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
   const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
   flushOutbox();
@@ -22134,6 +22166,8 @@ function gcEarnFromQuiz(stars, key, cyc, rush){
     else tier = "full";
   }
   const pen = gcPenOn(st); if(pen) n = Math.floor(n/2);
+  let nm = key==="mock" ? "実力チェック" : key==="review" ? "ふくしゅう" : key==="target" ? "ねらいうち" : ""; if(!nm){ try{ nm = getUnitNameForKey(key); }catch(e){ nm = key; } }
+  gcWhy((cyc ? "サイクルのテスト" : "テスト") + "「" + String(nm).slice(0,16) + "」" + (tier==="half" ? "（半分）" : "") + (pen ? "（ペナルティ中）" : ""));
   st.stars += n; wk.e += n; gcSave(st); gsSend(st);
   return { n, tier, already:false, total:st.stars, k: st.day.n || 0, pen };
 }
@@ -22147,9 +22181,10 @@ function gcCycleBonus(gapMs){
   if(c >= GC_CYCLE_FULL_PER_DAY + GC_CYCLE_HALF_PER_DAY){ n = 0; why = "many"; }
   else if(c >= GC_CYCLE_FULL_PER_DAY){ n = Math.floor(n/2); why = "half"; }
   if(gcPenOn(st)){ n = Math.floor(n/2); why = why || "pen"; }
+  gcWhy("サイクル完了ボーナス" + (gcPenOn(st) ? "（ペナルティ中）" : ""));
   st.stars += n; wk.e += n; gcSave(st); gsSend(st); return { n, why };
 }
-function gcAddBonus(n){ const st = gcEnsureInit(); st.stars += n; const wk = gcWk(st); wk.cy++; wk.e += n; gcSave(st); gsSend(st); return st.stars; }
+function gcAddBonus(n){ const st = gcEnsureInit(); gcWhy("ボーナス"); st.stars += n; const wk = gcWk(st); wk.cy++; wk.e += n; gcSave(st); gsSend(st); return st.stars; }
 /* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR:LR＝5:1:0.5）。SSR以上が出たら数え直し。 */
 const GC_PITY = 50;
 const GC_DAY_MAX = 10;   // 1日に回せる回数（先生モードは数えない）
@@ -22507,7 +22542,7 @@ function gcPull(mul){
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   const c = gcPick(st, mul); const isNew = !st.got[c.id]; const r = gcRare(c.r);
   st.pity = gcHi(c.r) ? 0 : (st.pity||0) + 1; st.last = c.id;
-  if(!tch){ st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  if(!tch){ gcWhy("ガチャ"); st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
   gcSave(st); gsSend(st); GC.msg = "";
   gcShowFx(c, isNew, kak);
@@ -22753,6 +22788,7 @@ function renderGacha(){
       ${can ? "" : (left <= 0 ? `<div class="peer-note">きょうはもう回せないよ。また明日ね！ 星は「🐣 そだてる」でも使えるよ。</div>` : `<div class="peer-note">あと ⭐${GC_COST - st.stars}こ で回せるよ。テストやサイクルで星をためよう！</div>`)}
       ${GC.msg ? `<div class="peer-note warn">${pEsc(GC.msg)}</div>` : ""}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
+      <details class="gc-help gc-logbox"><summary>⭐ 星のりれき（ふえた・へった理由）</summary>${gcLogHTML(st)}</details>
       <details class="gc-help" open><summary>使える星のため方</summary>
         <div>・<b>いちばんたまるのは、ノートを使った自主学習サイクル</b>です。サイクルを完了すると ⭐${GC_CYCLE_BONUS}こ。サイクルの中のテストの星も満額です。</div>
         <div>・ふつうのテストの星（⭐1〜3こ）は、1日の中で解くほど減ります（3単元目までは満額 → 6単元目までは半分 → そのあとは0）。同じ単元の星は、1日1回目だけです。</div>
@@ -25108,10 +25144,12 @@ async function clUngz(s){
   for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
-async function clPost(o){
+async function clPost(o, keep){
   const url = syncUrl(); if(!url) return { ok:false, error:"nourl" };
   try{
-    const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(o) });
+    const body = JSON.stringify(o);
+    /* 画面を閉じる・電源を切るときも送りきれるように（keepalive は 64KB まで） */
+    const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body, keepalive: !!keep && body.length < 60000 });
     return await r.json();
   }catch(e){ return { ok:false, error:"net" }; }
 }
@@ -25120,17 +25158,17 @@ async function clPost(o){
 function clDirty(){
   if(!clLink()) return;
   CL.dirty = true;
-  clearTimeout(CL.timer); CL.timer = setTimeout(clSaveNow, 3000);
+  clearTimeout(CL.timer); CL.timer = setTimeout(clSaveNow, 1000);   /* 変わってから1秒で保存（電源を切る前に間に合うように） */
 }
-async function clSaveNow(){
+async function clSaveNow(keep){
   const L = clLink(); if(!L) return;
   if(CL.busy){ CL.again = true; return; }
   CL.busy = true; CL.dirty = false; CL.st = "saving"; clPaint();
   const data = await clGz(clCollect());
-  const r = await clPost({ type:"cloudsave", no:L.no, pin:L.pin, name:(loadProfile().name||L.name||""), rev:L.rev||0, data });
+  const r = await clPost({ type:"cloudsave", no:L.no, pin:L.pin, name:(loadProfile().name||L.name||""), rev:L.rev||0, data }, keep);
   CL.busy = false;
-  if(r && r.ok){ L.rev = r.rev; L.at = Date.now(); clSetLink(L); CL.st = "ok"; }
-  else if(r && r.error==="conflict"){ CL.st = "conflict"; }
+  if(r && r.ok){ const L2 = clLink() || L; L2.rev = r.rev; L2.at = Date.now(); clSetLink(L2); CL.st = "ok"; CL.okAt = Date.now(); setTimeout(clPaint, 2600); }
+  else if(r && r.error==="conflict"){ CL.st = "conflict"; CL.dirty = true; CL.needResolve = true; try{ clAfter(); }catch(e){} }
   else if(r && (r.error==="badpin" || r.error==="nouser")){ CL.st = "lost"; clSetLink(null); }
   else { CL.st = "err"; CL.dirty = true; clearTimeout(CL.retry); CL.retry = setTimeout(()=>{ if(CL.dirty) clSaveNow(); }, 30000); }
   clPaint();
@@ -25141,7 +25179,8 @@ async function clSaveNow(){
   S.setItem = function(k, v){ set0.call(this, k, v); try{ if(this===window.localStorage && clTracked(String(k))) clDirty(); }catch(e){} };
   S.removeItem = function(k){ rm0.call(this, k); try{ if(this===window.localStorage && clTracked(String(k))) clDirty(); }catch(e){} };
 })();
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && CL.dirty && clLink()){ clearTimeout(CL.timer); clSaveNow(); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); clSaveNow(true); } });
+window.addEventListener("pagehide", ()=>{ if(CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); clSaveNow(true); } });
 window.addEventListener("online", ()=>{ if(CL.dirty && clLink()) clSaveNow(); });
 
 /* ---------- 画面右上の「☁️」 ---------- */
@@ -25151,6 +25190,7 @@ function clChipText(){
   if(CL.st==="saving") return "☁️ ほぞん中…";
   if(CL.st==="err") return "☁️ ほぞんできませんでした（あとでもう一度）";
   if(CL.st==="conflict") return "☁️ ほかの端末で新しくほぞんされています";
+  if(CL.st==="ok" && Date.now() - (CL.okAt||0) < 2500) return "☁️ ほぞんしました ✓";
   if(L.at){ const d = new Date(L.at); return `☁️ ほぞんずみ ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; }
   return "☁️ クラウドにつながっています";
 }
@@ -25159,7 +25199,9 @@ function clPaint(){
   let el = document.getElementById("cl-chip");
   if(!el){ el = document.createElement("button"); el.id = "cl-chip"; el.type = "button"; el.onclick = ()=>clOpen("info"); document.body.appendChild(el); }
   el.textContent = clChipText();
-  el.className = "cl-chip" + (clLink() ? (CL.st==="err"||CL.st==="conflict" ? " warn" : "") : " off") + ((typeof state!=="undefined" && state.view!=="home" && CL.st!=="err" && CL.st!=="conflict") ? " hide" : "");
+  const vw = (typeof state!=="undefined") ? state.view : "home";
+  const flash = clLink() && vw!=="quiz" && (CL.st==="saving" || (CL.st==="ok" && Date.now() - (CL.okAt||0) < 2500));
+  el.className = "cl-chip" + (clLink() ? (CL.st==="err"||CL.st==="conflict" ? " warn" : "") : " off") + ((vw!=="home" && CL.st!=="err" && CL.st!=="conflict" && !flash) ? " hide" : "");
   if(CL.st==="lost"){ CL.st = ""; clOpen("menu", "あいことばが変わったか、登録が消されたため、クラウドとのつながりを外しました。もう一度呼び出してね。"); }
 }
 
@@ -25193,6 +25235,20 @@ function clDraw(){
       <div class="cl-who"><b>${clEsc(g.name||"（なまえなし）")}</b> さんのデータ<small>さいごにほぞん：${clEsc(g.at||"まだ")}</small></div>
       <div class="cl-p">自分のデータで合っていたら「呼び出す」をおしてね。${g.local?`<br><b>この端末にあるいまのデータは、呼び出したデータにおきかわります。</b>`:""}</div>${msg}
       <div class="btn-row"><button class="btn ghost" onclick="clOpen('load')">ちがう</button><button class="btn primary" id="clGo" onclick="clLoad()">呼び出す</button></div>`;
+  } else if(g.step==="newer"){
+    const c = g.cmp, rl = c.rec==="local";
+    h = `<div class="cl-t">⚠ ちょっと待って！</div>
+      <div class="cl-p">${g.conflict ? "ほかの端末で、あとからほぞんされたデータがあります。" : "この端末に、<b>まだクラウドにほぞんされていない学習</b>が残っています。"}<br>どちらのデータを使うか選んでね。選ばなかったほうは消えます。</div>
+      <table class="cl-cmp"><tr><th></th><th>テスト</th><th>使える星</th><th>ガチャ</th><th>さいごに<br>星が動いた</th></tr>
+        <tr class="${rl?'rec':''}"><td>この端末</td><td>${c.loc.q}回</td><td>⭐${c.loc.s}</td><td>${c.loc.p}回</td><td>${c.loc.last?gcLogTime(c.loc.last):"—"}</td></tr>
+        <tr class="${rl?'':'rec'}"><td>クラウド</td><td>${c.cld.q}回</td><td>⭐${c.cld.s}</td><td>${c.cld.p}回</td><td>${c.cld.last?gcLogTime(c.cld.last):"—"}</td></tr></table>${msg}
+      <button class="btn ${rl?'primary':''} cl-big" id="clGo" onclick="clUseLocal()">📱 この端末のデータを使う${rl?"（おすすめ）":""}</button>
+      <button class="btn ${rl?'':'primary'} cl-big" onclick="CL.g.step='newer2';clDraw()">☁️ クラウドのデータを使う${rl?"":"（おすすめ）"}</button>
+      <div class="cl-p" style="font-size:12px">どちらか分からないときは、先生に聞こう。</div>`;
+  } else if(g.step==="newer2"){
+    h = `<div class="cl-t">ほんとうに、クラウドのデータにしますか？</div>
+      <div class="cl-p"><b>この端末のテストや星（⭐${g.cmp.loc.s}）は消えます。</b></div>
+      <div class="btn-row"><button class="btn ghost" onclick="CL.g.step='newer';clDraw()">もどる</button><button class="btn primary" id="clGo" onclick="clLoad(true)">クラウドのデータにする</button></div>`;
   } else if(g.step==="reg"){
     h = `<div class="cl-t">🆕 はじめて使う</div>
       <div class="cl-p">あいことばは<b>数字4けた</b>で、自分で決めます。ほかの人に教えないでね。わすれたときは先生に聞こう。</div>${msg}
@@ -25239,13 +25295,40 @@ async function clPeek(){
   CL.g = { step:"confirm", no:x.no, pin:x.pin, name:r.name, at:r.at, local };
   clDraw();
 }
-async function clLoad(){
-  const g = CL.g; clBusy(true);
-  const r = await clPost({ type:"cloudload", no:g.no, pin:g.pin });
-  if(!r || !r.ok){ CL.g.msg = clErrText(r && r.error || "net"); clDraw(); return; }
+/* データの中身の目安（テスト回数・使える星・ガチャ回数・星のりれきの最後の時刻） */
+function clSum(get){
+  let q = 0, s = 0, p = 0, last = 0;
+  try{ const o = JSON.parse(get(PROGRESS_KEY) || "{}"); q = Number(o.totalQuizzes)||0; }catch(e){}
+  try{ const o = JSON.parse(get(GC_KEY) || "{}"); s = Number(o.stars)||0; p = Number(o.pulls)||0; (o.log||[]).forEach(x=>{ if(x && x.d && x.t > last) last = x.t; }); }catch(e){}
+  return { q, s, p, last };
+}
+/* クラウドのデータを取ってくる。成功なら { r, obj } */
+async function clFetch(no, pin){
+  const r = await clPost({ type:"cloudload", no, pin });
+  if(!r || !r.ok) return { err: (r && r.error) || "net" };
   let obj = null;
   try{ obj = r.data ? JSON.parse(await clUngz(r.data)) : { data:{} }; }catch(e){ obj = null; }
-  if(!obj || typeof obj.data !== "object"){ CL.g.msg = "データを読みこめませんでした。先生に言おう。"; clDraw(); return; }
+  if(!obj || typeof obj.data !== "object") return { err: "broken" };
+  return { r, obj };
+}
+/* この端末に、クラウドにまだない学習が残っていないか（あれば上書きの前に止める） */
+function clCompare(obj){
+  const loc = clSum(k=>localStorage.getItem(k)), cld = clSum(k=>obj.data[k]);
+  const extra = loc.q > cld.q || loc.p > cld.p || (loc.last > Math.max(cld.last, Number(obj.at)||0));
+  const rec = loc.q !== cld.q ? (loc.q > cld.q ? "local" : "cloud") : (loc.p !== cld.p ? (loc.p > cld.p ? "local" : "cloud") : (loc.last >= cld.last ? "local" : "cloud"));
+  return { loc, cld, extra, rec };
+}
+async function clLoad(force){
+  const g = CL.g; clBusy(true);
+  let f = (force && CL.pend) ? CL.pend : await clFetch(g.no, g.pin);
+  if(f.err){ CL.g.msg = f.err==="broken" ? "データを読みこめませんでした。先生に言おう。" : clErrText(f.err); clDraw(); return; }
+  if(!force){
+    const c = clCompare(f.obj);
+    if(c.extra){ CL.pend = f; CL.g = { step:"newer", no:g.no, pin:g.pin, name:f.r.name, at:f.r.at, cmp:c }; clDraw(); return; }
+  }
+  CL.pend = null;
+  const r = f.r, obj = f.obj;
+  try{ const k = GC_KEY; if(obj.data[k]){ const o = JSON.parse(obj.data[k]); o.log = Array.isArray(o.log) ? o.log : []; o.log.push({ t:Date.now(), d:0, s:Number(o.stars)||0, w:"☁️ クラウドから呼び出し（" + (r.at || "") + " のほぞん）" }); if(o.log.length > GC_LOG_MAX) o.log = o.log.slice(-GC_LOG_MAX); obj.data[k] = JSON.stringify(o); } }catch(e){}
   const L = { no:g.no, pin:g.pin, name:r.name, rev:r.rev||0, at:Date.now() };
   const keys = []; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(clTracked(k)) keys.push(k); }
   clSetLink(null);   /* 書きかえているあいだは自動保存しない */
@@ -25259,6 +25342,26 @@ async function clLoad(){
   o_reload();
 }
 function o_reload(){ const o = document.getElementById("cl-gate"); if(o) o.innerHTML = `<div class="cl-box"><div class="cl-t">✅ 呼び出しました！</div><div class="cl-p">画面を読みこみなおします…</div></div>`; setTimeout(()=>location.reload(), 700); }
+/* この端末のデータのほうを残して、クラウドへほぞんする */
+async function clUseLocal(){
+  const g = CL.g, f = CL.pend; if(!f) return; clBusy(true);
+  try{ const st = gcLoad(); if(st.init){ st.log.push({ t:Date.now(), d:0, s:st.stars, w:"☁️ この端末のデータでクラウドをおきかえ" }); if(st.log.length > GC_LOG_MAX) st.log = st.log.slice(-GC_LOG_MAX); localStorage.setItem(GC_KEY, JSON.stringify(st)); } }catch(e){}
+  clSetLink({ no:g.no, pin:g.pin, name:f.r.name || g.name || "", rev:f.r.rev||0, at:0 });
+  CL.pend = null; CL.st = ""; CL.needResolve = false;
+  await clSaveNow();
+  if(CL.st === "ok"){ CL.g = { step:"info", msg:"この端末のデータを、クラウドにほぞんしました。", ok:true }; }
+  else { CL.g = { step:"info", msg:"ほぞんできませんでした。インターネットを確かめて、右下の ☁️ から「いますぐほぞんする」をおしてね。" }; }
+  clDraw(); if(typeof render==="function") render();
+}
+/* 保存しようとしたら、ほかの端末で新しく保存されていたとき：両方をくらべて選んでもらう */
+async function clResolve(){
+  const L = clLink(); if(!L || CL.resolving) return;
+  CL.resolving = true; CL.needResolve = false;
+  const f = await clFetch(L.no, L.pin); CL.resolving = false;
+  if(f.err){ CL.needResolve = true; return; }
+  const c = clCompare(f.obj);
+  CL.pend = f; CL.g = { step:"newer", no:L.no, pin:L.pin, name:f.r.name, at:f.r.at, cmp:c, conflict:true }; clDraw();
+}
 async function clReg(){
   const x = clVals();
   if(!x.no){ CL.g.msg = clErrText("badno"); clDraw(); return; }
@@ -25288,6 +25391,7 @@ function clLogout(){
 function clAfter(){
   if(!syncUrl()) return;
   clPaint();
+  if(CL.needResolve && !CL.g && clLink() && (typeof state==="undefined" || state.view!=="quiz")) clResolve();
   if(CL.g || clLink()) return;
   let skip = false; try{ skip = sessionStorage.getItem(CL_SKIP)==="1"; }catch(e){}
   if(!skip) clOpen("menu");
