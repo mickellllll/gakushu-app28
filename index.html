@@ -18987,7 +18987,7 @@ function generateReadingExplain(unit, item){
    「あそびチケット」を1枚発行し、条件（学習した単元・正解数）をリセットする。
    1枚＝3分、さいだい5枚まで貯金でき、1〜5枚をまとめて一度に使える
    （子どもが休み時間の直前などタイミングを選んで使えるようにするため）。
-   せんせい用パスワード（takasugike）を入力すると、チケットが無くても
+   せんせい用パスワードを入力すると、チケットが無くても
    時間無制限で入場できる（授業観察・デモ用）。
 ===================================================================== */
 const GAME_KEY = "manabi_check_game_v1";
@@ -18999,7 +18999,31 @@ const CORRECT_REQUIRED_FLOOR = 12; // 教科バランスボーナスで必要正
 const STREAK_BONUS_CORRECT_REQUIRED = 12; // 3日連続学習ボーナスが有効なときの必要正解数
 const STREAK_BONUS_MILESTONE = 3; // 何日連続でボーナスを発生させるか
 const MAIN_SUBJECTS = ["kokugo","sansu","rika","shakai","eigo"]; // 教科バランス判定の対象（入試チャレンジは対象外）
-const TEACHER_PASSWORD = "takasugike";
+/* 先生用パスワードは、ページの中に書かない。入力をハッシュ（SHA-256 を2万回くり返す）にして、下の値とくらべる */
+const TEACHER_PW_SALT = "mc-teacher-2026";
+const TEACHER_PW_HASH = "460545d26a7b0a18886d0b841d020d7198f44e769fc7b23e38779242cc8cd827";
+function tpSha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str), l=b.length, n=((l+9+63)>>6)<<6, m=new Uint8Array(n); m.set(b); m[l]=0x80;
+  const bits=l*8; m[n-4]=bits>>>24; m[n-3]=(bits>>>16)&255; m[n-2]=(bits>>>8)&255; m[n-1]=bits&255;
+  if(l>=0x20000000){ const hi=Math.floor(l/0x20000000); m[n-8]=hi>>>24; m[n-7]=(hi>>>16)&255; m[n-6]=(hi>>>8)&255; m[n-5]=hi&255; }
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Array(64), ro=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++) w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+    for(let i=16;i<64;i++){ const s0=ro(w[i-15],7)^ro(w[i-15],18)^(w[i-15]>>>3), s1=ro(w[i-2],17)^ro(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    let [a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){ const t1=(h+(ro(e,6)^ro(e,11)^ro(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0, t2=((ro(a,2)^ro(a,13)^ro(a,22))+((a&bb)^(a&c)^(bb&c)))|0; h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0; }
+    H=[H[0]+a|0,H[1]+bb|0,H[2]+c|0,H[3]+d|0,H[4]+e|0,H[5]+f|0,H[6]+g|0,H[7]+h|0];
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+function teacherPwOk(v){
+  v = String(v==null?"":v); if(!v) return false;
+  let h = tpSha256(TEACHER_PW_SALT + "|" + v);
+  for(let i=0;i<20000;i++) h = tpSha256(h + TEACHER_PW_SALT);
+  return h === TEACHER_PW_HASH;
+}
 const LAST_SPURT_MS = 30 * 1000;
 
 function loadGameState(){
@@ -19202,7 +19226,7 @@ function pickTicketsAndEnter(n){
 function teacherEnter(){
   const input = document.getElementById("teacherPassword");
   const val = input ? input.value : "";
-  if(val === TEACHER_PASSWORD){
+  if(teacherPwOk(val)){
     startArcadeSession(0, true); // せんせいモード：時間無制限
   } else {
     state.teacherError = "パスワードがちがいます。";
@@ -20242,7 +20266,7 @@ function shareRestoreDo(){
 function goShare(){ state.view = "share"; state.shareTeacher = false; render(); window.scrollTo(0,0); }
 function shareTeacherUnlock(){
   const el = document.getElementById("shTeacherPw");
-  if(el && el.value === TEACHER_PASSWORD){ state.shareTeacher = true; state.shareTeacherError = ""; }
+  if(el && teacherPwOk(el.value)){ state.shareTeacher = true; state.shareTeacherError = ""; }
   else { state.shareTeacherError = "パスワードがちがいます。"; }
   render();
 }
@@ -20819,7 +20843,7 @@ async function vtFinish(){
 }
 function vtTeacherReset(id){
   const el = document.getElementById("vtReset"); const v = el ? el.value : "";
-  if(v !== TEACHER_PASSWORD){ VT.msg = "先生用パスワードがちがいます。"; render(); return; }
+  if(!teacherPwOk(v)){ VT.msg = "先生用パスワードがちがいます。"; render(); return; }
   const st = vtLoad(); delete st.done[id]; if(st.cur && st.cur.form===id) st.cur = null; vtSave(st);
   VT.msg = "やり直しできるようにしました。"; render();
 }
@@ -22801,7 +22825,7 @@ try{ localStorage.removeItem("mc_gacha_teacher"); }catch(e){}
 function gcIsTeacher(){ return GC.teacher === true; }
 function gcTeacherOn(){
   const el = document.getElementById("gcTpass");
-  if(!el || el.value !== TEACHER_PASSWORD){ GC.tmsg = "パスワードがちがいます。"; render(); return; }
+  if(!el || !teacherPwOk(el.value)){ GC.tmsg = "パスワードがちがいます。"; render(); return; }
   GC.teacher = true; GC.tmsg = ""; render();
 }
 function gcTeacherOff(){ GC.teacher = false; GC.reveal = false; GC.tmsg = ""; render(); }
