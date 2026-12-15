@@ -282,6 +282,31 @@
     border-top:7px solid transparent; border-bottom:7px solid transparent; border-right:8px solid var(--line);
   }
 
+
+  /* ---------- ぶたのおしらせ（トップの一番上） ---------- */
+  .pig-row{ display:flex; align-items:flex-start; gap:10px; margin:2px 0 6px; }
+  .pig-row .mascot-emoji{ margin-top:2px; }
+  .pig-row .mascot-bubble{ min-width:0; }
+  .pig-name{ display:inline-block; font-size:11px; font-weight:800; color:#C2557A; margin-right:6px; }
+  .pig-new{ display:inline-block; background:#E5484D; color:#fff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:8px; margin-right:6px; vertical-align:1px; }
+  .pig-date{ font-size:10.5px; color:var(--muted,#888); font-weight:700; margin-left:4px; }
+  .pig-news summary{ list-style:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .pig-news summary::-webkit-details-marker{ display:none; }
+  .pig-news .pig-more{ display:block; margin-top:4px; font-size:11px; color:#C2557A; font-weight:800; }
+  .pig-news[open] .pig-more .o{ display:none; }
+  .pig-news:not([open]) .pig-more .c{ display:none; }
+  .pig-list{ margin-top:6px; padding-top:6px; border-top:1.5px dashed var(--line); display:flex; flex-direction:column; gap:7px; }
+  .pig-list .pi{ font-size:12px; line-height:1.5; }
+  .pig-list .pi .pig-date{ display:block; margin:0; }
+  /* 横長：600pxにおさまるよう、とじているときは1行。ひらくと上にかさねて表示 */
+  body.lay-wide .pig-row{ position:relative; margin:0 0 6px; min-height:40px; }
+  body.lay-wide .pig-row .mascot-emoji{ font-size:24px; margin-top:6px; }
+  body.lay-wide .pig-row .mascot-bubble{ flex:1; padding:7px 12px !important; }
+  body.lay-wide .pig-news:not([open]) summary{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+  body.lay-wide .pig-news:not([open]) summary br,
+  body.lay-wide .pig-news:not([open]) .pig-more{ display:none; }
+  body.lay-wide .pig-row:has(.pig-news[open]) .mascot-bubble{ position:absolute; left:34px; right:0; top:0; z-index:60; max-height:min(440px,75vh); overflow:auto; }
+
   /* ---------- 継続日数バッジ・今日のきろく・きろく画面へのリンク ---------- */
   .continuation-badge{
     display:inline-flex; align-items:center; gap:5px; margin-top:8px; padding:5px 12px;
@@ -24166,6 +24191,40 @@ function renderCrumb(){
   crumbEl.innerHTML = html;
 }
 
+/* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
+const PIG_NAME = "ぶたちゃん";
+const PIG_NEWS = [
+  { date:"2026-12-15", text:"ほしガチャに あたらしい なかまが ふえたよ！ ゲキムズテストと GR（ゲキムズレア）も でてくるよ。" },
+  { date:"2026-12-15", text:"ご褒美アーケードに「ぴったりタワー」と「ぬりかえバトル」が ふえたよ！ ぬりかえバトルは 30びょうしょうぶ。" },
+  { date:"2026-12-15", text:"実力チェックテストに「教科まとめ」が ふえたよ。ひとつの きょうかを まとめて ためせるよ。" },
+  { date:"2026-12-14", text:"国語に「漢検にチャレンジ（5級〜3級）」と「和語・漢語・外来語」が ふえたよ！" },
+  { date:"2026-12-13", text:"あたらしい きょうか「外国語」が ふえたよ。NEW HORIZON 6の じゅんばんだよ。" }
+];
+function pigSeenKey(){ return "manabi_check_pig_seen"; }
+function pigLatestId(){ const n = PIG_NEWS[0]; return n ? (n.date + "|" + PIG_NEWS.length) : ""; }
+function pigMarkSeen(){ try{ localStorage.setItem(pigSeenKey(), pigLatestId()); }catch(e){} const b = document.getElementById("pigNewBadge"); if(b) b.remove(); }
+function renderPigNews(){
+  if(!PIG_NEWS.length) return "";
+  const fmt = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${+m[2]}/${+m[3]}` : d; };
+  let seen = ""; try{ seen = localStorage.getItem(pigSeenKey()) || ""; }catch(e){}
+  const isNew = seen !== pigLatestId();
+  const first = PIG_NEWS[0];
+  const rest = PIG_NEWS.slice(1, 8);
+  return `<div class="pig-row">
+    <div class="mascot-emoji">🐷</div>
+    <div class="mascot-bubble">
+      <details class="pig-news" ontoggle="pigMarkSeen()">
+        <summary>
+          <span class="pig-name">${clEsc(PIG_NAME)}</span>${isNew ? `<span class="pig-new" id="pigNewBadge">NEW</span>` : ""}<span class="pig-date">${fmt(first.date)}</span><br>
+          ${clEsc(first.text)}
+          ${rest.length ? `<span class="pig-more"><span class="o">▼ まえのおしらせ</span><span class="c">▲ とじる</span></span>` : ""}
+        </summary>
+        ${rest.length ? `<div class="pig-list">${rest.map(n=>`<div class="pi"><span class="pig-date">${fmt(n.date)}</span>${clEsc(n.text)}</div>`).join("")}</div>` : ""}
+      </details>
+    </div>
+  </div>`;
+}
+
 function renderHome(){
   const progress = loadProgress();
   const hour = new Date().getHours();
@@ -24184,6 +24243,7 @@ function renderHome(){
   screenEl.innerHTML = `
     ${typeof layoutSwitchHTML==="function" ? layoutSwitchHTML() : ""}
     <div class="hm-cols"><div class="hm-col">
+    ${renderPigNews()}
     ${renderSendBar()}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
