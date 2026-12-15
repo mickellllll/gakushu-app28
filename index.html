@@ -745,7 +745,7 @@
 #ghRoot #tower-canvas{border-radius:10px;display:block;height:min(60vh,600px);width:auto;max-width:100%;aspect-ratio:480/600;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);cursor:pointer;}
 #ghRoot #paint-canvas{border-radius:10px;display:block;height:auto;width:min(100%,640px);aspect-ratio:640/416;touch-action:none;box-shadow:0 0 0 2px var(--gh-line);}
 #ghRoot .ng-side{display:flex;flex-direction:column;align-items:center;gap:6px;}
-#ghRoot .ng-paint-hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;}
+#ghRoot .ng-paint-hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;}#ghRoot .pt-timebox{font-size:16px;font-weight:700;padding:2px 10px;border-radius:999px;background:#EEF3FF;color:#2A3A66;}#ghRoot .pt-timebox b{font-size:22px;}#ghRoot .pt-timebox.pt-hurry{background:#FFE8E8;color:#C62828;animation:ptPulse 1s infinite;}@keyframes ptPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}#ghRoot .pt-tbar{flex-basis:100%;height:8px;border-radius:999px;background:#E6E2D6;overflow:hidden;max-width:240px;}#ghRoot #paint-tfill{height:100%;width:100%;background:#4C8DF6;transition:background .3s;}
 #ghRoot .ng-bar{position:relative;width:220px;height:14px;border-radius:7px;background:#E4E1D6;overflow:hidden;}
 #ghRoot .ng-bar div{position:absolute;top:0;height:100%;}
 #ghRoot #paint-bar-me{left:0;background:#F2664B;}
@@ -2693,7 +2693,7 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
       <div class="ng-wrap">
         <div class="ng-stage"><canvas id="paint-canvas" width="640" height="416"></canvas></div>
         <div class="ng-side">
-          <div class="ng-paint-hud"><div class="ng-bar"><div id="paint-bar-me"></div><div id="paint-bar-cpu"></div></div><span id="paint-pct"></span><span>のこり <b id="paint-time">30</b>秒</span></div>
+          <div class="ng-paint-hud"><div class="ng-bar"><div id="paint-bar-me"></div><div id="paint-bar-cpu"></div></div><span id="paint-pct"></span><span class="pt-timebox">⏱ のこり <b id="paint-time">30</b>秒</span><div class="pt-tbar"><div id="paint-tfill"></div></div></div>
           <div class="ng-pad">
             <span></span><button onclick="GHGAME.paintDir(0,-1)">▲</button><span></span>
             <button onclick="GHGAME.paintDir(-1,0)">◀</button><button onclick="GHGAME.paintDir(0,1)">▼</button><button onclick="GHGAME.paintDir(1,0)">▶</button>
@@ -4586,8 +4586,14 @@ function ptMenuRecord(){
   const w=Object.values(b).reduce((a,x)=>a+(x.win||0),0);
   document.getElementById('paint-best').textContent='勝ち '+w+'回';
 }
+let ptAc=null;
+function ptBeep(f,d,v){ try{ if(!ptAc) ptAc=new (window.AudioContext||window.webkitAudioContext)(); if(ptAc.state==='suspended') ptAc.resume();
+  const t=ptAc.currentTime, o=ptAc.createOscillator(), gn=ptAc.createGain(); o.type='square'; o.frequency.value=f;
+  gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(v||0.08,t+0.01); gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(gn).connect(ptAc.destination); o.start(t); o.stop(t+d+0.02); }catch(e){} }
 function paintStart(lv){
   paintStop();
+  ptBeep(1,0.01,0.0002);
   const L=PT_LV[lv]||PT_LV.norm;
   const grid=[], wall=[];
   for(let y=0;y<PT_R;y++){ grid.push(new Array(PT_C).fill(0)); wall.push(new Array(PT_C).fill(false)); }
@@ -4666,16 +4672,20 @@ function ptCount(){ let a=0,b=0,tot=0; for(let y=0;y<PT_R;y++) for(let x=0;x<PT_
 function ptLoop(now){
   const g=ptG; if(!g || g.ended) return;
   const dt=Math.min(0.05,(now-g.last)/1000); g.last=now;
-  if(g.phase==='count'){ g.cntT+=dt; if(g.cntT>=1){ g.cntT=0; g.count--; if(g.count<=0) g.phase='play'; } }
+  if(g.phase==='count'){ g.cntT+=dt; if(g.cntT>=1){ g.cntT=0; g.count--; if(g.count<=0){ g.phase='play'; ptBeep(1046,0.25,0.1); } else ptBeep(660,0.12); } }
   else if(g.phase==='play'){
+    const before=Math.ceil(g.time);
     g.time-=dt;
+    const sec=Math.ceil(g.time);
+    if(sec!==before && sec>=1 && sec<=5) ptBeep(880,0.12);
+    if(sec!==before && sec===10) ptBeep(740,0.18);
     ptMove(g.me,dt); ptMove(g.cpu,dt);
     g.itemT-=dt;
     if(g.itemT<=0 && g.items.length<2){
       g.itemT=3+Math.random()*2;
       for(let k=0;k<30;k++){ const x=Math.floor(Math.random()*PT_C), y=Math.floor(Math.random()*PT_R); if(ptFree(x,y) && !(x===g.me.x&&y===g.me.y) && !(x===g.cpu.x&&y===g.cpu.y)){ g.items.push({ x, y, k:['speed','bomb','ice'][Math.floor(Math.random()*3)], t:0 }); break; } }
     }
-    if(g.time<=0){ g.time=0; ptEnd(); }
+    if(g.time<=0){ g.time=0; ptBeep(523,0.5,0.1); ptEnd(); }
   }
   g.items.forEach(it=>it.t+=dt);
   g.pops.forEach(p=>p.t+=dt); g.pops=g.pops.filter(p=>p.t<1.2);
@@ -4723,7 +4733,15 @@ function ptDraw(){
   document.getElementById('paint-bar-me').style.width=(pa*100)+'%';
   document.getElementById('paint-bar-cpu').style.width=(pb*100)+'%';
   document.getElementById('paint-pct').textContent=`あなた ${Math.round(pa*100)}% ／ CPU ${Math.round(pb*100)}%`;
-  document.getElementById('paint-time').textContent=Math.ceil(g.time);
+  const tEl=document.getElementById('paint-time'), sec=Math.ceil(g.time);
+  tEl.textContent=sec;
+  const tBox=tEl.parentNode; tBox.classList.toggle('pt-hurry', g.phase==='play' && sec<=10);
+  const tf=document.getElementById('paint-tfill'); if(tf){ tf.style.width=(g.time/PT_TIME*100)+'%'; tf.style.background= sec<=5?'#E5484D': sec<=10?'#F5A623':'#4C8DF6'; }
+  if(g.phase==='play' && sec<=5 && g.time>0){
+    const fr=g.time-Math.floor(g.time); const k=fr===0?1:fr; // 1→0 で小さく、うすく
+    c.save(); c.globalAlpha=0.25+0.45*k; c.font=`bold ${Math.round(120+60*(1-k))}px sans-serif`; c.lineWidth=8; c.strokeStyle='#fff';
+    c.strokeText(String(sec),W/2,H/2); c.fillStyle='#E5484D'; c.fillText(String(sec),W/2,H/2); c.restore();
+  }
   if(g.phase==='count'){ c.fillStyle='rgba(20,25,45,.45)'; c.fillRect(0,0,W,H); c.fillStyle='#fff'; c.font='bold 72px sans-serif'; c.fillText(String(g.count),W/2,H/2); c.font='bold 20px sans-serif'; c.fillText(`${g.L.name}　オレンジがあなた！`,W/2,H/2+60); }
   if(g.phase==='end' && g.result){ const r=g.result; c.fillStyle='rgba(20,25,45,.6)'; c.fillRect(0,H/2-60,W,120); c.fillStyle='#fff'; c.font='bold 40px sans-serif'; c.fillText(r.win?'かち！':r.draw?'ひきわけ':'まけ…',W/2,H/2-14); c.font='bold 20px sans-serif'; c.fillText(`あなた ${r.pa}% ／ コンピューター ${r.pb}%`,W/2,H/2+28); }
 }
