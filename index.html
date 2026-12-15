@@ -741,7 +741,27 @@
   font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;text-align:center;padding:4px;line-height:1.3;transition:transform .12s;}#ghRoot .memory-card.open{background:#F5FAF9;color:var(--gh-ink);border:1.5px solid var(--gh-teal);}#ghRoot .memory-card.matched{background:#E4F1EF;color:var(--gh-teal-d);border:1.5px solid var(--gh-teal);cursor:default;}#ghRoot .memory-meta{display:flex;justify-content:center;gap:24px;margin-bottom:10px;font-size:14px;color:var(--gh-sub);}#ghRoot /* ---------- ジャンプランナー ---------- */
 .jump-stage{display:flex;justify-content:center;margin-bottom:10px;}#ghRoot #jump-canvas{background:#DDEEF0;border-radius:10px;display:block;width:100%;max-width:480px;aspect-ratio:480/260;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);}#ghRoot /* ---------- つみきパズル ---------- */
 .tetris-wrap{display:flex;gap:14px;justify-content:center;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;}#ghRoot #tetris-canvas{background:#1B2B3A;border-radius:10px;width:150px;height:300px;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);}#ghRoot .tetris-side{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:88px;}#ghRoot .tetris-stat{background:#F5FAF9;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--gh-sub);width:100%;text-align:center;}#ghRoot .tetris-stat b{display:block;font-size:16px;color:var(--gh-teal-d);}#ghRoot .tetris-next-label{font-size:12px;color:var(--gh-sub);margin-top:4px;}#ghRoot #tetris-next-canvas{background:#1B2B3A;border-radius:8px;width:66px;height:66px;}#ghRoot .tetris-controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}#ghRoot .tetris-controls button{min-width:44px;}#ghRoot .jump-meta{display:flex;justify-content:center;gap:24px;margin-bottom:8px;font-size:14px;color:var(--gh-sub);flex-wrap:wrap;}#ghRoot /* ---------- ころころフルーツパズル ---------- */
-#fruit-canvas{background:#F5F2E4;border-radius:10px;display:block;width:100%;max-width:320px;aspect-ratio:320/460;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);margin:0 auto;}#ghRoot #fruit-next-icon{font-size:20px;}#ghRoot /* ---------- 風船割りタイムアタック ---------- */
+#fruit-canvas{background:#F5F2E4;border-radius:10px;display:block;width:100%;max-width:320px;aspect-ratio:320/460;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);margin:0 auto;}#ghRoot #fruit-next-icon{font-size:20px;}#ghRoot .ng-stage{display:flex;justify-content:center;margin-bottom:8px;}
+#ghRoot #tower-canvas{border-radius:10px;display:block;height:min(60vh,600px);width:auto;max-width:100%;aspect-ratio:480/600;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);cursor:pointer;}
+#ghRoot #paint-canvas{border-radius:10px;display:block;height:auto;width:min(100%,640px);aspect-ratio:640/416;touch-action:none;box-shadow:0 0 0 2px var(--gh-line);}
+#ghRoot .ng-side{display:flex;flex-direction:column;align-items:center;gap:6px;}
+#ghRoot .ng-paint-hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;}
+#ghRoot .ng-bar{position:relative;width:220px;height:14px;border-radius:7px;background:#E4E1D6;overflow:hidden;}
+#ghRoot .ng-bar div{position:absolute;top:0;height:100%;}
+#ghRoot #paint-bar-me{left:0;background:#F2664B;}
+#ghRoot #paint-bar-cpu{right:0;background:#2E9E96;}
+#ghRoot .ng-pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:2px 0;}
+#ghRoot .ng-pad button{height:44px;border-radius:12px;border:1.5px solid var(--gh-line);background:var(--gh-paper);font-size:20px;cursor:pointer;box-shadow:var(--gh-shadow-sm);touch-action:manipulation;}
+#ghRoot .ng-pad button:active{transform:translateY(1px);background:#EEF1F8;}
+body.lay-wide #ghRoot #app-tower.app-view, body.lay-wide #ghRoot #app-paint.app-view{max-width:1100px;padding-top:12px;padding-bottom:12px;}
+body.lay-wide #ghRoot #app-tower .app-topbar, body.lay-wide #ghRoot #app-paint .app-topbar{margin-bottom:8px;}
+body.lay-wide #ghRoot .ng-wrap{display:flex;gap:22px;align-items:center;justify-content:center;}
+body.lay-wide #ghRoot .ng-wrap .ng-stage{margin-bottom:0;}
+body.lay-wide #ghRoot .ng-side{width:300px;}
+body.lay-wide #ghRoot #tower-canvas{height:calc(100vh - 150px);max-height:600px;}
+body.lay-wide #ghRoot #paint-canvas{width:auto;height:calc(100vh - 150px);max-height:416px;max-width:calc(100vw - 420px);}
+body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
+#ghRoot /* ---------- 風船割りタイムアタック ---------- */
 #balloon-canvas{background:linear-gradient(#BFE3F5,#EAF6EF);border-radius:10px;display:block;width:100%;max-width:520px;aspect-ratio:640/440;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);margin:0 auto;}#ghRoot /* ---------- ロケット着陸ゲーム ---------- */
 #rocket-canvas{background:#0C1024;border-radius:10px;display:block;width:100%;max-width:520px;aspect-ratio:640/440;touch-action:none;box-shadow:inset 0 0 0 2px var(--gh-line);margin:0 auto;}
 
@@ -2084,6 +2104,22 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
   </div>
   <div class="card-grid play-grid" id="play-grid">
 
+    <div class="app-card" onclick="GHGAME.showApp('tower')">
+      <svg class="card-icon" viewBox="0 0 46 46"><rect x="9" y="34" width="28" height="7" rx="1" fill="#F2664B"/><rect x="11" y="26" width="24" height="7" rx="1" fill="#E3A23C"/><rect x="13" y="18" width="20" height="7" rx="1" fill="#4FC7BC"/><rect x="18" y="8" width="20" height="7" rx="1" fill="#8E5BC4"/></svg>
+      <span class="card-tag">NEW・タイミング</span>
+      <h2>🏗️ ぴったりタワー</h2>
+      <p>左右に動くブロックを、ぴったり重なるしゅんかんに落とそう。ずれた分はけずれていくよ。何階まで積めるかな？</p>
+      <div class="card-record" id="rec-tower">きろく：まだありません</div>
+    </div>
+
+    <div class="app-card" onclick="GHGAME.showApp('paint')">
+      <svg class="card-icon" viewBox="0 0 46 46"><circle cx="15" cy="16" r="9" fill="#F2664B"/><circle cx="31" cy="30" r="10" fill="#2E9E96"/><circle cx="29" cy="14" r="5" fill="#F2664B" opacity=".7"/><circle cx="14" cy="32" r="5" fill="#2E9E96" opacity=".7"/></svg>
+      <span class="card-tag">NEW・作戦バトル</span>
+      <h2>🎨 ぬりかえバトル</h2>
+      <p>コンピューターと60秒で地面をぬり合おう。通った所が自分の色に。アイテムを使って、広くぬったほうが勝ち！</p>
+      <div class="card-record" id="rec-paint">きろく：まだありません</div>
+    </div>
+
     <div class="app-card" onclick="GHGAME.showApp('pencil')">
       <svg class="card-icon" viewBox="0 0 46 46"><rect x="3" y="3" width="40" height="40" rx="6" fill="#FFFDF4" stroke="#B9C7DD" stroke-width="2"/><path d="M8 14 Q20 12 24 24 T40 34" fill="none" stroke="#E2483D" stroke-width="3.5" stroke-linecap="round"/><circle cx="11" cy="9" r="4.5" fill="#F2A93C" stroke="#B8741A" stroke-width="1.5"/><path d="M36 38 L36 28 L43 31 L36 34" fill="#2F7DE1"/></svg>
       <span class="card-tag">NEW・線をかく物理パズル</span>
@@ -2608,6 +2644,65 @@ body.lay-wide .kkn-h2{margin:8px 0 2px;font-size:15px}
     <div class="msg-line" id="fruit-msg">キャンバスをタップしてスタート！</div>
     <div class="btn-row">
       <button class="secondary-btn" onclick="GHGAME.fruitReset()">はじめから</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NEW: ぴったりタワー ===================== -->
+<div id="app-tower" class="app-view hidden">
+  <div class="app-topbar">
+    <button class="back-btn" onclick="GHGAME.goHome()">← もどる</button>
+    <span class="app-title">🏗️ ぴったりタワー</span>
+    <span class="badge" id="tower-best">ベスト 0階</span>
+  </div>
+  <div class="panel">
+    <div class="ng-wrap">
+      <div class="ng-stage"><canvas id="tower-canvas" width="480" height="600"></canvas></div>
+      <div class="ng-side">
+        <div class="jump-meta"><span>いま：<b id="tower-score">0</b>階</span><span>ぴったり：<b id="tower-perfect">0</b>回</span></div>
+        <div class="msg-line" id="tower-msg"></div>
+        <div class="btn-row">
+          <button class="primary-btn" id="tower-start-btn" onclick="GHGAME.towerStart()">スタート</button>
+          <button class="primary-btn hidden" id="tower-drop-btn" onclick="GHGAME.towerTap()">おとす！（スペースキー）</button>
+        </div>
+        <p class="key-hint">ぴったり重なると「ぴったり！」。3回続けると、ブロックのはばが少し広がるよ。10階ごとにスピードアップ！</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NEW: ぬりかえバトル ===================== -->
+<div id="app-paint" class="app-view hidden">
+  <div class="app-topbar">
+    <button class="back-btn" onclick="GHGAME.goHome()">← もどる</button>
+    <span class="app-title">🎨 ぬりかえバトル</span>
+    <span class="badge" id="paint-best">勝ち 0回</span>
+  </div>
+  <div class="panel">
+    <div id="paint-menu">
+      <p class="key-hint" style="font-size:14px">60秒で、コンピューターと地面をぬり合おう！ 通った所が自分の色（オレンジ）になるよ。<br>⚡スピードアップ・💣ペンキばくだん・❄️相手をこおらせる のアイテムもあるよ。</p>
+      <div class="btn-row">
+        <button class="primary-btn" onclick="GHGAME.paintStart('easy')">かんたん</button>
+        <button class="primary-btn" onclick="GHGAME.paintStart('norm')">ふつう</button>
+        <button class="primary-btn" onclick="GHGAME.paintStart('hard')">むずかしい</button>
+      </div>
+      <p class="key-hint" id="paint-rec"></p>
+    </div>
+    <div id="paint-play" class="hidden">
+      <div class="ng-wrap">
+        <div class="ng-stage"><canvas id="paint-canvas" width="640" height="416"></canvas></div>
+        <div class="ng-side">
+          <div class="ng-paint-hud"><div class="ng-bar"><div id="paint-bar-me"></div><div id="paint-bar-cpu"></div></div><span id="paint-pct"></span><span>のこり <b id="paint-time">60</b>秒</span></div>
+          <div class="ng-pad">
+            <span></span><button onclick="GHGAME.paintDir(0,-1)">▲</button><span></span>
+            <button onclick="GHGAME.paintDir(-1,0)">◀</button><button onclick="GHGAME.paintDir(0,1)">▼</button><button onclick="GHGAME.paintDir(1,0)">▶</button>
+          </div>
+          <div class="msg-line" id="paint-msg"></div>
+          <div class="btn-row hidden" id="paint-again">
+            <button class="primary-btn" onclick="GHGAME.paintInit()">強さをえらんで、もう一度</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4328,6 +4423,325 @@ function penDraw(){
 }
 
 /*PEN_END*/
+/*NG_BEGIN*/
+/* ===================== ぴったりタワー ===================== */
+const twCanvas=document.getElementById('tower-canvas');
+const twctx=twCanvas.getContext('2d');
+const TW_W=480, TW_H=600, TW_BH=26, TW_BASEW=220, TW_GROUND=70;
+let twG=null;
+function twBest(){ return Number(localStorage.getItem('gh6_tower_best')||0); }
+function towerInit(){
+  towerStop();
+  twG={ running:false, over:false, stack:[], mv:null, fall:[], parts:[], cam:0, camT:0, score:0, perfect:0, combo:0, flash:null, raf:0, last:0, shake:0 };
+  twG.stack.push({ x:(TW_W-TW_BASEW)/2, w:TW_BASEW, hue:28 });
+  document.getElementById('tower-best').textContent='ベスト '+twBest()+'階';
+  document.getElementById('tower-score').textContent='0';
+  document.getElementById('tower-perfect').textContent='0';
+  document.getElementById('tower-msg').textContent='「スタート」をおして、ブロックがぴったり重なるしゅんかんに画面をタップ！';
+  const b=document.getElementById('tower-start-btn'); b.classList.remove('hidden'); b.textContent='スタート';
+  document.getElementById('tower-drop-btn').classList.add('hidden');
+  twDraw();
+}
+function towerStart(){
+  if(!twG || twG.running) return;
+  if(twG.over) towerInit();
+  twG.running=true; twG.over=false;
+  document.getElementById('tower-start-btn').classList.add('hidden');
+  document.getElementById('tower-drop-btn').classList.remove('hidden');
+  document.getElementById('tower-msg').textContent='タップ・クリック・スペースキーで、ブロックを落とそう！';
+  twNext();
+  twG.last=performance.now();
+  twG.raf=requestAnimationFrame(twLoop);
+}
+function towerStop(){ if(twG){ twG.running=false; if(twG.raf) cancelAnimationFrame(twG.raf); twG.raf=0; } }
+function twSpeed(){ const n=twG.stack.length; return Math.min(150+n*7, 560); }
+function twNext(){
+  const top=twG.stack[twG.stack.length-1];
+  const fromLeft=twG.stack.length%2===0;
+  twG.mv={ x: fromLeft ? -top.w*0.6 : TW_W-top.w*0.4, w:top.w, dir: fromLeft?1:-1, hue:(top.hue+9)%360 };
+}
+function towerTap(){
+  if(!twG) return;
+  if(!twG.running){ if(!twG.over) towerStart(); return; }
+  const mv=twG.mv, top=twG.stack[twG.stack.length-1];
+  const L=Math.max(mv.x, top.x), R=Math.min(mv.x+mv.w, top.x+top.w), ov=R-L;
+  const lvl=twG.stack.length;
+  if(ov<=0){
+    twG.fall.push({ x:mv.x, y:lvl, w:mv.w, hue:mv.hue, vy:0, vx:mv.dir*60, rot:0, t:0 });
+    twG.mv=null; twGameOver(); return;
+  }
+  const diff=mv.x-top.x;
+  if(Math.abs(diff)<=5){
+    twG.combo++; twG.perfect++;
+    let w=top.w, x=top.x;
+    if(twG.combo>=3 && w<TW_BASEW){ const add=Math.min(14, TW_BASEW-w); w+=add; x-=add/2; x=Math.max(0,Math.min(TW_W-w,x)); }
+    twG.stack.push({ x, w, hue:mv.hue });
+    twG.flash={ text: twG.combo>=3 ? 'ぴったり ×'+twG.combo+'！ はばが広がった！' : 'ぴったり！', t:0, hue:mv.hue };
+    for(let i=0;i<18;i++) twG.parts.push({ x:x+Math.random()*w, y:lvl, vx:(Math.random()-.5)*160, vy:-Math.random()*160-40, t:0, hue:mv.hue });
+  } else {
+    twG.combo=0;
+    // はみ出した部分が落ちる
+    if(mv.x<L) twG.fall.push({ x:mv.x, y:lvl, w:L-mv.x, hue:mv.hue, vy:0, vx:-50, rot:0, t:0 });
+    if(mv.x+mv.w>R) twG.fall.push({ x:R, y:lvl, w:mv.x+mv.w-R, hue:mv.hue, vy:0, vx:50, rot:0, t:0 });
+    twG.stack.push({ x:L, w:ov, hue:mv.hue });
+    twG.shake=4;
+  }
+  twG.score=twG.stack.length-1;
+  document.getElementById('tower-score').textContent=twG.score;
+  document.getElementById('tower-perfect').textContent=twG.perfect;
+  if(twG.score>0 && twG.score%10===0) twG.flash={ text: twG.score+'階とうたつ！ スピードアップ！', t:0, hue:50 };
+  twNext();
+}
+function twGameOver(){
+  twG.running=false; twG.over=true;
+  const best=twBest(), s=twG.score;
+  if(s>best) localStorage.setItem('gh6_tower_best', String(s));
+  document.getElementById('tower-best').textContent='ベスト '+Math.max(best,s)+'階';
+  document.getElementById('tower-msg').textContent = s>best && s>0 ? `🎉 新記録！ ${s}階（ぴったり ${twG.perfect}回）` : `${s}階まで積めたよ（ぴったり ${twG.perfect}回）。もう一度ちょうせん！`;
+  const b=document.getElementById('tower-start-btn'); b.classList.remove('hidden'); b.textContent='もう一度';
+  document.getElementById('tower-drop-btn').classList.add('hidden');
+  // 終わったあとも、落ちるブロックが見えるように少しだけ動かす
+  const end=performance.now()+1500;
+  const tail=(t)=>{ if(!twG || twG.running) return; twStep(1/60); twDraw(); if(t<end) twG.raf=requestAnimationFrame(tail); };
+  twG.raf=requestAnimationFrame(tail);
+}
+function twStep(dt){
+  const g=twG;
+  if(g.mv && g.running){
+    g.mv.x+=g.mv.dir*twSpeed()*dt;
+    if(g.mv.x+g.mv.w>TW_W+30){ g.mv.x=TW_W+30-g.mv.w; g.mv.dir=-1; }
+    if(g.mv.x<-30){ g.mv.x=-30; g.mv.dir=1; }
+  }
+  g.camT=Math.max(0,(g.stack.length-14)*TW_BH);
+  g.cam+=(g.camT-g.cam)*Math.min(1,dt*6);
+  g.fall.forEach(f=>{ f.t+=dt; f.vy+=900*dt; f.x+=f.vx*dt; f.rot+=f.vx*0.004*dt*60; f.dy=(f.dy||0)+f.vy*dt; });
+  g.fall=g.fall.filter(f=>f.t<2.5);
+  g.parts.forEach(p=>{ p.t+=dt; p.vy+=500*dt; p.x+=p.vx*dt; p.dy=(p.dy||0)+p.vy*dt; });
+  g.parts=g.parts.filter(p=>p.t<1.2);
+  if(g.flash){ g.flash.t+=dt; if(g.flash.t>1.3) g.flash=null; }
+  if(g.shake>0) g.shake=Math.max(0,g.shake-dt*30);
+}
+function twLoop(now){
+  if(!twG || !twG.running) return;
+  const dt=Math.min(0.05,(now-twG.last)/1000); twG.last=now;
+  twStep(dt); twDraw();
+  twG.raf=requestAnimationFrame(twLoop);
+}
+function twY(level){ return TW_H-TW_GROUND-(level*TW_BH-twG.cam)-TW_BH; }
+function twBlock(x,y,w,hue,alpha){
+  const c=twctx; c.globalAlpha=alpha==null?1:alpha;
+  c.fillStyle=`hsl(${hue},70%,58%)`; c.fillRect(x,y,w,TW_BH);
+  c.fillStyle=`hsl(${hue},75%,70%)`; c.fillRect(x,y,w,5);
+  c.fillStyle=`hsl(${hue},60%,42%)`; c.fillRect(x,y+TW_BH-4,w,4);
+  c.strokeStyle='rgba(30,30,50,.35)'; c.lineWidth=1; c.strokeRect(x+.5,y+.5,w-1,TW_BH-1);
+  c.globalAlpha=1;
+}
+function twDraw(){
+  const c=twctx, g=twG, h=Math.min(1, g.cam/(TW_BH*60));
+  // 空：高くなるほど夕方→夜空
+  const top=`hsl(${210-h*30},${60-h*20}%,${70-h*55}%)`, bot=`hsl(${195+h*40},${55}%,${88-h*60}%)`;
+  const gr=c.createLinearGradient(0,0,0,TW_H); gr.addColorStop(0,top); gr.addColorStop(1,bot);
+  c.fillStyle=gr; c.fillRect(0,0,TW_W,TW_H);
+  if(h>0.45){ c.fillStyle=`rgba(255,255,255,${(h-0.45)*1.6})`; for(let i=0;i<40;i++){ const sx=(i*97)%TW_W, sy=((i*53)+(g.cam*0.1))%TW_H; c.fillRect(sx,sy,2,2); } }
+  c.save();
+  if(g.shake>0) c.translate((Math.random()-.5)*g.shake,0);
+  // 地面
+  const gy=TW_H-TW_GROUND+g.cam;
+  if(gy<TW_H){ c.fillStyle='#6FAE5B'; c.fillRect(0,gy,TW_W,TW_H-gy); c.fillStyle='#5A9449'; c.fillRect(0,gy,TW_W,6); }
+  g.stack.forEach((b,i)=>{ const y=twY(i); if(y>-TW_BH && y<TW_H) twBlock(b.x,y,b.w,b.hue); });
+  if(g.mv && g.running) twBlock(g.mv.x, twY(g.stack.length), g.mv.w, g.mv.hue);
+  g.fall.forEach(f=>{ c.save(); const y=twY(f.y)+(f.dy||0); c.translate(f.x+f.w/2,y+TW_BH/2); c.rotate(f.rot); twBlock(-f.w/2,-TW_BH/2,f.w,f.hue,Math.max(0,1-f.t/2.5)); c.restore(); });
+  g.parts.forEach(p=>{ c.globalAlpha=Math.max(0,1-p.t/1.2); c.fillStyle=`hsl(${p.hue},90%,65%)`; c.fillRect(p.x, twY(p.y)+(p.dy||0), 5, 5); c.globalAlpha=1; });
+  c.restore();
+  // 階数
+  c.fillStyle='rgba(255,255,255,.92)'; c.font='bold 40px sans-serif'; c.textAlign='center';
+  c.fillText(String(g.score)+'階', TW_W/2, 56);
+  if(g.flash){ const a=Math.max(0,1-g.flash.t/1.3); c.globalAlpha=a; c.font='bold 26px sans-serif'; c.lineWidth=5; c.strokeStyle='rgba(40,30,60,.7)'; c.strokeText(g.flash.text,TW_W/2,100-g.flash.t*20); c.fillStyle=`hsl(${g.flash.hue},95%,72%)`; c.fillText(g.flash.text,TW_W/2,100-g.flash.t*20); c.globalAlpha=1; }
+  if(!g.running && !g.over){ c.fillStyle='rgba(20,25,45,.55)'; c.fillRect(0,TW_H/2-50,TW_W,100); c.fillStyle='#fff'; c.font='bold 24px sans-serif'; c.fillText('ぴったり重ねて、高く積もう！',TW_W/2,TW_H/2-6); c.font='16px sans-serif'; c.fillText('ぴったりが3回続くと、はばが少し広がるよ',TW_W/2,TW_H/2+24); }
+  if(g.over){ c.fillStyle='rgba(20,25,45,.6)'; c.fillRect(0,TW_H/2-46,TW_W,92); c.fillStyle='#fff'; c.font='bold 30px sans-serif'; c.fillText('ゲームオーバー',TW_W/2,TW_H/2-4); c.font='18px sans-serif'; c.fillText(g.score+'階まで積めたよ',TW_W/2,TW_H/2+28); }
+}
+twCanvas.addEventListener('pointerdown', e=>{ e.preventDefault(); towerTap(); });
+
+/* ===================== ぬりかえバトル ===================== */
+const ptCanvas=document.getElementById('paint-canvas');
+const ptctx=ptCanvas.getContext('2d');
+const PT_C=20, PT_R=13, PT_S=32, PT_TIME=60;
+const PT_COL=[null,'#F2664B','#2E9E96'];
+const PT_LV={ easy:{ name:'かんたん', cpu:3.4, look:2, rnd:0.6, agg:1.0 }, norm:{ name:'ふつう', cpu:4.6, look:3, rnd:0.25, agg:1.2 }, hard:{ name:'むずかしい', cpu:5.8, look:5, rnd:0.08, agg:1.4 } };
+const PT_DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+let ptG=null;
+function ptBest(){ try{ return JSON.parse(localStorage.getItem('gh6_paint_best')||'{}'); }catch(e){ return {}; } }
+function paintInit(){
+  paintStop();
+  ptG={ phase:'menu', lv:'norm' };
+  document.getElementById('paint-menu').classList.remove('hidden');
+  document.getElementById('paint-play').classList.add('hidden');
+  ptMenuRecord();
+}
+function ptMenuRecord(){
+  const b=ptBest();
+  const txt=['easy','norm','hard'].map(k=>`${PT_LV[k].name}：${b[k]?`${b[k].win||0}勝・最高${b[k].pct||0}%`:'まだ'}`).join('　');
+  document.getElementById('paint-rec').textContent=txt;
+  const w=Object.values(b).reduce((a,x)=>a+(x.win||0),0);
+  document.getElementById('paint-best').textContent='勝ち '+w+'回';
+}
+function paintStart(lv){
+  paintStop();
+  const L=PT_LV[lv]||PT_LV.norm;
+  const grid=[], wall=[];
+  for(let y=0;y<PT_R;y++){ grid.push(new Array(PT_C).fill(0)); wall.push(new Array(PT_C).fill(false)); }
+  // かべ：点対称に置いて、どちらにも公平にする
+  let n=0, guard=0;
+  while(n<7 && guard++<200){
+    const x=1+Math.floor(Math.random()*(PT_C-2)), y=1+Math.floor(Math.random()*(PT_R-2));
+    const len=2+Math.floor(Math.random()*2), hor=Math.random()<0.5;
+    const cells=[]; for(let i=0;i<len;i++) cells.push(hor?[x+i,y]:[x,y+i]);
+    const ok=cells.every(([cx,cy])=>cx>=1&&cy>=1&&cx<PT_C-1&&cy<PT_R-1 && !(cx<4&&cy>PT_R-5) && !(cx>PT_C-5&&cy<4));
+    if(!ok) continue;
+    cells.forEach(([cx,cy])=>{ wall[cy][cx]=true; wall[PT_R-1-cy][PT_C-1-cx]=true; });
+    n++;
+  }
+  const mk=(id,x,y,spd,dir)=>({ id, x, y, px:x, py:y, tx:x, ty:y, t:1, spd, dir, want:dir, boost:0, frozen:0 });
+  ptG={ phase:'count', lv, L, grid, wall, items:[], itemT:3, time:PT_TIME, count:3, cntT:0,
+    me:mk(1,1,PT_R-2,6.2,[1,0]), cpu:mk(2,PT_C-2,1,L.cpu,[-1,0]), raf:0, last:performance.now(), pops:[], ended:false };
+  ptG.grid[ptG.me.y][ptG.me.x]=1; ptG.grid[ptG.cpu.y][ptG.cpu.x]=2;
+  document.getElementById('paint-menu').classList.add('hidden');
+  document.getElementById('paint-play').classList.remove('hidden');
+  document.getElementById('paint-msg').textContent='矢印キー（WASDも可）か、下のボタン・画面のタップで動こう。';
+  document.getElementById('paint-again').classList.add('hidden');
+  ptG.raf=requestAnimationFrame(ptLoop);
+}
+function paintStop(){ if(ptG && ptG.raf){ cancelAnimationFrame(ptG.raf); ptG.raf=0; } }
+function paintDir(dx,dy){ if(ptG && ptG.me) ptG.me.want=[dx,dy]; }
+function ptFree(x,y){ return x>=0&&y>=0&&x<PT_C&&y<PT_R&&!ptG.wall[y][x]; }
+function ptChooseCpu(p){
+  const g=ptG, L=g.L, opts=[];
+  PT_DIRS.forEach(d=>{
+    if(!ptFree(p.x+d[0],p.y+d[1])) return;
+    let sc=0, x=p.x, y=p.y;
+    for(let k=1;k<=L.look;k++){ x+=d[0]; y+=d[1]; if(!ptFree(x,y)) break; const o=g.grid[y][x]; sc+=(o===2?0:(o===1?L.agg:1))/k; }
+    g.items.forEach(it=>{ const dist=Math.abs(it.x-(p.x+d[0]))+Math.abs(it.y-(p.y+d[1])); if(dist<6) sc+=(6-dist)*0.25; });
+    if(d[0]===-p.dir[0] && d[1]===-p.dir[1]) sc-=0.6;
+    sc+=Math.random()*L.rnd*3;
+    opts.push({ d, sc });
+  });
+  if(!opts.length) return p.dir;
+  opts.sort((a,b)=>b.sc-a.sc);
+  // たまに、色がぬられていない場所を広くさがす
+  if(opts[0].sc<0.4){
+    let best=null, bd=1e9;
+    for(let y=0;y<PT_R;y++) for(let x=0;x<PT_C;x++){ if(g.wall[y][x]||g.grid[y][x]===2) continue; const dd=Math.abs(x-p.x)+Math.abs(y-p.y)+Math.random()*3; if(dd<bd){ bd=dd; best=[x,y]; } }
+    if(best){ const cand=opts.map(o=>o.d).sort((a,b)=>(Math.abs(best[0]-(p.x+a[0]))+Math.abs(best[1]-(p.y+a[1])))-(Math.abs(best[0]-(p.x+b[0]))+Math.abs(best[1]-(p.y+b[1])))); return cand[0]; }
+  }
+  return opts[0].d;
+}
+function ptArrive(p){
+  const g=ptG;
+  g.grid[p.y][p.x]=p.id;
+  const ii=g.items.findIndex(it=>it.x===p.x&&it.y===p.y);
+  if(ii>=0){
+    const it=g.items.splice(ii,1)[0], other=p.id===1?g.cpu:g.me;
+    if(it.k==='speed'){ p.boost=4; g.pops.push({ x:p.x, y:p.y, text:'スピードアップ！', t:0 }); }
+    if(it.k==='bomb'){ for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const x=p.x+dx, y=p.y+dy; if(Math.abs(dx)+Math.abs(dy)<=3 && ptFree(x,y)) g.grid[y][x]=p.id; } g.pops.push({ x:p.x, y:p.y, text:'ペンキばくだん！', t:0 }); }
+    if(it.k==='ice'){ other.frozen=2; g.pops.push({ x:other.x, y:other.y, text:'こおった！', t:0 }); }
+  }
+}
+function ptMove(p, dt){
+  if(p.frozen>0){ p.frozen-=dt; return; }
+  if(p.boost>0) p.boost-=dt;
+  const spd=p.spd*(p.boost>0?1.5:1);
+  if(p.t>=1){
+    if(p.id===2) p.want=ptChooseCpu(p);
+    let d=null;
+    if(p.want && ptFree(p.x+p.want[0],p.y+p.want[1])) d=p.want;
+    else if(ptFree(p.x+p.dir[0],p.y+p.dir[1])) d=p.dir;
+    if(!d) return;
+    p.dir=d; p.px=p.x; p.py=p.y; p.tx=p.x+d[0]; p.ty=p.y+d[1]; p.t=0;
+  }
+  p.t+=spd*dt;
+  if(p.t>=1){ p.t=1; p.x=p.tx; p.y=p.ty; ptArrive(p); }
+}
+function ptCount(){ let a=0,b=0,tot=0; for(let y=0;y<PT_R;y++) for(let x=0;x<PT_C;x++){ if(ptG.wall[y][x]) continue; tot++; if(ptG.grid[y][x]===1) a++; else if(ptG.grid[y][x]===2) b++; } return { a, b, tot }; }
+function ptLoop(now){
+  const g=ptG; if(!g || g.ended) return;
+  const dt=Math.min(0.05,(now-g.last)/1000); g.last=now;
+  if(g.phase==='count'){ g.cntT+=dt; if(g.cntT>=1){ g.cntT=0; g.count--; if(g.count<=0) g.phase='play'; } }
+  else if(g.phase==='play'){
+    g.time-=dt;
+    ptMove(g.me,dt); ptMove(g.cpu,dt);
+    g.itemT-=dt;
+    if(g.itemT<=0 && g.items.length<2){
+      g.itemT=5+Math.random()*3;
+      for(let k=0;k<30;k++){ const x=Math.floor(Math.random()*PT_C), y=Math.floor(Math.random()*PT_R); if(ptFree(x,y) && !(x===g.me.x&&y===g.me.y) && !(x===g.cpu.x&&y===g.cpu.y)){ g.items.push({ x, y, k:['speed','bomb','ice'][Math.floor(Math.random()*3)], t:0 }); break; } }
+    }
+    if(g.time<=0){ g.time=0; ptEnd(); }
+  }
+  g.items.forEach(it=>it.t+=dt);
+  g.pops.forEach(p=>p.t+=dt); g.pops=g.pops.filter(p=>p.t<1.2);
+  ptDraw();
+  if(!g.ended) g.raf=requestAnimationFrame(ptLoop);
+}
+function ptEnd(){
+  const g=ptG; g.phase='end'; g.ended=true;
+  const c=ptCount(), pa=Math.round(c.a/c.tot*100), pb=Math.round(c.b/c.tot*100);
+  const win=c.a>c.b, draw=c.a===c.b;
+  const b=ptBest(); const r=b[g.lv]||{ win:0, pct:0 };
+  if(win) r.win=(r.win||0)+1; const newRec=pa>(r.pct||0); r.pct=Math.max(r.pct||0,pa); b[g.lv]=r;
+  localStorage.setItem('gh6_paint_best', JSON.stringify(b));
+  g.result={ pa, pb, win, draw, newRec };
+  document.getElementById('paint-msg').textContent = (win?'🎉 かち！':draw?'ひきわけ！':'ざんねん、まけ…')+` あなた ${pa}% ／ コンピューター ${pb}%`+(newRec?'（この強さで最高記録！）':'');
+  document.getElementById('paint-again').classList.remove('hidden');
+  ptMenuRecord();
+  ptDraw();
+}
+function ptDraw(){
+  const c=ptctx, g=ptG, W=PT_C*PT_S, H=PT_R*PT_S;
+  c.fillStyle='#F4F1E8'; c.fillRect(0,0,W,H);
+  for(let y=0;y<PT_R;y++) for(let x=0;x<PT_C;x++){
+    const X=x*PT_S, Y=y*PT_S;
+    if(g.wall[y][x]){ c.fillStyle='#5B6478'; c.fillRect(X+1,Y+1,PT_S-2,PT_S-2); c.fillStyle='#6E7890'; c.fillRect(X+1,Y+1,PT_S-2,6); continue; }
+    const o=g.grid[y][x];
+    if(o){ c.fillStyle=PT_COL[o]; c.globalAlpha=.85; c.beginPath(); c.arc(X+PT_S/2,Y+PT_S/2,PT_S*0.62,0,Math.PI*2); c.fill(); c.globalAlpha=1; }
+    else { c.strokeStyle='rgba(0,0,0,.05)'; c.strokeRect(X+.5,Y+.5,PT_S-1,PT_S-1); }
+  }
+  c.font='20px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  g.items.forEach(it=>{ const s=1+Math.sin(it.t*6)*0.08; c.save(); c.translate(it.x*PT_S+PT_S/2,it.y*PT_S+PT_S/2); c.scale(s,s); c.fillStyle='#fff'; c.beginPath(); c.arc(0,0,13,0,Math.PI*2); c.fill(); c.fillText({speed:'⚡',bomb:'💣',ice:'❄️'}[it.k],0,1); c.restore(); });
+  [g.cpu,g.me].forEach(p=>{
+    const t=Math.min(1,p.t), X=(p.px+(p.tx-p.px)*t)*PT_S+PT_S/2, Y=(p.py+(p.ty-p.py)*t)*PT_S+PT_S/2;
+    c.fillStyle=p.id===1?'#C8452F':'#1E716B'; c.beginPath(); c.arc(X,Y,13,0,Math.PI*2); c.fill();
+    c.strokeStyle='#fff'; c.lineWidth=3; c.stroke();
+    const ex=p.dir[0]*4, ey=p.dir[1]*4; c.fillStyle='#fff'; c.beginPath(); c.arc(X-4+ex,Y-2+ey,3.2,0,7); c.arc(X+4+ex,Y-2+ey,3.2,0,7); c.fill();
+    c.fillStyle='#222'; c.beginPath(); c.arc(X-4+ex*1.3,Y-2+ey*1.3,1.5,0,7); c.arc(X+4+ex*1.3,Y-2+ey*1.3,1.5,0,7); c.fill();
+    if(p.frozen>0){ c.fillStyle='rgba(150,210,255,.55)'; c.beginPath(); c.arc(X,Y,16,0,7); c.fill(); }
+    if(p.boost>0){ c.strokeStyle='#F5C36B'; c.lineWidth=2; c.beginPath(); c.arc(X,Y,17,0,7); c.stroke(); }
+    c.fillStyle='#222'; c.font='bold 11px sans-serif'; c.fillText(p.id===1?'あなた':'CPU', X, Y-21);
+  });
+  g.pops.forEach(p=>{ c.globalAlpha=Math.max(0,1-p.t/1.2); c.font='bold 16px sans-serif'; c.lineWidth=4; c.strokeStyle='#fff'; const X=p.x*PT_S+PT_S/2, Y=p.y*PT_S-p.t*24; c.strokeText(p.text,X,Y); c.fillStyle='#232A45'; c.fillText(p.text,X,Y); c.globalAlpha=1; });
+  // 上のバー：割合と時間
+  const cn=ptCount(), pa=cn.a/cn.tot, pb=cn.b/cn.tot;
+  document.getElementById('paint-bar-me').style.width=(pa*100)+'%';
+  document.getElementById('paint-bar-cpu').style.width=(pb*100)+'%';
+  document.getElementById('paint-pct').textContent=`あなた ${Math.round(pa*100)}% ／ CPU ${Math.round(pb*100)}%`;
+  document.getElementById('paint-time').textContent=Math.ceil(g.time);
+  if(g.phase==='count'){ c.fillStyle='rgba(20,25,45,.45)'; c.fillRect(0,0,W,H); c.fillStyle='#fff'; c.font='bold 72px sans-serif'; c.fillText(String(g.count),W/2,H/2); c.font='bold 20px sans-serif'; c.fillText(`${g.L.name}　オレンジがあなた！`,W/2,H/2+60); }
+  if(g.phase==='end' && g.result){ const r=g.result; c.fillStyle='rgba(20,25,45,.6)'; c.fillRect(0,H/2-60,W,120); c.fillStyle='#fff'; c.font='bold 40px sans-serif'; c.fillText(r.win?'かち！':r.draw?'ひきわけ':'まけ…',W/2,H/2-14); c.font='bold 20px sans-serif'; c.fillText(`あなた ${r.pa}% ／ コンピューター ${r.pb}%`,W/2,H/2+28); }
+}
+ptCanvas.addEventListener('pointerdown', e=>{
+  if(!ptG || !ptG.me) return; e.preventDefault();
+  const r=ptCanvas.getBoundingClientRect(), sx=(e.clientX-r.left)/r.width*PT_C*PT_S, sy=(e.clientY-r.top)/r.height*PT_R*PT_S;
+  const p=ptG.me, X=(p.x+.5)*PT_S, Y=(p.y+.5)*PT_S, dx=sx-X, dy=sy-Y;
+  if(Math.abs(dx)>Math.abs(dy)) paintDir(dx>0?1:-1,0); else paintDir(0,dy>0?1:-1);
+});
+window.addEventListener('keydown', e=>{
+  const tv=document.getElementById('app-tower'), pv=document.getElementById('app-paint');
+  if(tv && !tv.classList.contains('hidden') && (e.code==='Space'||e.code==='Enter')){ e.preventDefault(); towerTap(); return; }
+  if(pv && !pv.classList.contains('hidden') && ptG && ptG.me){
+    const m={ ArrowRight:[1,0], KeyD:[1,0], ArrowLeft:[-1,0], KeyA:[-1,0], ArrowDown:[0,1], KeyS:[0,1], ArrowUp:[0,-1], KeyW:[0,-1] }[e.code];
+    if(m){ e.preventDefault(); paintDir(m[0],m[1]); }
+  }
+});
+/*NG_END*/
+
 
 /* ============ ナビゲーション ============ */
 function showApp(name){
@@ -4351,6 +4765,8 @@ function showApp(name){
   if(name==='rocket') rocketInit();
   if(name==='moon') moonInit();
   if(name==='pencil') penInit();
+  if(name==='tower') towerInit();
+  if(name==='paint') paintInit();
 }
 function stopAllPlayLoops(){
   moleStop();
@@ -4361,6 +4777,8 @@ function stopAllPlayLoops(){
   rocketStop();
   moonStop();
   penStop();
+  towerStop();
+  paintStop();
   if(window.invasionStop) window.invasionStop();
 }
 function invasionExit(){
@@ -4411,6 +4829,11 @@ function refreshHomeRecords(){
   document.getElementById('rec-rocket').textContent = rb? `ベストラウンド：${rb}` : 'きろく：まだありません';
   const mnb=Number(localStorage.getItem('gh6_moon_best')||0);
   document.getElementById('rec-moon').textContent = mnb? `ベストスコア：${mnb} 点` : 'きろく：まだありません';
+  const twb=Number(localStorage.getItem('gh6_tower_best')||0);
+  document.getElementById('rec-tower').textContent = twb? `ベスト：${twb}階` : 'きろく：まだありません';
+  { let pb={}; try{ pb=JSON.parse(localStorage.getItem('gh6_paint_best')||'{}'); }catch(e){}
+    const w=Object.values(pb).reduce((a,x)=>a+(x.win||0),0), mx=Object.values(pb).reduce((a,x)=>Math.max(a,x.pct||0),0);
+    document.getElementById('rec-paint').textContent = (w||mx)? `勝ち：${w}回／最高：${mx}%` : 'きろく：まだありません'; }
   const pt=penTotals();
   document.getElementById('rec-pencil').textContent = pt.cleared? `クリア：${pt.cleared}／${PB_LEVELS.length}面　★${pt.stars}` : 'きろく：まだありません';
 }
@@ -7413,6 +7836,7 @@ window.GHGAME = {
     rocketStart,
     moonStart,
     penOpen, penGo, penUndo, penClear, penResetBall, penRestartAll, penNext, penBackToSelect,
+    towerStart, towerTap, paintInit, paintStart, paintDir,
     enter: ghEnter,
     exitToMain: ghExitToMain
 };
