@@ -1333,16 +1333,16 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .pt-mini svg{ width:100%; height:100%; display:block; }
   /* GR：ゲキムズレア（プリズム） */
   .gc-rb.r-GR, .gc-card.r-GR .gc-rb{ background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); color:#14102E; border-color:#FFFFFF; box-shadow:0 0 8px rgba(192,140,255,.9); font-weight:900; }
-  .gc-card.r-GR{ background:linear-gradient(120deg,#E9F6FF,#FF9EC4 14%,#FFF2A8 28%,#A8F0C0 42%,#9ED8FF 56%,#D8B8FF 70%,#FFFFFF 84%,#E9F6FF); background-size:300% 300%; animation:gcRainbow 3s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.35), 0 0 24px rgba(192,140,255,.9), 0 0 50px rgba(120,220,255,.5); }
-  .gc-card.r-GR .gc-frame{ background:linear-gradient(180deg,#1A1440,#07051A); box-shadow:inset 0 0 0 1.5px #E9E1FF, inset 0 0 0 4px #07051A, inset 0 0 0 5px rgba(201,182,255,.6); }
-  .gc-card.r-GR .gc-stars{ background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:-3px; }
-  .gc-card.r-GR .gc-win{ border:2px solid #E9E1FF; box-shadow:0 0 12px rgba(201,182,255,.7) inset; }
-  .gc-card.r-GR .gc-chr{ filter:drop-shadow(0 0 9px rgba(201,182,255,.95)); }
-  .gc-card.r-GR .gc-holo{ background:linear-gradient(115deg,transparent 25%,rgba(255,150,200,.55) 38%,rgba(255,240,160,.55) 46%,rgba(150,240,190,.55) 54%,rgba(150,210,255,.55) 62%,transparent 75%); background-size:250% 100%; animation:gcSweep 1.8s linear infinite; mix-blend-mode:screen; }
-  .gc-card.r-GR .gc-plate{ background:linear-gradient(90deg,#1A1440,#3A2A7A,#1A1440); box-shadow:inset 0 0 0 1px #E9E1FF; }
-  .gc-card.r-GR .gc-name{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
-  .gc-card.r-GR .gc-foot{ color:#C9B6FF; }
-  .gc-card.r-GR .gc-sp{ background:#FFFFFF; }
+  .gc-card.r-GR:not(.unknown){ background:linear-gradient(120deg,#E9F6FF,#FF9EC4 14%,#FFF2A8 28%,#A8F0C0 42%,#9ED8FF 56%,#D8B8FF 70%,#FFFFFF 84%,#E9F6FF); background-size:300% 300%; animation:gcRainbow 3s linear infinite; box-shadow:0 3px 0 rgba(0,0,0,.35), 0 0 24px rgba(192,140,255,.9), 0 0 50px rgba(120,220,255,.5); }
+  .gc-card.r-GR:not(.unknown) .gc-frame{ background:linear-gradient(180deg,#1A1440,#07051A); box-shadow:inset 0 0 0 1.5px #E9E1FF, inset 0 0 0 4px #07051A, inset 0 0 0 5px rgba(201,182,255,.6); }
+  .gc-card.r-GR:not(.unknown) .gc-stars{ background:linear-gradient(90deg,#FF5E7E,#FFD23F,#5FD36B,#3DB5FF,#C08CFF); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:-3px; }
+  .gc-card.r-GR:not(.unknown) .gc-win{ border:2px solid #E9E1FF; box-shadow:0 0 12px rgba(201,182,255,.7) inset; }
+  .gc-card.r-GR:not(.unknown) .gc-chr{ filter:drop-shadow(0 0 9px rgba(201,182,255,.95)); }
+  .gc-card.r-GR:not(.unknown) .gc-holo{ background:linear-gradient(115deg,transparent 25%,rgba(255,150,200,.55) 38%,rgba(255,240,160,.55) 46%,rgba(150,240,190,.55) 54%,rgba(150,210,255,.55) 62%,transparent 75%); background-size:250% 100%; animation:gcSweep 1.8s linear infinite; mix-blend-mode:screen; }
+  .gc-card.r-GR:not(.unknown) .gc-plate{ background:linear-gradient(90deg,#1A1440,#3A2A7A,#1A1440); box-shadow:inset 0 0 0 1px #E9E1FF; }
+  .gc-card.r-GR:not(.unknown) .gc-name{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+  .gc-card.r-GR:not(.unknown) .gc-foot{ color:#C9B6FF; }
+  .gc-card.r-GR:not(.unknown) .gc-sp{ background:#FFFFFF; }
   .gc-fx.r-GR .gc-kk-txt, .gc-fx.r-GR .gc-fx-rare{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .gc-fx.r-GR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #2A1F5A, #000 75%); }
   .gc-fx.r-GR.charge .gc-rays, .gc-fx.r-GR.show .gc-rays{ background:repeating-conic-gradient(rgba(255,150,200,.6) 0 4deg, transparent 4deg 10deg, rgba(150,210,255,.6) 10deg 13deg, transparent 13deg 22deg); }
@@ -22244,18 +22244,25 @@ const GC_CHARS = [
 
 { id:"ur04", r:"UR", name:"時空竜 エターナ", type:"かっこいい",
   desc:"過去と未来のあいだを泳ぐ、時の竜。その背中には、まだだれも知らない明日の景色がうつっている。",
-  svg:`<defs><linearGradient id="gcEtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CC4FF"/><stop offset=".5" stop-color="#B488FF"/><stop offset="1" stop-color="#FF7AB8"/></linearGradient></defs>
-  <g fill="none" stroke="#FFE27A" stroke-width="2" opacity=".7"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78" stroke-dasharray="4 6"/></g>
-  <g stroke="#FFE27A" stroke-width="2" opacity=".8">${Array.from({length:12},(_,i)=>`<path d="M100 14 v8" transform="rotate(${i*30} 100 100)"/>`).join("")}</g>
+  svg:`<defs><linearGradient id="gcEtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CC4FF"/><stop offset=".5" stop-color="#B488FF"/><stop offset="1" stop-color="#FF7AB8"/></linearGradient>
+    <linearGradient id="gcEtS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset="1" stop-color="#E0A526"/></linearGradient></defs>
+  <g fill="none" stroke="#FFE27A" stroke-width="2" opacity=".55"><circle cx="100" cy="100" r="90" stroke-dasharray="4 6"/></g>
   <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M40 160 q30 10 50 -20 q16 -26 44 -26" fill="none" stroke-width="20"/>
-  <path d="M40 160 q30 10 50 -20 q16 -26 44 -26" fill="none" stroke="url(#gcEtG)" stroke-width="12"/>
-  <path d="M96 110 q-40 -40 -72 -34 q20 18 40 24 q-26 2 -34 16 q30 8 66 -6z" fill="url(#gcEtG)"/>
-  <path d="M120 104 q-4 -38 24 -52 q30 -6 40 18 q4 22 -16 32 q-22 12 -48 2z" fill="#E8EBFF"/>
-  <path d="M150 54 l2 -26 l12 22 M136 58 l-10 -20 l18 14" fill="#FFE27A"/>
+  <path d="M70 34 H130 Q130 74 106 100 Q130 126 130 166 H70 Q70 126 94 100 Q70 74 70 34Z" fill="#EAF6FF"/>
+  <path d="M80 46 H120 Q116 72 100 90 Q84 72 80 46Z" fill="url(#gcEtS)" stroke-width="2.5"/>
+  <path d="M76 162 Q100 128 124 162Z" fill="url(#gcEtS)" stroke-width="2.5"/>
+  <path d="M100 90 V146" fill="none" stroke="#E0A526" stroke-width="3"/>
+  <path d="M62 34 V166 M138 34 V166" fill="none" stroke-width="8"/>
+  <path d="M62 34 V166 M138 34 V166" fill="none" stroke="#8E6BE0" stroke-width="3"/>
+  <rect x="50" y="20" width="100" height="16" rx="5" fill="#B488FF"/>
+  <rect x="50" y="164" width="100" height="16" rx="5" fill="#B488FF"/>
+  <path d="M24 186 q46 -2 76 -46 q26 -38 62 -36 q22 2 20 -22" fill="none" stroke-width="20"/>
+  <path d="M24 186 q46 -2 76 -46 q26 -38 62 -36 q22 2 20 -22" fill="none" stroke="url(#gcEtG)" stroke-width="12"/>
+  <path d="M164 80 q-6 -28 16 -36 q22 -4 24 18 q0 20 -20 24 q-12 2 -20 -6z" fill="#E8EBFF"/>
+  <path d="M176 46 l-2 -22 l12 18 M190 48 l8 -18 l2 22" fill="#FFE27A"/>
   </g>
-  <path d="M154 72 l12 -4 l-4 10z" fill="#5CC4FF" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M100 100 v-30 M100 100 l20 12" stroke="#FFE27A" stroke-width="3" stroke-linecap="round" opacity=".8"/>` },
+  <path d="M186 60 l9 -2 l-4 7z" fill="#5CC4FF" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="#FFF6CF">${[[30,40],[170,180],[20,110],[40,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>` },
 
 { id:"lr01", r:"LR", name:"始まりの神獣 アルケー", type:"かっこいい",
   desc:"この世界でいちばん最初に生まれたとされる、伝説の神獣。そのたてがみには、すべての色がやどっている。",
@@ -22339,20 +22346,20 @@ const GC_CHARS = [
   <g fill="#E7F7FF" stroke="#7FC7F2" stroke-width="2"><circle cx="34" cy="124" r="6"/><circle cx="26" cy="100" r="4"/><circle cx="170" cy="124" r="5"/><circle cx="178" cy="104" r="3"/></g>` },
 
 { id:"ur05", r:"UR", name:"雷神獣 イカズチ", type:"かっこいい",
-  desc:"いなずまの速さで空をかける、かみなりのけもの。そのたてがみ一本で、町じゅうの明かりを一晩ともせるという。",
-  svg:`<defs><linearGradient id="gcIkaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE9FF"/><stop offset="1" stop-color="#3A4FD9"/></linearGradient></defs>
+  desc:"いなずまの速さで空をかける、かみなり雲のけもの。両手の太鼓を一つたたけば、町じゅうの明かりを一晩ともせるという。",
+  svg:`<defs><linearGradient id="gcIkaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9C6FF"/><stop offset="1" stop-color="#4A55B8"/></linearGradient></defs>
   <g fill="#FFE27A" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round">
-  <path d="M24 30 l20 30 h-12 l16 36 l-36 -42 h13z"/><path d="M176 30 l-20 30 h12 l-16 36 l36 -42 h-13z"/></g>
+  <path d="M66 146 l-12 24 h11 l-9 26 l26 -34 h-12 l9 -16z"/><path d="M132 146 l-12 24 h11 l-9 26 l26 -34 h-12 l9 -16z"/></g>
   <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M100 28 l14 22 l20 -14 l2 24 l24 -4 l-10 22 l22 10 l-22 12 l12 22 l-26 -2 l-6 24 l-30 -18 l-30 18 l-6 -24 l-26 2 l12 -22 l-22 -12 l22 -10 l-10 -22 l24 4 l2 -24 l20 14z" fill="#FFE27A"/>
-  <path d="M72 72 L58 34 L90 60z M128 72 L142 34 L110 60z" fill="url(#gcIkaG)"/>
-  <path d="M100 58 q38 0 42 40 q2 28 -18 44 l-24 14 l-24 -14 q-20 -16 -18 -44 q4 -40 42 -40z" fill="url(#gcIkaG)"/>
-  <path d="M84 122 q16 12 32 0 q-4 22 -16 24 q-12 -2 -16 -24z" fill="#E8F7FF"/>
-  <ellipse cx="100" cy="122" rx="7" ry="4.5" fill="#2B2B2B"/>
+  <circle cx="30" cy="94" r="20" fill="#E2554B"/><circle cx="170" cy="94" r="20" fill="#E2554B"/>
+  <circle cx="30" cy="94" r="9" fill="#FFE27A" stroke-width="2.5"/><circle cx="170" cy="94" r="9" fill="#FFE27A" stroke-width="2.5"/>
+  <path d="M74 64 l-10 -24 l12 6 l-4 -22 l16 28 l-12 -2z M126 64 l10 -24 l-12 6 l4 -22 l-16 28 l12 -2z" fill="#FFE27A"/>
+  <path d="M52 148 q-30 0 -28 -28 q2 -22 26 -22 q2 -32 34 -32 q14 -22 38 -12 q24 -10 36 14 q30 2 28 32 q24 6 20 28 q-4 20 -28 20z" fill="url(#gcIkaG)"/>
+  <path d="M60 118 q-10 -4 -10 -14 M144 116 q10 -6 8 -16" fill="none" stroke="#E8EEFF" stroke-width="3"/>
   </g>
-  <path d="M74 96 l20 3 l-15 9z M126 96 l-20 3 l15 9z" fill="#FFE27A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M102 64 l-7 12 h9 l-7 13" fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#FFF6CF">${[[20,150],[180,150],[40,186],[160,186]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>` },
+  <path d="M72 100 l20 4 l-16 8z M128 100 l-20 4 l16 8z" fill="#FFE27A" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M80 124 q20 14 40 0 q-6 14 -20 14 q-14 0 -20 -14z" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M88 126 v5 M96 128 v6 M104 128 v6 M112 126 v5" stroke="#2B2B2B" stroke-width="2"/>` },
 
 { id:"ur06", r:"UR", name:"てんびんの巨人 リブラ", type:"かっこいい",
   desc:"どんなに重いものでも、てこのはたらきで軽々と持ち上げる石の巨人。うでの長さが、ほんの少しちがうのがひみつ。",
@@ -22465,19 +22472,22 @@ const GC_CHARS = [
 { id:"gr02", r:"GR", name:"なぞかけ獅子 リドル", type:"ふしぎ",
   desc:"古い砂ばくの門を守る、なぞなぞの獅子。答えられた者だけが、門の向こうへ進めるという。",
   svg:`<defs><linearGradient id="gcRidB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#C9932E"/></linearGradient>
-    <linearGradient id="gcRidM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DB5FF"/><stop offset=".5" stop-color="#A06BFF"/><stop offset="1" stop-color="#FF5E9E"/></linearGradient></defs>
+    <pattern id="gcRidS" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="#3D6BD9"/><rect y="5" width="10" height="5" fill="#F2C230"/></pattern></defs>
   <path d="M0 196 q50 -16 100 -6 q50 10 100 -4 v14 h-200z" fill="#F2D59A"/>
   <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M30 192 q-4 -44 40 -56 h66 q40 10 40 56z" fill="url(#gcRidB)"/>
-  <path d="M168 170 q26 -6 22 -36 q-8 10 -16 10" fill="none" stroke-width="6"/>
-  <path d="M100 30 l16 14 l20 -6 l2 20 l20 6 l-10 18 l12 16 l-20 6 l-2 20 l-20 -4 l-18 14 l-18 -14 l-20 4 l-2 -20 l-20 -6 l12 -16 l-10 -18 l20 -6 l2 -20 l20 6z" fill="url(#gcRidM)"/>
-  <path d="M100 56 q30 0 32 30 q0 26 -32 38 q-32 -12 -32 -38 q2 -30 32 -30z" fill="url(#gcRidB)"/>
-  <path d="M90 104 q10 8 20 0 q-2 10 -10 12 q-8 -2 -10 -12z" fill="#FFF3D6"/>
-  <path d="M94 100 l6 4 l6 -4z" fill="#2B2B2B"/>
-  <path d="M66 192 v-26 M136 192 v-26" fill="none" stroke-width="3"/>
+  <path d="M24 192 q-2 -40 40 -50 h80 q36 8 38 50z" fill="url(#gcRidB)"/>
+  <path d="M168 168 q28 -4 24 -34 q-8 10 -16 10" fill="none" stroke-width="6"/>
+  <path d="M40 192 q0 -14 22 -14 h20 q8 0 8 14 M118 192 q0 -14 22 -14 h20 q8 0 8 14" fill="#FFE7A8" stroke-width="3"/>
+  <path d="M62 54 L138 54 L156 134 L44 134Z" fill="url(#gcRidS)"/>
+  <path d="M62 54 Q100 18 138 54Z" fill="url(#gcRidS)"/>
+  <path d="M76 56 H124 V96 Q124 120 100 126 Q76 120 76 96Z" fill="url(#gcRidB)"/>
+  <rect x="93" y="124" width="14" height="18" rx="3" fill="url(#gcRidS)"/>
+  <path d="M100 40 q-8 -2 -6 -10 q6 -6 10 2 q2 6 -4 8z" fill="#5FD36B" stroke-width="2.5"/>
+  <path d="M92 108 q8 6 16 0" fill="none" stroke-width="3"/>
   </g>
-  <path d="M80 82 l14 3 l-12 6z M120 82 l-14 3 l12 6z" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
-  <text x="100" y="78" text-anchor="middle" font-size="16" font-weight="900" fill="#FFF3D6" stroke="#2B2B2B" stroke-width="1" font-family="sans-serif">？</text>
+  <path d="M80 78 l15 3 l-13 6z M120 78 l-15 3 l13 6z" fill="#5CF2FF" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M78 80 h-8 M122 80 h8" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+  <text x="100" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#FFF3D6" stroke="#2B2B2B" stroke-width="1" font-family="sans-serif">？</text>
   <g fill="#FFFFFF" stroke="#A06BFF" stroke-width="1.5">${[[24,30],[176,30],[16,110],[184,110]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z"/>`).join("")}</g>` }
 ];
 /* レア度の順（C→UR）に並べる。カード番号はこの順になる */
