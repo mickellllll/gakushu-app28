@@ -80,12 +80,14 @@ const TABS = [
   { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
   { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
+  { key:"vt",   name:"📝 まとめテスト", flag:"", readonly:true },
   { key:"pt",   name:"🐣 そだて（ニックネーム）", flag:"ニックネームOK", on:"OK", off:"未確認", doOn:"ニックネームをOKにする", doOff:"OKを取り消す", okMsg:"ニックネームをOKにしました。表彰板に出ます。", offMsg:"OKを取り消しました。表彰板にはキャラの名前が出ます。" }
 ];
 const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見送り"];
 const HIDE = ["ID","問題キー","問題データ","先生メモ","先生からの返事","じょうたい","順番（先生）"];
 let PASS = null;          // メモリの中だけ
 const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
+const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false };   // まとめテストの記録（タブを開いたときに読みこむ）
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
 function setBtn(on){ try{ if(on) localStorage.setItem("mc_teacher_btn","1"); else localStorage.removeItem("mc_teacher_btn"); }catch(e){} S.msg = on ? "この端末のホームに「先生用ページ」ボタンを出すようにしました。" : "この端末のホームから「先生用ページ」ボタンを消しました。"; render(); }
@@ -101,13 +103,15 @@ function errText(e){
   return ({ badpass:"パスワードがちがいます。", locked:"パスワードを何回もまちがえたため、10分間は入れません。",
     nopass:"受け取りスクリプトに先生用パスワード（ADMIN_PASS）がまだ設定されていません。",
     network:"受け取りスクリプトにつながりませんでした。ネットの状態を確かめてください。",
-    badjson:"受け取りスクリプトの返事を読めませんでした。", moved:"シートの行が動いたため、読みこみ直しました。もう一度操作してください。" })[e]
+    badjson:"受け取りスクリプトの返事を読めませんでした。",
+    confirm:"「すべて消す」と正しく入力してください。", target:"消す記録が分かりませんでした。読みこみ直してから、もう一度ためしてください。",
+    moved:"シートの行が動いたため、読みこみ直しました。もう一度操作してください。" })[e]
     || (/unknown type/.test(e||"") ? "受け取りスクリプトに「先生用」のファイルと1行の追加が、まだ入っていないようです。" : "うまくいきませんでした（"+esc(e)+"）。");
 }
 function touch(){ S.lastAct = Date.now(); }
 setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
 document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
-function logout(m){ PASS = null; S.data = null; S.drafts = {}; S.msg = ""; S.err = m || ""; render(); }
+function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
 
 async function login(){
   const el = document.getElementById("pw"); const v = el ? el.value : "";
@@ -128,7 +132,7 @@ function col(k, name){ const d = S.data && S.data[k]; return d ? d.head.indexOf(
 function val(k, row, name){ const i = col(k, name); return i<0 ? "" : row.v[i]; }
 function isOn(k, row){ return val(k, row, tabConf(k).flag) === true; }
 function isTodo(k, row){
-  if(k==="act") return false;
+  if(k==="act" || k==="vt") return false;
   if(k==="idea") return !isOn(k,row) && !String(val(k,row,"先生からの返事")).trim();
   if(k==="pt") return !isOn(k,row) && !!String(val(k,row,"ニックネーム")).trim();
   return !isOn(k,row);
@@ -235,12 +239,80 @@ function actHTML(){
       return `<tr class="${c?'':'old'} ${warn?'warn':''}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td>${q}</td><td><b>${cy}</b></td><td>${c?num(row,"今週もらった星"):0}</td><td>${c?num(row,"ガチャに使った星"):0}</td><td>${c?num(row,"そだてに使った星"):0}</td><td>${num(row,"いまの星")}</td><td>${num(row,"ガチャ回数（累計）")}</td><td>${num(row,"集めた種類")}</td><td>${c && num(row,"注意（今週）") ? `<b style="color:#C0392B">${num(row,"注意（今週）")}</b>` : (c?0:"")}</td><td>${esc(val("act",row,"最後に届いた日時"))}</td><td>${warn?'⚠ テストだけ':(c?'':'今週はまだ')}</td><td class="hist">${(()=>{ const h = String(val("act",row,"星のりれき（最近）")||""); return h ? `<details><summary>見る</summary><pre>${esc(h)}</pre></details>` : ""; })()}</td></tr>`; }).join("")}
     </table></div></div>`;
 }
+/* ---------- まとめテストの記録（消す） ---------- */
+async function vtLoadList(m){
+  VTS.loading = true; render();
+  const r = await api("vtlist"); VTS.loading = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  if(!Array.isArray(r.list)){ S.err = "受け取りスクリプトが、まだ新しい版になっていないようです（まとめテストの記録を読めませんでした）。"; VTS.list = null; render(); return; }
+  VTS.list = r.list; S.err = ""; if(m) S.msg = m; render();
+}
+function vtTab(){ S.tab = "vt"; S.msg = ""; S.err = ""; VTS.ask = ""; if(!VTS.list) vtLoadList(); else render(); }
+function vtKey(o){ return o.no + "|" + o.form; }
+async function vtDel(no, form){
+  touch(); S.busy = true; S.msg = ""; S.err = ""; render();
+  const r = await api("vtdel", { no, form }); S.busy = false; VTS.ask = "";
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  const o = (VTS.list||[]).find(x=>x.no===no && x.form===form);
+  await vtLoadList(`${no}番${o&&o.name?"（"+o.name+"）":""}の「${o?o.formName:form}」の記録を消しました。消した行は「まとめテスト_消した記録」シートに残っています。`);
+}
+async function vtDelAll(){
+  const el = document.getElementById("vtAllCf"); const v = el ? el.value.trim() : "";
+  if(v !== "すべて消す"){ S.err = errText("confirm"); render(); return; }
+  touch(); S.busy = true; S.msg = ""; S.err = ""; render();
+  const r = await api("vtdel", { all:true, confirm:v }); S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  VTS.allOpen = false;
+  await vtLoadList("まとめテストの記録をすべて消しました。消した行は「まとめテスト_消した記録」シートに残っています。");
+}
+async function vtRetake(no, form, on){
+  touch(); S.busy = true; S.msg = ""; S.err = ""; render();
+  const o = (VTS.list||[]).find(x=>x.no===no && x.form===form);
+  const r = await api("vtretake", { no, form, on, name: o ? o.name : "" }); S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  const fn = ({A:"①2学期まとめ",B:"②3学期はじめ",C:"③6年まとめ"})[form] || form;
+  await vtLoadList(on ? `${no}番の「${fn}」を受け直しOKにしました。その子がまなびチェックの「まとめテスト」を開くと、もう一度受けられるようになります。` : `${no}番の「${fn}」の受け直しOKを取り消しました。`);
+}
+function vtRetakeByNo(){
+  const n = Number(String((document.getElementById("vtRtNo")||{}).value||"").replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,""));
+  const f = (document.getElementById("vtRtForm")||{}).value || "";
+  if(!n){ S.err = "出席番号を入れてください。"; render(); return; }
+  vtRetake(n, f, true);
+}
+function vtHTML(){
+  if(VTS.loading && !VTS.list) return `<div class="card empty">まとめテストの記録を読みこんでいます…</div>`;
+  if(!VTS.list) return `<div class="card empty"><button class="btn" onclick="vtLoadList()">まとめテストの記録を読みこむ</button></div>`;
+  const forms = [["all","すべて"],["A","①2学期まとめ"],["B","②3学期はじめ"],["C","③6年まとめ"]];
+  const rows = VTS.list.filter(o=>VTS.form==="all" || o.form===VTS.form);
+  const sheetShort = n=>({ "まとめテスト":"まとめ", "まとめテスト_問題別":"問題別", "まとめテスト_取り組み":"取り組み" })[n] || n;
+  return `<div class="card"><div class="note" style="margin-bottom:8px"><b>🔁 受け直しOKにする</b>：その子が次にまなびチェックを開いたとき（またはまとめテストを開いたとき）に、その回の「受けた」記録が端末から消え、もう一度受けられるようになります。受け直しの結果が届くと、シートの記録は新しい結果に入れかわり、「受け直しOK」は自動で外れます。<br>受け直すときも、その回のパスワードが必要です（先生の合図で受けさせられます）。ネットにつながっていない端末には、つながるまで届きません。<br><b>🗑 記録を消す</b>：その子のその回の記録を「まとめテスト」「まとめテスト_問題別」「まとめテスト_取り組み」の3つのシートから消します。消した行は「まとめテスト_消した記録」シートに写してあります。</div>
+    <div class="bar"><div class="seg">${forms.map(([k,n])=>`<button class="${VTS.form===k?'on':''}" onclick="VTS.form='${k}';VTS.ask='';render()">${n}</button>`).join("")}</div><span class="note">${rows.length}件</span><span class="sp"></span><button class="btn" ${S.busy||VTS.loading?"disabled":""} onclick="vtLoadList('最新の状態にしました。')">🔄 記録を読みこみ直す</button></div>
+    ${rows.length ? `<div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th><th>回</th><th>点（/30）</th><th>受けた日</th><th>入っているシート</th><th>受け直し</th><th></th></tr>
+    ${rows.map(o=>{ const k = vtKey(o); const asking = VTS.ask===k;
+      return `<tr class="${asking?'warn':''}"><td>${esc(o.no)}</td><td>${esc(o.name)}</td><td>${esc(o.formName)}</td><td>${esc(o.score)}</td><td>${esc(o.date)}</td><td>${o.sheets.length ? o.sheets.map(sheetShort).map(esc).join("・") : "（記録なし）"}</td>
+        <td>${o.retake ? `<span style="color:var(--ok);font-weight:700">🔁 OK中</span><br><small class="note">${esc(o.retake)}</small> <button class="btn" ${S.busy?"disabled":""} onclick="vtRetake(${Number(o.no)},'${esc(o.form)}',false)">取り消す</button>`
+          : `<button class="btn ok" ${S.busy?"disabled":""} onclick="vtRetake(${Number(o.no)},'${esc(o.form)}',true)">🔁 受け直しOKにする</button>`}</td>
+        <td>${!o.sheets.length ? "" : asking ? `<span style="color:#C0392B;font-weight:700">本当に消しますか？</span> <button class="btn" style="border-color:#C0392B;color:#fff;background:#C0392B" ${S.busy?"disabled":""} onclick="vtDel(${Number(o.no)},'${esc(o.form)}')">消す</button> <button class="btn" onclick="VTS.ask='';render()">やめる</button>`
+          : `<button class="btn" ${S.busy?"disabled":""} onclick="VTS.ask='${esc(k)}';render()">🗑 記録を消す</button>`}</td></tr>`; }).join("")}
+    </table></div>` : `<div class="empty">${VTS.form==="all" ? "まとめテストの記録はありません。" : "この回の記録はありません。"}</div>`}
+    </div>
+    <div class="card"><div style="font-weight:700;margin-bottom:6px">一覧にない子を受け直しOKにする</div>
+      <div class="note" style="margin-bottom:8px">先生への送信がうまくいかず、上の一覧に出ていない子のときに使います。</div>
+      <div class="bar"><input type="text" id="vtRtNo" inputmode="numeric" placeholder="出席番号" style="max-width:120px">
+        <select id="vtRtForm" style="padding:8px;border:1.5px solid var(--line);border-radius:10px;font:inherit"><option value="A">①2学期まとめ</option><option value="B">②3学期はじめ</option><option value="C">③6年まとめ</option></select>
+        <button class="btn ok" ${S.busy?"disabled":""} onclick="vtRetakeByNo()">🔁 受け直しOKにする</button></div>
+    </div>
+    <div class="card"><details ${VTS.allOpen?"open":""} ontoggle="VTS.allOpen=this.open"><summary style="cursor:pointer;font-weight:700">すべての記録を消す（次の年に使うとき）</summary>
+      <div class="note" style="margin:8px 0">3つのシートにある、まとめテストの記録を全員分・全部の回の分、消します（見出しの行は残ります）。受け直しOKも、すべて外れます。消した行は「まとめテスト_消した記録」シートに写します。<br>念のため、先にスプレッドシートを「ファイル」→「コピーを作成」で保存しておくことをおすすめします。<br>実行するときは、下に「すべて消す」と入力してください。</div>
+      <div class="bar"><input type="text" id="vtAllCf" autocomplete="off" placeholder="すべて消す" style="max-width:220px"><button class="btn" style="border-color:#C0392B;color:#C0392B" ${S.busy?"disabled":""} onclick="vtDelAll()">すべての記録を消す</button></div>
+    </details></div>`;
+}
 function render(){
   const app = document.getElementById("app");
   if(!PASS || !S.data){
     app.innerHTML = `<div class="card login">
       <h1>まなびチェック 先生用</h1>
-      <div class="sub">意見への返事・掲示、もんだいづくり・まちがいづくりの承認、挑戦テストの公開ができます。</div>
+      <div class="sub">意見への返事・掲示、もんだいづくり・まちがいづくりの承認、挑戦テストの公開、まとめテストの記録の整理ができます。</div>
       ${S.err?`<div class="msg ng">${S.err}</div>`:""}
       <input type="password" id="pw" autocomplete="off" placeholder="先生用パスワード" onkeydown="if(event.key==='Enter')login()">
       <div style="margin-top:10px"><button class="btn pri" ${S.busy?"disabled":""} onclick="login()">${S.busy?"確かめています…":"ログイン"}</button></div>
@@ -259,11 +331,11 @@ function render(){
       <a class="btn" href="index.html" style="text-decoration:none;color:inherit">← まなびチェック</a>
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
-    <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="S.tab='${x.key}';S.msg='';S.err='';render()">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
-    <div class="bar" style="${S.tab==='act'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
+    <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
+    <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
-    ${S.tab==="act" ? actHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
 }

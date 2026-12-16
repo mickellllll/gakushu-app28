@@ -21127,7 +21127,7 @@ const VT_SUBJ = [["kokugo","国語"],["sansu","算数"],["rika","理科"],["shak
    ③のあとで先生が「答えを見るパスワード」を伝えると、その端末で全部の答えが見られるようになる */
 const VT_UNLOCK_PW = "17yxo64";
 const VT = { form:null, i:0, msg:"", pwErr:"", sendMsg:"", confirm:false, review:false, onlyWrong:false, unlockMsg:"" };
-function vtLoad(){ try{ const o = JSON.parse(localStorage.getItem(VT_KEY)); if(o && typeof o==="object") return { done:o.done||{}, cur:o.cur||null, unlocked:!!o.unlocked }; }catch(e){} return { done:{}, cur:null, unlocked:false }; }
+function vtLoad(){ try{ const o = JSON.parse(localStorage.getItem(VT_KEY)); if(o && typeof o==="object") return { done:o.done||{}, cur:o.cur||null, unlocked:!!o.unlocked, retook:o.retook||{} }; }catch(e){} return { done:{}, cur:null, unlocked:false, retook:{} }; }
 function vtSave(st){ try{ localStorage.setItem(VT_KEY, JSON.stringify(st)); }catch(e){} }
 /* パスワードはそのままの文字では持たず、変換した数字だけを持つ（ページのソースを見ても分からないように） */
 function vtNorm(s){ return String(s||"").normalize("NFKC").toLowerCase().replace(/\s+/g,"").replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
@@ -21145,7 +21145,32 @@ function vtItems(formId){
   return out;
 }
 function vtForm(id){ return VT_FORMS.find(f=>f.id===id); }
-function goVtest(){ state.view = "vtest"; VT.form = null; VT.msg = ""; VT.pwErr = ""; VT.confirm = false; render(); window.scrollTo(0,0); }
+function goVtest(){ state.view = "vtest"; VT.form = null; VT.msg = ""; VT.pwErr = ""; VT.confirm = false; render(); window.scrollTo(0,0); vtCheckRetake(); }
+/* 先生が先生用ページで「受け直しOK」にした回を、受け取りシートから読んで、この端末の「受けた」記録を消す。
+   同じ許可は1回だけ使う（retook に許可の時刻を覚える）。受け直しの結果が先生に届くと、許可はシートから消える */
+let vtRetakeBusy = false;
+async function vtCheckRetake(){
+  const url = syncUrl(); if(!url || vtRetakeBusy) return;
+  const st0 = vtLoad(); if(!Object.keys(st0.done).length) return;
+  const m = (loadProfile().name||"").normalize("NFKC").match(/^\s*(\d{1,3})/); if(!m) return;
+  vtRetakeBusy = true;
+  try{
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + "action=vtretake&no=" + Number(m[1]) + "&t=" + Date.now(), { cache:"no-store" });
+    const j = await r.json();
+    if(!j || !j.ok || !Array.isArray(j.list)) return;
+    const st = vtLoad(); const names = [];
+    j.list.forEach(x=>{
+      const f = vtForm(x.form); if(!f || !st.done[f.id] || st.retook[f.id] === x.t) return;
+      delete st.done[f.id]; if(st.cur && st.cur.form===f.id) st.cur = null; st.retook[f.id] = x.t; names.push(f.no + " " + f.name);
+    });
+    if(names.length){
+      vtSave(st);
+      VT.rtMsg = "先生が「" + names.join("」「") + "」を受け直しできるようにしてくれたよ。先生の合図で受けよう。";
+      if(state.view==="vtest" || state.view==="home") render();
+    }
+  }catch(e){}
+  finally{ vtRetakeBusy = false; }
+}
 function vtOpen(id){ VT.form = id; VT.pwErr = ""; VT.confirm = false; VT.review = false; VT.onlyWrong = false; VT.unlockMsg = ""; const st = vtLoad(); VT.i = (st.cur && st.cur.form===id) ? (st.cur.i||0) : 0; render(); window.scrollTo(0,0); }
 function vtStart(){
   const f = vtForm(VT.form); if(!f) return;
@@ -21156,6 +21181,7 @@ function vtStart(){
   if(!pwEl || vtHash(pwEl.value) !== f.pw){ VT.pwErr = "パスワードがちがいます。先生に聞いてね。"; render(); return; }
   const st = vtLoad();
   if(st.done[f.id]){ VT.pwErr = ""; render(); return; }
+  VT.rtMsg = "";
   if(!(st.cur && st.cur.form===f.id)) st.cur = { form:f.id, ans:{}, i:0, startedAt:Date.now(), unlocked:true };
   st.cur.unlocked = true; vtSave(st);
   VT.i = st.cur.i||0; VT.pwErr = ""; render(); window.scrollTo(0,0);
@@ -21229,6 +21255,7 @@ function renderVtestMenu(st){
   screenEl.innerHTML = `
     <h1 class="page-title">📝 まとめテスト</h1>
     <div class="peer-lead">6年生の学習が、どれだけ身についているかをたしかめるテストだよ。<br>先生の合図で、先生が言うパスワードを入れて始めよう。</div>
+    ${VT.rtMsg?`<div class="peer-note ok">🔁 ${pEsc(VT.rtMsg)}</div>`:""}
     ${VT.msg?`<div class="peer-note">${pEsc(VT.msg)}</div>`:""}
     <div class="peer-menu">
       ${VT_FORMS.map(f=>{ const d = st.done[f.id]; const going = st.cur && st.cur.form===f.id;
@@ -26414,6 +26441,7 @@ function renderKanjiResult(){
 
 if(location.hash==="#tokkun"){ state.view = "tokkun"; }
 render();
+setTimeout(()=>{ try{ vtCheckRetake(); }catch(e){} }, 2500);
 /*CLOUD_BEGIN*/
 /* ===================== クラウドほぞん =====================
    市の端末は電源を切るとブラウザのデータが消えるため、まなびチェックのデータ（バックアップと同じ範囲）を
