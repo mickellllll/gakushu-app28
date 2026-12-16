@@ -226,6 +226,13 @@
   .insight-box .tag.strong{ background: var(--correct); }
 
   .review-item{ background:var(--white); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:10px; }
+  .rp-wrap{ margin-top:8px; text-align:right; }
+  .rp-btn{ border:1px solid #D9C2C5; background:#fff; color:#8A5A60; border-radius:999px; padding:3px 10px; font-family:inherit; font-size:12px; cursor:pointer; }
+  .rp-done{ font-size:12px; color:#6B7280; }
+  .rp-box{ text-align:left; border:1.5px solid #E5B8BF; background:#FFF7F8; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+  .rp-ttl{ font-size:13px; font-weight:700; color:#8A2E3B; }
+  .rp-opt{ text-align:left; border:1.5px solid #E5B8BF; background:#fff; border-radius:10px; padding:8px 10px; font-family:inherit; font-size:14px; cursor:pointer; min-height:40px; }
+  .rp-cancel{ align-self:flex-end; border:none; background:none; color:#6B7280; font-family:inherit; font-size:13px; cursor:pointer; padding:6px; }
   .review-head{ display:flex; align-items:flex-start; gap:10px; }
   .stamp{
     flex:none; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
@@ -25334,6 +25341,7 @@ function renderResult(){
                 <div class="your-ans ${a.correct?'':'wrong'}">あなたの答え：${q.choices[a.chosen]}</div>
                 ${a.correct?'':`<div class="correct-ans">正しい答え：${q.choices[q.answerIndex]}</div>`}
                 <div class="explain">${q.explain}</div>
+                ${rpBtnHTML(q, "m"+i)}
               </div>
             </div>
           `;
@@ -25497,6 +25505,7 @@ function peerApplyWrong(item){
     const idxs = item.choices.map((c,i)=>i).filter(i=>i!==item.answerIndex);
     const at = idxs[Math.floor(Math.random()*idxs.length)];
     item.choices = item.choices.slice(); item.choices[at] = pEsc(w.w);
+    item._pwid = w.id; item._pwtext = String(w.w||"");
     item.explain = (item.explain||"") + `<div class="peer-by">✏️ 「${pEsc(w.w)}」は、${pEsc(w.no)}番さんが考えた「まちがいの答え」だよ！</div>`;
   }catch(e){}
   return item;
@@ -25779,6 +25788,7 @@ function renderPeerResult(){
         <div class="review-body"><div class="your-ans ${a.correct?'':'wrong'}">あなたの答え：${q.choices[a.chosen]}</div>
         ${a.correct?'':`<div class="correct-ans">正しい答え：${q.choices[q.answerIndex]}</div>`}
         <div class="explain">${q.explain}</div>
+        ${rpBtnHTML(q, "p"+i)}
         <button class="peer-like" id="like-${pId(q._qid)}" ${liked?"disabled":""} onclick="peerLike('${pId(q._qid)}')">${liked?"👍 おくったよ":"👍 いい問題！"}</button></div></div>`; }).join("")}
     <div class="btn-row"><button class="btn ghost" onclick="goPeer('menu')">もんだいづくりへ</button><button class="btn primary" onclick="startPeerQuiz()">もう一度とく</button></div>
   </div>`;
@@ -25788,6 +25798,66 @@ function peerLike(id){
   const st = loadPeer(); if(st.liked[id]) return; st.liked[id] = 1; savePeer(st);
   const b = document.getElementById("like-"+id); if(b){ b.disabled = true; b.textContent = "👍 おくったよ"; }
   if(syncUrl()){ queueRow({ type:"like", name: loadProfile().name||"", qid:id }, null); flushOutbox(); }
+}
+
+
+/* ===================== 問題の報告（2026年12月17日 追加） =====================
+   結果画面の解説の下にある「🚩 問題のまちがいを知らせる」から、理由をえらんで先生のシートに送る。
+   ・同じ問題は1人1回だけ（この端末に記録。受け取り側でも、同じ子・同じ問題は1回と数える）
+   ・1日に送れるのは15件まで（いたずらでたくさん送れないように）
+   ・送るのは問題文・答え・選択肢・理由と名前。先生は先生用ページの「🚩 問題の報告」で見る */
+const RP_KEY = "manabi_check_reports";
+const RP_DAY_MAX = 15;
+const RP_REASONS = ["ふりがながちがう", "正しい答えがちがう", "この問題文だけでは答えが1つに決まらない", "選択肢がおかしい（同じ意味の答えが2つある など）"];
+let RP_Q = {};
+function rpLoad(){ try{ const o = JSON.parse(localStorage.getItem(RP_KEY)); return o && typeof o==="object" ? o : { done:{}, day:"", n:0 }; }catch(e){ return { done:{}, day:"", n:0 }; } }
+function rpSave(o){ try{ localStorage.setItem(RP_KEY, JSON.stringify(o)); }catch(e){} }
+function rpTarget(q){
+  if(q._qid) return "Q:" + String(q._qid).slice(0,40);
+  if(q._tpl) return "T:" + String(q._tpl).replace(/[^A-Za-z0-9_\-]/g,"").slice(0,30) + ":" + peerHash(peerPlain(q.q));
+  if(q._key) return peerQKey(q._key);
+  return "H:" + peerHash(peerPlain(q.q) + "|" + (q.choices||[]).map(peerPlain).join("|"));
+}
+/* 解説の下に置く小さなボタン。tag は画面の中で問題を見分けるしるし */
+function rpBtnHTML(q, tag){
+  if(!q || !Array.isArray(q.choices)) return "";
+  RP_Q[tag] = q;
+  const done = !!rpLoad().done[rpTarget(q)];
+  return `<div class="rp-wrap" id="rp-${tag}">${done ? `<span class="rp-done">📮 先生に知らせたよ</span>` : `<button type="button" class="rp-btn" onclick="rpOpen('${tag}')">🚩 問題のまちがいを知らせる</button>`}</div>`;
+}
+function rpOpen(tag){
+  const el = document.getElementById("rp-"+tag); if(!el) return;
+  el.innerHTML = `<div class="rp-box"><div class="rp-ttl">どこがおかしいかな？（1つえらんでね）</div>
+    ${RP_REASONS.map((r,i)=>`<button type="button" class="rp-opt" onclick="rpSend('${tag}',${i})">${r}</button>`).join("")}
+    <button type="button" class="rp-cancel" onclick="rpClose('${tag}')">やめる</button></div>`;
+}
+function rpClose(tag){
+  const el = document.getElementById("rp-"+tag); const q = RP_Q[tag]; if(!el || !q) return;
+  el.outerHTML = rpBtnHTML(q, tag);
+}
+function rpSend(tag, ri){
+  const el = document.getElementById("rp-"+tag); const q = RP_Q[tag]; if(!el || !q) return;
+  const msg = t => { el.innerHTML = `<span class="rp-done">${t}</span>`; };
+  if(!syncUrl()){ msg("先生のシートにつながっていないので、送れませんでした。先生に口で伝えてね。"); return; }
+  const name = (loadProfile().name||"").trim();
+  if(!name){ msg("名前（出席番号）が入っていないので送れません。ホームの「せってい」で入れてね。"); return; }
+  const st = rpLoad(); const today = todayKey();
+  if(st.day !== today){ st.day = today; st.n = 0; }
+  if(st.n >= RP_DAY_MAX){ msg(`きょうはもう${RP_DAY_MAX}件送ったよ。また明日送ってね。`); return; }
+  const target = rpTarget(q);
+  if(st.done[target]){ msg("📮 この問題は、もう先生に知らせたよ"); return; }
+  const m = q._meta || {};
+  const row = { type:"report", rid:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name,
+    reason: RP_REASONS[ri] || "", src: q._peer ? "みんなの問題" : (q._pwid ? "アプリの問題（まちがいづくりの答え入り）" : "アプリの問題"),
+    target, qid: q._qid ? String(q._qid).slice(0,40) : "", wid: q._pwid ? String(q._pwid).slice(0,40) : "", wtext: q._pwtext ? String(q._pwtext).slice(0,60) : "",
+    subject: m.subjectId ? subjectMeta(m.subjectId).kanji : "", unit: stripTags(m.unitName||"").slice(0,30),
+    q: peerPlain(q.q).slice(0,200), ruby: String(q.q||"").slice(0,600), ans: peerPlain(q.choices[q.answerIndex]).slice(0,60),
+    choices: q.choices.map(peerPlain).join(" ／ ").slice(0,300) };
+  st.done[target] = today; st.n++;
+  const keys = Object.keys(st.done); if(keys.length > 400) keys.slice(0, keys.length-400).forEach(k=>delete st.done[k]);
+  rpSave(st);
+  queueRow(row, null); flushOutbox();
+  msg("📮 先生に知らせたよ。ありがとう！");
 }
 
 /* ---- 問題ごとの結果を（名前なしで）先生のシートに集計する：正解の登録ミスや、むずかしすぎる問題を見つけるため ---- */

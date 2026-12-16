@@ -78,6 +78,7 @@ const TABS = [
   { key:"idea", name:"💬 いけんボックス", flag:"掲示", on:"掲示中", off:"未掲示", doOn:"掲示する", doOff:"掲示をやめる" },
   { key:"q",    name:"✏️ もんだいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
+  { key:"rep",  name:"🚩 問題の報告", flag:"対応済み", on:"対応済み", off:"未対応", doOn:"対応済みにする", doOff:"未対応にもどす" },
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
   { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
   { key:"vt",   name:"📝 まとめテスト", flag:"", readonly:true },
@@ -154,6 +155,22 @@ async function setCell(k, row, name, value, okMsg){
   S.err = ""; S.msg = okMsg || "保存しました。"; render(); return true;
 }
 function toggle(k, idx){ const row = S.data[k].rows[idx]; const t = tabConf(k); const on = !isOn(k,row); setCell(k, row, t.flag, on, on ? (t.okMsg || t.doOn.replace("する","しました")) : (t.offMsg || t.doOff.replace("やめる","やめました").replace("取り消す","取り消しました"))); }
+/* まだ承認していないもの（いま表示中のもの）を、まとめて承認する。
+   「🚩 報告があったので自動で非公開」になったものは、まとめての対象に入れない（1つずつ確かめてから承認する） */
+function bulkTargets(k){
+  const d = S.data && S.data[k]; if(!d) return [];
+  return d.rows.filter(r=>isTodo(k,r) && !/^（自動）/.test(String(val(k,r,"先生メモ"))));
+}
+async function bulkApprove(k){
+  touch();
+  const rows = bulkTargets(k); if(!rows.length) return;
+  if(!confirm(`まだ承認していない ${rows.length}件 を、まとめて承認します。\n承認すると、すぐ児童のアプリに出ます。よろしいですか？`)) return;
+  S.busy = true; S.msg = ""; S.err = ""; render();
+  const r = await api("setmany", { key:k, value:true, items: rows.map(x=>({ row:x.row, id:val(k,x,"ID") })) });
+  S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  await reload(`${r.done}件をまとめて承認しました。` + (r.skipped ? `（${r.skipped}件は行が動いていたので、とばしました。もう一度押すと承認できます）` : ""));
+}
 async function saveReply(idx){
   const row = S.data.idea.rows[idx]; const d = S.drafts[row.row] || {};
   const rep = document.getElementById("rep"+row.row); const st = document.getElementById("st"+row.row);
@@ -173,7 +190,7 @@ function saveMemo(k, idx){ const row = S.data[k].rows[idx]; const el = document.
 
 function fieldsHTML(k, row, extraHide){
   const d = S.data[k]; const t = tabConf(k);
-  return `<dl>${d.head.map((h,i)=>{ if(!h || HIDE.includes(h) || h===t.flag || (extraHide||[]).includes(h)) return ""; const v = row.v[i]; if(v===""||v===true||v===false) return ""; return `<dt>${esc(h)}</dt><dd>${esc(v)}</dd>`; }).join("")}</dl>`;
+  return `<dl>${d.head.map((h,i)=>{ if(!h || h.charAt(0)==="_" || HIDE.includes(h) || h===t.flag || (extraHide||[]).includes(h)) return ""; const v = row.v[i]; if(v===""||v===true||v===false) return ""; return `<dt>${esc(h)}</dt><dd>${esc(v)}</dd>`; }).join("")}</dl>`;
 }
 function ctQuestions(row){
   let items = null; try{ items = JSON.parse(val("ct", row, "問題データ")); }catch(e){}
@@ -206,11 +223,18 @@ function itemHTML(k, row, idx){
     main = `<div class="meta">${esc(val(k,row,"ID"))}番 ${esc(name)}　${esc(val(k,row,"最後に届いた日時"))}</div>
       <div class="main"><b>${nick ? esc(nick) : "（ニックネームなし）"}</b>　<span class="note">キャラ：${esc(val(k,row,"キャラ"))}</span></div>
       <div class="meta">Lv.${esc(val(k,row,"Lv"))}　総合力 ${esc(val(k,row,"総合力"))}（こうげき ${esc(val(k,row,"こうげき"))}・ぼうぎょ ${esc(val(k,row,"ぼうぎょ"))}・たいりょく ${esc(val(k,row,"たいりょく"))}）　今週の成長 +${esc(val(k,row,"今週の成長"))}</div>`;
+  } else if(k==="rep"){
+    const n = Number(val(k,row,"同じ問題の報告（人数）"))||0;
+    main = `<div class="meta">${esc(no)}番 ${esc(name)}　${esc(val(k,row,"送った日時"))}　${esc(val(k,row,"どの問題"))}</div>
+      <div class="main"><b>🚩 ${esc(val(k,row,"理由"))}</b>${n>=2?`　<span class="state n">同じ問題を${n}人が報告</span>`:""}</div>
+      ${fieldsHTML(k,row,["なまえ","出席番号","送った日時","どの問題","理由","同じ問題の報告（人数）"])}`;
+    extra = `<div class="reply"><label class="note">先生メモ（児童には出ません。例：直しました／まちがいではない）</label><div class="chips" style="flex-wrap:nowrap"><input type="text" id="memo${k}${row.row}" value="${esc(val(k,row,"先生メモ"))}" maxlength="100"><button class="btn" ${S.busy?"disabled":""} onclick="saveMemo('${k}',${idx})">保存</button></div></div>`;
   } else if(k==="ct"){
     main = `<div class="meta">${esc(no)}番 ${esc(name)}　${esc(val(k,row,"作成日時"))}</div><div class="main"><b>${esc(val(k,row,"テスト名"))}</b>（${esc(val(k,row,"問題数"))}問）</div>${fieldsHTML(k,row,["なまえ","出席番号","作成日時","テスト名","問題数"])}`;
     extra = ctQuestions(row);
   } else {
-    main = `<div class="meta">${esc(no)}番 ${esc(name)}</div>${fieldsHTML(k,row,["なまえ","出席番号","番号"])}`;
+    const auto = /^（自動）/.test(String(val(k,row,"先生メモ")));
+    main = `<div class="meta">${esc(no)}番 ${esc(name)}${auto?`　<span class="state n">🚩 報告があったので自動で非公開</span>`:""}</div>${fieldsHTML(k,row,["なまえ","出席番号","番号"])}`;
     extra = `<div class="reply"><label class="note">先生メモ（児童には出ません）</label><div class="chips" style="flex-wrap:nowrap"><input type="text" id="memo${k}${row.row}" value="${esc(val(k,row,"先生メモ"))}" maxlength="100"><button class="btn" ${S.busy?"disabled":""} onclick="saveMemo('${k}',${idx})">保存</button></div></div>`;
   }
   return `<div class="card item ${on?'done':''}">
@@ -312,7 +336,7 @@ function render(){
   if(!PASS || !S.data){
     app.innerHTML = `<div class="card login">
       <h1>まなびチェック 先生用</h1>
-      <div class="sub">意見への返事・掲示、もんだいづくり・まちがいづくりの承認、挑戦テストの公開、まとめテストの記録の整理ができます。</div>
+      <div class="sub">意見への返事・掲示、もんだいづくり・まちがいづくりの承認（まとめて承認も）、問題の報告の確認、挑戦テストの公開、まとめテストの記録の整理ができます。</div>
       ${S.err?`<div class="msg ng">${S.err}</div>`:""}
       <input type="password" id="pw" autocomplete="off" placeholder="先生用パスワード" onkeydown="if(event.key==='Enter')login()">
       <div style="margin-top:10px"><button class="btn pri" ${S.busy?"disabled":""} onclick="login()">${S.busy?"確かめています…":"ログイン"}</button></div>
@@ -335,6 +359,10 @@ function render(){
     <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
+    ${(S.tab==="q"||S.tab==="w") && bulkTargets(S.tab).length ? `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn ok" ${S.busy?"disabled":""} onclick="bulkApprove('${S.tab}')">✓ 未承認の ${bulkTargets(S.tab).length}件 をまとめて承認</button>
+      <span class="note">承認したあとも、児童の「🚩 問題のまちがいを知らせる」で、ちがう子2人以上から報告が来たものは自動で非公開になります（「🚩 問題の報告」タブで確認）。</span></div>` : ""}
+    ${S.tab==="rep" ? `<div class="note" style="margin:0 0 10px">児童が結果画面から送った報告です。アプリの問題のまちがいは、Claude に「問題の報告を直して」と頼むと直せます。直したら「対応済みにする」を押してください。</div>` : ""}
     ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
