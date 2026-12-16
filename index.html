@@ -1040,6 +1040,11 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   body.lay-wide .choices.eight{ grid-template-columns:1fr 1fr !important; gap:6px; }
   body.lay-wide .choices.eight .choice-btn{ padding:7px 9px; }
   .vt-eight .choice-btn{ font-size:20px; padding:12px; align-items:center; }
+  .vt-rule-ng{ color:#B3261E; }
+  .vt-away{ background:#FFF4E5; border:2px solid #E8A33D; color:#7A4A00; border-radius:12px; padding:8px 12px; margin:6px 0 10px; font-size:14px; line-height:1.6; }
+  .vt-away.big{ background:#FDECEA; border-color:#D93025; color:#8C1D18; font-size:16px; padding:12px 14px; animation:popIn .35s ease; }
+  .vt-dot.ng{ background:#FDECEA !important; color:#B3261E !important; border-color:#E6A39D !important; text-decoration:line-through; }
+  .vt-locked .choice-btn{ opacity:.55; cursor:not-allowed; }
   .vt-quiz .choice-btn.vt-picked{ background:var(--accent-soft) !important; border-color:var(--accent) !important; transform:translate(2px,2px); box-shadow:2px 2px 0 var(--accent) !important; font-weight:800; }
   .vt-quiz .choice-btn.vt-picked .choice-letter{ background:var(--accent) !important; color:#fff !important; border-color:var(--accent) !important; }
   .vt-nav .btn{ font-size:14px; }
@@ -21201,7 +21206,8 @@ let vtPickTimer = null;
 function vtPick(k){
   const st = vtLoad(); if(!st.cur) return;
   const items = vtItems(st.cur.form); const q = items[VT.i]; if(!q) return;
-  st.cur.ans[q.id] = k; vtSave(st); render();
+  if(st.cur.forced && st.cur.forced[q.id]) return;   // ほかの画面をひらいて不正解になった問題は、直せない
+  st.cur.ans[q.id] = k; st.cur.warn = false; vtSave(st); render();
   if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
   const at = VT.i;
   if(at < items.length - 1){
@@ -21214,11 +21220,66 @@ function vtMove(d){
   if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
   const st = vtLoad(); if(!st.cur) return;
   const n = vtItems(st.cur.form).length;
-  VT.i = Math.max(0, Math.min(n-1, VT.i + d)); st.cur.i = VT.i; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0);
+  VT.i = Math.max(0, Math.min(n-1, VT.i + d)); st.cur.i = VT.i; st.cur.warn = false; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0);
 }
-function vtJump(i){ if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; } const st = vtLoad(); if(!st.cur) return; VT.i = i; st.cur.i = i; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0); }
+function vtJump(i){ if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; } const st = vtLoad(); if(!st.cur) return; VT.i = i; st.cur.i = i; st.cur.warn = false; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0); }
+
+/* ---------- 不正防止：テスト中にほかの画面（ほかのタブ・ほかのアプリ）をひらいたとき ----------
+   1回目：そのときの問題を不正解にして直せなくし、つぎの問題へ進める。つぎの問題で警告を出す。
+   2回目：その時点でテストを終える（結果は先生に送られる。画面をはなれた回数も送る）。
+   ・タブの切りかえ・最小化・ページを閉じる/読みこみ直す（visibilitychange）は、すぐに数える。
+   ・ほかのウィンドウに移った（blur）は、1.5秒たってももどらなかったときに数える。
+   ・1回はなれてもどるまでは、1回として数える。 */
+let vtAway = false, vtAwayTimer = null;
+function vtActiveSt(){
+  if(state.view!=="vtest" || !VT.form) return null;
+  const st = vtLoad(); const c = st.cur;
+  if(!c || c.form!==VT.form || !c.unlocked || st.done[VT.form]) return null;
+  return st;
+}
+function vtLeave(kind){
+  const st = vtActiveSt(); if(!st || vtAway) return;
+  vtAway = kind!=="app";   // アプリの中で移ったときは、もどる合図（focus）が来ないので、待たない
+  if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
+  const c = st.cur; const items = vtItems(c.form);
+  const i = Math.max(0, Math.min(items.length-1, VT.i)); const q = items[i];
+  c.leave = (c.leave||0) + 1;
+  (c.leaveLog || (c.leaveLog = [])).push({ at:Date.now(), q:i+1, kind });
+  if(c.leave >= 2){ vtSave(st); VT.confirm = false; vtFinish({ forcedEnd:true }); return; }
+  c.forced = c.forced || {}; c.forced[q.id] = true; c.ans[q.id] = -1;
+  const ni = Math.min(items.length-1, i+1);
+  VT.i = ni; c.i = ni; c.warn = true; VT.confirm = false;
+  vtSave(st); render(); window.scrollTo(0,0);
+}
+/* テストの画面から、まなびチェックのほかの画面（ホーム・教科えらび・まとめテストの一覧など）へ移ろうとしたとき：
+   1回と数えて、テストの画面にもどす（2回目はテストを終える）。テストを終えたときは数えない */
+function vtGuardNav(){
+  if(!VT.quizOn) return false;
+  VT.quizOn = false;
+  const st = vtLoad(); const c = st.cur;
+  if(!c || !c.unlocked || st.done[c.form]) return false;
+  if(state.view==="vtest" && VT.form===c.form) return false;
+  state.view = "vtest"; VT.form = c.form; VT.review = false;
+  vtLeave("app");
+  return true;
+}
+function vtBack(){
+  if(vtAwayTimer){ clearTimeout(vtAwayTimer); vtAwayTimer = null; }
+  if(!vtAway) return;
+  vtAway = false;
+  if(state.view==="vtest") render();
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") vtLeave("tab"); else vtBack(); });
+window.addEventListener("blur", ()=>{
+  if(!vtActiveSt() || vtAway) return;
+  if(vtAwayTimer) clearTimeout(vtAwayTimer);
+  vtAwayTimer = setTimeout(()=>{ vtAwayTimer = null; if(!document.hasFocus()) vtLeave("window"); }, 1500);
+});
+window.addEventListener("focus", vtBack);
+window.addEventListener("pagehide", ()=>vtLeave("close"));   // ページを閉じる・読みこみ直す（visibilitychange が出ないブラウザのため）
 function vtAskFinish(){ VT.confirm = true; render(); window.scrollTo(0, document.body.scrollHeight); }
-async function vtFinish(){
+async function vtFinish(opt){
+  opt = opt || {};
   const st = vtLoad(); const c = st.cur; if(!c) return;
   const items = vtItems(c.form);
   const per = {}; VT_SUBJ.forEach(([sid])=>per[sid] = { ok:0, n:0 });
@@ -21232,7 +21293,8 @@ async function vtFinish(){
     marks.push(q.id + ":" + (good?1:0)); picks.push(q.id + ":" + (a==null ? "-" : a));
   });
   const now = Date.now(); const d = new Date(now); const pad = n=>String(n).padStart(2,"0");
-  const res = { form:c.form, ok, n:items.length, per, at:now, sec:Math.round((now - c.startedAt)/1000), sentAt:0, picks:Object.assign({}, c.ans) };
+  const res = { form:c.form, ok, n:items.length, per, at:now, sec:Math.round((now - c.startedAt)/1000), sentAt:0, picks:Object.assign({}, c.ans),
+    leave:c.leave||0, forced:Object.keys(c.forced||{}), forcedEnd:!!opt.forcedEnd };
   st.done[c.form] = res; st.cur = null; vtSave(st);
   VT.confirm = false; VT.sendMsg = syncUrl() ? "先生に送っています…" : ""; render(); window.scrollTo(0,0);
   if(!syncUrl()) return;
@@ -21243,7 +21305,8 @@ async function vtFinish(){
     score: ok, total: items.length, common: xOk, commonTotal: xN,
     kokugo: per.kokugo.ok, sansu: per.sansu.ok, rika: per.rika.ok, shakai: per.shakai.ok,
     hard: items.filter(q=>q.hard).map(q=>q.id+":"+(c.ans[q.id]===q.a?1:0)).join(","),
-    marks: marks.join(","), picks: picks.join(","), sec: res.sec
+    marks: marks.join(","), picks: picks.join(","), sec: res.sec,
+    leave: res.leave, forcedEnd: res.forcedEnd ? 1 : 0
   };
   // 学力検証の分析用：受けた時点の取り組みの量（受け取り側の「まとめテスト_取り組み」に残る）
   try{
@@ -21292,6 +21355,7 @@ function renderVtestGate(st, f){
       <div>・むずかしい問題も入っているよ。分からなくても、さいごまであきらめずに考えよう。</div>
       <div>・答えをえらぶと、つぎの問題にすすむよ。上の番号をおすと、もどって答えを直せるよ。さいごに「テストを終える」をおしてね。</div>
       <div>・受けられるのは <b>1回だけ</b>。終わったあとは、点数と「ふりかえり」が見られるよ。</div>
+      <div class="vt-rule-ng">・テストのとちゅうで <b>ほかのタブや画面をひらかない</b> こと。ひらくと、そのときの問題は <b>不正解</b> になって、つぎの問題にすすむよ。<b>2回目</b>にひらくと、その時点で <b>テストが終わる</b> よ。テストの画面から、まなびチェックのほかの画面に移ったり、ページを閉じたり、読みこみ直したりしても同じだよ。</div>
     </div>
     ${going ? `<div class="peer-note">とちゅうから続けられるよ（${Object.keys(st.cur.ans).length}問 答えた）。もう一度パスワードを入れてね。</div>` : ""}
     <div class="vt-form">
@@ -21310,14 +21374,21 @@ function renderVtestQuiz(st, f){
   const letters = ["ア","イ","ウ","エ","オ","カ","キ","ク"];
   const color = { kokugo:"kokugo", sansu:"sansu", rika:"rika", shakai:"shakai" }[q.s];
   const unanswered = items.map((x,k)=>st.cur.ans[x.id]==null?k+1:0).filter(Boolean);
+  const forced = !!(st.cur.forced && st.cur.forced[q.id]);
+  const leave = st.cur.leave||0;
+  const warnHTML = !leave ? "" : st.cur.warn
+    ? `<div class="vt-away big">⚠️ テストのとちゅうで、ほかの画面をひらいたね。<br>そのときの問題（${(st.cur.leaveLog&&st.cur.leaveLog.length?st.cur.leaveLog[st.cur.leaveLog.length-1].q:"")}番）は <b>不正解</b> になったよ。<br><b>もう1回ひらくと、その時点でテストが終わるよ。</b>このあとは、テストの画面だけを見て答えよう。</div>`
+    : `<div class="vt-away">⚠️ ほかの画面をひらくと、その時点でテストが終わるよ。</div>`;
   screenEl.innerHTML = `
     <div class="vt-quiz" style="--accent:var(--${color}); --accent-soft:var(--${color}-soft)">
       <div class="vt-head"><b>${f.no} ${f.name}</b><span>答えた：${answered} / ${n}</span></div>
-      <div class="vt-grid">${items.map((x,k)=>`<button class="vt-dot ${st.cur.ans[x.id]!=null?'done':''} ${k===VT.i?'cur':''} vt-${x.s}" onclick="vtJump(${k})">${k+1}</button>`).join("")}</div>
+      ${warnHTML}
+      <div class="vt-grid">${items.map((x,k)=>`<button class="vt-dot ${st.cur.ans[x.id]!=null?'done':''} ${st.cur.forced&&st.cur.forced[x.id]?'ng':''} ${k===VT.i?'cur':''} vt-${x.s}" onclick="vtJump(${k})">${k+1}</button>`).join("")}</div>
       <div class="q-num">もんだい ${VT.i+1} / ${n}　<span class="vt-subj">${sName}</span></div>
       <div class="q-text">${q.q}</div>
-      <div class="choices ${q.c.length>4?'vt-eight':''}">
-        ${q.c.map((c,k)=>`<button class="choice-btn ${pick===k?'vt-picked':''}" onclick="vtPick(${k})"><span class="choice-letter">${letters[k]}</span><span>${c}</span></button>`).join("")}
+      ${forced ? `<div class="vt-away">⛔ この問題は、ほかの画面をひらいたので <b>不正解</b> になりました。答えは選べません。</div>` : ""}
+      <div class="choices ${q.c.length>4?'vt-eight':''} ${forced?'vt-locked':''}">
+        ${q.c.map((c,k)=>`<button class="choice-btn ${pick===k?'vt-picked':''}" ${forced?'disabled':''} onclick="vtPick(${k})"><span class="choice-letter">${letters[k]}</span><span>${c}</span></button>`).join("")}
       </div>
       <div class="btn-row vt-nav">
         <button class="btn ghost" ${VT.i===0?'disabled style="opacity:.4"':''} onclick="vtMove(-1)">← まえの問題</button>
@@ -21341,6 +21412,7 @@ function renderVtestQuiz(st, f){
         </div>` : `<div class="next-hint">いつでも「テストを終える」で終われるよ <button class="vt-link" onclick="vtAskFinish()">テストを終える</button></div>`}
     </div>`;
   if(q.s==="sansu") initMemoCanvas();
+  VT.quizOn = true;
 }
 const VT_PRACTICE = {"X01": {"k": "済"}, "X02": {"k": "納"}, "X03": {"s": "kokugo", "u": "kotoba"}, "X04": {"s": "kokugo", "u": "kotoba"}, "X05": {"s": "kokugo", "u": "kotoba"}, "A01": {"k": "専"}, "A03": {"s": "kokugo", "u": "goku_kanyouku"}, "A05": {"s": "kokugo", "u": "kotoba"}, "B01": {"k": "層"}, "B03": {"s": "kokugo", "u": "goku_kanyouku"}, "B05": {"s": "kokugo", "u": "kotoba"}, "C01": {"k": "簡"}, "C04": {"s": "kokugo", "u": "kotoba"}, "C05": {"s": "kokugo", "u": "goku_kotowaza"}, "X06": {"s": "sansu", "u": "en"}, "X07": {"s": "sansu", "u": "hi"}, "X08": {"s": "sansu", "u": "hirei"}, "X09": {"s": "sansu", "u": "taiseki"}, "X10": {"s": "sansu", "u": "hirei"}, "A08": {"s": "sansu", "u": "hi"}, "A09": {"s": "sansu", "u": "hirei"}, "A10": {"s": "sansu", "u": "taiseki"}, "B08": {"s": "sansu", "u": "hi"}, "B09": {"s": "sansu", "u": "hirei"}, "B10": {"s": "sansu", "u": "taiseki"}, "C06": {"s": "sansu", "u": "moji"}, "C08": {"s": "sansu", "u": "bunsuu_wari"}, "C09": {"s": "sansu", "u": "narabekata"}, "X11": {"s": "rika", "u": "mizuyoeki"}, "X12": {"s": "rika", "u": "teko"}, "X13": {"s": "rika", "u": "tsuki_taiyo"}, "X14": {"s": "rika", "u": "tochi_henka"}, "X15": {"s": "rika", "u": "teko"}, "A11": {"s": "rika", "u": "mizuyoeki"}, "A13": {"s": "rika", "u": "tsuki_taiyo"}, "B11": {"s": "rika", "u": "mizuyoeki"}, "B13": {"s": "rika", "u": "tsuki_taiyo"}, "C12": {"s": "rika", "u": "karada"}, "C14": {"s": "rika", "u": "seikatsu_denki"}, "X16": {"s": "shakai", "u": "jomon_yayoi_kofun"}, "X17": {"s": "shakai", "u": "nara_jidai"}, "X18": {"s": "shakai", "u": "kamakura_jidai"}, "X19": {"s": "shakai", "u": "edo_jidai_bakuhan"}, "X20": {"s": "shakai", "u": "bakumatsu_ishin"}, "A17": {"s": "shakai", "u": "heian_jidai"}, "A20": {"s": "shakai", "u": "meiji_kindaika"}, "B17": {"s": "shakai", "u": "muromachi_jidai"}, "B20": {"s": "shakai", "u": "meiji_kindaika"}, "C16": {"s": "shakai", "u": "kurashi_seiji"}, "C19": {"s": "shakai", "u": "showa_senso"}};
 /* ねらいうち練習：まちがえた問題と同じ内容の問題だけを、アプリの問題集から選んで出す（手がかりの語で選ぶ） */
@@ -21437,9 +21509,9 @@ function renderVtestReview(st, f){
     const tn = ok ? 0 : (VT_PRACTICE[it.id] && VT_PRACTICE[it.id].k ? 1 : vtTargetPool(it.id).length);
     const prBtn = pi ? (VT_PRACTICE[it.id].k ? `<button class="vt-pr-btn" onclick="vtPractice('${it.id}')">🎯 ${pi.label} を練習する</button>`
       : (tn>=3 ? `<button class="vt-pr-btn" onclick="vtTargetQuiz('${it.id}')">🎯 ねらいうち練習（同じ内容の問題 5問）</button>` : `<button class="vt-pr-btn" onclick="vtPractice('${it.id}')">📚 ${pi.label} で練習する</button>`)) : "";
-    if(locked(it)) return `<div class="review-item vt-rv">${head}<div class="review-body"><div class="vt-lock">🔒 この問題の答えは、③6年まとめテストが終わったら見られるよ。${ok?'':'<br>同じ内容の問題を、まなびチェックで練習してたしかめよう。'}</div>${prBtn}</div></div>`;
+    if(locked(it)) return `<div class="review-item vt-rv">${head}<div class="review-body">${p===-1?'<div class="your-ans wrong">あなたの答え：（ほかの画面をひらいたので不正解）</div>':''}<div class="vt-lock">🔒 この問題の答えは、③6年まとめテストが終わったら見られるよ。${ok?'':'<br>同じ内容の問題を、まなびチェックで練習してたしかめよう。'}</div>${prBtn}</div></div>`;
     return `<div class="review-item vt-rv">${head}<div class="review-body">
-      <div class="your-ans ${ok?'':'wrong'}">あなたの答え：${p==null?'（答えていない）':letters[p]+' '+it.c[p]}</div>
+      <div class="your-ans ${ok?'':'wrong'}">あなたの答え：${p==null?'（答えていない）':p===-1?'（ほかの画面をひらいたので不正解）':letters[p]+' '+it.c[p]}</div>
       ${ok?'':`<div class="correct-ans">正しい答え：${letters[it.a]} ${it.c[it.a]}</div>`}
       <div class="explain">${it.e||''}</div>${prBtn}</div></div>`;
   }).join("");
@@ -21466,8 +21538,9 @@ function renderVtestDone(st, f){
       <div class="big">${d.ok}<span> / ${d.n}問</span></div>
       <div class="label">正解した数（${pct}%）・かかった時間 ${m}分</div>
       <div class="vt-per">${VT_SUBJ.map(([sid,nm])=>`<div class="vt-per-i vt-${sid}"><small>${nm}</small><b>${d.per[sid].ok}</b><small>/ ${d.per[sid].n}</small></div>`).join("")}</div>
-      <div class="score-msg">おつかれさま！さいごまでよくがんばったね。</div>
+      <div class="score-msg">${d.forcedEnd ? "テストのとちゅうで、ほかの画面を2回ひらいたので、テストはそこで終わりました。" : "おつかれさま！さいごまでよくがんばったね。"}</div>
     </div>
+    ${d.leave ? `<div class="vt-away">⚠️ テストのとちゅうで、ほかの画面を ${d.leave}回 ひらきました。${(d.forced||[]).length ? `ひらいたときの問題（${(d.forced||[]).length}問）は不正解になっています。` : ""}${d.forcedEnd ? "答えていなかった問題も不正解です。" : ""}</div>` : ""}
     ${VT.sendMsg?`<div class="peer-note">${pEsc(VT.sendMsg)}</div>`:(d.sentAt?`<div class="peer-note">先生に送りました ✓</div>`:"")}
     <button class="btn primary vt-review-btn" onclick="vtShowReview()">📖 ふりかえりを見る（どこをまちがえたか・答えと解説）</button>
     <div class="btn-row"><button class="btn ghost" onclick="goVtest()">まとめテストへ</button><button class="btn ghost" onclick="goHome()">ホームへ</button></div>
@@ -24168,6 +24241,7 @@ function renderGacha(){
 function subjectMeta(id){ return SUBJECTS.find(s=>s.id===id) || { id:"review", kanji:"復習", yomi:"ふくしゅう", color:"nyushi", emoji:"📝" }; }
 
 function render(){
+  if(VT.quizOn && vtGuardNav()) return;   // まとめテストのとちゅうで、ほかの画面へ移ろうとした
   screenEl.classList.toggle("vt-scope", state.view==="vtest");
   { const ae0 = document.querySelector('.app'); if(ae0) ae0.setAttribute('data-view', (state.view==='result' && isPeerQuiz()) ? 'peer_result' : state.view); }  /* みんなの問題の結果は、ふつうの結果画面と形がちがうので、横長でもスクロールできる表示にする */
   { const ae = document.querySelector('.app'); if(ae) ae.classList.toggle('kj-wide', state.view==='kanji' && KJ.tab==='quiz' && !!KJ.s && KJ.s.phase!=='done'); }
