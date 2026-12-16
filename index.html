@@ -1048,6 +1048,13 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   body.lay-wide .choices.eight .choice-btn{ padding:7px 9px; }
   .vt-eight .choice-btn{ font-size:20px; padding:12px; align-items:center; }
   .vt-rule-ng{ color:#B3261E; }
+  .vt-quiz{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .vt-fs{ max-width:560px; margin:40px auto; text-align:center; background:#fff; border:2.5px solid var(--ink,#211C3F); border-radius:18px; padding:28px 20px; box-shadow:4px 4px 0 var(--ink,#211C3F); }
+  .vt-fs.warn{ background:#FDECEA; border-color:#D93025; }
+  .vt-fs-t{ font-size:22px; font-weight:800; margin-bottom:10px; }
+  .vt-fs-s{ font-size:15px; line-height:1.7; margin-bottom:18px; }
+  .vt-fs-btn{ font-size:18px; padding:14px 22px; }
+  .vt-fs-n{ margin-top:14px; font-size:13px; color:#666; }
   .vt-away{ background:#FFF4E5; border:2px solid #E8A33D; color:#7A4A00; border-radius:12px; padding:8px 12px; margin:6px 0 10px; font-size:14px; line-height:1.6; }
   .vt-away.big{ background:#FDECEA; border-color:#D93025; color:#8C1D18; font-size:16px; padding:12px 14px; animation:popIn .35s ease; }
   .vt-dot.ng{ background:#FDECEA !important; color:#B3261E !important; border-color:#E6A39D !important; text-decoration:line-through; }
@@ -21194,19 +21201,62 @@ async function vtCheckRetake(){
   finally{ vtRetakeBusy = false; }
 }
 function vtOpen(id){ VT.form = id; VT.pwErr = ""; VT.confirm = false; VT.review = false; VT.onlyWrong = false; VT.unlockMsg = ""; const st = vtLoad(); VT.i = (st.cur && st.cur.form===id) ? (st.cur.i||0) : 0; render(); window.scrollTo(0,0); }
-function vtStart(){
-  const f = vtForm(VT.form); if(!f) return;
+async function vtStart(){
+  const f = vtForm(VT.form); if(!f || VT.checking) return;
   const nameEl = document.getElementById("vtName"); if(nameEl) saveProfileName(nameEl.value);
   const nm = (loadProfile().name||"").normalize("NFKC");
   if(!/^\s*\d{1,3}/.test(nm)){ VT.pwErr = "なまえの先頭に出席番号を入れてね（例：12 たかはし）。"; render(); return; }
   const pwEl = document.getElementById("vtPw");
   if(!pwEl || vtHash(pwEl.value) !== f.pw){ VT.pwErr = "パスワードがちがいます。先生に聞いてね。"; render(); return; }
+  const st0 = vtLoad();
+  if(st0.done[f.id]){ VT.pwErr = ""; render(); return; }
+  // ② 全画面にする（ボタンを押したその場でないと全画面にできないので、問い合わせより先に）
+  vtFsEnter();
+  // ① 受け取りシートに「もう受けたか」を問い合わせる。問い合わせに失敗したときは、止めずに始める
+  const no = Number(nm.match(/^\s*(\d{1,3})/)[1]);
+  VT.checking = true; VT.pwErr = ""; render();
+  const srv = await vtAskServer(no, f.id);
+  VT.checking = false;
+  if(srv && !srv.retake && (srv.taken || srv.leave >= 2)){
+    vtFsExit();
+    VT.pwErr = srv.taken ? "このテストは、もう受けた記録が先生のところに届いているよ。受け直すときは、先生に言ってね。"
+                         : "このテストは、とちゅうで終わっているよ（ほかの画面を2回ひらいたため）。先生に言ってね。";
+    render(); return;
+  }
   const st = vtLoad();
-  if(st.done[f.id]){ VT.pwErr = ""; render(); return; }
+  if(st.done[f.id]){ vtFsExit(); render(); return; }
   VT.rtMsg = "";
-  if(!(st.cur && st.cur.form===f.id)) st.cur = { form:f.id, ans:{}, i:0, startedAt:Date.now(), unlocked:true };
+  const fresh = !(st.cur && st.cur.form===f.id);
+  if(fresh) st.cur = { form:f.id, ans:{}, i:0, startedAt:Date.now(), unlocked:true };
+  if(srv && srv.retake) st.retook[f.id] = srv.retake;
+  if(srv && srv.leave > (st.cur.leave||0)) st.cur.leave = Math.min(1, srv.leave);   // 端末が消えても、画面をはなれた回数は続きから
   st.cur.unlocked = true; vtSave(st);
+  if(fresh || !(srv && srv.going)) vtSendGoing("vtstart", st.cur, null);
   VT.i = st.cur.i||0; VT.pwErr = ""; render(); window.scrollTo(0,0);
+}
+/* 受け取りシートに、その子のその回の状態を聞く。6秒で返事がない・読めない・スクリプトが古いときは null（止めない） */
+async function vtAskServer(no, form){
+  const url = syncUrl(); if(!url || !no) return null;
+  let ctl = null, tm = null;
+  try{
+    ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
+    if(ctl) tm = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 6000);
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + "action=vtstatus&no=" + no + "&form=" + encodeURIComponent(form) + "&t=" + Date.now(), Object.assign({ cache:"no-store" }, ctl?{ signal:ctl.signal }:{}));
+    const j = await r.json();
+    if(!j || j.ok!==true || typeof j.taken!=="boolean") return null;
+    return { taken:j.taken, retake:Number(j.retake)||0, leave:Number(j.leave)||0, going:!!j.going };
+  }catch(e){ return null; }
+  finally{ if(tm) clearTimeout(tm); }
+}
+/* テストを始めた・画面をはなれたことを、その場で受け取りシートに送る（端末が消えても回数が残るように） */
+function vtSendGoing(type, c, q){
+  if(!syncUrl() || !c) return;
+  const row = { type, bid:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name: loadProfile().name||"", form:c.form, leave:c.leave||0, q:q||"" };
+  queueRow(row, null);
+  if(type==="vtleave" && navigator.sendBeacon){   // ページを閉じるときでも届くように、すぐにも送る（2回届いても受け取り側で1回になる）
+    try{ navigator.sendBeacon(syncUrl(), new Blob([JSON.stringify(row)], { type:"text/plain;charset=utf-8" })); }catch(e){}
+  }
+  flushOutbox();
 }
 /* 答えを選ぶと、選んだ答えに色がつき、少しあとで次の問題へ進む（最後の問題では進まず「テストを終える」を見せる） */
 let vtPickTimer = null;
@@ -21246,12 +21296,14 @@ function vtActiveSt(){
 }
 function vtLeave(kind){
   const st = vtActiveSt(); if(!st || vtAway) return;
-  vtAway = kind!=="app";   // アプリの中で移ったときは、もどる合図（focus）が来ないので、待たない
+  vtAway = (kind==="tab" || kind==="window" || kind==="close");   // アプリの中・全画面の解除は、もどる合図（focus）が来ないので、待たない
+  if(VTFS.timer){ clearTimeout(VTFS.timer); VTFS.timer = null; } VTFS.warn = false;
   if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
   const c = st.cur; const items = vtItems(c.form);
   const i = Math.max(0, Math.min(items.length-1, VT.i)); const q = items[i];
   c.leave = (c.leave||0) + 1;
   (c.leaveLog || (c.leaveLog = [])).push({ at:Date.now(), q:i+1, kind });
+  vtSendGoing("vtleave", c, i+1);
   if(c.leave >= 2){ vtSave(st); VT.confirm = false; vtFinish({ forcedEnd:true }); return; }
   c.forced = c.forced || {}; c.forced[q.id] = true; c.ans[q.id] = -1;
   const ni = Math.min(items.length-1, i+1);
@@ -21283,7 +21335,44 @@ window.addEventListener("blur", ()=>{
   vtAwayTimer = setTimeout(()=>{ vtAwayTimer = null; if(!document.hasFocus()) vtLeave("window"); }, 1500);
 });
 window.addEventListener("focus", vtBack);
-window.addEventListener("pagehide", ()=>vtLeave("close"));   // ページを閉じる・読みこみ直す（visibilitychange が出ないブラウザのため）
+window.addEventListener("pagehide", ()=>vtLeave("close"));
+/* ② 全画面：テスト中は全画面で受ける。全画面をやめたら、3秒以内にもどせば数えない。もどさなければ1回と数える。
+   全画面にできない端末（設定で止められている・ブラウザが対応していない）では、このしくみを使わずに受けられる */
+const VTFS = { off:false, timer:null, warn:false, left:0, pending:null };
+function vtFsOk(){ return !VTFS.off && !!(document.fullscreenEnabled && document.documentElement && document.documentElement.requestFullscreen); }
+function vtFsIn(){ return !!document.fullscreenElement; }
+function vtFsEnter(){
+  if(!vtFsOk() || vtFsIn()) return;
+  try{
+    const pr = document.documentElement.requestFullscreen({ navigationUI:"hide" });
+    if(pr && pr.then){
+      VTFS.pending = pr.catch(()=>{ VTFS.off = true; VTFS.warn = false; if(state.view==="vtest") render(); }).finally(()=>{ VTFS.pending = null; });
+    }
+  }catch(e){ VTFS.off = true; }
+}
+function vtFsExit(){
+  const go = ()=>{ try{ if(document.fullscreenElement && document.exitFullscreen){ const pr = document.exitFullscreen(); if(pr && pr.catch) pr.catch(()=>{}); } }catch(e){} };
+  if(VTFS.pending) VTFS.pending.then(go, go); else go();   // 全画面になる途中なら、なってから解除する
+}
+document.addEventListener("fullscreenchange", ()=>{
+  if(vtFsIn()){ if(VTFS.timer){ clearTimeout(VTFS.timer); VTFS.timer = null; } VTFS.warn = false; if(state.view==="vtest") render(); return; }
+  if(!vtFsOk() || !VT.quizOn || !vtActiveSt() || vtAway){ if(state.view==="vtest") render(); return; }
+  VTFS.warn = true; VTFS.left = 3;
+  if(VTFS.timer) clearTimeout(VTFS.timer);
+  const tick = ()=>{
+    VTFS.timer = null;
+    if(vtFsIn() || !vtActiveSt() || vtAway || !VTFS.warn){ VTFS.warn = false; return; }
+    VTFS.left--;
+    if(VTFS.left <= 0){ VTFS.warn = false; vtLeave("fullscreen"); return; }
+    render(); VTFS.timer = setTimeout(tick, 1000);
+  };
+  render(); VTFS.timer = setTimeout(tick, 1000);
+});
+/* ③ テスト中は、問題の文字を選ぶ・右クリック・コピーをできなくする（右クリックからの検索や、言葉の意味の表示を防ぐ） */
+["contextmenu","copy","cut","selectstart","dragstart"].forEach(ev=>document.addEventListener(ev, e=>{
+  if(!VT.quizOn) return;
+  const t = e.target; if(t && t.closest && t.closest(".vt-quiz, .vt-fs")) e.preventDefault();
+}, true));   // ページを閉じる・読みこみ直す（visibilitychange が出ないブラウザのため）
 function vtAskFinish(){ VT.confirm = true; render(); window.scrollTo(0, document.body.scrollHeight); }
 async function vtFinish(opt){
   opt = opt || {};
@@ -21303,6 +21392,7 @@ async function vtFinish(opt){
   const res = { form:c.form, ok, n:items.length, per, at:now, sec:Math.round((now - c.startedAt)/1000), sentAt:0, picks:Object.assign({}, c.ans),
     leave:c.leave||0, forced:Object.keys(c.forced||{}), forcedEnd:!!opt.forcedEnd };
   st.done[c.form] = res; st.cur = null; vtSave(st);
+  if(VTFS.timer){ clearTimeout(VTFS.timer); VTFS.timer = null; } VTFS.warn = false; vtFsExit();
   VT.confirm = false; VT.sendMsg = syncUrl() ? "先生に送っています…" : ""; render(); window.scrollTo(0,0);
   if(!syncUrl()) return;
   const row = {
@@ -21362,7 +21452,8 @@ function renderVtestGate(st, f){
       <div>・むずかしい問題も入っているよ。分からなくても、さいごまであきらめずに考えよう。</div>
       <div>・答えをえらぶと、つぎの問題にすすむよ。上の番号をおすと、もどって答えを直せるよ。さいごに「テストを終える」をおしてね。</div>
       <div>・受けられるのは <b>1回だけ</b>。終わったあとは、点数と「ふりかえり」が見られるよ。</div>
-      <div class="vt-rule-ng">・テストのとちゅうで <b>ほかのタブや画面をひらかない</b> こと。ひらくと、そのときの問題は <b>不正解</b> になって、つぎの問題にすすむよ。<b>2回目</b>にひらくと、その時点で <b>テストが終わる</b> よ。テストの画面から、まなびチェックのほかの画面に移ったり、ページを閉じたり、読みこみ直したりしても同じだよ。</div>
+      <div class="vt-rule-ng">・テストのとちゅうで <b>ほかのタブや画面をひらかない</b> こと。ひらくと、そのときの問題は <b>不正解</b> になって、つぎの問題にすすむよ。<b>2回目</b>にひらくと、その時点で <b>テストが終わる</b> よ。テストの画面から、まなびチェックのほかの画面に移ったり、ページを閉じたり、読みこみ直したり、全画面をやめたりしても同じだよ。</div>
+      <div>・テストは <b>全画面</b> で受けるよ。始めると、画面いっぱいにテストが出るよ。</div>
     </div>
     ${going ? `<div class="peer-note">とちゅうから続けられるよ（${Object.keys(st.cur.ans).length}問 答えた）。もう一度パスワードを入れてね。</div>` : ""}
     <div class="vt-form">
@@ -21370,7 +21461,7 @@ function renderVtestGate(st, f){
       <label>パスワード<input type="password" id="vtPw" autocomplete="off" placeholder="先生が言うパスワード" onkeydown="if(event.key==='Enter')vtStart()"></label>
       ${VT.pwErr?`<div class="peer-note warn">${pEsc(VT.pwErr)}</div>`:""}
     </div>
-    <div class="btn-row"><button class="btn ghost" onclick="goVtest()">もどる</button><button class="btn primary" onclick="vtStart()">${going?"つづきから":"テストを始める"}</button></div>`;
+    <div class="btn-row"><button class="btn ghost" onclick="goVtest()">もどる</button><button class="btn primary" ${VT.checking?"disabled":""} onclick="vtStart()">${VT.checking?"たしかめています…":(going?"つづきから":"テストを始める")}</button></div>`;
 }
 function renderVtestQuiz(st, f){
   const items = vtItems(f.id); const n = items.length;
@@ -21382,6 +21473,15 @@ function renderVtestQuiz(st, f){
   const color = { kokugo:"kokugo", sansu:"sansu", rika:"rika", shakai:"shakai" }[q.s];
   const unanswered = items.map((x,k)=>st.cur.ans[x.id]==null?k+1:0).filter(Boolean);
   const forced = !!(st.cur.forced && st.cur.forced[q.id]);
+  if(vtFsOk() && !vtFsIn()){
+    screenEl.innerHTML = `<div class="vt-fs ${VTFS.warn?'warn':''}">
+      <div class="vt-fs-t">${VTFS.warn ? `⚠️ 全画面にもどしてね（あと ${VTFS.left} 秒）` : "🖥️ テストは全画面で受けるよ"}</div>
+      <div class="vt-fs-s">${VTFS.warn ? "全画面をやめると、ほかの画面をひらいたのと同じになるよ。下のボタンをおして、すぐにもどそう。" : "下のボタンをおすと、テストの続きが出るよ。"}${(st.cur.leave||0) ? "<br>（ほかの画面をひらいた回数：" + st.cur.leave + "回。あと1回でテストが終わるよ）" : ""}</div>
+      <button class="btn primary vt-fs-btn" onclick="vtFsEnter()">全画面にしてテストにもどる</button>
+      <div class="vt-fs-n">${f.no} ${f.name}　答えた：${answered} / ${n}</div>
+    </div>`;
+    VT.quizOn = true; return;
+  }
   const leave = st.cur.leave||0;
   const warnHTML = !leave ? "" : st.cur.warn
     ? `<div class="vt-away big">⚠️ テストのとちゅうで、ほかの画面をひらいたね。<br>そのときの問題（${(st.cur.leaveLog&&st.cur.leaveLog.length?st.cur.leaveLog[st.cur.leaveLog.length-1].q:"")}番）は <b>不正解</b> になったよ。<br><b>もう1回ひらくと、その時点でテストが終わるよ。</b>このあとは、テストの画面だけを見て答えよう。</div>`
