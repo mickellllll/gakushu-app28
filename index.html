@@ -1040,8 +1040,8 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   body.lay-wide .choices.eight{ grid-template-columns:1fr 1fr !important; gap:6px; }
   body.lay-wide .choices.eight .choice-btn{ padding:7px 9px; }
   .vt-eight .choice-btn{ font-size:20px; padding:12px; align-items:center; }
-  .choice-btn.vt-picked{ border-color:var(--accent); background:var(--accent-soft); border-width:2.5px; font-weight:700; }
-  .choice-btn.vt-picked .choice-letter{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .vt-quiz .choice-btn.vt-picked{ background:var(--accent-soft) !important; border-color:var(--accent) !important; transform:translate(2px,2px); box-shadow:2px 2px 0 var(--accent) !important; font-weight:800; }
+  .vt-quiz .choice-btn.vt-picked .choice-letter{ background:var(--accent) !important; color:#fff !important; border-color:var(--accent) !important; }
   .vt-nav .btn{ font-size:14px; }
   .vt-link{ border:none; background:none; color:#6B4FB3; text-decoration:underline; font-family:inherit; font-size:12px; cursor:pointer; }
   .vt-confirm{ margin-top:16px; background:#FFF8E6; border:1.5px solid #F0C27A; border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.7; }
@@ -21186,17 +21186,27 @@ function vtStart(){
   st.cur.unlocked = true; vtSave(st);
   VT.i = st.cur.i||0; VT.pwErr = ""; render(); window.scrollTo(0,0);
 }
+/* 答えを選ぶと、選んだ答えに色がつき、少しあとで次の問題へ進む（最後の問題では進まず「テストを終える」を見せる） */
+let vtPickTimer = null;
 function vtPick(k){
   const st = vtLoad(); if(!st.cur) return;
-  const q = vtItems(st.cur.form)[VT.i]; if(!q) return;
+  const items = vtItems(st.cur.form); const q = items[VT.i]; if(!q) return;
   st.cur.ans[q.id] = k; vtSave(st); render();
+  if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
+  const at = VT.i;
+  if(at < items.length - 1){
+    vtPickTimer = setTimeout(()=>{ vtPickTimer = null; if(state.view==="vtest" && VT.i===at && !VT.confirm) vtMove(1); }, 450);
+  }else{
+    const nav = document.querySelector(".vt-nav"); if(nav) nav.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
 }
 function vtMove(d){
+  if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; }
   const st = vtLoad(); if(!st.cur) return;
   const n = vtItems(st.cur.form).length;
   VT.i = Math.max(0, Math.min(n-1, VT.i + d)); st.cur.i = VT.i; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0);
 }
-function vtJump(i){ const st = vtLoad(); if(!st.cur) return; VT.i = i; st.cur.i = i; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0); }
+function vtJump(i){ if(vtPickTimer){ clearTimeout(vtPickTimer); vtPickTimer = null; } const st = vtLoad(); if(!st.cur) return; VT.i = i; st.cur.i = i; vtSave(st); VT.confirm = false; render(); window.scrollTo(0,0); }
 function vtAskFinish(){ VT.confirm = true; render(); window.scrollTo(0, document.body.scrollHeight); }
 async function vtFinish(){
   const st = vtLoad(); const c = st.cur; if(!c) return;
@@ -21270,7 +21280,7 @@ function renderVtestGate(st, f){
     <div class="vt-rule">
       <div>・問題は <b>30問</b>（国語・算数 8問ずつ、理科・社会 7問ずつ）。時間のめやすは <b>45分</b>。</div>
       <div>・むずかしい問題も入っているよ。分からなくても、さいごまであきらめずに考えよう。</div>
-      <div>・答えは、あとから何回でも直せるよ。さいごに「テストを終える」をおしてね。</div>
+      <div>・答えをえらぶと、つぎの問題にすすむよ。上の番号をおすと、もどって答えを直せるよ。さいごに「テストを終える」をおしてね。</div>
       <div>・受けられるのは <b>1回だけ</b>。終わったあとは、点数と「ふりかえり」が見られるよ。</div>
     </div>
     ${going ? `<div class="peer-note">とちゅうから続けられるよ（${Object.keys(st.cur.ans).length}問 答えた）。もう一度パスワードを入れてね。</div>` : ""}
