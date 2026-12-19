@@ -1417,6 +1417,7 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-card.r-GR:not(.unknown) .gc-sp{ background:#FFFFFF; }
   .gc-fx.r-GR .gc-kk-txt, .gc-fx.r-GR .gc-fx-rare{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .gc-fx.r-GR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #2A1F5A, #000 75%); }
+  .gc-more{ margin-top:6px; } .gc-more > summary{ cursor:pointer; font-size:.92em; color:#5B6478; } .gc-more > div{ font-size:.92em; }
   /* カードが出る場面の背景（確定演出のあと） */
   .gc-fx.r-SSR.open .gc-fx-bg, .gc-fx.r-SSR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #1A1204 url(gacha/fx_ssr.webp) center/cover no-repeat; opacity:1; }
   .gc-fx.r-UR.open .gc-fx-bg, .gc-fx.r-UR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #0E0A1E url(gacha/fx_ur.webp) center/cover no-repeat; opacity:1; }
@@ -23494,7 +23495,7 @@ function gcLoad(){
     pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 }, log: Array.isArray(o.log) ? o.log : [],
     gk: (o.gk && typeof o.gk==="object") ? o.gk : { d:"", tries:0, pass:0, wins:0 },
     rep: (o.rep && typeof o.rep==="object") ? o.rep : {},
-    won: (o.won && typeof o.won==="object") ? o.won : null, cw: (o.cw && typeof o.cw==="object") ? o.cw : null };
+    hi: (o.hi==null ? null : (Number(o.hi)||0)), won: (o.won && typeof o.won==="object") ? o.won : null, cw: (o.cw && typeof o.cw==="object") ? o.cw : null };
 }
 /* 星のりれき：保存のたびに、前に保存した星の数とくらべて、ふえた・へった分と理由を記録する（新しい150件まで）。
    理由は、星を動かす直前に gcWhy("…") で決めておく。決めていない変化は「そのほか」として残る。 */
@@ -23996,7 +23997,9 @@ function gcPull(mul){
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   const c = gcPick(st, mul); const isNew = !st.got[c.id]; const r = gcRare(c.r);
   st.pity = gcHi(c.r) ? 0 : (st.pity||0) + 1; st.last = c.id;
-  if(!tch){ gcWhy("ガチャ"); st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  if(!tch){ gcWhy("ガチャ"); st.stars -= GC_COST; st.pd = { d: todayKey(), n: gcTodayN(st) + 1 }; gcWk(st).sg += GC_COST; } gkHits(st);   /* 当てた回数を、今回の分を足す前に数え直しておく */
+  st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  if(!tch && (c.r==="SSR" || c.r==="UR" || c.r==="LR")) st.hi += 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
   gcSave(st); gsSend(st); GC.msg = "";
   gcShowFx(c, isNew, kak);
@@ -24228,16 +24231,19 @@ function gcExchange(id){
   st.kak -= r.ex; st.got[id] = 1; gcSave(st); GC.detail = id; GC.msg = `「${c.name}」と交換したよ！`; render();
 }
 /* ===================== ゲキムズテスト（GR：ゲキムズレア） =====================
-   ・SSR・UR・LR をすべて集めると挑戦できる。1日1回（はじめた時点で1回と数える。途中でやめても同じ）。
+   ・ガチャで SSR以上（SSR・UR・LR）を、ダブりもふくめて合計 GK_HITS 回当てると挑戦できる。1日1回（はじめた時点で1回と数える。途中でやめても同じ）。
    ・国語・算数・理科・社会の「むずかしい問題（hardQuestions）」から10問。1単元1問まで。教科ごとに2〜3問。
    ・全問正解で合格。考えずに速く答えた・連打した場合は不合格。
    ・合格すると GK_P の確率で GR が出る（まだ持っていないGRを優先）。
    ・このテストは、きろく・星・先生への送信には入れない（ガチャの中だけの遊び）。 */
 const GK_LEN = 10, GK_P = 0.5, GK_SUBJ = ["kokugo","sansu","rika","shakai"];
 const GK = { quiz:null, res:null };
-function gkNeed(){ return GC_CHARS.filter(c=>c.r==="SSR" || c.r==="UR" || c.r==="LR"); }
-function gkProg(st){ const n = gkNeed(); return { have: n.filter(c=>st.got[c.id]).length, need: n.length }; }
-function gkOpen(st){ const p = gkProg(st); return p.have >= p.need; }
+const GK_HITS = 10;   // ゲキムズテストに挑戦できるまでに、SSR以上を当てる回数
+/* 当てた回数（st.hi）。この仕組みを入れる前の記録は、持っているSSR以上の枚数（ダブりをふくむ）から数え直す。
+   キャラが増えても条件は変わらない。回数は減らないので、一度挑戦できるようになれば、ずっと挑戦できる。 */
+function gkHits(st){ if(st.hi==null){ let n = 0; GC_CHARS.forEach(c=>{ if(c.r==="SSR" || c.r==="UR" || c.r==="LR") n += Number(st.got[c.id])||0; }); st.hi = n; } return st.hi; }
+function gkProg(st){ return { have: Math.min(GK_HITS, gkHits(st)), need: GK_HITS }; }
+function gkOpen(st){ return gkHits(st) >= GK_HITS; }
 function gkDoneToday(st){ return st.gk && st.gk.d === todayKey(); }
 function gkBuild(){
   const per = shuffle([3,3,2,2]); const out = [];
@@ -24309,8 +24315,8 @@ function gkPanelHTML(st){
     ${open ? `<div class="gk-p">10問ぜんぶ正解で合格。合格すると、${Math.round(GK_P*100)}%の確率で <b>ゲキムズレア</b> に出会える。1日1回だけ挑戦できる。</div>
       ${(done && !tch) ? `<div class="peer-note">きょうはもう挑戦したよ。また明日！</div>` : `<button class="btn gk-go" onclick="gkIntro()">🔥 ゲキムズテストに挑戦する${tch?"（先生モード）":""}</button>`}
       ${(st.gk && st.gk.tries) ? `<div class="gk-s">これまで：挑戦 ${st.gk.tries}回 ／ 合格 ${st.gk.pass||0}回</div>` : ""}`
-    : `<div class="gk-p">SSR・UR・LR を <b>ぜんぶ</b> 集めると、ゲキムズテストに挑戦できる。合格した人だけが出会えるレアがいるらしい…。</div>
-      <div class="gk-bar"><i style="width:${pct}%"></i></div><div class="gk-s">SSR以上 ${p.have} / ${p.need}（あと ${p.need - p.have}体）</div>
+    : `<div class="gk-p">ガチャで <b>SSR以上を ${GK_HITS}回</b> 当てると（ダブりもOK）、ゲキムズテストに挑戦できる。合格した人だけが出会えるレアがいるらしい…。</div>
+      <div class="gk-bar"><i style="width:${pct}%"></i></div><div class="gk-s">SSR以上を当てた回数 ${p.have} / ${p.need}（あと ${p.need - p.have}回）</div>
       ${tch ? `<button class="btn ghost" onclick="gkIntro()">先生モード：ためしに挑戦する</button>` : ""}`}
   </div>`;
 }
@@ -24356,17 +24362,21 @@ function renderGacha(){
       ${gkPanelHTML(st)}
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
       <details class="gc-help gc-logbox"><summary>⭐ 星のりれき（ふえた・へった理由）</summary>${gcLogHTML(st)}</details>
-      <details class="gc-help" open><summary>使える星のため方</summary>
-        <div>・<b>いちばんたまるのは、ノートを使った自主学習サイクル</b>です。サイクルを完了すると ⭐${GC_CYCLE_BONUS}こ。サイクルの中のテストの星も満額です。</div>
-        <div>・<b>星がもらえるのは、1つの単元（レベル）につき1回だけ</b>です。テストの星も、サイクル完了のボーナスも、同じ単元では2回目からはもらえません（次の日になってももらえません）。いろいろな単元にちょうせんしよう。</div>
-        <div>・ふつうのテストの星（⭐1〜3こ）は、1日の中で解くほど減ります（3単元目までは満額 → 6単元目までは半分 → そのあとはその日は0。0のときは、その単元の星は次の日以降にもらえます）。</div>
-        <div>・サイクル完了のボーナスは、1日3回目まで満額、5回目まで半分です（6回目からはその日は0。その単元のボーナスは次の日以降にもらえます）。</div>
-        <div>・短い時間に同じ単元を何回もくり返すと、注意が出ます（星はふえません）。</div>
-        <div>・<b>よく考えずに速く答えたり、画面を連打したり、ノートを使わずにすぐ再テストしたりすると、星はもらえません。</b>同じ日に2回あると、${PEN_HOURS}時間 星が半分になり、⭐${PEN_TAKE} ぼっしゅうされます。</div>
-        <div>・同じキャラが出たら「💎かけら」になります。かけらをためると、まだ持っていないキャラと交換できます。</div>
-        <div>・SSR以上が出ないまま${GC_PITY}回目になると、その回は<b>SSR以上が確定</b>します（天井）。</div>
-        <div>・ガチャを回せるのは、<b>1日 ${GC_DAY_MAX}回まで</b>です。星は「🐣 そだてる」でも使えます。</div>
-        <div>・同じレア度の中では、まだ持っていないキャラほど出やすくなっています。</div>
+      <details class="gc-help" open><summary>星のため方とルール</summary>
+        <div>・<b>いちばんたまるのは、ノートを使ったサイクル</b>（完了で ⭐${GC_CYCLE_BONUS}こ）</div>
+        <div>・星がもらえるのは、<b>1つの単元につき1回だけ</b></div>
+        <div>・<b>速すぎる答え・連打・すぐの再テストは、星なし</b>。くり返すとペナルティ</div>
+        <div>・ガチャは<b>1日 ${GC_DAY_MAX}回まで</b>。${GC_PITY}回SSR以上が出ないと、次はSSR以上確定</div>
+        <details class="gc-more"><summary>もっとくわしく</summary>
+          <div>・テストの星（⭐1〜3こ）は、1日に解くほど減ります。3単元目までは満額、6単元目までは半分、そのあとは0です。</div>
+          <div>・サイクル完了のボーナスは、1日3回目まで満額、5回目まで半分、6回目からは0です。</div>
+          <div>・0だった単元の星は、次の日以降にもらえます。一度もらった単元は、次の日になってももらえません。</div>
+          <div>・短い時間に同じ単元を何回もくり返すと、注意が出ます（星はふえません）。</div>
+          <div>・星がもらえないことが同じ日に2回あると、${PEN_HOURS}時間 星が半分になり、⭐${PEN_TAKE} ぼっしゅうされます。</div>
+          <div>・同じキャラが出たら「💎かけら」になります。かけらで、まだ持っていないキャラと交換できます。</div>
+          <div>・同じレア度の中では、まだ持っていないキャラほど出やすくなっています。</div>
+          <div>・星は「🐣 そだてる」でも使えます。</div>
+        </details>
       </details>
       <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
         ${tch ? `<div>先生モードです（読みこみ直すと解除されます）。</div>
@@ -24377,7 +24387,7 @@ function renderGacha(){
       </details>
       <details class="gc-help"><summary>出る確率</summary>
         <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.id==="GR" ? "ガチャでは出ない" : r.rate+"%"}</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
-        <div style="margin-top:6px">・<b>GR（ゲキムズレア）</b>は、SSR・UR・LR をぜんぶ集めると挑戦できる「ゲキムズテスト」に合格したときだけ、${Math.round(GK_P*100)}%の確率で出会えます。</div>
+        <div style="margin-top:6px">・<b>GR（ゲキムズレア）</b>は、SSR以上を${GK_HITS}回当てると挑戦できる「ゲキムズテスト」に合格したときだけ、${Math.round(GK_P*100)}%の確率で出会えます。</div>
         <div style="margin-top:6px">・まわす前の1問に正解すると、その1回だけ UR と LR の確率が、かんたん ×1.3／ふつう ×1.5／むずかしい ×2.0 になります（ふえた分は C から引きます）。</div>
       </details>
     </div>`;
