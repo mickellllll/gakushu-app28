@@ -1185,6 +1185,8 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-win{ position:relative; flex:1; min-height:0; border-radius:6px; overflow:hidden; border:1.5px solid rgba(0,0,0,.18); }
   .gc-card.r-SSR .gc-win{ border:2px solid #D49A12; } .gc-card.r-UR .gc-win{ border:2px solid rgba(255,255,255,.55); }
   .gc-bg, .gc-chr{ position:absolute; inset:0; width:100%; height:100%; }
+  .gc-art{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none; }
+  .gc-win:has(.gc-art) .gc-holo{ opacity:.4; }
   .gc-chr{ padding:4%; box-sizing:border-box; }
   .gc-card.r-UR .gc-chr{ filter:drop-shadow(0 0 6px rgba(255,255,255,.55)); }
   .gc-holo{ position:absolute; inset:0; pointer-events:none; }
@@ -23424,7 +23426,7 @@ function ptBoardHTML(){
     ${PT.boardErr && !b ? `<div class="peer-note">いまは表彰板を読みこめませんでした。あとでもう一度ひらいてね。</div>` : ""}
     ${b ? `<div class="pt-board">${cats.map(ct=>{ const list = (b[ct.k]||[]).slice(0, ct.top);
       return `<div class="pt-cat ${ct.top===1?'small':''}"><div class="pt-cat-h">${ct.name}</div>${list.length ? list.map((x,i)=>{ const c = gcChar(x.cid);
-        return `<div class="pt-rank"><span class="pt-md">${ct.top===1?"🏅":medal[i]}</span>${c?`<span class="pt-mini r-${c.r}"><svg viewBox="0 0 200 200">${c.svg}</svg></span>`:""}<span class="pt-who"><b>${pEsc(x.nick || (c?c.name:""))}</b><small>${pEsc(String(x.no||""))}番さん</small></span><span class="pt-val">${ct.unit?ct.unit:""}${x.v}</span></div>`; }).join("") : `<div class="pt-empty">まだいないよ</div>`}</div>`; }).join("")}</div>
+        return `<div class="pt-rank"><span class="pt-md">${ct.top===1?"🏅":medal[i]}</span>${c?`<span class="pt-mini r-${c.r}">${gcArt(c) ? `<img src="${gcArt(c)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block">` : `<svg viewBox="0 0 200 200">${c.svg}</svg>`}</span>`:""}<span class="pt-who"><b>${pEsc(x.nick || (c?c.name:""))}</b><small>${pEsc(String(x.no||""))}番さん</small></span><span class="pt-val">${ct.unit?ct.unit:""}${x.v}</span></div>`; }).join("") : `<div class="pt-empty">まだいないよ</div>`}</div>`; }).join("")}</div>
       <div class="pt-note">週：${pEsc(b.week||"")} から ／ <button class="linkish" onclick="ptBoardFetch(true)">🔄 読みこみ直す</button></div>` : ""}`;
 }
 
@@ -23976,7 +23978,7 @@ function gqHTML(){
 }
 
 /*GQ_END*/
-function goGacha(tab){ gcEnsureInit(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; GC.quiz = null; render(); window.scrollTo(0,0); }
+function goGacha(tab){ gcEnsureInit(); gcPreloadArt(); state.view = "gacha"; GC.tab = tab || "main"; GC.detail = null; GC.msg = ""; GC.quiz = null; render(); window.scrollTo(0,0); }
 /* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
 function gcPull(mul){
   if(GC.fx) return;
@@ -24072,6 +24074,12 @@ function gcBg(r, seed){
     <circle cx="100" cy="104" r="76" fill="none" stroke="url(#gcrUR)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
     <circle cx="100" cy="104" r="72" fill="url(#gcnUR3)"/>${sp}`;
 }
+/* 高画質の絵（2026-12-19 追加）。gacha/ フォルダの画像があるキャラは、カードの絵の枠いっぱいに背景ごと表示する。
+   まだ持っていない（？？？）ときは、今までどおりシルエットを出す */
+const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1 };
+function gcArt(c){ return c && GC_ART[c.id] ? `gacha/${c.id}.webp` : ""; }
+let gcArtLoaded = false;
+function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
 function gcCardHTML(c, big, unknown){
   const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
   const sp = (!unknown && gcHi(c.r)) ? Array.from({length: c.r==="SSR"?5:7},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
@@ -24079,8 +24087,8 @@ function gcCardHTML(c, big, unknown){
     <div class="gc-frame">
       <div class="gc-head"><span class="gc-rb">${c.r}</span><span class="gc-stars">${"★".repeat(GC_STARN[c.r])}</span></div>
       <div class="gc-win">
-        <svg class="gc-bg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${unknown ? `<rect width="200" height="200" fill="#3A3F4A"/>` : gcBg(c.r, GC_CHARS.indexOf(c)+1)}</svg>
-        <svg class="gc-chr" viewBox="0 0 200 200" aria-hidden="true">${c.svg}</svg>
+        ${(!unknown && gcArt(c)) ? `<img class="gc-art" src="${gcArt(c)}" alt="" decoding="async" draggable="false">` : `<svg class="gc-bg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${unknown ? `<rect width="200" height="200" fill="#3A3F4A"/>` : gcBg(c.r, GC_CHARS.indexOf(c)+1)}</svg>
+        <svg class="gc-chr" viewBox="0 0 200 200" aria-hidden="true">${c.svg}</svg>`}
         ${unknown ? "" : `<div class="gc-holo"></div>`}
       </div>
       <div class="gc-plate"><span class="gc-name">${unknown ? "？？？" : c.name}</span></div>
