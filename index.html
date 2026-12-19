@@ -1418,6 +1418,63 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-fx.r-GR .gc-kk-txt, .gc-fx.r-GR .gc-fx-rare{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .gc-fx.r-GR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #2A1F5A, #000 75%); }
   .gc-more{ margin-top:6px; } .gc-more > summary{ cursor:pointer; font-size:.92em; color:#5B6478; } .gc-more > div{ font-size:.92em; }
+  /* ---------- ボスバトル ---------- */
+  .bs-lobby, .bs-battle{ max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+  .bs-me{ display:flex; gap:14px; align-items:center; background:#fff; border:2px solid #1F2433; border-radius:14px; padding:10px; box-shadow:3px 3px 0 #1F2433; }
+  .bs-me .gc-card{ width:110px; flex:none; }
+  .bs-me-n{ font-weight:900; font-size:1.1em; } .bs-ttl{ margin-left:8px; font-size:.8em; color:#B07A00; }
+  .bs-me-s{ margin-top:4px; } .bs-me-h{ margin-top:4px; font-size:.9em; color:#5B6478; }
+  .bs-list{ display:flex; flex-direction:column; gap:8px; }
+  .bs-item{ display:flex; align-items:center; gap:12px; background:#fff; border:2px solid #1F2433; border-radius:12px; padding:8px 10px; }
+  .bs-item.lock{ opacity:.6; background:#EEF0F4; } .bs-item.beat{ border-color:#C9961A; }
+  .bs-ava{ width:64px; height:64px; border-radius:10px; object-fit:cover; flex:none; background:#2A2F3D; }
+  .bs-emo{ display:flex; align-items:center; justify-content:center; font-size:38px; color:#fff; background:linear-gradient(135deg,#3A2F5A,#1A1F2D); }
+  .bs-it{ flex:1; display:flex; flex-direction:column; }
+  .bs-item .btn{ width:auto; flex:none; min-width:110px; } .bs-later{ flex:none; color:#8A92A6; font-size:.9em; padding:0 8px; }
+  @media (max-width:520px){ .gc-tabs{ gap:4px; } .gc-tabs .peer-tab{ font-size:12px; padding:6px 2px; line-height:1.3; } .gc-tabs .peer-tab small{ display:none; } } .bs-it small{ color:#5B6478; }
+  .bs-kv{ display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+  .bs-k, .bs-kc{ display:flex; gap:10px; align-items:flex-start; } .bs-k.on b{ color:#B07A00; }
+  .bs-k-img{ width:72px; height:72px; border-radius:10px; object-fit:cover; flex:none; font-size:40px; }
+  img.bs-k-img.own{ filter:none; box-shadow:0 0 0 3px #FFE9A8, 0 0 14px rgba(255,214,90,.8); }
+  img.bs-k-img:not(.own){ filter:brightness(1.15) saturate(.85) sepia(.18); box-shadow:0 0 0 3px #FFE9A8, 0 0 14px rgba(255,214,90,.8); }   /* 改心したカードは、やわらかい光に */
+  .bs-k-d{ font-size:.9em; color:#4A5266; margin:2px 0 4px; } .bs-k-b{ padding:4px 10px; font-size:.85em; }
+  .bs-field{ position:relative; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; background:radial-gradient(circle at 30% 30%,#3A3060,#12141F); border-radius:16px; padding:14px; border:3px solid #1F2433; color:#fff; overflow:hidden; }
+  .bs-boss{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .bs-bimg{ width:min(220px,46vw); height:min(220px,46vw); border-radius:14px; object-fit:cover; font-size:110px; box-shadow:0 0 24px rgba(0,0,0,.6); }
+  .bs-bn, .bs-mn{ font-weight:900; text-shadow:0 2px 0 #000; }
+  .bs-mine{ width:min(150px,34vw); flex:none; text-align:center; word-break:break-all; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .bs-mini{ width:min(96px,24vw); height:min(96px,24vw); border-radius:12px; overflow:hidden; border:3px solid #fff; background:#2A2F3D; }
+  .bs-mini img, .bs-mini svg{ width:100%; height:100%; object-fit:cover; display:block; }
+  .bs-bar{ position:relative; width:100%; max-width:240px; height:16px; background:#000a; border:2px solid #fff; border-radius:9px; overflow:hidden; }
+  .bs-bar i{ position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,#FF5E5E,#FFB43C); transition:width .5s; }
+  .bs-bar.me i{ background:linear-gradient(90deg,#3DCB6E,#9BEA6A); }
+  .bs-bar span{ position:relative; display:block; text-align:center; font-size:11px; line-height:12px; font-weight:900; text-shadow:0 1px 2px #000; }
+  .bs-log{ min-height:1.6em; text-align:center; font-weight:900; }
+  .bs-field.fx-hit .bs-bimg{ animation:bsHit .45s; } .bs-field.fx-sp .bs-bimg{ animation:bsHit .3s 2; } .bs-field.fx-sp{ animation:bsFlash .6s; }
+  .bs-field.fx-hurt .bs-mini{ animation:bsHit .45s; } .bs-field.fx-hurt{ animation:bsRed .5s; }
+  .bs-field.fx-heal .bs-mini{ box-shadow:0 0 20px 6px #9BEA6A; } .bs-field.fx-miss .bs-mini{ animation:bsHit .3s; }
+  @keyframes bsHit{ 0%,100%{ transform:none; } 25%{ transform:translateX(-8px) rotate(-3deg); filter:brightness(2); } 75%{ transform:translateX(8px) rotate(3deg); } }
+  @keyframes bsFlash{ 0%,100%{ box-shadow:none; } 30%{ box-shadow:inset 0 0 120px #FFE07A; } }
+  @keyframes bsRed{ 0%,100%{ box-shadow:none; } 30%{ box-shadow:inset 0 0 120px #FF3B3B; } }
+  .bs-q{ background:#fff; border:2px solid #1F2433; border-radius:14px; padding:12px; }
+  .bs-qn{ font-size:.85em; color:#5B6478; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .bs-tag{ background:#FFE1E1; color:#B23030; border-radius:6px; padding:1px 6px; font-weight:700; }
+  .bs-qt{ font-size:1.12em; font-weight:700; margin:8px 0 10px; line-height:1.9; }
+  .bs-ch{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .bs-c{ padding:10px; border:2px solid #1F2433; border-radius:10px; background:#F7F8FC; font-size:1em; cursor:pointer; text-align:left; line-height:1.7; }
+  .bs-c:disabled{ color:#1F2433; opacity:1; cursor:default; }
+  .bs-c.ok{ background:#DDF6E4; border-color:#2E9E57; } .bs-c.ng{ background:#FFE1E1; border-color:#C63B3B; } .bs-c.dim{ opacity:.5; }
+  .bs-heal{ background:#FFFBEA; border:2px dashed #C9961A; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .bs-ex div{ font-size:.95em; margin-top:4px; } .bs-wait{ text-align:center; font-weight:700; color:#8A6A00; }
+  .bs-cam{ text-align:center; cursor:pointer; }
+  .bs-row{ display:flex; justify-content:center; gap:8px; } .bs-run{ font-size:.85em; }
+  .bs-end{ text-align:center; background:#fff; border:2px solid #1F2433; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .bs-end.win{ background:#FFF6D6; } .bs-big{ font-size:1.3em; font-weight:900; } .bs-kc{ text-align:left; } .bs-sum{ text-align:center; color:#5B6478; }
+  body.lay-wide .bs-battle{ max-width:1100px; display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:row dense; align-items:start; }
+  body.lay-wide .bs-battle > .bs-field, body.lay-wide .bs-battle > .bs-log{ grid-column:1; }
+  body.lay-wide .bs-battle > .bs-q, body.lay-wide .bs-battle > .bs-heal, body.lay-wide .bs-battle > .bs-end, body.lay-wide .bs-battle > .bs-sum{ grid-column:2; }
+  body.lay-wide .bs-battle > .bs-row{ grid-column:1 / -1; }
+  body.lay-wide .bs-bimg{ width:200px; height:200px; }
   /* カードが出る場面の背景（確定演出のあと） */
   .gc-fx.r-SSR.open .gc-fx-bg, .gc-fx.r-SSR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #1A1204 url(gacha/fx_ssr.webp) center/cover no-repeat; opacity:1; }
   .gc-fx.r-UR.open .gc-fx-bg, .gc-fx.r-UR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #0E0A1E url(gacha/fx_ur.webp) center/cover no-repeat; opacity:1; }
@@ -23528,7 +23585,7 @@ function gcLoad(){
     pt: (o.pt && typeof o.pt==="object") ? o.pt : null, wkst: (o.wkst && typeof o.wkst==="object") ? o.wkst : null, pen: (o.pen && typeof o.pen==="object") ? o.pen : { strikes:[], until:0 }, log: Array.isArray(o.log) ? o.log : [],
     gk: (o.gk && typeof o.gk==="object") ? o.gk : { d:"", tries:0, pass:0, wins:0 },
     rep: (o.rep && typeof o.rep==="object") ? o.rep : {},
-    hi: (o.hi==null ? null : (Number(o.hi)||0)), won: (o.won && typeof o.won==="object") ? o.won : null, cw: (o.cw && typeof o.cw==="object") ? o.cw : null };
+    hi: (o.hi==null ? null : (Number(o.hi)||0)), boss: (o.boss && typeof o.boss==="object") ? o.boss : null, won: (o.won && typeof o.won==="object") ? o.won : null, cw: (o.cw && typeof o.cw==="object") ? o.cw : null };
 }
 /* 星のりれき：保存のたびに、前に保存した星の数とくらべて、ふえた・へった分と理由を記録する（新しい150件まで）。
    理由は、星を動かす直前に gcWhy("…") で決めておく。決めていない変化は「そのほか」として残る。 */
@@ -24369,11 +24426,249 @@ function gkStepHTML(){
   return `<div class="gk-panel open big">${h}${wrongHTML}<div class="btn-row"><button class="btn ghost" onclick="GC.gkStep=null;GK.res=null;render()">ガチャの画面にもどる</button></div></div>`;
 }
 
+/* ===================== ボスバトル（育てた子で戦う） =====================
+   ・「そだてる」で育てている子を連れて戦う。正解するとこうげき、まちがえるとボスの反撃。
+   ・まちがえたら、ノートで解き直して写真を見せると回復できる。
+     写真は、この端末の中だけで「紙に文字が書いてあるように見えるか」を調べ、すぐに消す。
+     どこにも送らず、保存もしない（画面にも表示しない）。運で変わるのは「回復する量」だけ。
+   ・問題は「まちがえた問題の復習リスト」から多めに出す。残りは、その単元やほかの単元のふつうの問題。
+   ・1日1回（始めた時点で1回と数える）。ボスは順番に出現する。
+   ・初めて倒したとき：星（少しだけ）・称号・「改心した」ボスのカード。2回目からは★がふえるだけ。
+   ・このバトルは、きろく・先生への送信・復習リストには入れない（ガチャの中だけの遊び）。 */
+const BS_BOSSES = [
+  { id:"b1", name:"月曜日の朝", em:"⏰", hp:100, atk:22, star:10, intro:"ふとんを引きはがしに、やってきた…！",
+    title:"月曜日を制した者", kname:"改心した月曜日の朝", kdesc:"負けを認めた月曜日の朝。それからは、少しだけおだやかに、ゆっくりやってくるようになったらしい。" },
+  { id:"b2", name:"冬の二度寝こたつ", em:"🍊", hp:130, atk:26, star:10, intro:"あたたかい光で、きみをすいこもうとしている…！",
+    title:"こたつから脱出せし者", kname:"改心した二度寝こたつ", kdesc:"負けてからは、「あと5分」ではなく「あと1分」で起こしてくれるようになった。みかんは、今でもくれる。" },
+  { id:"b3", name:"スマホの誘惑", em:"📱", hp:160, atk:30, star:10, intro:"まぶしい画面の光で、きみの時間をうばいにきた…！",
+    title:"誘惑に打ち勝ちし者", kname:"改心したスマホ", kdesc:"負けを認めてからは、勉強中は自分から画面を暗くして、だまって待つようになった。" },
+  { id:"b4", name:"8月31日の宿題の山", em:"📚", hp:200, atk:34, star:10, intro:"白紙のドリルが、なだれのようにおそってくる…！",
+    title:"8月31日の生還者", kname:"改心した宿題の山", kdesc:"負けてからは、7月のうちに少しずつ片づけてもらえる日を、楽しみに待つようになった。" },
+  { id:"b5", name:"本気で怒った担任", em:"💢", hp:260, atk:40, star:10, intro:"「……先生は、本気です。」赤ペンが光った…！",
+    title:"担任の怒りを鎮めし者", kname:"笑顔になった担任", kdesc:"きみのがんばりを見て、怒りはすっかり消えた。今では、ノートを見せに来てくれるのを、だれよりも楽しみにしている。" }
+];
+const BS_ART = { b1:1, b2:1, b3:1, b4:1, b5:1 };   // gacha/boss_b1.webp など
+const BS_MAXQ = 15, BS_HEAL_WAIT = 20, BS_HEAL_TRY = 3, BS_WRONG_MAX = 7;
+const BS = { run:null, msg:"" };
+const BS_KART = { b5:1 };   // 改心したあとの絵（gacha/boss_b5k.webp）。ないボスは、ボスの絵をやわらかい光でかざる
+function bsKHTML(b){ return BS_KART[b.id] ? `<img class="bs-k-img own" src="gacha/boss_${b.id}k.webp" alt="" draggable="false">` : bsAvatarHTML(b, "bs-k-img"); }
+function bsArt(b){ return BS_ART[b.id] ? `gacha/boss_${b.id}.webp` : ""; }
+function bsBoss(id){ return BS_BOSSES.find(b=>b.id===id); }
+function bsSt(st){ if(!st.boss || typeof st.boss!=="object") st.boss = { d:"", beat:{}, title:"" }; if(!st.boss.beat) st.boss.beat = {}; return st.boss; }
+function bsDoneToday(st){ return bsSt(st).d === todayKey(); }
+function bsOpenIdx(st){ const bt = bsSt(st).beat; let i = 0; while(i < BS_BOSSES.length - 1 && bt[BS_BOSSES[i].id]) i++; return i; }   // ここまで挑戦できる
+function bsAvatarHTML(b, cls){ const a = bsArt(b); return a ? `<img class="${cls}" src="${a}" alt="" draggable="false">` : `<div class="${cls} bs-emo">${b.em}</div>`; }
+/* 自分の子の強さ */
+function bsMe(p){ return { atk:p.atk||0, def:p.def||0, max: Math.round(50 + (p.hp||0)*0.5) }; }
+/* 問題づくり */
+function bsFromWrong(it){
+  if(!it || !it.qText || !Array.isArray(it.choices) || it.choices.indexOf(it.correctText) < 0) return null;
+  const ch = shuffle(it.choices.slice());
+  return { q:it.qText, choices:ch, answerIndex:ch.indexOf(it.correctText), explain:it.explain||"", cat:it.cat||"", unitName:it.unitName||"", fromWrong:true };
+}
+function bsFromUnit(sid, u){
+  const srcs = u.levels ? u.levels.map(l=>({ L:l, name:u.name+"（"+l.name+"）" })) : [{ L:u, name:u.name }];
+  const all = []; srcs.forEach(x=>(x.L.questions||[]).forEach(q=>all.push({ q, name:x.name })));
+  if(!all.length) return null;
+  const pick = all[Math.floor(Math.random()*all.length)];
+  let q = materializeQuestion(pick.q);
+  try{ if(E8_SANSU_Q.has(pick.q)) q = e8Sansu(q); else if(E8_TERM_Q.has(pick.q)) q = e8Term(q, pick.q); }catch(e){}
+  if(!q || !Array.isArray(q.choices) || typeof q.answer!=="number") return null;
+  const order = shuffle(q.choices.map((x,i)=>i));
+  return { q:q.q, choices:order.map(i=>q.choices[i]), answerIndex:order.indexOf(q.answer), explain:q.explain||"", cat:q.cat||"", unitName:pick.name };
+}
+function bsBuild(){
+  const out = [], seen = new Set();
+  const push = x=>{ if(x && x.q && !seen.has(x.q) && x.answerIndex >= 0){ seen.add(x.q); out.push(x); } };
+  const wl = shuffle(loadWrongList().slice()); wl.slice(0, BS_WRONG_MAX).forEach(it=>push(bsFromWrong(it)));
+  const SUB = ["kokugo","sansu","rika","shakai"]; const units = [];
+  SUB.forEach(sid=>{ const s = DATA[sid]; if(s && s.units) s.units.forEach(u=>units.push({ sid, u })); });
+  const like = new Set(wl.map(it=>it.unitId).filter(Boolean));
+  const near = shuffle(units.filter(x=>like.has(x.u.id))), far = shuffle(units.filter(x=>!like.has(x.u.id)));
+  let guard = 0;
+  while(out.length < BS_MAXQ && guard++ < 200){
+    const src = (near.length && Math.random() < 0.5) ? near[Math.floor(Math.random()*near.length)] : far[Math.floor(Math.random()*far.length)];
+    if(src) push(bsFromUnit(src.sid, src.u));
+  }
+  return shuffle(out).slice(0, BS_MAXQ);
+}
+/* 開始 */
+function bsStart(id){
+  const st = gcEnsureInit(); const tch = gcIsTeacher(); const p = ptGet(st);
+  const b = bsBoss(id); const idx = BS_BOSSES.indexOf(b);
+  if(!b || !p) return;
+  if(!tch && (bsDoneToday(st) || idx > bsOpenIdx(st))) return;
+  const qs = bsBuild(); if(qs.length < 8){ BS.msg = "問題を用意できませんでした。"; render(); return; }
+  if(!tch){ bsSt(st).d = todayKey(); gcSave(st); }
+  const me = bsMe(p);
+  BS.run = { id, qs, i:0, bhp:b.hp, hp:me.max, max:me.max, me, combo:0, step:"intro", log:b.intro, fx:"", t0:0, wrongAt:0, tries:0, healed:0, ok:0, ng:0, reward:null };
+  render();
+}
+function bsGo(){ const R = BS.run; if(!R) return; R.step = "q"; R.log = ""; R.fx = ""; R.t0 = Date.now(); render(); }
+function bsAnswer(k){
+  const R = BS.run; if(!R || R.step!=="q") return;
+  const q = R.qs[R.i], b = bsBoss(R.id), dt = Date.now() - R.t0;
+  R.chosen = k;
+  if(k === q.answerIndex){
+    R.ok++;
+    if(dt < RUSH_FAST_MS){ R.combo = 0; R.fx = "miss"; R.log = "あせって こうげきが からぶりした！ 問題をよく読もう。"; R.step = "hit"; }
+    else {
+      R.combo++;
+      const sp = R.combo % 3 === 0;
+      let d = Math.round((12 + R.me.atk*0.25) * (0.9 + Math.random()*0.2) * (sp ? 1.6 : 1));
+      R.bhp = Math.max(0, R.bhp - d); R.fx = sp ? "sp" : "hit";
+      R.log = sp ? `${R.combo}れんぞく正解！ ひっさつわざ！ ${b.name}に ${d} のダメージ！！` : `正解！ ${b.name}に ${d} のダメージ！`;
+      R.step = "hit";
+    }
+    render(); setTimeout(bsNext, 1100);
+  } else {
+    R.ng++; R.combo = 0;
+    const d = Math.round(Math.max(8, b.atk - R.me.def*0.25) * (0.9 + Math.random()*0.2));
+    R.hp = Math.max(0, R.hp - d); R.fx = "hurt";
+    R.log = R.hp <= 0 ? `${b.name}の はんげき！ ${d} のダメージ！ たおれそう…！ ノートで回復できれば、ふみとどまれる！` : `ざんねん…。${b.name}の はんげき！ ${d} のダメージ！`;
+    R.step = "wrong"; R.wrongAt = Date.now(); R.tries = 0; R.healMsg = "";
+    render(); bsTick();
+  }
+}
+function bsTick(){ const R = BS.run; if(!R || R.step!=="wrong") return; const left = BS_HEAL_WAIT - Math.floor((Date.now()-R.wrongAt)/1000);
+  const el = document.getElementById("bsWait"); if(el){ if(left > 0){ el.textContent = `ノートに解き直そう（あと ${left}秒で写真をとれるよ）`; setTimeout(bsTick, 500); } else render(); } }
+function bsNext(){
+  const R = BS.run; if(!R) return;
+  if(R.bhp <= 0) return bsEnd(true);
+  if(R.hp <= 0) return bsEnd(false);
+  R.i++;
+  if(R.i >= R.qs.length) return bsEnd(false, "flee");
+  R.step = "q"; R.fx = ""; R.log = ""; R.t0 = Date.now(); render();
+}
+/* ノートの写真：この端末の中だけで調べて、すぐに消す */
+function bsPhotoCheck(file){
+  return new Promise(resolve=>{
+    if(!file || !/^image\//.test(file.type||"")) return resolve(false);
+    const url = URL.createObjectURL(file); const img = new Image();
+    const done = ok=>{ try{ URL.revokeObjectURL(url); }catch(e){} img.src = ""; resolve(ok); };
+    img.onerror = ()=>done(false);
+    img.onload = ()=>{
+      try{
+        const W = 160, H = Math.max(40, Math.round(img.naturalHeight / img.naturalWidth * W));
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, W, H);
+        const d = cx.getImageData(0, 0, W, H).data;
+        const ok = bsPaperScore(d, W, H).ok;
+        cv.width = 1; cv.height = 1;   // 画像を消す
+        done(ok);
+      }catch(e){ done(false); }
+    };
+    img.src = url;
+  });
+}
+/* 紙に文字が書いてあるように見えるか：明るい・色が少ない・細かい線がある程度ある */
+function bsPaperScore(d, W, H){
+  const L = new Float32Array(W*H); let sl = 0, ss = 0;
+  for(let i=0, j=0; i<d.length; i+=4, j++){ const r=d[i], g=d[i+1], b=d[i+2]; const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+    L[j] = 0.299*r + 0.587*g + 0.114*b; sl += L[j]; ss += mx ? (mx-mn)/mx : 0; }
+  const n = W*H, mean = sl/n, sat = ss/n;
+  let edge = 0, cnt = 0;
+  for(let y=1; y<H-1; y++) for(let x=1; x<W-1; x++){ const j = y*W+x; const g = Math.abs(L[j+1]-L[j-1]) + Math.abs(L[j+W]-L[j-W]); cnt++; if(g > 60) edge++; }
+  const e = edge / cnt;
+  return { ok: mean >= 100 && sat <= 0.35 && e >= 0.015 && e <= 0.30, mean, sat, e };
+}
+async function bsPhoto(inp){
+  const R = BS.run; if(!R || R.step!=="wrong") return;
+  const f = inp.files && inp.files[0]; inp.value = "";
+  if(!f) return;
+  R.healMsg = "ノートを たしかめているよ…"; render();
+  const ok = await bsPhotoCheck(f);
+  if(!BS.run || R.step!=="wrong") return;
+  R.tries++;
+  if(ok){
+    const r = Math.random(); const [lab, pc] = r < 0.25 ? ["大回復！！", 0.4] : r < 0.75 ? ["回復！", 0.25] : ["少し回復", 0.15];
+    const h = Math.min(R.max - R.hp, Math.round(R.max * pc)); R.hp += h; R.healed += h;
+    R.fx = "heal"; R.log = `ノートの解き直しで ${lab} たいりょくが ${h} もどった！`; R.step = "hit"; render(); setTimeout(bsNext, 1400);
+  } else {
+    R.healMsg = R.tries >= BS_HEAL_TRY ? "ノートを たしかめられなかった…。今回は回復なしで進もう。" : "ノートを たしかめられなかった…。解き直したページが明るく大きくうつるように、もう一度とってみよう。";
+    render();
+  }
+}
+function bsSkipHeal(){ const R = BS.run; if(!R || R.step!=="wrong") return; R.step = "hit"; R.log = ""; bsNext(); }
+function bsGiveUp(){ const R = BS.run; if(!R) return; if(!confirm("にげますか？（きょうの挑戦は1回と数えます）")) return; bsEnd(false, "giveup"); }
+function bsEnd(win, why){
+  const R = BS.run; const st = gcEnsureInit(); const tch = gcIsTeacher(); const b = bsBoss(R.id); const bs = bsSt(st);
+  let reward = null;
+  if(win && !tch){
+    const first = !bs.beat[b.id]; bs.beat[b.id] = (bs.beat[b.id]||0) + 1;
+    if(first){ gcWhy("ボスをたおした"); st.stars += b.star; bs.title = b.title; reward = { first:true, star:b.star }; } else reward = { first:false, n:bs.beat[b.id] };
+    gcSave(st);
+  } else if(win && tch){ reward = { first:false, n:0, tch:true }; }
+  R.step = "end"; R.win = win; R.why = why || ""; R.reward = reward; render();
+}
+function bsTitle(t){ const st = gcEnsureInit(); bsSt(st).title = t; gcSave(st); render(); }
+/* 画面 */
+function bsBar(v, m, cls){ const pc = Math.max(0, Math.round(v/m*100)); return `<div class="bs-bar ${cls}"><i style="width:${pc}%"></i><span>${v} / ${m}</span></div>`; }
+function bsHTML(st){
+  const p = ptGet(st); const tch = gcIsTeacher(); const bs = bsSt(st);
+  if(BS.run) return bsBattleHTML(st);
+  if(!p) return `<div class="bs-lobby"><div class="peer-note">ボスと戦うには、まず「🐣 そだてる」で育てる子をえらぼう。</div><button class="btn primary" onclick="GC.tab='grow';render()">🐣 そだてるへ</button></div>`;
+  const c = gcChar(p.id), me = bsMe(p), open = bsOpenIdx(st), done = bsDoneToday(st) && !tch;
+  const titles = BS_BOSSES.filter(b=>bs.beat[b.id]);
+  return `<div class="bs-lobby">
+    ${BS.msg ? `<div class="peer-note warn">${pEsc(BS.msg)}</div>` : ""}
+    <div class="bs-me">${gcCardHTML(c,false)}<div><div class="bs-me-n">${pEsc(p.nick || c.name)}${bs.title ? `<span class="bs-ttl">「${pEsc(bs.title)}」</span>` : ""}</div>
+      <div class="bs-me-s">⚔️ こうげき ${me.atk}　🛡️ ぼうぎょ ${me.def}　❤️ たいりょく ${me.max}</div>
+      <div class="bs-me-h">${done ? "きょうはもう戦ったよ。また明日！" : "きょうは あと1回 戦えるよ"}${tch ? "（先生モード：何回でも戦えます）" : ""}</div></div></div>
+    <div class="bs-list">${BS_BOSSES.map((b,i)=>{ const n = bs.beat[b.id]||0, can = tch || i <= open, lock = !can;
+      return `<div class="bs-item ${lock?'lock':''} ${n?'beat':''}">
+        ${lock ? `<div class="bs-ava bs-emo">？</div>` : bsAvatarHTML(b, "bs-ava")}
+        <div class="bs-it"><b>${lock ? "？？？" : b.name}</b><small>${lock ? "前のボスをたおすと出現" : n ? `げきは ${"★".repeat(Math.min(n,5))}${n>5?"+":""}（${n}回）` : `たいりょく ${b.hp}`}</small></div>
+        ${lock ? "" : done ? `<span class="bs-later">また明日</span>` : `<button class="btn ${n?'ghost':'primary'}" onclick="bsStart('${b.id}')">${n ? "もう一度" : "挑戦する"}</button>`}
+      </div>`; }).join("")}</div>
+    ${titles.length ? `<details class="gc-help" open><summary>🎖 称号とボスのカード（${titles.length} / ${BS_BOSSES.length}）</summary>
+      <div class="bs-kv">${titles.map(b=>`<div class="bs-k ${bs.title===b.title?'on':''}">${bsKHTML(b)}<div><b>${b.kname}</b><div class="bs-k-d">${b.kdesc}</div>
+        <button class="btn ghost bs-k-b" onclick="bsTitle('${b.title.replace(/'/g,"")}')">${bs.title===b.title ? "✔ つけている称号" : `称号「${b.title}」をつける`}</button></div></div>`).join("")}</div></details>` : ""}
+    <details class="gc-help"><summary>ボスバトルのルール</summary>
+      <div>・<b>正解すると こうげき</b>。3問れんぞく正解で ひっさつわざ！ 速すぎる答えは からぶりになるよ。</div>
+      <div>・<b>まちがえると、ボスの はんげき</b>。ノートで解き直して写真を見せると、たいりょくが回復するよ。</div>
+      <div>・問題は、<b>前にまちがえた問題</b>から多めに出るよ。</div>
+      <div>・<b>1日1回</b>（始めたら、にげても1回）。はじめてたおすと、⭐と称号と、ボスのカードがもらえるよ。</div>
+    </details>
+  </div>`;
+}
+function bsBattleHTML(st){
+  const R = BS.run, b = bsBoss(R.id), p = ptGet(st), c = p ? gcChar(p.id) : null;
+  const top = `<div class="bs-field fx-${R.fx||''}">
+      <div class="bs-boss">${bsAvatarHTML(b, "bs-bimg")}<div class="bs-bn">${b.name}</div>${bsBar(R.bhp, b.hp, "boss")}</div>
+      <div class="bs-mine">${c ? `<div class="bs-mini">${gcArt(c) ? `<img src="${gcArt(c)}" alt="">` : `<svg viewBox="0 0 200 200">${c.svg}</svg>`}</div>` : ""}<div class="bs-mn">${pEsc(p && p.nick || (c?c.name:""))}</div>${bsBar(R.hp, R.max, "me")}</div>
+    </div>
+    <div class="bs-log">${R.log || "&nbsp;"}</div>`;
+  if(R.step==="intro") return `<div class="bs-battle">${top}<div class="bs-row"><button class="btn primary" onclick="bsGo()">⚔️ たたかう！</button></div></div>`;
+  if(R.step==="end"){
+    const rw = R.reward;
+    const body = R.win
+      ? `<div class="bs-end win"><div class="bs-big">🎉 ${b.name}を たおした！！</div>${rw && rw.first ? `<div>はじめての げきは！ ⭐${rw.star}こ と、称号「<b>${b.title}</b>」をもらったよ。</div><div class="bs-kc">${bsKHTML(b)}<div><b>${b.kname}</b> が ボスのカードに くわわった！<div class="bs-k-d">${b.kdesc}</div></div></div>` : rw && rw.tch ? `<div>（先生モードなので、記録はしません）</div>` : `<div>げきは ${rw ? rw.n : ""}回目！ 称号の★がふえたよ。</div>`}</div>`
+      : `<div class="bs-end lose"><div class="bs-big">${R.why==="flee" ? `${b.name}に にげられた…` : R.why==="giveup" ? "にげだした…" : "やられてしまった…"}</div><div>まちがえた問題は、ノートでふくしゅうしておこう。また明日、挑戦だ！</div></div>`;
+    return `<div class="bs-battle">${top}${body}<div class="bs-sum">正解 ${R.ok}問 ／ まちがい ${R.ng}問${R.healed ? ` ／ ノートで回復 ${R.healed}` : ""}</div><div class="bs-row"><button class="btn primary" onclick="BS.run=null;render()">もどる</button></div></div>`;
+  }
+  const q = R.qs[R.i];
+  const qbox = `<div class="bs-q"><div class="bs-qn">${R.i+1} / ${R.qs.length}問${q.fromWrong ? `<span class="bs-tag">前にまちがえた問題</span>` : ""}${q.unitName ? `<small>${pEsc(q.unitName)}</small>` : ""}</div>
+    <div class="bs-qt">${q.q}</div>
+    <div class="bs-ch">${q.choices.map((x,k)=>{ const st2 = R.step==="q" ? "" : k===q.answerIndex ? "ok" : k===R.chosen ? "ng" : "dim";
+      return `<button class="bs-c ${st2}" ${R.step==="q"?"":"disabled"} onclick="bsAnswer(${k})">${x}</button>`; }).join("")}</div></div>`;
+  if(R.step==="wrong"){
+    const wait = BS_HEAL_WAIT - Math.floor((Date.now()-R.wrongAt)/1000), ready = wait <= 0, out = R.tries >= BS_HEAL_TRY;
+    return `<div class="bs-battle">${top}${qbox}
+      <div class="bs-heal"><div class="bs-ex"><b>答え：${q.choices[q.answerIndex]}</b><div>${q.explain||""}</div></div>
+        <div class="bs-hl">📓 <b>ノートに解き直して、そのページの写真を見せると、たいりょくが回復するよ！</b></div>
+        ${R.healMsg ? `<div class="peer-note">${R.healMsg}</div>` : ""}
+        ${out ? "" : ready ? `<label class="btn primary bs-cam">📷 ノートの写真をとる<input type="file" accept="image/*" capture="environment" hidden onchange="bsPhoto(this)"></label>` : `<div class="bs-wait" id="bsWait">ノートに解き直そう（あと ${wait}秒で写真をとれるよ）</div>`}
+        <div class="bs-row"><button class="btn ghost" onclick="bsSkipHeal()">回復しないで次へ</button></div></div></div>`;
+  }
+  return `<div class="bs-battle">${top}${qbox}<div class="bs-row"><button class="btn ghost bs-run" onclick="bsGiveUp()">にげる</button></div></div>`;
+}
+
 function gcOpenDetail(id){ GC.detail = id; GC.msg = ""; render(); }
 function renderGacha(){
   const st = gcEnsureInit();
   const own = GC_CHARS.filter(c=>st.got[c.id]).length;
-  const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button><button class="peer-tab ${GC.tab==="grow"?"on":""}" onclick="GC.tab='grow';GC.detail=null;GC.msg='';PT.msg='';PT.err='';render()">🐣 そだてる</button><button class="peer-tab ${GC.tab==="board"?"on":""}" onclick="GC.tab='board';GC.detail=null;GC.msg='';render()">🏆 表彰板</button></div>`;
+  const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button><button class="peer-tab ${GC.tab==="grow"?"on":""}" onclick="GC.tab='grow';GC.detail=null;GC.msg='';PT.msg='';PT.err='';render()">🐣 そだてる</button><button class="peer-tab ${GC.tab==="board"?"on":""}" onclick="GC.tab='board';GC.detail=null;GC.msg='';render()">🏆 表彰板</button><button class="peer-tab ${GC.tab==="boss"?"on":""}" onclick="GC.tab='boss';GC.detail=null;GC.msg='';BS.msg='';render()">⚔️ ボス</button></div>`;
   const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
   let body = "";
   if(GC.tab==="main" && GC.quiz){ body = `<div class="gc-main">${gqHTML()}</div>`; }
@@ -24426,6 +24721,8 @@ function renderGacha(){
     </div>`;
   } else if(GC.tab==="grow"){
     body = ptGrowHTML(st);
+  } else if(GC.tab==="boss"){
+    body = bsHTML(st);
   } else if(GC.tab==="board"){
     body = ptBoardHTML();
   } else {
