@@ -1417,6 +1417,10 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-card.r-GR:not(.unknown) .gc-sp{ background:#FFFFFF; }
   .gc-fx.r-GR .gc-kk-txt, .gc-fx.r-GR .gc-fx-rare{ background:linear-gradient(90deg,#FF9EC4,#FFF2A8,#A8F0C0,#9ED8FF,#D8B8FF); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .gc-fx.r-GR.show .gc-fx-bg{ background:radial-gradient(circle at 50% 45%, #2A1F5A, #000 75%); }
+  /* カードが出る場面の背景（確定演出のあと） */
+  .gc-fx.r-SSR.open .gc-fx-bg, .gc-fx.r-SSR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #1A1204 url(gacha/fx_ssr.webp) center/cover no-repeat; opacity:1; }
+  .gc-fx.r-UR.open .gc-fx-bg, .gc-fx.r-UR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), #0E0A1E url(gacha/fx_ur.webp) center/cover no-repeat; opacity:1; }
+  .gc-fx.r-LR.open .gc-fx-bg, .gc-fx.r-LR.show .gc-fx-bg, .gc-fx.r-GR.open .gc-fx-bg, .gc-fx.r-GR.show .gc-fx-bg{ background:linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)), #2A2410 url(gacha/fx_lr.webp) center/cover no-repeat; opacity:1; }
   .gc-fx.r-GR.charge .gc-rays, .gc-fx.r-GR.show .gc-rays{ background:repeating-conic-gradient(rgba(255,150,200,.6) 0 4deg, transparent 4deg 10deg, rgba(150,210,255,.6) 10deg 13deg, transparent 13deg 22deg); }
   .pt-mini.r-GR{ border-color:#C08CFF; background:#14102E; box-shadow:0 0 8px rgba(192,140,255,.9); }
   .gk-panel{ margin:12px 0; padding:12px 14px; border:2.5px dashed #8C7BD6; border-radius:14px; background:#F6F2FF; }
@@ -24081,10 +24085,10 @@ function gcBg(r, seed){
 }
 /* 高画質の絵（2026-12-19 追加）。gacha/ フォルダの画像があるキャラは、カードの絵の枠いっぱいに背景ごと表示する。
    まだ持っていない（？？？）ときは、今までどおりシルエットを出す */
-const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1, sr01:1, sr02:1, sr03:1, sr04:1, sr05:1 };
+const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1, sr01:1, sr02:1, sr03:1, sr04:1, sr05:1, sr06:1, sr07:1, sr08:1, sr09:1, sr10:1, sr11:1, sr12:1 };
 function gcArt(c){ return c && GC_ART[c.id] ? `gacha/${c.id}.webp` : ""; }
 let gcArtLoaded = false;
-function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).concat(["machine","fx_bg"]).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
+function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).concat(["machine","fx_bg","fx_ssr","fx_ur","fx_lr"]).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
 function gcCardHTML(c, big, unknown){
   const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
   const sp = (!unknown && gcHi(c.r)) ? Array.from({length: c.r==="SSR"?5:7},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
