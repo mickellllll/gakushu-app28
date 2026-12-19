@@ -1243,8 +1243,8 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
 
   /* 演出 */
   .gc-fx{ position:fixed; inset:0; z-index:9999; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .gc-fx-bg{ position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, #2A2F5A, #0E1024); opacity:0; transition:opacity .35s; }
-  .gc-fx.go .gc-fx-bg{ opacity:.96; }
+  .gc-fx-bg{ position:absolute; inset:0; background:#0E1024 url(gacha/fx_bg.webp) center/cover no-repeat; opacity:0; transition:opacity .35s; }
+  .gc-fx.go .gc-fx-bg{ opacity:1; }
   .gc-fx.black .gc-fx-bg{ background:#000; opacity:1; transition:none; }
   .gc-fx-stage{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
   .gc-fx-stage > *{ position:absolute; }
@@ -24084,7 +24084,7 @@ function gcBg(r, seed){
 const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1, sr01:1, sr02:1, sr03:1, sr04:1, sr05:1 };
 function gcArt(c){ return c && GC_ART[c.id] ? `gacha/${c.id}.webp` : ""; }
 let gcArtLoaded = false;
-function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).concat(["machine"]).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
+function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).concat(["machine","fx_bg"]).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
 function gcCardHTML(c, big, unknown){
   const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
   const sp = (!unknown && gcHi(c.r)) ? Array.from({length: c.r==="SSR"?5:7},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
