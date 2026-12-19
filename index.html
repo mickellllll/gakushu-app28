@@ -24436,15 +24436,15 @@ function gkStepHTML(){
    ・初めて倒したとき：星（少しだけ）・称号・「改心した」ボスのカード。2回目からは★がふえるだけ。
    ・このバトルは、きろく・先生への送信・復習リストには入れない（ガチャの中だけの遊び）。 */
 const BS_BOSSES = [
-  { id:"b1", name:"月曜日の朝", em:"⏰", hp:100, atk:22, star:10, intro:"ふとんを引きはがしに、やってきた…！",
+  { id:"b1", pct:0.56, name:"月曜日の朝", em:"⏰", hp:100, atk:22, star:10, intro:"ふとんを引きはがしに、やってきた…！",
     title:"月曜日を制した者", kname:"改心した月曜日の朝", kdesc:"負けを認めた月曜日の朝。それからは、少しだけおだやかに、ゆっくりやってくるようになったらしい。" },
-  { id:"b2", name:"冬の二度寝こたつ", em:"🍊", hp:130, atk:26, star:10, intro:"あたたかい光で、きみをすいこもうとしている…！",
+  { id:"b2", pct:0.58, name:"冬の二度寝こたつ", em:"🍊", hp:130, atk:26, star:10, intro:"あたたかい光で、きみをすいこもうとしている…！",
     title:"こたつから脱出せし者", kname:"改心した二度寝こたつ", kdesc:"負けてからは、「あと5分」ではなく「あと1分」で起こしてくれるようになった。みかんは、今でもくれる。" },
-  { id:"b3", name:"スマホの誘惑", em:"📱", hp:160, atk:30, star:10, intro:"まぶしい画面の光で、きみの時間をうばいにきた…！",
+  { id:"b3", pct:0.6, name:"スマホの誘惑", em:"📱", hp:160, atk:30, star:10, intro:"まぶしい画面の光で、きみの時間をうばいにきた…！",
     title:"誘惑に打ち勝ちし者", kname:"改心したスマホ", kdesc:"負けを認めてからは、勉強中は自分から画面を暗くして、だまって待つようになった。" },
-  { id:"b4", name:"8月31日の宿題の山", em:"📚", hp:200, atk:34, star:10, intro:"白紙のドリルが、なだれのようにおそってくる…！",
+  { id:"b4", pct:0.62, name:"8月31日の宿題の山", em:"📚", hp:200, atk:34, star:10, intro:"白紙のドリルが、なだれのようにおそってくる…！",
     title:"8月31日の生還者", kname:"改心した宿題の山", kdesc:"負けてからは、7月のうちに少しずつ片づけてもらえる日を、楽しみに待つようになった。" },
-  { id:"b5", name:"本気で怒った担任", em:"💢", hp:260, atk:40, star:10, intro:"「……先生は、本気です。」赤ペンが光った…！",
+  { id:"b5", pct:0.66, name:"本気で怒った担任", em:"💢", hp:260, atk:40, star:10, intro:"「……先生は、本気です。」赤ペンが光った…！",
     title:"担任の怒りを鎮めし者", kname:"笑顔になった担任", kdesc:"きみのがんばりを見て、怒りはすっかり消えた。今では、ノートを見せに来てくれるのを、だれよりも楽しみにしている。" }
 ];
 const BS_ART = { b1:1, b2:1, b3:1, b4:1, b5:1 };   // gacha/boss_b1.webp など
@@ -24523,9 +24523,12 @@ function bsAnswer(k){
     render(); setTimeout(bsNext, 1100);
   } else {
     R.ng++; R.combo = 0;
-    const d = Math.round(Math.max(8, b.atk - R.me.def*0.25) * (0.9 + Math.random()*0.2));
+    /* ダメージは、たいりょくの半分より多い（ぼうぎょで少しだけへる）。回復しないまま2回まちがえると、必ずたおれる */
+    const pc = (b.pct - Math.min(0.03, R.me.def/1500)) * (0.97 + Math.random()*0.06);
+    const d = Math.max(1, Math.ceil(R.max * pc));
     R.hp = Math.max(0, R.hp - d); R.fx = "hurt";
-    R.log = R.hp <= 0 ? `${b.name}の はんげき！ ${d} のダメージ！ たおれそう…！ ノートで回復できれば、ふみとどまれる！` : `ざんねん…。${b.name}の はんげき！ ${d} のダメージ！`;
+    if(R.hp <= 0){ R.log = `${b.name}の 大はんげき！ ${d} のダメージ！ たおれてしまった…`; R.step = "hit"; render(); setTimeout(()=>bsEnd(false), 1500); return; }
+    R.log = `ざんねん…。${b.name}の 大はんげき！ ${d} のダメージ！ もう一度くらうと、たおれてしまう…！`;
     R.step = "wrong"; R.wrongAt = Date.now(); R.tries = 0; R.healMsg = "";
     render(); bsTick();
   }
@@ -24581,8 +24584,9 @@ async function bsPhoto(inp){
   if(!BS.run || R.step!=="wrong") return;
   R.tries++;
   if(ok){
-    const r = Math.random(); const [lab, pc] = r < 0.25 ? ["大回復！！", 0.4] : r < 0.75 ? ["回復！", 0.25] : ["少し回復", 0.15];
-    const h = Math.min(R.max - R.hp, Math.round(R.max * pc)); R.hp += h; R.healed += h;
+    /* 回復したあとは、たいりょくが「最大の75%・88%・100%」のどれかまでもどる。いちばん少なくても、次の1回は必ずたえられる */
+    const r = Math.random(); const [lab, pc] = r < 0.25 ? ["大回復！！", 1.0] : r < 0.75 ? ["回復！", 0.88] : ["少し回復", 0.75];
+    const h = Math.max(0, Math.round(R.max * pc) - R.hp); R.hp += h; R.healed += h;
     R.fx = "heal"; R.log = `ノートの解き直しで ${lab} たいりょくが ${h} もどった！`; R.step = "hit"; render(); setTimeout(bsNext, 1400);
   } else {
     R.healMsg = R.tries >= BS_HEAL_TRY ? "ノートを たしかめられなかった…。今回は回復なしで進もう。" : "ノートを たしかめられなかった…。解き直したページが明るく大きくうつるように、もう一度とってみよう。";
@@ -24626,7 +24630,7 @@ function bsHTML(st){
         <button class="btn ghost bs-k-b" onclick="bsTitle('${b.title.replace(/'/g,"")}')">${bs.title===b.title ? "✔ つけている称号" : `称号「${b.title}」をつける`}</button></div></div>`).join("")}</div></details>` : ""}
     <details class="gc-help"><summary>ボスバトルのルール</summary>
       <div>・<b>正解すると こうげき</b>。3問れんぞく正解で ひっさつわざ！ 速すぎる答えは からぶりになるよ。</div>
-      <div>・<b>まちがえると、ボスの はんげき</b>。ノートで解き直して写真を見せると、たいりょくが回復するよ。</div>
+      <div>・<b>まちがえると、ボスの大はんげき</b>。<b>回復しないまま2回まちがえると、たおれてしまう！</b> ノートで解き直して写真を見せると、たいりょくが回復するよ。</div>
       <div>・問題は、<b>前にまちがえた問題</b>から多めに出るよ。</div>
       <div>・<b>1日1回</b>（始めたら、にげても1回）。はじめてたおすと、⭐と称号と、ボスのカードがもらえるよ。</div>
     </details>
