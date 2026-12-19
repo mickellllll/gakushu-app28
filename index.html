@@ -24432,7 +24432,7 @@ function gkStepHTML(){
      写真は、この端末の中だけで「紙に文字が書いてあるように見えるか」を調べ、すぐに消す。
      どこにも送らず、保存もしない（画面にも表示しない）。運で変わるのは「回復する量」だけ。
    ・問題は「まちがえた問題の復習リスト」から多めに出す。残りは、その単元やほかの単元のふつうの問題。
-   ・1日1回（始めた時点で1回と数える）。ボスは順番に出現する。
+   ・1つのボスにつき1日 BS_DAY 回まで、全部のボスで1日 BS_DAY_ALL 回まで（始めた時点で1回と数える）。ボスは順番に出現する。
    ・初めて倒したとき：星（少しだけ）・称号・「改心した」ボスのカード。2回目からは★がふえるだけ。
    ・このバトルは、きろく・先生への送信・復習リストには入れない（ガチャの中だけの遊び）。 */
 const BS_BOSSES = [
@@ -24455,7 +24455,13 @@ function bsKHTML(b){ return BS_KART[b.id] ? `<img class="bs-k-img own" src="gach
 function bsArt(b){ return BS_ART[b.id] ? `gacha/boss_${b.id}.webp` : ""; }
 function bsBoss(id){ return BS_BOSSES.find(b=>b.id===id); }
 function bsSt(st){ if(!st.boss || typeof st.boss!=="object") st.boss = { d:"", beat:{}, title:"" }; if(!st.boss.beat) st.boss.beat = {}; return st.boss; }
-function bsDoneToday(st){ return bsSt(st).d === todayKey(); }
+const BS_DAY = 3;       // 1つのボスに、1日に挑戦できる回数
+const BS_DAY_ALL = 9;   // 全部のボスを合わせて、1日に挑戦できる回数
+/* きょう、そのボスに挑戦した回数。日がかわると数え直す（前の版の d だけの記録は、その日の数に入れない） */
+function bsUsed(st, id){ const bs = bsSt(st); if(bs.d !== todayKey() || !bs.n || typeof bs.n!=="object"){ return 0; } return Number(bs.n[id])||0; }
+function bsUsedAll(st){ const bs = bsSt(st); if(bs.d !== todayKey() || !bs.n || typeof bs.n!=="object") return 0; return Object.values(bs.n).reduce((a,v)=>a+(Number(v)||0), 0); }
+function bsLeftAll(st){ return Math.max(0, BS_DAY_ALL - bsUsedAll(st)); }
+function bsLeft(st, id){ return Math.min(Math.max(0, BS_DAY - bsUsed(st, id)), bsLeftAll(st)); }
 function bsOpenIdx(st){ const bt = bsSt(st).beat; let i = 0; while(i < BS_BOSSES.length - 1 && bt[BS_BOSSES[i].id]) i++; return i; }   // ここまで挑戦できる
 function bsAvatarHTML(b, cls){ const a = bsArt(b); return a ? `<img class="${cls}" src="${a}" alt="" draggable="false">` : `<div class="${cls} bs-emo">${b.em}</div>`; }
 /* 自分の子の強さ */
@@ -24497,9 +24503,9 @@ function bsStart(id){
   const st = gcEnsureInit(); const tch = gcIsTeacher(); const p = ptGet(st);
   const b = bsBoss(id); const idx = BS_BOSSES.indexOf(b);
   if(!b || !p) return;
-  if(!tch && (bsDoneToday(st) || idx > bsOpenIdx(st))) return;
+  if(!tch && (bsLeft(st, id) <= 0 || idx > bsOpenIdx(st))) return;
   const qs = bsBuild(); if(qs.length < 8){ BS.msg = "問題を用意できませんでした。"; render(); return; }
-  if(!tch){ bsSt(st).d = todayKey(); gcSave(st); }
+  if(!tch){ const bs = bsSt(st); if(bs.d !== todayKey() || !bs.n || typeof bs.n!=="object") bs.n = {}; bs.d = todayKey(); bs.n[id] = (Number(bs.n[id])||0) + 1; gcSave(st); }
   const me = bsMe(p);
   BS.run = { id, qs, i:0, bhp:b.hp, hp:me.max, max:me.max, me, combo:0, step:"intro", log:b.intro, fx:"", t0:0, wrongAt:0, tries:0, healed:0, ok:0, ng:0, reward:null };
   render();
@@ -24594,7 +24600,7 @@ async function bsPhoto(inp){
   }
 }
 function bsSkipHeal(){ const R = BS.run; if(!R || R.step!=="wrong") return; R.step = "hit"; R.log = ""; bsNext(); }
-function bsGiveUp(){ const R = BS.run; if(!R) return; if(!confirm("にげますか？（きょうの挑戦は1回と数えます）")) return; bsEnd(false, "giveup"); }
+function bsGiveUp(){ const R = BS.run; if(!R) return; if(!confirm("にげますか？（このボスへのきょうの挑戦は、1回と数えます）")) return; bsEnd(false, "giveup"); }
 function bsEnd(win, why){
   const R = BS.run; const st = gcEnsureInit(); const tch = gcIsTeacher(); const b = bsBoss(R.id); const bs = bsSt(st);
   let reward = null;
@@ -24612,18 +24618,18 @@ function bsHTML(st){
   const p = ptGet(st); const tch = gcIsTeacher(); const bs = bsSt(st);
   if(BS.run) return bsBattleHTML(st);
   if(!p) return `<div class="bs-lobby"><div class="peer-note">ボスと戦うには、まず「🐣 そだてる」で育てる子をえらぼう。</div><button class="btn primary" onclick="GC.tab='grow';render()">🐣 そだてるへ</button></div>`;
-  const c = gcChar(p.id), me = bsMe(p), open = bsOpenIdx(st), done = bsDoneToday(st) && !tch;
+  const c = gcChar(p.id), me = bsMe(p), open = bsOpenIdx(st);
   const titles = BS_BOSSES.filter(b=>bs.beat[b.id]);
   return `<div class="bs-lobby">
     ${BS.msg ? `<div class="peer-note warn">${pEsc(BS.msg)}</div>` : ""}
     <div class="bs-me">${gcCardHTML(c,false)}<div><div class="bs-me-n">${pEsc(p.nick || c.name)}${bs.title ? `<span class="bs-ttl">「${pEsc(bs.title)}」</span>` : ""}</div>
       <div class="bs-me-s">⚔️ こうげき ${me.atk}　🛡️ ぼうぎょ ${me.def}　❤️ たいりょく ${me.max}</div>
-      <div class="bs-me-h">${done ? "きょうはもう戦ったよ。また明日！" : "きょうは あと1回 戦えるよ"}${tch ? "（先生モード：何回でも戦えます）" : ""}</div></div></div>
+      <div class="bs-me-h">${tch ? "先生モード：何回でも戦えます（記録はしません）" : bsLeftAll(st) > 0 ? `きょう戦えるのは あと <b>${bsLeftAll(st)}</b>回（1日 ${BS_DAY_ALL}回まで。1つのボスには ${BS_DAY}回まで）` : `きょうはもう${BS_DAY_ALL}回戦ったよ。また明日！`}</div></div></div>
     <div class="bs-list">${BS_BOSSES.map((b,i)=>{ const n = bs.beat[b.id]||0, can = tch || i <= open, lock = !can;
       return `<div class="bs-item ${lock?'lock':''} ${n?'beat':''}">
         ${lock ? `<div class="bs-ava bs-emo">？</div>` : bsAvatarHTML(b, "bs-ava")}
-        <div class="bs-it"><b>${lock ? "？？？" : b.name}</b><small>${lock ? "前のボスをたおすと出現" : n ? `げきは ${"★".repeat(Math.min(n,5))}${n>5?"+":""}（${n}回）` : `たいりょく ${b.hp}`}</small></div>
-        ${lock ? "" : done ? `<span class="bs-later">また明日</span>` : `<button class="btn ${n?'ghost':'primary'}" onclick="bsStart('${b.id}')">${n ? "もう一度" : "挑戦する"}</button>`}
+        <div class="bs-it"><b>${lock ? "？？？" : b.name}</b><small>${lock ? "前のボスをたおすと出現" : n ? `げきは ${"★".repeat(Math.min(n,5))}${n>5?"+":""}（${n}回）` : `たいりょく ${b.hp}`}${lock || tch ? "" : `　きょう あと${bsLeft(st,b.id)}回`}</small></div>
+        ${lock ? "" : (!tch && bsLeft(st,b.id) <= 0) ? `<span class="bs-later">また明日</span>` : `<button class="btn ${n?'ghost':'primary'}" onclick="bsStart('${b.id}')">${n ? "もう一度" : "挑戦する"}</button>`}
       </div>`; }).join("")}</div>
     ${titles.length ? `<details class="gc-help" open><summary>🎖 称号とボスのカード（${titles.length} / ${BS_BOSSES.length}）</summary>
       <div class="bs-kv">${titles.map(b=>`<div class="bs-k ${bs.title===b.title?'on':''}">${bsKHTML(b)}<div><b>${b.kname}</b><div class="bs-k-d">${b.kdesc}</div>
@@ -24632,7 +24638,7 @@ function bsHTML(st){
       <div>・<b>正解すると こうげき</b>。3問れんぞく正解で ひっさつわざ！ 速すぎる答えは からぶりになるよ。</div>
       <div>・<b>まちがえると、ボスの大はんげき</b>。<b>回復しないまま2回まちがえると、たおれてしまう！</b> ノートで解き直して写真を見せると、たいりょくが回復するよ。</div>
       <div>・問題は、<b>前にまちがえた問題</b>から多めに出るよ。</div>
-      <div>・<b>1日1回</b>（始めたら、にげても1回）。はじめてたおすと、⭐と称号と、ボスのカードがもらえるよ。</div>
+      <div>・<b>1日${BS_DAY_ALL}回まで、1つのボスには${BS_DAY}回まで</b>（始めたら、にげても1回）。はじめてたおすと、⭐と称号と、ボスのカードがもらえるよ。</div>
     </details>
   </div>`;
 }
