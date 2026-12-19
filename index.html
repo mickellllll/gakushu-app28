@@ -1143,7 +1143,7 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-tabs{ display:flex; gap:6px; margin-bottom:12px; }
   .gc-tabs .peer-tab{ flex:1; }
   .gc-main{ display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .gc-machine-wrap{ width:min(240px,70vw); }
+  .gc-machine-wrap{ width:min(260px,70vw); }
   .gc-machine{ width:100%; height:auto; display:block; }
   .gc-pull{ min-width:240px; font-size:18px; }
   .gc-pull:disabled{ opacity:.5; cursor:not-allowed; }
@@ -1254,6 +1254,11 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .gc-fxm .gc-hdl{ transform-box:fill-box; transform-origin:center; }
   .gc-fx.turn .gc-fxm .gc-hdl{ animation:gcTurn .75s ease-in-out; }
   @keyframes gcTurn{ to{ transform:rotate(360deg); } }
+  /* マシンを絵にしたので、取っ手が回る代わりにマシン全体がガタガタゆれる（2026-12-19） */
+  .gc-machine-img{ border-radius:18px; border:3px solid #1F2433; box-shadow:4px 4px 0 #1F2433; aspect-ratio:1; object-fit:cover; }
+  .gc-fxm-img{ border-radius:22px; aspect-ratio:1; object-fit:cover; box-shadow:0 0 40px rgba(120,150,255,.45); }
+  .gc-fx.turn .gc-fxm-img{ animation:gcRattle .75s ease-in-out; }
+  @keyframes gcRattle{ 0%,100%{ transform:none; } 15%{ transform:rotate(-4deg) translateX(-6px); } 30%{ transform:rotate(4deg) translateX(6px); } 45%{ transform:rotate(-3deg) translateX(-4px); } 60%{ transform:rotate(3deg) translateX(4px); } 80%{ transform:rotate(-1deg); } }
   .gc-fx.pop .gc-fxm{ opacity:0; transform:translateY(60px) scale(.85); transition:opacity .4s .15s, transform .5s; }
   /* カプセル */
   .gc-cap{ width:120px; height:120px; border-radius:50%; overflow:hidden; border:5px solid #2B2B2B; opacity:0; transform:translateY(110px) scale(.25); }
@@ -24076,10 +24081,10 @@ function gcBg(r, seed){
 }
 /* 高画質の絵（2026-12-19 追加）。gacha/ フォルダの画像があるキャラは、カードの絵の枠いっぱいに背景ごと表示する。
    まだ持っていない（？？？）ときは、今までどおりシルエットを出す */
-const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1 };
+const GC_ART = { ssr01:1, ssr02:1, ssr03:1, ssr04:1, ssr05:1, ssr06:1, ssr07:1, ssr08:1, ssr09:1, ssr10:1, ssr11:1, ssr12:1, ur01:1, ur02:1, ur03:1, ur04:1, ur05:1, ur06:1, ur07:1, lr01:1, lr02:1, lr03:1, lr04:1, lr05:1, gr01:1, gr02:1, sr01:1, sr02:1, sr03:1, sr04:1, sr05:1 };
 function gcArt(c){ return c && GC_ART[c.id] ? `gacha/${c.id}.webp` : ""; }
 let gcArtLoaded = false;
-function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
+function gcPreloadArt(){ if(gcArtLoaded) return; gcArtLoaded = true; try{ Object.keys(GC_ART).concat(["machine"]).forEach(id=>{ const im = new Image(); im.src = `gacha/${id}.webp`; }); }catch(e){} }
 function gcCardHTML(c, big, unknown){
   const no = String(GC_CHARS.indexOf(c)+1).padStart(3,"0");
   const sp = (!unknown && gcHi(c.r)) ? Array.from({length: c.r==="SSR"?5:7},(_,i)=>`<i class="gc-sp" style="--x:${[12,82,30,70,50,90,8][i]}%;--y:${[18,30,62,74,8,56,82][i]}%;--d:${(i*0.45).toFixed(2)}s"></i>`).join("") : "";
@@ -24135,7 +24140,7 @@ function gcShowFx(c, isNew, kak){
   el.innerHTML = `
     <div class="gc-fx-bg"></div>
     <div class="gc-fx-stage">
-      ${gcMachineSVG("gc-fxm")}
+      <img class="gc-fxm gc-fxm-img" src="gacha/machine.webp" alt="" draggable="false">
       <div class="gc-cap"><div class="gc-cap-top"></div><div class="gc-cap-bot"></div><div class="gc-cap-band"></div><div class="gc-cap-shine"></div></div>
       <div class="gc-beams"></div>
       <div class="gc-burst"></div>
@@ -24335,21 +24340,7 @@ function renderGacha(){
     body = `
     <div class="gc-main">
       <div class="gc-machine-wrap">
-        <svg class="gc-machine" viewBox="0 0 220 260" aria-hidden="true">
-          <g stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round">
-            <rect x="34" y="150" width="152" height="96" rx="16" fill="#E2554B"/>
-            <circle cx="110" cy="92" r="78" fill="#EAF6FF"/>
-            <g stroke-width="3.5">
-              <circle cx="78" cy="118" r="17" fill="#F2C230"/><circle cx="114" cy="128" r="17" fill="#6FA8E8"/><circle cx="148" cy="112" r="17" fill="#F28AA0"/>
-              <circle cx="92" cy="86" r="17" fill="#8FD3A5"/><circle cx="130" cy="80" r="17" fill="#B48FE6"/><circle cx="104" cy="54" r="15" fill="#FFB25A"/>
-            </g>
-            <path d="M60 46 q20 -26 50 -28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-            <rect x="58" y="164" width="104" height="22" rx="8" fill="#FFF3E0"/>
-            <circle class="gc-handle" cx="110" cy="214" r="20" fill="#F2C230"/>
-            <rect x="84" y="208" width="52" height="12" rx="6" fill="#fff" class="gc-handle"/>
-          </g>
-          <text x="110" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#B23A31" font-family="sans-serif">ほしガチャ</text>
-        </svg>
+        <img class="gc-machine gc-machine-img" src="gacha/machine.webp" alt="ほしガチャのマシン" decoding="async" draggable="false">
       </div>
       ${tch ? `<div class="gc-tbadge">👩‍🏫 先生モード：星を使わずに何回でも回せます</div>` : ""}
       ${gcPenOn(st) ? `<div class="peer-note warn gc-warn">⚠ ペナルティ中：${gcPenText(st)}まで、もらえる星が半分になります。1問ずつよく考えて、ノートを使ったサイクルをしよう。</div>` : ""}
