@@ -20621,35 +20621,66 @@ function cycleTable(sep){
   const rows = store.history.slice().reverse().map(cycleRowFrom);
   return [CYCLE_COLS.map(c=>esc(c[1])).join(sep)].concat(rows.map(r=>CYCLE_COLS.map(c=>esc(r[c[0]])).join(sep))).join("\n");
 }
-/* 1件ぶんを送る。まず返事を読める形（cors）で送り、だめなら返事を読まない形（no-cors）で送り直す。 */
+/* 1件ぶんを送る（2026-12-21 作り直し）。
+   受け取り側の返事を読み、中身が { ok:true } のときだけ「届いた」とする。
+   返事が読めない・ok:false・20秒で返事がない → 「届いていない」（送信待ちに残して、あとで送り直す）。
+   net:true は通信そのものの失敗（混んでいる・ネットが切れた）、bad:true は受け取り側がこの記録を受け付けなかった。 */
 async function postRow(url, row){
   const init = { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(row) };
+  let ctl = null, tm = null;
   try{
+    ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
+    if(ctl){ init.signal = ctl.signal; tm = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 20000); }
     const r = await fetch(url, init);
-    return { ok: r.ok, confirmed: r.ok };
-  }catch(e){
-    try{ await fetch(url, Object.assign({ mode:"no-cors" }, init)); return { ok:true, confirmed:false }; }
-    catch(e2){ return { ok:false, confirmed:false }; }
-  }
+    if(!r.ok) return { ok:false, net:true };
+    let j = null; try{ j = await r.json(); }catch(e){ return { ok:false, net:true }; }   // 混んでいるときのエラー画面など
+    if(j && j.ok===true) return { ok:true, confirmed:true };
+    return { ok:false, bad:true, error: String(j && j.error || "") };
+  }catch(e){ return { ok:false, net:true }; }
+  finally{ if(tm) clearTimeout(tm); }
 }
 let _flushing = false, _flushAgain = false;
+/* 送れなかったときの送り直し：5秒→10秒→20秒…最大1分。人によって少しずつずらす（みんなが同じ瞬間に送り直さないように） */
+const OB_DEAD_KEY = "manabi_check_outbox_dead_v1";   // 受け取り側が「受け付けられない形」と3回答えた記録（クラウドほぞんに残るので、あとで調べられる）
+const OB_RETRY = { wait:0, timer:null };
+function obScheduleRetry(){
+  if(OB_RETRY.timer) return;   /* もう送り直しを予約してあれば、それを待つ（ほかの送信の失敗で、待ち時間を延ばし続けないように） */
+  OB_RETRY.wait = Math.min(60000, OB_RETRY.wait ? OB_RETRY.wait*2 : 5000);
+  OB_RETRY.timer = setTimeout(()=>{ OB_RETRY.timer = null; flushOutbox(); }, OB_RETRY.wait + Math.floor(Math.random()*OB_RETRY.wait*0.5));
+}
+function obPending(cid){ return loadOutbox().some(x=>String(x.cid)===String(cid)); }
 async function flushOutbox(){
   const url = syncUrl(); if(!url) return { sent:0, failed:0 };
   if(_flushing){ _flushAgain = true; return { sent:0, failed:0, busy:true }; }   /* 送信中に積まれた行は、終わったあとにもう一度送る */
   _flushing = true;
   let sent = 0, failed = 0;
   try{
-    const sentIds = new Set();
+    const sentIds = new Set(), dead = [], tries = {};
     const store = loadCycle();
-    for(const it of loadOutbox()){
+    const vtSent = [];
+    /* まとめテストの結果をいちばん先に送る（ほかの記録が詰まっていても、テストの結果が待たされないように） */
+    const queue = loadOutbox(); const order = queue.filter(x=>/^vt-/.test(String(x.cid))).concat(queue.filter(x=>!/^vt-/.test(String(x.cid))));
+    for(const it of order){
       const r = await postRow(url, it.row);
       if(r.ok){
         sent++; sentIds.add(it.id);
         if(it.cid){ const d = store.history.find(x=>String(x.id)===String(it.cid)); if(d) d.sentAt = Date.now(); }
-      } else { failed++; }
+        if(it.cid && /^vt-[A-Z]$/.test(String(it.cid))) vtSent.push(String(it.cid).slice(3));
+      } else {
+        failed++;
+        tries[it.id] = (it.tries||0) + 1;
+        /* 受け取り側が「この記録は受け付けられない形」と答えたときだけ、3回でやめて別に残す。
+           それ以外（混んでいる・つながらない・一時的なエラー）は、届くまで何度でも送り直す。残りも今は送らない */
+        const permanent = r.bad && /unknown type|JSON|SyntaxError/i.test(r.error||"");
+        if(permanent && tries[it.id] >= 3){ dead.push(Object.assign({}, it, { err:r.error||"", at:Date.now() })); sentIds.add(it.id); continue; }
+        if(!permanent) break;
+      }
     }
-    /* 送信中に新しく積まれた行を消さないよう、送れた行だけを取り除く */
-    saveOutbox(loadOutbox().filter(x=>!sentIds.has(x.id)));
+    /* 送信中に新しく積まれた行を消さないよう、送れた行（と、あきらめた行）だけを取り除く */
+    saveOutbox(loadOutbox().filter(x=>!sentIds.has(x.id)).map(x=>tries[x.id] ? Object.assign(x, { tries:tries[x.id] }) : x));
+    if(dead.length){ try{ const a = JSON.parse(localStorage.getItem(OB_DEAD_KEY)||"[]"); localStorage.setItem(OB_DEAD_KEY, JSON.stringify(a.concat(dead).slice(-50))); }catch(e){} }
+    if(vtSent.length){ const vs = vtLoad(); let ch = false; vtSent.forEach(f=>{ if(vs.done[f] && !vs.done[f].sentAt){ vs.done[f].sentAt = Date.now(); ch = true; } }); if(ch) vtSave(vs); if(typeof VT!=="undefined" && VT.sendMsg && VT.sendMsg!=="先生に送りました ✓"){ VT.sendMsg = "先生に送りました ✓"; if(state.view==="vtest") render(); } }
+    if(failed) obScheduleRetry(); else if(!loadOutbox().length){ OB_RETRY.wait = 0; clearTimeout(OB_RETRY.timer); OB_RETRY.timer = null; }
     if(sent){ const cur = loadCycle(); store.history.forEach(d=>{ if(d.sentAt){ const t = cur.history.find(x=>x.id===d.id); if(t) t.sentAt = d.sentAt; } }); saveCycle(cur); const ss = loadSyncState(); ss.lastAt = Date.now(); saveSyncState(ss); }
   } finally { _flushing = false; if(_flushAgain){ _flushAgain = false; setTimeout(()=>{ flushOutbox(); }, 300); } }
   return { sent, failed };
@@ -20657,6 +20688,7 @@ async function flushOutbox(){
 function queueRow(row, cid){
   const ob = loadOutbox();
   if(cid && ob.some(x=>String(x.cid)===String(cid))) return;
+  if(row && !row.bid) row.bid = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);   /* 送り直しても受け取り側で1回になるように */
   ob.push({ id: Date.now()+"-"+Math.random(), row, cid: cid||null }); saveOutbox(ob);
 }
 function queueSend(row, cid){
@@ -21380,6 +21412,7 @@ async function vtStart(){
   if(srv && srv.retake) st.retook[f.id] = srv.retake;
   if(srv && srv.leave > (st.cur.leave||0)) st.cur.leave = Math.min(1, srv.leave);   // 端末が消えても、画面をはなれた回数は続きから
   st.cur.unlocked = true; vtSave(st);
+  clHold(15000 + Math.floor(Math.random()*30000));
   if(fresh || !(srv && srv.going)) vtSendGoing("vtstart", st.cur, null);
   VT.i = st.cur.i||0; VT.pwErr = ""; render(); window.scrollTo(0,0);
 }
@@ -21544,16 +21577,8 @@ async function vtFinish(opt){
   if(VTFS.timer){ clearTimeout(VTFS.timer); VTFS.timer = null; } VTFS.warn = false; vtFsExit();
   VT.confirm = false; VT.sendMsg = syncUrl() ? "先生に送っています…" : ""; render(); window.scrollTo(0,0);
   if(!syncUrl()) return;
-  const row = {
-    type:"vtest", bid:"v"+now.toString(36)+Math.random().toString(36).slice(2,6),
-    name: loadProfile().name||"", form:c.form, formName: vtForm(c.form).name,
-    date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, time:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    score: ok, total: items.length, common: xOk, commonTotal: xN,
-    kokugo: per.kokugo.ok, sansu: per.sansu.ok, rika: per.rika.ok, shakai: per.shakai.ok,
-    hard: items.filter(q=>q.hard).map(q=>q.id+":"+(c.ans[q.id]===q.a?1:0)).join(","),
-    marks: marks.join(","), picks: picks.join(","), sec: res.sec,
-    leave: res.leave, forcedEnd: res.forcedEnd ? 1 : 0
-  };
+  clHold(20000 + Math.floor(Math.random()*40000));   // クラウドほぞんは少しあとにする（テスト直後に送信が重ならないように）
+  const row = vtBuildRow(res, loadProfile().name||"");
   // 学力検証の分析用：受けた時点の取り組みの量（受け取り側の「まとめテスト_取り組み」に残る）
   try{
     const pg = loadProgress(); row.u_q = pg.totalQuizzes||0; row.u_days = Object.keys(pg.dailyLog||{}).length;
@@ -21561,11 +21586,60 @@ async function vtFinish(opt){
     const gs = gcLoad(); if(gs){ row.u_stars = gs.stars||0; row.u_pulls = gs.pulls||0; }
   }catch(e){}
   queueRow(row, "vt-"+c.form);
-  const r = await flushOutbox();
-  const st2 = vtLoad(); if(st2.done[c.form] && !r.failed){ st2.done[c.form].sentAt = Date.now(); vtSave(st2); }
-  VT.sendMsg = r.failed ? "いま送れませんでした。ネットにつながったら、ホームの「先生に送る」をおしてね。" : "先生に送りました ✓";
+  // 30人が同時に「終える」を押しても重ならないよう、0〜4秒ずらして送る
+  await new Promise(ok=>setTimeout(ok, Math.floor(Math.random()*4000)));
+  await flushOutbox();
+  VT.sendMsg = obPending("vt-"+c.form)
+    ? "まだ先生に届いていません。自動で何度も送り直すので、このまま次に進んで大丈夫だよ。"
+    : "先生に送りました ✓";
   if(state.view==="vtest") render();
 }
+/* まとめテストの結果1回分から、受け取りシートへ送る1件を作る（2026-12-21 分けた）。
+   bid は「回＋出席番号＋終えた時刻」で決まるので、何度送り直しても受け取り側で1回になる */
+function vtBuildRow(res, name){
+  const items = vtItems(res.form); const picks0 = res.picks || {};
+  const per = {}; VT_SUBJ.forEach(([sid])=>per[sid] = 0);
+  let ok = 0, xOk = 0, xN = 0; const marks = [], picks = [];
+  items.forEach(q=>{
+    const a = picks0[q.id]; const good = a===q.a;
+    if(good){ ok++; per[q.s]++; }
+    if(q.part==="X"){ xN++; if(good) xOk++; }
+    marks.push(q.id + ":" + (good?1:0)); picks.push(q.id + ":" + (a==null ? "-" : a));
+  });
+  const d = new Date(res.at); const pad = n=>String(n).padStart(2,"0");
+  return {
+    type:"vtest", bid:"v"+res.form+"-"+(String(name).normalize("NFKC").match(/^\s*(\d{1,3})/)||["","x"])[1]+"-"+Number(res.at).toString(36),
+    name, form:res.form, formName: vtForm(res.form).name,
+    date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, time:`${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    score: ok, total: items.length, common: xOk, commonTotal: xN,
+    kokugo: per.kokugo, sansu: per.sansu, rika: per.rika, shakai: per.shakai,
+    hard: items.filter(q=>q.hard).map(q=>q.id+":"+(picks0[q.id]===q.a?1:0)).join(","),
+    marks: marks.join(","), picks: picks.join(","), sec: res.sec,
+    leave: res.leave||0, forcedEnd: res.forcedEnd ? 1 : 0
+  };
+}
+/* 起動して少したったら、この端末で受けたまとめテストの結果が、本当に先生に届いているかを受け取り側に聞く（2026-12-21）。
+   届いていなければ送り直す。前の版で「送りました」と出たのに届いていなかった分も、これで届く。
+   届いていると分かった回は、もう聞かない（checked） */
+async function vtResendCheck(){
+  if(!syncUrl()) return;
+  const m = (loadProfile().name||"").normalize("NFKC").match(/^\s*(\d{1,3})/); if(!m) return;
+  const st = vtLoad();
+  for(const f of Object.keys(st.done)){
+    const res = st.done[f];
+    if(!res || !res.picks || res.checked || obPending("vt-"+f)) continue;
+    if(Date.now() - (res.at||0) < 10*60*1000) continue;   // 受けた直後は、受付で処理中かもしれないので待つ
+    const srv = await vtAskServer(Number(m[1]), f);
+    if(!srv) continue;                                     // 聞けなかったときは、次に起動したときにまた聞く
+    const st2 = vtLoad(); const r2 = st2.done[f]; if(!r2) continue;
+    if(srv.taken){ r2.checked = Date.now(); if(!r2.sentAt) r2.sentAt = Date.now(); vtSave(st2); continue; }
+    if(srv.retake) continue;                               // 受け直しOKが出ているときは、送らない（受け直す）
+    r2.sentAt = 0; vtSave(st2);
+    queueRow(vtBuildRow(r2, loadProfile().name||""), "vt-"+f);
+  }
+  flushOutbox();
+}
+setTimeout(()=>{ try{ vtResendCheck(); }catch(e){} }, 8000 + Math.floor(Math.random()*12000));
 function vtTeacherReset(id){
   const el = document.getElementById("vtReset"); const v = el ? el.value : "";
   if(!teacherPwOk(v)){ VT.msg = "先生用パスワードがちがいます。"; render(); return; }
@@ -27416,15 +27490,28 @@ async function clPost(o, keep){
 }
 
 /* ---------- 自動保存 ---------- */
+/* クラウドほぞんの間かく（2026-12-21 見直し）
+   ・前は「変わるたびに1秒後」に保存していたため、テスト中は答えを選ぶたびに全データを送り、受け取り側が混んでいた。
+   ・いまは、前の保存から8秒以上（まとめテスト中は60秒以上）あけ、さらに人ごとに少しずらす。
+   ・画面を閉じる・ほかの画面に移るときは、これまでどおりすぐ保存する（下の visibilitychange・pagehide）。 */
+function clHold(ms){ CL.holdUntil = Math.max(CL.holdUntil||0, Date.now() + ms); }
+function clDelay(){
+  const now = Date.now();
+  const gap = (typeof VT!=="undefined" && VT.quizOn) ? 60000 : 8000;
+  let d = Math.max(1000, gap - (now - (CL.lastAt||0)));
+  if(CL.holdUntil && CL.holdUntil > now) d = Math.max(d, CL.holdUntil - now);
+  return d + Math.floor(Math.random()*2000);
+}
 function clDirty(){
   if(!clLink()) return;
   CL.dirty = true;
-  clearTimeout(CL.timer); CL.timer = setTimeout(clSaveNow, 1000);   /* 変わってから1秒で保存（電源を切る前に間に合うように） */
+  if(CL.timer) return;   /* もう予約してあれば、その時刻に、そのときの最新のデータを保存する */
+  CL.timer = setTimeout(()=>{ CL.timer = null; clSaveNow(); }, clDelay());
 }
 async function clSaveNow(keep){
   const L = clLink(); if(!L) return;
   if(CL.busy){ CL.again = true; return; }
-  CL.busy = true; CL.dirty = false; CL.st = "saving"; clPaint();
+  CL.busy = true; CL.dirty = false; CL.st = "saving"; CL.lastAt = Date.now(); clearTimeout(CL.timer); CL.timer = null; clPaint();
   const data = await clGz(clCollect());
   const r = await clPost({ type:"cloudsave", no:L.no, pin:L.pin, name:(loadProfile().name||L.name||""), rev:L.rev||0, data }, keep);
   CL.busy = false;
@@ -27433,15 +27520,15 @@ async function clSaveNow(keep){
   else if(r && (r.error==="badpin" || r.error==="nouser")){ CL.st = "lost"; clSetLink(null); }
   else { CL.st = "err"; CL.dirty = true; clearTimeout(CL.retry); CL.retry = setTimeout(()=>{ if(CL.dirty) clSaveNow(); }, 30000); }
   clPaint();
-  if(CL.again){ CL.again = false; clSaveNow(); }
+  if(CL.again){ CL.again = false; CL.dirty = true; if(!CL.timer) CL.timer = setTimeout(()=>{ CL.timer = null; clSaveNow(); }, clDelay()); }
 }
 (function(){
   const S = Storage.prototype, set0 = S.setItem, rm0 = S.removeItem;
   S.setItem = function(k, v){ set0.call(this, k, v); try{ if(this===window.localStorage && clTracked(String(k))) clDirty(); }catch(e){} };
   S.removeItem = function(k){ rm0.call(this, k); try{ if(this===window.localStorage && clTracked(String(k))) clDirty(); }catch(e){} };
 })();
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); clSaveNow(true); } });
-window.addEventListener("pagehide", ()=>{ if(CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); clSaveNow(true); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden" && CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); CL.timer = null; clSaveNow(true); } });
+window.addEventListener("pagehide", ()=>{ if(CL.dirty && clLink() && CL.st!=="conflict"){ clearTimeout(CL.timer); CL.timer = null; clSaveNow(true); } });
 window.addEventListener("online", ()=>{ if(CL.dirty && clLink()) clSaveNow(); });
 
 /* ---------- 画面右上の「☁️」 ---------- */

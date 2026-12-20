@@ -120,13 +120,21 @@ async function login(){
   PASS = v; S.busy = true; S.err = ""; render();
   const r = await api("list"); S.busy = false;
   if(!r.ok){ PASS = null; S.err = errText(r.error); render(); return; }
-  S.data = r.data; touch(); render();
+  S.data = r.data; S.inbox = r.inbox || null; touch(); render();
 }
 async function reload(m){
   S.busy = true; render();
   const r = await api("list"); S.busy = false;
   if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
-  S.data = r.data; S.err = ""; if(m) S.msg = m; render();
+  S.data = r.data; S.inbox = r.inbox || null; S.err = ""; if(m) S.msg = m; render();
+}
+/* 受付（2026-12-21）：書きこめなかった記録・処理待ちの記録があるときだけ、上に出す */
+function inboxNote(){
+  const b = S.inbox; if(!b) return "";
+  let h = "";
+  if(b.errors > 0) h += `<div class="msg ng">⚠️ 児童から届いた記録のうち、<b>${b.errors}件</b>を書きこめませんでした（消えてはいません）。受け取りシートの「受付」シートのD列で理由を確かめ、Apps Script で「受付のエラーをやり直す」を実行してください。</div>`;
+  if(b.waiting > 30) h += `<div class="msg ok">受付で処理を待っている記録：${b.waiting}件（1分ごとに自動で処理されます）。</div>`;
+  return h;
 }
 function tabConf(k){ return TABS.find(t=>t.key===k); }
 function col(k, name){ const d = S.data && S.data[k]; return d ? d.head.indexOf(name) : -1; }
@@ -358,6 +366,7 @@ function render(){
     <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
     <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
+    ${inboxNote()}
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
     ${(S.tab==="q"||S.tab==="w") && bulkTargets(S.tab).length ? `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <button class="btn ok" ${S.busy?"disabled":""} onclick="bulkApprove('${S.tab}')">✓ 未承認の ${bulkTargets(S.tab).length}件 をまとめて承認</button>
