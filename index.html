@@ -227,6 +227,30 @@
 
   .review-item{ background:var(--white); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:10px; }
   .rp-wrap{ margin-top:8px; text-align:right; }
+  .mt-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+  .mt-card{ background:#fff; border:2px solid #1F2433; border-radius:16px; padding:14px 16px; box-shadow:3px 3px 0 #1F2433; }
+  .mt-ttl{ font-weight:800; font-size:15px; margin-bottom:6px; }
+  .mt-big{ font-size:44px; font-weight:900; line-height:1.1; }
+  .mt-big small{ font-size:18px; margin-left:4px; }
+  .mt-bar{ position:relative; height:18px; border-radius:999px; background:#EEF0F6; border:2px solid #1F2433; overflow:hidden; margin:8px 0 4px; }
+  .mt-fill{ height:100%; background:linear-gradient(90deg,#7C5CFF,#20B486); }
+  .mt-sub{ font-size:13px; color:#4B5163; margin-top:6px; line-height:1.6; }
+  .mt-stats{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .mt-stats>div{ flex:1 1 90px; background:#F6F7FB; border-radius:12px; padding:8px 10px; }
+  .mt-stats b{ font-size:24px; font-weight:900; margin-right:2px; }
+  .mt-stats span{ font-size:12px; color:#4B5163; }
+  .mt-row{ display:flex; align-items:center; gap:8px; margin:7px 0; }
+  .mt-name{ width:44px; font-weight:700; font-size:14px; }
+  .mt-sbar{ flex:1; height:16px; background:#EEF0F6; border-radius:999px; overflow:hidden; }
+  .mt-sbar>div{ height:100%; border-radius:999px; }
+  .mt-val{ width:64px; text-align:right; font-weight:700; font-size:14px; }
+  .mt-hist{ display:flex; align-items:flex-end; gap:12px; height:140px; padding-top:6px; }
+  .mt-hcol{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
+  .mt-hwrap{ flex:1; min-height:0; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+  .mt-hbar{ width:70%; background:#C9C2F5; border-radius:8px 8px 0 0; }
+  .mt-hbar.now{ background:#7C5CFF; }
+  .mt-hv{ font-size:12px; font-weight:700; }
+  .mt-hl{ font-size:12px; color:#4B5163; }
   .rp-btn{ border:1px solid #D9C2C5; background:#fff; color:#8A5A60; border-radius:999px; padding:3px 10px; font-family:inherit; font-size:12px; cursor:pointer; }
   .rp-done{ font-size:12px; color:#6B7280; }
   .rp-box{ text-align:left; border:1.5px solid #E5B8BF; background:#FFF7F8; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
@@ -1422,7 +1446,8 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .bs-lobby, .bs-battle{ max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
   .bs-me{ display:flex; gap:14px; align-items:center; background:#fff; border:2px solid #1F2433; border-radius:14px; padding:10px; box-shadow:3px 3px 0 #1F2433; }
   .bs-me .gc-card{ width:110px; flex:none; }
-  .bs-me-n{ font-weight:900; font-size:1.1em; } .bs-ttl{ margin-left:8px; font-size:.8em; color:#B07A00; }
+  .bs-me-n{ font-weight:900; font-size:1.1em; }
+  .pt-who .pt-ttl{ color:#B07A00; font-weight:700; font-size:.78em; } .bs-ttl{ margin-left:8px; font-size:.8em; color:#B07A00; }
   .bs-me-s{ margin-top:4px; } .bs-me-h{ margin-top:4px; font-size:.9em; color:#5B6478; }
   .bs-list{ display:flex; flex-direction:column; gap:8px; }
   .bs-item{ display:flex; align-items:center; gap:12px; background:#fff; border:2px solid #1F2433; border-radius:12px; padding:8px 10px; }
@@ -1829,6 +1854,16 @@ body.lay-wide .app[data-view="result"] h1.page-title{ margin:0 0 6px; }
 body.lay-wide .stars-row .star{ font-size:28px; }
 /* いけんボックス */
 body.lay-wide .app[data-view="idea"] .screen{ overflow:hidden; display:flex; flex-direction:column; max-width:none !important; }
+body.lay-wide .app[data-view="meter"] .screen{ max-width:none !important; }
+body.lay-wide .mt-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+body.lay-wide .mt-card{ padding:10px 14px; }
+body.lay-wide .mt-big{ font-size:36px; }
+body.lay-wide .mt-stats{ margin-top:6px; gap:8px; }
+body.lay-wide .mt-stats>div{ padding:6px 8px; }
+body.lay-wide .mt-stats b{ font-size:20px; }
+body.lay-wide .mt-row{ margin:4px 0; }
+body.lay-wide .mt-hist{ height:104px; }
+body.lay-wide .app[data-view="meter"] h1.page-title{ margin:0 0 6px; }
 body.lay-wide .id-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 26px; }
 body.lay-wide .id-l, body.lay-wide .id-r{ overflow-y:auto; min-height:0; padding:2px 10px 10px 2px; scrollbar-width:thin; }
 body.lay-wide .id-r .idea-h2{ margin-top:0; }
@@ -20415,7 +20450,7 @@ function cycleComplete(){
   store.history = store.history.slice(0, 60);
   store.active = null;
   saveCycle(store);
-  let gcB = 0, gcR = null; if(!chuC) try{ const a = c.attempts||[]; gcR = gcCycleBonus(a.length>=2 ? a[a.length-1].at - a[0].at : null, (c.subjectId && c.unitId) ? c.subjectId + ":" + c.unitId + (c.levelId ? ":" + c.levelId : "") : ""); gcB = gcR.n; }catch(e){}
+  let gcB = 0, gcR = null; if(!chuC) gcWkUp(c); if(!chuC) try{ const a = c.attempts||[]; gcR = gcCycleBonus(a.length>=2 ? a[a.length-1].at - a[0].at : null, (c.subjectId && c.unitId) ? c.subjectId + ":" + c.unitId + (c.levelId ? ":" + c.levelId : "") : ""); gcB = gcR.n; }catch(e){}
   state.cycleDone = { cycle: done, earned, reason, gc: gcB, gcR };
   try{ if(syncUrl()) queueRow(buildSummaryRow(), null); state.sendPromise = queueSend(cycleRowFrom(done), done.id); }catch(e){ state.sendPromise = null; }
   state.cycleMode = null;
@@ -23430,7 +23465,8 @@ function ptSend(st){
   const p = st.pt; if(!p) return; const c = gcChar(p.id); if(!c) return;
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
   queueRow({ type:"partner", bid:"pt"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, cid:c.id, cname:c.name, nick:p.nick||"",
-    lv:ptLv(p), atk:p.atk, def:p.def, hp:p.hp, power:ptPower(p), wg:p.wg||0, wk:p.wk, at:Date.now() }, null);
+    lv:ptLv(p), atk:p.atk, def:p.def, hp:p.hp, power:ptPower(p), wg:p.wg||0, wk:p.wk, at:Date.now(),
+    title: (st.boss && st.boss.title) || "" }, null);   // 称号：ボスバトルで選んでいるもの（受け取り側で、決まった5つ以外は捨てる）
   gsSend(st);
 }
 function ptPick(id){
@@ -23526,7 +23562,7 @@ function ptBoardHTML(){
     ${PT.boardErr && !b ? `<div class="peer-note">いまは表彰板を読みこめませんでした。あとでもう一度ひらいてね。</div>` : ""}
     ${b ? `<div class="pt-board">${cats.map(ct=>{ const list = (b[ct.k]||[]).slice(0, ct.top);
       return `<div class="pt-cat ${ct.top===1?'small':''}"><div class="pt-cat-h">${ct.name}</div>${list.length ? list.map((x,i)=>{ const c = gcChar(x.cid);
-        return `<div class="pt-rank"><span class="pt-md">${ct.top===1?"🏅":medal[i]}</span>${c?`<span class="pt-mini r-${c.r}">${gcArt(c) ? `<img src="${gcArt(c)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block">` : `<svg viewBox="0 0 200 200">${c.svg}</svg>`}</span>`:""}<span class="pt-who"><b>${pEsc(x.nick || (c?c.name:""))}</b><small>${pEsc(String(x.no||""))}番さん</small></span><span class="pt-val">${ct.unit?ct.unit:""}${x.v}</span></div>`; }).join("") : `<div class="pt-empty">まだいないよ</div>`}</div>`; }).join("")}</div>
+        return `<div class="pt-rank"><span class="pt-md">${ct.top===1?"🏅":medal[i]}</span>${c?`<span class="pt-mini r-${c.r}">${gcArt(c) ? `<img src="${gcArt(c)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block">` : `<svg viewBox="0 0 200 200">${c.svg}</svg>`}</span>`:""}<span class="pt-who"><b>${pEsc(x.nick || (c?c.name:""))}</b>${x.title ? `<small class="pt-ttl">「${pEsc(x.title)}」</small>` : ""}<small>${pEsc(String(x.no||""))}番さん</small></span><span class="pt-val">${ct.unit?ct.unit:""}${x.v}</span></div>`; }).join("") : `<div class="pt-empty">まだいないよ</div>`}</div>`; }).join("")}</div>
       <div class="pt-note">週：${pEsc(b.week||"")} から ／ <button class="linkish" onclick="ptBoardFetch(true)">🔄 読みこみ直す</button></div>` : ""}`;
 }
 
@@ -23655,11 +23691,34 @@ function gcStrike(st, why){
 
 /* 今週の取り組み（先生用ページの「がんばり」に送る） */
 function gcWk(st){ const w = ptWeek(); if(!st.wkst || st.wkst.w !== w) st.wkst = { w, q:0, cy:0, e:0, sg:0, sp:0 }; return st.wkst; }
+/* みんなのまなびメーター用（2026-12-18）：速すぎ・連打の判定に当たらなかったテストの問題を、教科ごとに数える。学習した日も記録する */
+const MT_SUBS = ["kokugo","sansu","rika","shakai"];
+function gcWkCount(wk, key){
+  const ans = state.answers || []; if(!ans.length) return;
+  wk.gq = (wk.gq||0) + ans.length;
+  wk.sb = wk.sb || [0,0,0,0,0];
+  ans.forEach((a,i)=>{
+    const q = (state.quiz||[])[i] || {};
+    const sid = (q._meta && q._meta.subjectId) || state.subjectId || String(key||"").split(":")[0];
+    const b = MT_SUBS.indexOf(sid); wk.sb[b<0 ? 4 : b]++;
+  });
+  wk.dy = wk.dy || []; const d = todayKey(); if(!wk.dy.includes(d)) wk.dy.push(d);
+}
+/* サイクルで、再テストの点が1回目より上がったら数える（速すぎるサイクルは数えない） */
+function gcWkUp(c){
+  try{
+    const a = c.attempts || []; if(a.length < 2) return;
+    if(a[a.length-1].at - a[0].at < RUSH_CYCLE_MS) return;
+    if(!(a[a.length-1].correct > a[0].correct)) return;
+    const st = gcEnsureInit(); const wk = gcWk(st); wk.up = (wk.up||0) + 1; gcSave(st);
+  }catch(e){}
+}
 function gsSend(st){
   if(gcIsTeacher() || !syncUrl()) return;
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
   const k = gcWk(st);
   const row = { type:"gstat", bid:"gs"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, wk:k.w, q:k.q, cy:k.cy, e:k.e, sg:k.sg, sp:k.sp, warn:k.wn||0,
+    gq:k.gq||0, sb:(k.sb||[0,0,0,0,0]).join(","), days:(k.dy||[]).length, up:k.up||0,
     hist:(st.log||[]).slice(-20).reverse().map(x=>`${gcLogTime(x.t)} ${x.w} ${x.d>0?'+':''}${x.d} →${x.s}`).join("\n"),
     stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
   const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
@@ -23680,6 +23739,7 @@ function gcEarnFromQuiz(stars, key, cyc, rush){
   gcWonInit(st);
   if(st.day.d !== d) st.day = { d, u:{}, n:0 };
   const wk = gcWk(st); wk.q++;
+  if(!rush) gcWkCount(wk, key);
   if(rush){ const sk = gcStrike(st, rush); gcSave(st); gsSend(st); return { n:0, rush, strike:sk, total:st.stars }; }
   if(!stars){ gcSave(st); gsSend(st); return null; }
   const item = gcIsItem(key);
@@ -24643,11 +24703,11 @@ function bsEnd(win, why){
   if(win && !tch){
     const first = !bs.beat[b.id]; bs.beat[b.id] = (bs.beat[b.id]||0) + 1;
     if(first){ gcWhy("ボスをたおした"); st.stars += b.star; bs.title = b.title; reward = { first:true, star:b.star }; } else reward = { first:false, n:bs.beat[b.id] };
-    gcSave(st);
+    gcSave(st); if(first) ptSend(st);
   } else if(win && tch){ reward = { first:false, n:0, tch:true }; }
   R.step = "end"; R.win = win; R.why = why || ""; R.reward = reward; render();
 }
-function bsTitle(t){ const st = gcEnsureInit(); bsSt(st).title = t; gcSave(st); render(); }
+function bsTitle(t){ const st = gcEnsureInit(); bsSt(st).title = t; gcSave(st); ptSend(st); render(); }
 /* 画面 */
 function bsBar(v, m, cls){ const pc = Math.max(0, Math.round(v/m*100)); return `<div class="bs-bar ${cls}"><i style="width:${pc}%"></i><span>${v} / ${m}</span></div>`; }
 function bsHTML(st){
@@ -24898,6 +24958,7 @@ function render(){
   if(state.view==="kanji") return renderKanji();
   if(state.view==="vtest") return renderVtest();
   if(state.view==="idea") return renderIdea();
+  if(state.view==="meter") return renderMeter();
   if(state.view==="ctest") return renderCtest();
   if(state.view==="gacha") return renderGacha();
   if(state.view==="kknote") return renderKkNote();
@@ -25257,6 +25318,7 @@ function renderCrumb(){
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学準備ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
+  if(state.view==="meter"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>みんなのまなびメーター</span>`; return; }
   if(state.view==="gacha"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ほしガチャ</span>`; return; }
   if(state.view==="kknote"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goKokugoKind()">国語</button> <span>›</span> <button onclick="state.kokugoKind='kanken';goLevels('kk_kanken')">漢検</button> <span>›</span> <span>ノート練習</span>`; return; }
   if(state.view==="ctest"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goCtest('menu')">挑戦テスト</button>`; return; }
@@ -25429,6 +25491,7 @@ function renderHome(){
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
       ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
       <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
+      <button class="hm-mini hm-meter" onclick="goMeter()"><span class="e">📊</span><span class="t"><b>みんなのまなび</b><small>学級の今週の取り組み</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
@@ -26419,6 +26482,86 @@ function peerLike(id){
   if(syncUrl()){ queueRow({ type:"like", name: loadProfile().name||"", qid:id }, null); flushOutbox(); }
 }
 
+
+
+/* ===================== みんなのまなびメーター（2026年12月18日 追加） =====================
+   学級全体の今週の取り組みを、名前なしで見せる。順位は出さない。
+   ・数えるのは「ちゃんと解いた問題」（速すぎ・連打の判定に当たったテストの問題は入らない）
+   ・自分の数は、この端末の今週の記録（gcWk）から出す。学級の数は受け取りシート（action=meter）から読む */
+const MT = { data:null, fetching:false, err:false, at:0 };
+const MT_NAMES = ["国語","算数","理科","社会","その他"];
+const MT_COLORS = ["var(--kokugo, #E2557A)","var(--sansu, #2F6FDE)","var(--rika, #16A36A)","var(--shakai, #E58A1F)","#8B8FA3"];
+function goMeter(){ state.view = "meter"; render(); window.scrollTo(0,0); mtRefresh(); }
+async function mtRefresh(){
+  const url = syncUrl(); if(!url){ MT.err = true; if(state.view==="meter") render(); return; }
+  MT.fetching = true; MT.err = false;
+  let ctl = null, to = null;
+  try{ ctl = new AbortController(); to = setTimeout(()=>ctl.abort(), 12000); }catch(e){}
+  try{
+    const r = await fetch(url + (url.indexOf("?")>=0?"&":"?") + "action=meter&t=" + Date.now(), ctl?{ signal: ctl.signal, cache:"no-store" }:{ cache:"no-store" });
+    const j = await r.json();
+    if(j && j.ok && typeof j.gq === "number") { MT.data = j; MT.at = Date.now(); } else MT.err = true;
+  }catch(e){ MT.err = true; }
+  finally{ if(to) clearTimeout(to); MT.fetching = false; if(state.view==="meter") render(); }
+}
+function mtNum(n){ return Number(n||0).toLocaleString("ja-JP"); }
+function renderMeter(){
+  const d = MT.data;
+  let me = { gq:0, days:0, up:0, sb:[0,0,0,0,0] };
+  try{ const st = gcLoad(); if(st && st.wkst && st.wkst.w === ptWeek()) me = { gq:st.wkst.gq||0, days:(st.wkst.dy||[]).length, up:st.wkst.up||0, sb:st.wkst.sb||[0,0,0,0,0] }; }catch(e){}
+  const head = `<h1 class="page-title">📊 みんなのまなびメーター</h1>
+    <p class="hm-note">学級みんなの「今週」の取り組みです（月曜から数えます）。名前や順位は出ません。速すぎたり連打したりしたテストの問題は数えていません。</p>`;
+  if(!d){
+    screenEl.innerHTML = head + `<div class="mt-card">${MT.fetching ? "読みこみ中…" : MT.err ? (syncUrl() ? "読みこめませんでした。少ししてから「読みこみ直す」を押してね。" : "先生のシートにつながっていないので、学級の数は見られません。") : "読みこみ中…"}</div>
+      <div class="btn-row" style="margin-top:14px"><button class="btn ghost" onclick="goHome()">◀ トップにもどる</button><button class="btn" onclick="mtRefresh()">🔄 読みこみ直す</button></div>
+      ${mtMeHTML(me, null)}`;
+    return;
+  }
+  const last = d.weeks && d.weeks.length ? d.weeks[d.weeks.length-1].gq : 0;
+  const target = d.goal || last || 0;
+  const pct = target ? Math.min(100, Math.round(d.gq / target * 100)) : 0;
+  const subMax = Math.max(1, ...d.sub);
+  const subSum = d.sub.reduce((a,b)=>a+b,0);
+  const hist = (d.weeks||[]).concat([{ wk:d.week, gq:d.gq, now:true }]);
+  const hMax = Math.max(1, ...hist.map(x=>x.gq));
+  screenEl.innerHTML = head + `
+    <div class="mt-grid">
+      <div class="mt-card mt-main">
+        <div class="mt-ttl">今週、学級みんなでちゃんと解いた問題</div>
+        <div class="mt-big">${mtNum(d.gq)}<small>問</small></div>
+        ${target ? `<div class="mt-bar"><div class="mt-fill" style="width:${pct}%"></div></div>
+          <div class="mt-sub">${d.goal ? `学級の目標 ${mtNum(d.goal)}問` : `先週の学級 ${mtNum(last)}問`} まで ${d.gq>=target ? "とうたつ！🎉" : `あと ${mtNum(target - d.gq)}問`}（${pct}%）</div>` : `<div class="mt-sub">先週の記録がまだないので、今週の数が最初の記録になるよ。</div>`}
+        <div class="mt-stats">
+          <div><b>${d.active}</b><span>人 / ${d.members}人が取り組んだ</span></div>
+          <div><b>${mtNum(d.up)}</b><span>回 再テストで点が上がった</span></div>
+          <div><b>${d.members ? (Math.round(d.days / d.members * 10) / 10) : 0}</b><span>日 1人あたりの学習した日数</span></div>
+        </div>
+      </div>
+      <div class="mt-card">
+        <div class="mt-ttl">教科ごとの取り組み（学級みんな）</div>
+        ${subSum ? d.sub.map((v,i)=>`<div class="mt-row"><span class="mt-name">${MT_NAMES[i]}</span><div class="mt-sbar"><div style="width:${Math.round(v/subMax*100)}%;background:${MT_COLORS[i]}"></div></div><span class="mt-val">${mtNum(v)}問</span></div>`).join("")
+          : `<div class="mt-sub">今週はまだだれも取り組んでいないよ。最初の1人になろう！</div>`}
+        ${subSum ? `<div class="mt-sub">${(()=>{ const i = d.sub.slice(0,4).indexOf(Math.min(...d.sub.slice(0,4))); return `いちばん少ないのは「${MT_NAMES[i]}」。みんなで取り組んでみよう。`; })()}</div>` : ""}
+      </div>
+      <div class="mt-card">
+        <div class="mt-ttl">学級みんなの合計のうつりかわり</div>
+        <div class="mt-hist">${hist.map(x=>`<div class="mt-hcol"><span class="mt-hv">${mtNum(x.gq)}</span><div class="mt-hwrap"><div class="mt-hbar ${x.now?'now':''}" style="height:${Math.max(4, Math.round(x.gq/hMax*100))}%"></div></div><span class="mt-hl">${x.now ? "今週" : (Number(x.wk.slice(5,7)) + "/" + Number(x.wk.slice(8,10)) + "〜")}</span></div>`).join("")}</div>
+      </div>
+      ${mtMeHTML(me, d)}
+    </div>
+    <div class="btn-row" style="margin-top:14px"><button class="btn ghost" onclick="goHome()">◀ トップにもどる</button><button class="btn" ${MT.fetching?"disabled":""} onclick="mtRefresh()">🔄 読みこみ直す</button></div>`;
+}
+function mtMeHTML(me, d){
+  return `<div class="mt-card mt-me">
+    <div class="mt-ttl">自分の今週（この端末の記録）</div>
+    <div class="mt-stats">
+      <div><b>${mtNum(me.gq)}</b><span>問 ちゃんと解いた</span></div>
+      <div><b>${me.days}</b><span>日 学習した</span></div>
+      <div><b>${me.up}</b><span>回 再テストで点が上がった</span></div>
+    </div>
+    ${d && d.active ? `<div class="mt-sub">取り組んだ人の「真ん中」は ${mtNum(d.median)}問。${me.gq >= d.median ? "よくがんばっているね！" : "少しずつ近づいていこう。"}きのうの自分より1問でも多く！</div>` : ""}
+  </div>`;
+}
 
 /* ===================== 問題の報告（2026年12月17日 追加） =====================
    結果画面の解説の下にある「🚩 問題のまちがいを知らせる」から、理由をえらんで先生のシートに送る。
