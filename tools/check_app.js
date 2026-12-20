@@ -1,0 +1,73 @@
+/* まなびチェック 反映前の自動点検（2026-12-21）
+   使い方：node tools/check_app.js [index.html のパス]
+   ・ページのスクリプトに文法の誤りがないか
+   ・ページを実際に開いて、エラーが出ないか
+   ・問題データ（DATA と まとめテスト VT_DATA）：選択肢の数・正解の番号・選択肢の重複・cat と explain の有無・1単元の問題数
+   ・児童に見える文に「業者」の語がないか
+   エラーが1つでもあれば、終了コード1で終わる（反映しない） */
+const fs = require('fs'), path = require('path');
+const PW = process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright';
+const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
+const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
+const errors = [], warns = [];
+const html = fs.readFileSync(file, 'utf8');
+// 1) 文法
+const re = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m, i = 0;
+while ((m = re.exec(html))) { i++; try { new Function(m[1]); } catch (e) { errors.push(`文法の誤り（script ${i}）：${e.message}`); } }
+if (errors.length) { report(); process.exit(1); }
+(async () => {
+  const { chromium } = require(PW);
+  const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  const c = await b.newContext(); await c.route(/^https?:\/\//, r => r.abort());
+  const p = await c.newPage();
+  p.on('pageerror', e => errors.push('ページを開いたときのエラー：' + e.message));
+  await p.goto('file://' + file); await p.waitForTimeout(2000);
+  const res = await p.evaluate(() => {
+    const E = [], W = [], strip = t => String(t == null ? '' : t).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/[\s　]+/g, ' ').trim();   // 空白は1つにまとめる（英語の語の区切りは区別する）
+    let nq = 0;
+    function checkQ(q, where) {
+      nq++;
+      if (!q || typeof q !== 'object') { E.push(where + '：問題の形がおかしい'); return; }
+      if (!Array.isArray(q.choices)) { if (q.choices !== undefined || q.c !== undefined) E.push(where + '：choices が配列でない'); return; }
+      const ch = q.choices, n = ch.length, a = q.answer;
+      if (![2, 4, 8].includes(n)) W.push(`${where}：選択肢が${n}個`);
+      if (!Number.isInteger(a) || a < 0 || a >= n) E.push(`${where}：正解の番号（answer=${a}）が選択肢の範囲外`);
+      const seen = {}; ch.forEach((x, k) => { const s = strip(x); if (!s) E.push(`${where}：選択肢${k + 1}が空`); if (seen[s] !== undefined) E.push(`${where}：選択肢${seen[s] + 1}と${k + 1}が同じ「${s}」`); seen[s] = k; });
+      if (!q.cat) W.push(where + '：cat なし');
+      if (!q.explain) W.push(where + '：explain なし');
+      const txt = [q.q, q.explain].concat(ch).join(' ');
+      // 漢字テスト対策の仕組みを表す「業者」は出さない（社会の「同業者」「金融業者」など、歴史の用語は対象外）
+      if (/業者/.test(txt.replace(/同業者|金融業者|業者（|運送業者/g, '')) && !/^shakai\//.test(where)) E.push(where + '：児童に見える文に「業者」');
+      if ((txt.match(/<ruby>/g) || []).length !== (txt.match(/<\/ruby>/g) || []).length) E.push(where + '：<ruby> の開きと閉じの数が合わない');
+    }
+    function pool(arr, where) {
+      if (!Array.isArray(arr)) return;
+      const real = arr.filter(q => q && Array.isArray(q.choices));
+      if (real.length && real.length < 8) W.push(`${where}：問題が${real.length}問（7問ランダムには8問以上ほしい）`);
+      arr.forEach((q, k) => { if (q && Array.isArray(q.choices)) checkQ(q, `${where} #${k + 1}「${strip(q.q).slice(0, 18)}」`); });
+    }
+    for (const s in DATA) for (const u of (DATA[s].units || [])) {
+      const w = `${s}/${strip(u.name)}`;
+      pool(u.questions, w); pool(u.hardQuestions, w + '（難）');
+      (u.levels || []).forEach(l => { pool(l.questions, `${w}/${strip(l.name)}`); pool(l.hardQuestions, `${w}/${strip(l.name)}（難）`); });
+      if (Array.isArray(u.items)) u.items.forEach((it, k) => { if (it && Array.isArray(it.questions)) it.questions.forEach((q, j) => checkQ(q, `${w}/読解${k + 1}-${j + 1}`)); });
+    }
+    // まとめテスト（c / a の形）
+    if (typeof VT_DATA !== 'undefined') VT_DATA.forEach(q => {
+      nq++; const n = (q.c || []).length;
+      if (!Number.isInteger(q.a) || q.a < 0 || q.a >= n) E.push(`まとめテスト ${q.id}：正解の番号が範囲外`);
+      const seen = {}; (q.c || []).forEach((x, k) => { const s = strip(x); if (seen[s] !== undefined) E.push(`まとめテスト ${q.id}：選択肢${seen[s] + 1}と${k + 1}が同じ`); seen[s] = k; });
+    });
+    return { E, W, nq };
+  });
+  errors.push(...res.E); warns.push(...res.W);
+  await b.close();
+  report(res.nq); process.exit(errors.length ? 1 : 0);
+})().catch(e => { errors.push('点検そのものが止まった：' + e.message); report(); process.exit(1); });
+function report(nq) {
+  console.log(`点検した問題：${nq || '-'}問　エラー：${errors.length}件　注意：${warns.length}件`);
+  errors.slice(0, 80).forEach(e => console.log('  ❌ ' + e));
+  const byKind = {}; warns.forEach(w => { const k = w.replace(/^.*：/, '').replace(/\d+/g, 'N'); byKind[k] = (byKind[k] || 0) + 1; });
+  Object.keys(byKind).forEach(k => console.log(`  ⚠️ ${k}：${byKind[k]}件`));
+  if (process.env.VERBOSE) warns.forEach(w => console.log('     ' + w));
+}
