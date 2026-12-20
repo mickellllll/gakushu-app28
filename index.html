@@ -24431,7 +24431,7 @@ function gkStepHTML(){
    ・まちがえたら、ノートで解き直して写真を見せると回復できる。
      写真は、この端末の中だけで「紙に文字が書いてあるように見えるか」を調べ、すぐに消す。
      どこにも送らず、保存もしない（画面にも表示しない）。運で変わるのは「回復する量」だけ。
-   ・問題は「まちがえた問題の復習リスト」から多めに出す。残りは、その単元やほかの単元のふつうの問題。
+   ・問題は、まちがえた問題（1戦に3問まで）と、国語・算数・理科・社会のふつうの問題。最近出た問題は避ける（bsBuild の説明を参照）。
    ・1つのボスにつき1日 BS_DAY 回まで、全部のボスで1日 BS_DAY_ALL 回まで（始めた時点で1回と数える）。ボスは順番に出現する。
    ・初めて倒したとき：星（少しだけ）・称号・「改心した」ボスのカード。2回目からは★がふえるだけ。
    ・このバトルは、きろく・先生への送信・復習リストには入れない（ガチャの中だけの遊び）。 */
@@ -24473,6 +24473,16 @@ function bsFromWrong(it){
   return { q:it.qText, choices:ch, answerIndex:ch.indexOf(it.correctText), explain:it.explain||"", cat:it.cat||"", unitName:it.unitName||"", fromWrong:true };
 }
 function bsFromUnit(sid, u){
+  /* 漢字の読みの単元：ふだんのテストと同じ形の問題を1問つくる（出題の順番の記録には、ふれない） */
+  if(u.isReading){
+    if(!Array.isArray(u.items) || !u.items.length) return null;
+    const it = u.items[Math.floor(Math.random()*u.items.length)];
+    let ch; try{ ch = e8ReadingChoices(it, u); }catch(e){ return null; }
+    if(!Array.isArray(ch) || ch.indexOf(it.r) < 0) return null;
+    ch = shuffle(ch.slice());
+    return { q:`「${it.w}」の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。`, choices:ch, answerIndex:ch.indexOf(it.r),
+      explain: (()=>{ try{ return generateReadingExplain(u, it); }catch(e){ return ""; } })(), cat:u.name, unitName:u.name };
+  }
   const srcs = u.levels ? u.levels.map(l=>({ L:l, name:u.name+"（"+l.name+"）" })) : [{ L:u, name:u.name }];
   const all = []; srcs.forEach(x=>(x.L.questions||[]).forEach(q=>all.push({ q, name:x.name })));
   if(!all.length) return null;
@@ -24483,29 +24493,55 @@ function bsFromUnit(sid, u){
   const order = shuffle(q.choices.map((x,i)=>i));
   return { q:q.q, choices:order.map(i=>q.choices[i]), answerIndex:order.indexOf(q.answer), explain:q.explain||"", cat:q.cat||"", unitName:pick.name };
 }
-function bsBuild(){
-  const out = [], seen = new Set();
-  const push = x=>{ if(x && x.q && !seen.has(x.q) && x.answerIndex >= 0){ seen.add(x.q); out.push(x); } };
-  const wl = shuffle(loadWrongList().slice()); wl.slice(0, BS_WRONG_MAX).forEach(it=>push(bsFromWrong(it)));
-  const SUB = ["kokugo","sansu","rika","shakai"]; const units = [];
-  SUB.forEach(sid=>{ const s = DATA[sid]; if(s && s.units) s.units.forEach(u=>units.push({ sid, u })); });
+/* 出題のしくみ（くり返しを減らす）
+   ・まちがえた問題は1戦に3問まで。最近出していないものから順に出す。
+   ・残りは、国語・算数・理科・社会を順番に回して選ぶ。1戦の中では、同じ単元から2問以上出さない。
+   ・最近のボス戦で出た問題（直近240問）は、できるだけ避ける。
+   ・3回に1回くらいは、まちがえた問題がある単元から選ぶ（復習になるように）。 */
+const BS_WRONG_PER = 3, BS_SEEN_MAX = 240, BS_SUB = ["kokugo","sansu","rika","shakai"];
+function bsKey(t){ let h = 5381; t = String(t||""); for(let i=0; i<t.length; i++) h = ((h<<5) + h + t.charCodeAt(i)) | 0; return (h>>>0).toString(36); }
+function bsBuild(st){
+  const bs = st ? bsSt(st) : { seen:[] };
+  const seenArr = Array.isArray(bs.seen) ? bs.seen : [], seen = new Set(seenArr);
+  const out = [], used = new Set(), unitCnt = {};
+  const push = (x, uid)=>{ if(!x || !x.q || !(x.answerIndex >= 0)) return false; const k = bsKey(x.q); if(used.has(k)) return false;
+    used.add(k); out.push(x); if(uid) unitCnt[uid] = (unitCnt[uid]||0) + 1; return true; };
+  /* まちがえた問題：まだ出していないもの → 出したのが古いもの の順 */
+  const wl = loadWrongList();
+  const age = k=>seenArr.lastIndexOf(k);
+  const wc = shuffle(wl.slice()).map(it=>({ it, k:bsKey(it.qText) })).sort((a,b)=>age(a.k) - age(b.k));
+  let w = 0; for(const c of wc){ if(w >= BS_WRONG_PER) break; if(push(bsFromWrong(c.it), c.it.unitId)) w++; }
+  /* ほかの問題：教科を順番に回す */
   const like = new Set(wl.map(it=>it.unitId).filter(Boolean));
-  const near = shuffle(units.filter(x=>like.has(x.u.id))), far = shuffle(units.filter(x=>!like.has(x.u.id)));
-  let guard = 0;
-  while(out.length < BS_MAXQ && guard++ < 200){
-    const src = (near.length && Math.random() < 0.5) ? near[Math.floor(Math.random()*near.length)] : far[Math.floor(Math.random()*far.length)];
-    if(src) push(bsFromUnit(src.sid, src.u));
+  const bySub = {}; BS_SUB.forEach(sid=>{ bySub[sid] = ((DATA[sid] && DATA[sid].units) || []).slice(); });
+  const rnd = a=>a[Math.floor(Math.random()*a.length)];
+  let si = Math.floor(Math.random()*BS_SUB.length), guard = 0;
+  while(out.length < BS_MAXQ && guard++ < 400){
+    const sid = BS_SUB[si++ % BS_SUB.length], list = bySub[sid]; if(!list.length) continue;
+    let cands = list.filter(u=>!unitCnt[u.id]);
+    if(!cands.length) cands = list.filter(u=>(unitCnt[u.id]||0) < 2);
+    if(!cands.length) continue;
+    /* 国語は、漢字の読みの単元が多いので、漢字とそれ以外を半分ずつにする */
+    if(sid === "kokugo"){ const kj = cands.filter(u=>u.isReading), ot = cands.filter(u=>!u.isReading); if(kj.length && ot.length) cands = Math.random() < 0.5 ? kj : ot; }
+    const likeC = cands.filter(u=>like.has(u.id));
+    const u = (likeC.length && Math.random() < 0.33) ? rnd(likeC) : rnd(cands);
+    let x = null;
+    for(let t=0; t<8; t++){ const y = bsFromUnit(sid, u); if(!y) continue; const k = bsKey(y.q); if(used.has(k)) continue; if(!seen.has(k) || t >= 6){ x = y; break; } }
+    if(x){ x.sid = sid; push(x, u.id); } else unitCnt[u.id] = (unitCnt[u.id]||0) + 1;   // 出せなかった単元は、この戦いでは後回し
   }
   return shuffle(out).slice(0, BS_MAXQ);
 }
+/* 出した問題をおぼえておく（次の戦いで避けるため。問題の文そのものではなく、短い番号だけを残す） */
+function bsRemember(st, qs){ const bs = bsSt(st); const a = Array.isArray(bs.seen) ? bs.seen : [];
+  qs.forEach(q=>{ const k = bsKey(q.q); const i = a.indexOf(k); if(i >= 0) a.splice(i,1); a.push(k); }); bs.seen = a.slice(-BS_SEEN_MAX); }
 /* 開始 */
 function bsStart(id){
   const st = gcEnsureInit(); const tch = gcIsTeacher(); const p = ptGet(st);
   const b = bsBoss(id); const idx = BS_BOSSES.indexOf(b);
   if(!b || !p) return;
   if(!tch && (bsLeft(st, id) <= 0 || idx > bsOpenIdx(st))) return;
-  const qs = bsBuild(); if(qs.length < 8){ BS.msg = "問題を用意できませんでした。"; render(); return; }
-  if(!tch){ const bs = bsSt(st); if(bs.d !== todayKey() || !bs.n || typeof bs.n!=="object") bs.n = {}; bs.d = todayKey(); bs.n[id] = (Number(bs.n[id])||0) + 1; gcSave(st); }
+  const qs = bsBuild(st); if(qs.length < 8){ BS.msg = "問題を用意できませんでした。"; render(); return; }
+  if(!tch){ const bs = bsSt(st); if(bs.d !== todayKey() || !bs.n || typeof bs.n!=="object") bs.n = {}; bs.d = todayKey(); bs.n[id] = (Number(bs.n[id])||0) + 1; bsRemember(st, qs); gcSave(st); }
   const me = bsMe(p);
   BS.run = { id, qs, i:0, bhp:b.hp, hp:me.max, max:me.max, me, combo:0, step:"intro", log:b.intro, fx:"", t0:0, wrongAt:0, tries:0, healed:0, ok:0, ng:0, reward:null };
   render();
@@ -24637,7 +24673,7 @@ function bsHTML(st){
     <details class="gc-help"><summary>ボスバトルのルール</summary>
       <div>・<b>正解すると こうげき</b>。3問れんぞく正解で ひっさつわざ！ 速すぎる答えは からぶりになるよ。</div>
       <div>・<b>まちがえると、ボスの大はんげき</b>。<b>回復しないまま2回まちがえると、たおれてしまう！</b> ノートで解き直して写真を見せると、たいりょくが回復するよ。</div>
-      <div>・問題は、<b>前にまちがえた問題</b>から多めに出るよ。</div>
+      <div>・問題は、国語・算数・理科・社会からまんべんなく出るよ。<b>前にまちがえた問題</b>も まざっているよ。</div>
       <div>・<b>1日${BS_DAY_ALL}回まで、1つのボスには${BS_DAY}回まで</b>（始めたら、にげても1回）。はじめてたおすと、⭐と称号と、ボスのカードがもらえるよ。</div>
     </details>
   </div>`;
