@@ -4,6 +4,52 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>まなびチェック</title>
+<script>
+/* ===== 版番号とエラーの見張り番（2026-12-21） =====
+   ・APP_VERSION：画面の右下に小さく出す（古い版が残っていないかを先生が確かめるため）。反映のたびに日付を変える。
+   ・ページの中でエラーが起きたら、先生の受け取りシート（「アプリのエラー」シート）に知らせる。
+     同じエラーは1回だけ、1回の起動で最大5件まで。名前は送らず、出席番号だけを送る。
+   ・児童には「うまく動かないところがありました」と1回だけ知らせる（まとめテスト中は出さない）。 */
+var APP_VERSION = "2026.12.21";
+(function(){
+  var sent = {}, count = 0, noted = false;
+  function no(){ try{ var n = (JSON.parse(localStorage.getItem("manabi_check_profile_v1"))||{}).name||""; var m = String(n).normalize("NFKC").match(/^\s*(\d{1,3})/); return m ? m[1] : ""; }catch(e){ return ""; } }
+  function note(){
+    if(noted) return; noted = true;
+    try{
+      if(typeof VT!=="undefined" && VT.quizOn) return;
+      var el = document.createElement("div");
+      el.setAttribute("role","status");
+      el.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#3A3550;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+      el.textContent = "うまく動かないところがありました。先生に自動で知らせたよ。画面を読みこみ直すと直ることがあります。";
+      el.onclick = function(){ el.remove(); };
+      document.body.appendChild(el); setTimeout(function(){ try{ el.remove(); }catch(e){} }, 8000);
+    }catch(e){}
+  }
+  function report(msg, where){
+    try{
+      var key = String(msg).slice(0,120) + "|" + where;
+      if(sent[key] || count >= 5) return; sent[key] = 1; count++;
+      setTimeout(function(){
+        try{
+          if(typeof queueRow==="function" && typeof syncUrl==="function" && syncUrl()){
+            queueRow({ type:"apperr", no:no(), v:APP_VERSION, msg:String(msg).slice(0,200), where:String(where).slice(0,60),
+              view:(typeof state!=="undefined" && state && state.view) || "", ua:navigator.userAgent.slice(0,90) }, null);
+            flushOutbox();
+          }
+        }catch(e){}
+        note();
+      }, 0);
+    }catch(e){}
+  }
+  window.addEventListener("error", function(e){ if(!e || !e.message) return; report(e.message, String(e.filename||"").split("/").pop() + ":" + (e.lineno||"")); });
+  window.addEventListener("unhandledrejection", function(e){ var r = e && e.reason; var m = r && r.message ? r.message : String(r); if(/AbortError|Failed to fetch|NetworkError|Load failed/i.test(m)) return; report("Promise: " + m, ""); });
+  window.__mcReport = report;
+  document.addEventListener("DOMContentLoaded", function(){
+    try{ var v = document.createElement("div"); v.id = "app-ver"; v.textContent = "v" + APP_VERSION; v.style.cssText = "position:fixed;left:6px;bottom:4px;font-size:10px;color:#9a98ad;opacity:.7;z-index:5;pointer-events:none"; document.body.appendChild(v); }catch(e){}
+  });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>

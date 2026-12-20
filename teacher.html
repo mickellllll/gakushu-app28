@@ -133,6 +133,7 @@ function inboxNote(){
   const b = S.inbox; if(!b) return "";
   let h = "";
   if(b.errors > 0) h += `<div class="msg ng">⚠️ 児童から届いた記録のうち、<b>${b.errors}件</b>を書きこめませんでした（消えてはいません）。受け取りシートの「受付」シートのD列で理由を確かめ、Apps Script で「受付のエラーをやり直す」を実行してください。</div>`;
+  if(b.apperr > 0) h += `<div class="msg ng">⚠️ この7日間に、児童のアプリでエラーが<b>${b.apperr}件</b>起きています（受け取りシートの「アプリのエラー」シート）。内容をClaudeに伝えると、直せます。</div>`;
   if(b.waiting > 30) h += `<div class="msg ok">受付で処理を待っている記録：${b.waiting}件（1分ごとに自動で処理されます）。</div>`;
   return h;
 }
