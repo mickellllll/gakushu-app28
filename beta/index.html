@@ -24940,6 +24940,7 @@ function renderGacha(){
       </details>
       <details class="gc-help gc-tbox" ${tch||GC.tmsg?"open":""}><summary>先生用</summary>
         ${tch ? `<div>先生モードです（読みこみ直すと解除されます）。</div>
+          ${typeof evActive==="function" && evActive() ? `<div class="btn-row" style="margin-top:6px"><button class="btn ghost" onclick="goEvent()">🎍 冬休みイベントを見る${evPublic()?"":"（公開前の確認）"}</button></div>` : ""}
           <div class="btn-row" style="margin-top:6px"><button class="btn ghost" onclick="GC.reveal=!GC.reveal;GC.tab='dex';GC.detail=null;render()">${GC.reveal?"ずかんを ふつうの表示にもどす":"ずかんを全部見る（記録は変わりません）"}</button><button class="btn ghost" onclick="gcTeacherOff()">先生モードを解除する</button></div>`
         : `<div>先生用パスワードを入れると、星を使わずに何回でも回せます（この画面を開いている間だけ）。</div>
           <div class="gc-trow"><input type="password" id="gcTpass" autocomplete="off" placeholder="先生用パスワード"><button class="btn ghost" onclick="gcTeacherOn()">先生モードにする</button></div>
@@ -27879,7 +27880,9 @@ function evToday(){
   return todayKey();
 }
 function evDayKey(t){ const d = new Date(t); const p = n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
-function evActive(){ const d = evToday(); return d >= EV.showFrom && d <= EV.showTo; }
+function evTeacher(){ try{ return gcIsTeacher(); }catch(e){ return false; } }   /* 先生用パスワード（共通）を入れた先生は、公開前でも見られる */
+function evPublic(){ const d = evToday(); return d >= EV.showFrom && d <= EV.showTo; }
+function evActive(){ const d = evToday(); return evPublic() || (evTeacher() && d <= EV.showTo); }
 function evLoad(){ let o = null; try{ o = JSON.parse(localStorage.getItem(EV_KEY)); }catch(e){} if(!o || typeof o!=="object") o = {};
   return { raid: !!o.raid, sb: (o.sb && typeof o.sb==="object") ? o.sb : {}, goal: !!o.goal, oto: (o.oto && typeof o.oto==="object") ? o.oto : {} }; }
 function evSave(s){ try{ localStorage.setItem(EV_KEY, JSON.stringify(s)); }catch(e){} }
@@ -28100,8 +28103,8 @@ function evSugoHTML(s){
 function evSugoGet(){ const s = evLoad(); if(s.goal || evSugoDays().length < EV.goal) return; s.goal = true; evSave(s); evGive("ev02"); }
 
 /* ---------- ③ お正月限定ガチャ ---------- */
-function evOtoOpen(){ return EV.otoDays.indexOf(evToday()) >= 0; }
-function evOtoUsed(){ return !!evLoad().oto[evToday()]; }
+function evOtoOpen(){ return EV.otoDays.indexOf(evToday()) >= 0 || evTeacher(); }   /* 先生は、ためしに何回でも回せる */
+function evOtoUsed(){ return !evTeacher() && !!evLoad().oto[evToday()]; }
 function evOtoHTML(){
   const d = evToday(); const open = evOtoOpen(); const used = evOtoUsed();
   const before = d < EV.otoDays[0];
@@ -28152,6 +28155,7 @@ function evEventHTML(){
   }
   return `<div class="ev-wrap">
     <div class="ev-top"><div class="ev-title">🎍 冬休みイベント</div><div class="ev-sub">冬休みも、自主学習でみんなとつながろう！（1月12日まで）</div></div>
+    ${!evPublic() ? `<div class="peer-note warn">👩‍🏫 先生用の確認画面です。児童には 12月24日 から表示されます（この画面を読みこみ直すと、先生モードは解除されます）。</div>` : ""}
     ${EV.msg ? `<div class="peer-note ok">${EV.msg}</div>` : ""}
     <div class="ev-grid">${evRaidHTML(s)}<div class="ev-col">${evSugoHTML(s)}${evOtoHTML()}</div></div>
   </div>`;
@@ -28162,7 +28166,7 @@ setTimeout(()=>{ try{ if(evActive() && !MT.data && !MT.fetching && syncUrl()) mt
 /* ---------- ほしガチャの「期間限定」の入口（お正月限定ガチャ） ----------
    ・12月21日〜1月3日のあいだ、ほしガチャの画面の上に「いつものガチャ」「期間限定」の入口が並ぶ。
    ・1月1日より前は予告（まだ回せない）。1月1日〜3日は1日1回、星を使わずに回せる。 */
-function evLimShow(){ const d = evToday(); return d >= EV.showFrom && d <= EV.otoDays[EV.otoDays.length-1]; }
+function evLimShow(){ const d = evToday(); return d <= EV.otoDays[EV.otoDays.length-1] && (d >= EV.showFrom || evTeacher()); }
 function goGachaLim(){ GC.tab = "main"; GC.lim = true; GC.detail = null; GC.msg = ""; GC.quiz = null; state.view = "gacha"; render(); window.scrollTo(0,0); }
 function evLimEntryHTML(){
   const open = evOtoOpen(), used = evOtoUsed();
@@ -28199,13 +28203,14 @@ function evHomeBanner(){
   const r = evRaid(); let pct = "";
   if(r){ const left = Math.max(0, Number(r.hp) - Number(r.dmg)); pct = left <= 0 ? "レイドボスをしずめた！" : `レイドボス HP のこり ${mtNum(left)}`; }
   const oto = evOtoOpen() && !evOtoUsed();
+  if(!evPublic()) return `<button class="ev-banner" onclick="goEvent()"><span class="e">🎍</span><span class="t"><b>冬休みイベント（先生だけ表示中）</b><small>児童には 12月24日 から表示されます</small></span><span class="arrow">→</span></button>`;
   return `<button class="ev-banner" onclick="${oto ? "goGachaLim()" : "goEvent()"}"><span class="e">🎍</span><span class="t"><b>冬休みイベント</b><small>${oto ? "🎍 お正月限定ガチャが回せるよ！（ほしガチャへ）" : (pct || "レイドボス・すごろく・お正月限定ガチャ")}</small></span><span class="arrow">→</span></button>`;
 }
 
 /* お正月限定ガチャを1回まわす（星は使わない・1日の回数にも数えない） */
 function evOtoPull(mul){
   if(!evOtoOpen() || evOtoUsed()){ GC.msg = "きょうのお正月限定ガチャは、もう回したよ。"; render(); return; }
-  const s = evLoad(); s.oto[evToday()] = 1; evSave(s);
+  if(!evTeacher()){ const s = evLoad(); s.oto[evToday()] = 1; evSave(s); }
   const st = gcEnsureInit(); const c = evOtoPick(st, mul); const isNew = !st.got[c.id]; const r = gcRare(c.r);
   st.last = c.id; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
   let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
