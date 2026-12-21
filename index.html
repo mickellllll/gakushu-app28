@@ -25529,7 +25529,9 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
-  { date:"2026-12-24", text:"🎍 冬休みイベントがはじまったよ！ みんなで「年越しレイドボス」をたおそう。「冬休みすごろく」も今日から。1月1日〜3日は「お正月限定ガチャ」もあるよ。" },
+  { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
+  { date:"2026-12-21", text:"テストの結果で、まちがえた問題に「💡 まちがいのヒント」が出るようになったよ。えらんだ答えに合わせて、どこでまちがえたかを教えてくれるよ。" },
+  { date:"2026-12-21", text:"先生に記録を送るしくみを強くしたよ。うまく送れなかったときは、アプリが自動で何度も送り直してくれるよ。" },
   { date:"2026-12-16", text:"「入試レベルにチャレンジ！」の問題が 125問ふえて、179問になったよ！ さいきんの入試に出たテーマも入っているよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「保健」が ふえたよ！ 心の健康、けがの防止、病気の予防など、5年と6年の内容を ためせるよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「家庭科」が ふえたよ！ クッキングやソーイング、こんだてなど、5年と6年の内容を ためせるよ。" },
@@ -25541,21 +25543,32 @@ const PIG_NEWS = [
   { date:"2026-12-13", text:"あたらしい きょうか「外国語」が ふえたよ。NEW HORIZON 6の じゅんばんだよ。" }
 ].filter(n => { try{ return n.date <= todayKey(); }catch(e){ return true; } });   /* 日付が来るまでは出さない */
 function pigSeenKey(){ return "manabi_check_pig_seen"; }
-function pigLatestId(){ const n = PIG_NEWS[0]; return n ? (n.date + "|" + PIG_NEWS.length) : ""; }
+/* 冬休みイベントの告知：期間の前から期間中まで、いつもいちばん上に出す（日によって文が変わる） */
+function pigPin(){
+  let d = ""; try{ d = (typeof evToday === "function") ? evToday() : todayKey(); }catch(e){ return null; }
+  if(d > "2027-01-12") return null;
+  if(d < "2026-12-24") return { id:"ev-pre", date:"もうすぐ", text:"🎍 12月24日（終業式）から「冬休みイベント」がはじまるよ！ 学級みんなで力を合わせてたおす「年越しレイドボス」、自主学習をした日に1マス進む「冬休みすごろく」、1月1日〜3日だけの「お正月限定ガチャ」。お楽しみに！" };
+  if(d >= "2027-01-01" && d <= "2027-01-03") return { id:"ev-oto", date:"開催中", text:"🎍 あけましておめでとう！ 1月3日までは「お正月限定ガチャ」の日。ほしガチャの「期間限定」から、1日1回 無料で回せるよ。ここでしか会えないキャラがいるよ！" };
+  if(d <= "2027-01-05") return { id:"ev-on", date:"開催中", text:"🎍 冬休みイベント開催中！ ホームの「冬休みイベント」から、レイドボスのHPとすごろくをチェックしよう。レイドボスとすごろくは1月5日まで、1月1日〜3日は「お正月限定ガチャ」もあるよ。" };
+  return { id:"ev-end", date:"1/12まで", text:"🎍 冬休みイベントは1月12日まで。レイドボスをたおしたあかしや、すごろくのゴールのごほうびを、まだ受けとっていない人は「冬休みイベント」から受けとろう！" };
+}
+function pigItems(){ const pin = pigPin(); return pin ? [pin].concat(PIG_NEWS) : PIG_NEWS; }
+function pigLatestId(){ const pin = pigPin(); const n = PIG_NEWS[0]; return (pin ? pin.id + "|" : "") + (n ? (n.date + "|" + PIG_NEWS.length) : ""); }
 function pigMarkSeen(){ try{ localStorage.setItem(pigSeenKey(), pigLatestId()); }catch(e){} const b = document.getElementById("pigNewBadge"); if(b) b.remove(); }
 function renderPigNews(){
-  if(!PIG_NEWS.length) return "";
+  const items = pigItems();
+  if(!items.length) return "";
   const fmt = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${+m[2]}/${+m[3]}` : d; };
   let seen = ""; try{ seen = localStorage.getItem(pigSeenKey()) || ""; }catch(e){}
   const isNew = seen !== pigLatestId();
-  const first = PIG_NEWS[0];
-  const rest = PIG_NEWS.slice(1, 8);
+  const first = items[0];
+  const rest = items.slice(1, 8);
   return `<div class="pig-row">
     <div class="mascot-emoji">🐷</div>
     <div class="mascot-bubble">
       <details class="pig-news" ontoggle="pigMarkSeen()">
         <summary>
-          <span class="pig-name">${clEsc(PIG_NAME)}</span>${isNew ? `<span class="pig-new" id="pigNewBadge">NEW</span>` : ""}<span class="pig-date">${fmt(first.date)}</span><br>
+          <span class="pig-name">${clEsc(PIG_NAME)}</span>${isNew ? `<span class="pig-new" id="pigNewBadge">NEW</span>` : ""}<span class="pig-date">${first.id ? "📌 " + first.date : fmt(first.date)}</span><br>
           ${clEsc(first.text)}
           ${rest.length ? `<span class="pig-more"><span class="o">▼ まえのおしらせ</span><span class="c">▲ とじる</span></span>` : ""}
         </summary>
@@ -25645,7 +25658,7 @@ function renderHome(){
 const TOKKUN = [
   { title:"比例・反比例", target:"6年 算数 比例と反比例", desc:"問題文から、決まった数・式・表・点・グラフの順に完成させよう", file:"tokkun/hirei.html" },
   { title:"歴史人物さがし", target:"6年 社会 歴史（42人の人物）", desc:"ヒントを読んで、その人物の名前を文字の盤面からなぞって見つけよう", file:"tokkun/jinbutsu.html" },
-  { title:"四色マップチャレンジ", target:"算数の発展（四色問題）", desc:"となり合う国が同じ色にならないように、4色で地図をぬり分けよう。全8ステージ", file:"tokkun/yonshoku.html" }
+  { title:"四色マップチャレンジ", target:"算数の発展（四色問題）", desc:"となり合う国が同じ色にならないように地図をぬり分けよう。塗り絵や2色・3色チャレンジもある全14ステージ", file:"tokkun/yonshoku.html" }
 ];
 function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); window.scrollTo(0,0); }
 function renderTokkun(){
