@@ -34,7 +34,9 @@ if (errors.length) { report(); process.exit(1); }
       if (!q || typeof q !== 'object') { E.push(where + '：問題の形がおかしい'); return; }
       if (!Array.isArray(q.choices)) { if (q.choices !== undefined || q.c !== undefined) E.push(where + '：choices が配列でない'); return; }
       const ch = q.choices, n = ch.length, a = q.answer;
-      if (![2, 4, 8].includes(n)) W.push(`${where}：選択肢が${n}個`);
+      // 同訓異字（同じ読みの漢字）は、その読みをもつ漢字ぜんぶが選択肢なので 2〜4個でよい（4つ目を作ると、実在しない書き方や意味の重なる漢字になる）
+      const homo = /同じ読みの漢字/.test(where);
+      if (!(homo ? [2, 3, 4] : [2, 4, 8]).includes(n)) W.push(`${where}：選択肢が${n}個`);
       if (!Number.isInteger(a) || a < 0 || a >= n) E.push(`${where}：正解の番号（answer=${a}）が選択肢の範囲外`);
       const seen = {}; ch.forEach((x, k) => { const s = strip(x); if (!s) E.push(`${where}：選択肢${k + 1}が空`); if (seen[s] !== undefined) E.push(`${where}：選択肢${seen[s] + 1}と${k + 1}が同じ「${s}」`); seen[s] = k; });
       // 同じ値の選択肢（例：15/8 と 1と7/8、2/3 と 4/6、0.5 と 1/2）。正解と同じ値なら、正解が2つになる
@@ -56,8 +58,9 @@ if (errors.length) { report(); process.exit(1); }
     }
     function pool(arr, where) {
       if (!Array.isArray(arr)) return;
-      const real = arr.filter(q => q && Array.isArray(q.choices));
-      if (real.length && real.length < 8) W.push(`${where}：問題が${real.length}問（7問ランダムには8問以上ほしい）`);
+      const real = arr.filter(q => q && (Array.isArray(q.choices) || q.isTemplate));   // テンプレート問題（毎回ちがう問題を作る）も1問と数える
+      // 難問の枠（hardQuestions）は1テストに1問だけ使うので、数の注意は出さない
+      if (!/（難）$/.test(where) && real.length && real.length < 8) W.push(`${where}：問題が${real.length}問（7問ランダムには8問以上ほしい）`);
       arr.forEach((q, k) => { if (q && Array.isArray(q.choices)) checkQ(q, `${where} #${k + 1}「${strip(q.q).slice(0, 18)}」`); });
     }
     for (const s in DATA) for (const u of (DATA[s].units || [])) {
