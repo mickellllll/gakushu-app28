@@ -18919,6 +18919,26 @@ function getRecentDays(progress, n){
   return days;
 }
 /* 今日から数えて何日連続で挑戦しているか（1回も挑戦していない日があれば途切れる） */
+/* これまでのいちばん長い連続学習日数（dailyLog から数える） */
+function getBestContinuation(progress){
+  const days = Object.keys(progress.dailyLog || {}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k) && (progress.dailyLog[k].quizzes||0) > 0).sort();
+  let best = 0, run = 0, prev = null;
+  days.forEach(k=>{ const t = Date.parse(k + "T12:00:00"); run = (prev !== null && Math.round((t - prev)/86400000) === 1) ? run + 1 : 1; prev = t; if(run > best) best = run; });
+  return best;
+}
+/* ホームの「れんぞく学習」（2026-12-21・いけんボックスの意見から） */
+function renderStreakStrip(progress, todayRec){
+  if(!progress.totalQuizzes) return "";
+  const n = getContinuationStreak(progress), best = Math.max(n, getBestContinuation(progress));
+  const doneToday = (todayRec.quizzes||0) > 0;
+  const fire = n >= 7 ? "🔥🔥" : (n >= 1 ? "🔥" : "🌱");
+  const sub = doneToday ? (n >= 2 ? "きょうも できたね！ この調子！" : "きょうは できたね！ 明日もやると 2日れんぞく！")
+                        : (n >= 1 ? `きょう テストをすると <b>${n+1}日</b> れんぞくに！` : "きょう テストをすると 1日目のスタート！");
+  return `<div class="hm-streak ${doneToday?'done':''}">
+    <div class="hs-main"><span class="hs-fire">${fire}</span>${n ? `<span class="hs-num">${n}</span><span class="hs-unit">日れんぞく学習中</span>` : `<span class="hs-unit">れんぞく学習を はじめよう</span>`}</div>
+    <div class="hs-sub">${sub}${best >= 2 ? `<span class="hs-best">さいこう記録 ${best}日</span>` : ""}</div>
+  </div>`;
+}
 function getContinuationStreak(progress){
   let streak = 0;
   const now = new Date();
@@ -25529,6 +25549,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
   { date:"2026-12-21", text:"テストの結果で、まちがえた問題に「💡 まちがいのヒント」が出るようになったよ。えらんだ答えに合わせて、どこでまちがえたかを教えてくれるよ。" },
   { date:"2026-12-21", text:"先生に記録を送るしくみを強くしたよ。うまく送れなかったときは、アプリが自動で何度も送り直してくれるよ。" },
@@ -25601,8 +25622,9 @@ function renderHome(){
     ${renderSendBar()}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
-      <div class="mascot-bubble">${greeting} ${hasHistory ? `きょうは <b>${todayRec.quizzes}回</b>・⭐<b>${todayRec.stars}こ</b>。ぜんぶで⭐<b>${progress.totalStars}こ</b>！` : "きょうもいっしょにがんばろう！"}${continuationDays>=2 ? ` 🔥${continuationDays}日れんぞく！` : ""}</div>
+      <div class="mascot-bubble">${greeting} ${hasHistory ? `きょうは <b>${todayRec.quizzes}回</b>・⭐<b>${todayRec.stars}こ</b>。ぜんぶで⭐<b>${progress.totalStars}こ</b>！` : "きょうもいっしょにがんばろう！"}</div>
     </div>
+    ${renderStreakStrip(progress, todayRec)}
     ${renderTitleStrip()}
 
     <div class="hm-sec">① 自主学習</div>
@@ -27871,6 +27893,10 @@ function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); r
 .gl-cards{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center}.gl-card{position:relative;width:31%;max-width:150px;padding:0;border:0;background:none;cursor:pointer}
 .gl-have{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#16A36A;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px}
 .gl-pull{display:block;width:100%;margin-top:14px;font-size:18px;background:linear-gradient(135deg,#C0392B,#E67E22)!important;border-color:#7A2E00!important}
+.hm-streak{margin:8px 0;padding:10px 14px;border:2px solid var(--ink,#2B2B2B);border-radius:14px;background:linear-gradient(135deg,#FFF0D6,#FFE1C7);box-shadow:var(--shadow-sm)}
+.hm-streak.done{background:linear-gradient(135deg,#FFE7C2,#FFD2A8)}
+.hs-main{display:flex;align-items:baseline;gap:6px;line-height:1.1}.hs-fire{font-size:22px}.hs-num{font-size:30px;font-weight:900;color:#C0392B}.hs-unit{font-size:15px;font-weight:800}
+.hs-sub{font-size:13px;margin-top:4px;color:#5A4A3A;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.hs-best{background:#fff;border:1.5px solid #E0B88A;border-radius:999px;padding:0 8px;font-weight:700}
 </style>
 <script>
 
