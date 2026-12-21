@@ -25620,7 +25620,7 @@ function renderHome(){
     ${typeof layoutSwitchHTML==="function" ? layoutSwitchHTML() : ""}
     <div class="hm-cols"><div class="hm-col">
     ${renderPigNews()}
-    ${typeof evHomeBanner==="function" ? evHomeBanner() : ""}
+    ${typeof evHomeBanner==="function" ? evHomeBanner().replace('class="ev-banner"','class="ev-banner ev-b-tall"') : ""}
     ${renderSendBar()}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
@@ -25638,6 +25638,7 @@ function renderHome(){
       </div>` : ""}
 
     </div><div class="hm-col">
+    ${typeof evHomeBanner==="function" ? evHomeBanner().replace('class="ev-banner"','class="ev-banner ev-b-wide"') : ""}
     <div class="hm-sec">② ${loadCycle().active ? "じゆうに練習する" : "教科をえらぶ"}</div>
     <div class="subject-grid hm-subj">
       ${mainSubjects.map(s=>`
@@ -28258,5 +28259,44 @@ function evOtoPull(mul){
 }
 
 </script>
+<style id="hm-fit">
+/* 横長のホームを、できるだけ1画面に収める（2026-12-21）。
+   収まらない画面（小さい画面・おしらせを開いたときなど）は、これまでどおり画面の中でスクロールできる。 */
+body.lay-wide .app[data-view="home"] .hm-col{ gap:8px; }
+.ev-b-wide{ display:none !important; }
+body.lay-wide .ev-b-tall{ display:none !important; }
+body.lay-wide .ev-b-wide{ display:flex !important; margin:0 !important; padding:6px 12px; }
+body.lay-wide .ev-b-wide .e{ font-size:22px; } body.lay-wide .ev-b-wide b{ font-size:14.5px; } body.lay-wide .ev-b-wide small{ font-size:11.5px; }
+/* 左：れんぞく学習を1行に */
+body.lay-wide .app[data-view="home"] .hm-streak{ display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap; padding:5px 12px; margin:0 !important; }
+body.lay-wide .app[data-view="home"] .hs-main{ flex:none; }
+body.lay-wide .app[data-view="home"] .hs-fire{ font-size:18px; }
+body.lay-wide .app[data-view="home"] .hs-num{ font-size:22px; }
+body.lay-wide .app[data-view="home"] .hs-unit{ font-size:13.5px; }
+body.lay-wide .app[data-view="home"] .hs-sub{ margin-top:0; font-size:12px; flex:1; min-width:0; }
+body.lay-wide .app[data-view="home"] .peer-title{ padding:5px 12px !important; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); column-gap:12px; row-gap:3px; align-items:center; }
+body.lay-wide .app[data-view="home"] .peer-title .pt-top{ grid-row:1 / 3; margin:0; }
+body.lay-wide .app[data-view="home"] .peer-title .pt-bar{ grid-column:2; margin:0 !important; }
+body.lay-wide .app[data-view="home"] .peer-title .pt-sub{ grid-column:2; font-size:10.5px; line-height:1.3; margin:0; }
+/* 右：教科は4列×2段、中学準備と特訓は1段にならべる */
+body.lay-wide .app[data-view="home"] .hm-subj{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:8px !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .tile{ min-height:54px !important; padding:6px 10px !important; gap:1px; grid-column:auto !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .tile .kanji{ font-size:18px !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .tile .emoji{ font-size:16px !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .tile .count{ font-size:10px; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-wide{ grid-column:auto !important; min-height:54px !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-wide .kanji{ font-size:12.5px !important; line-height:1.25; white-space:normal !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-chu, body.lay-wide .app[data-view="home"] .hm-subj .hm-tokkun{ grid-column:span 2 !important; padding:6px 10px !important; min-height:0; margin:0 !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-chu small, body.lay-wide .app[data-view="home"] .hm-subj .hm-tokkun small{ font-size:10.5px; line-height:1.25; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-chu b, body.lay-wide .app[data-view="home"] .hm-subj .hm-tokkun b{ font-size:14px !important; }
+body.lay-wide .app[data-view="home"] .hm-subj .hm-chu .e, body.lay-wide .app[data-view="home"] .hm-subj .hm-tokkun .e{ font-size:20px; }
+/* ③ ほかにもあるよ：4列、1行の説明 */
+body.lay-wide .app[data-view="home"] .hm-mini-grid{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:7px !important; }
+body.lay-wide .app[data-view="home"] .hm-mini{ padding:5px 8px !important; gap:6px; min-height:0; }
+body.lay-wide .app[data-view="home"] .hm-mini .e{ font-size:17px !important; }
+body.lay-wide .app[data-view="home"] .hm-mini b{ font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+body.lay-wide .app[data-view="home"] .hm-mini small{ font-size:10px !important; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+body.lay-wide .app[data-view="home"] .hm-records{ padding:6px 14px !important; }
+</style>
 </body>
 </html>
