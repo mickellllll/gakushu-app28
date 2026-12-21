@@ -28048,12 +28048,12 @@ function evRaidHTML(s){
   let me = 0; try{ const st = gcLoad(); if(st.wkst && st.wkst.w === ptWeek()) me = st.wkst.gq||0; }catch(e){}
   const c = gcChar("ev01");
   return `<div class="ev-box ev-raid ${down?'down':''}">
-    <div class="ev-h">⚔️ 年越しレイドボス<small>12月21日の週 〜 1月5日</small></div>
+    <div class="ev-h">⚔️ 年越しレイドボス<small>${r.start ? r.start.slice(5,10).replace("-","/").replace(/^0/,"")+" "+r.start.slice(11)+" スタート" : "12月21日"} 〜 1月5日</small></div>
     <div class="ev-boss ${down?'down':''}"><img src="gacha/ev01.webp" alt="${c.name}" decoding="async" draggable="false">${down?`<div class="ev-ko">しずまった！</div>`:""}</div>
     <div class="ev-bname">${c.name}</div>
     <div class="ev-hp"><i style="width:${pct.toFixed(1)}%"></i><span>HP ${mtNum(left)} ／ ${mtNum(hp)}</span></div>
-    <div class="ev-line">学級みんなの「ちゃんと解いた問題」<b>1問＝1ダメージ</b>。いままでのダメージ：<b>${mtNum(dmg)}</b></div>
-    <div class="ev-line small">あなたの今週の「ちゃんと解いた問題」：<b>${mtNum(me)}問</b>（速すぎ・連打の問題は数えないよ）</div>
+    <div class="ev-line">スタートしてから学級みんなが「ちゃんと解いた問題」<b>1問＝1ダメージ</b>。いままでのダメージ：<b>${mtNum(dmg)}</b></div>
+    <div class="ev-line small">速すぎ・連打の問題は、ダメージにならないよ。</div>
     ${down ? (s.raid ? `<div class="peer-note ok">討伐のあかし「${c.name}」は、もう受けとったよ。ずかんで見てね！</div>`
                      : `<button class="btn primary ev-get" onclick="evRaidGet()">🏆 討伐のあかしを受けとる</button>`)
            : (over ? `<div class="peer-note">期限の1月5日までに、しずめることはできなかった…。でも、みんなで${mtNum(dmg)}問もとき進めたよ！</div>`
