@@ -23927,8 +23927,8 @@ function gcPick(st, mul){
   const total = rares.reduce((a,t)=>a+t.rate,0);
   let x = Math.random()*total, r = rares[0];
   for(const t of rares){ if(x < t.rate){ r = t; break; } x -= t.rate; }
-  let pool = GC_CHARS.filter(c=>c.r===r.id);
-  if(!pool.length) pool = GC_CHARS.filter(c=>c.r==="C");
+  let pool = GC_CHARS.filter(c=>c.r===r.id && !c.lim);
+  if(!pool.length) pool = GC_CHARS.filter(c=>c.r==="C" && !c.lim);
   if(pool.length > 1) pool = pool.filter(c=>c.id!==st.last);
   const w = pool.map(c=>Math.pow(1/((st.got[c.id]||0)+1), 1.5));
   let y = Math.random()*w.reduce((a,b)=>a+b,0);
@@ -24213,7 +24213,7 @@ function gqStart(){
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
   GC.quiz = { step:"pick", subj:null, lv:null }; GC.msg = ""; render();
 }
-function gqCancel(){ GC.quiz = null; render(); }
+function gqCancel(){ GC.quiz = null; if(typeof EV!=="undefined" && EV.oto){ EV.oto = false; } render(); }
 function gqPick(subj, lv){
   const q = gqMake(subj, lv);
   if(!q){ GC.quiz = null; GC.msg = "問題を用意できませんでした。もう一度おしてね。"; render(); return; }
@@ -24232,7 +24232,7 @@ function gqHTML(){
   const z = GC.quiz;
   if(z.step==="pick"){
     return `<div class="gq-box">
-      <div class="gq-title">🎯 まわす前に1問チャレンジ！</div>
+      <div class="gq-title">${(typeof EV!=="undefined" && EV.oto) ? "🎍 お正月限定ガチャ：まわす前に1問チャレンジ！" : "🎯 まわす前に1問チャレンジ！"}</div>
       <div class="gq-lead">正解すると、この1回だけ <b>UR・LR</b> が出やすくなるよ。まちがえても、ふつうにまわせるよ。</div>
       <div class="gq-grid">
         <div class="gq-hd"></div>${GQ_LV.map(l=>`<div class="gq-hd">${l.emo} ${l.name}<small>UR・LR ×${l.mul.toFixed(1)}</small></div>`).join("")}
@@ -24264,6 +24264,7 @@ function goGacha(tab){ gcEnsureInit(); gcPreloadArt(); state.view = "gacha"; GC.
 /* 1回まわす：結果を先に決めて保存してから演出を出す（読みこみ直しでやり直せないように） */
 function gcPull(mul){
   if(GC.fx) return;
+  if(typeof EV!=="undefined" && EV.oto){ EV.oto = false; return evOtoPull(mul); }
   const st = gcEnsureInit(); const tch = gcIsTeacher();
   if(!tch && gcTodayN(st) >= GC_DAY_MAX){ GC.msg = `きょう回せるのは ${GC_DAY_MAX}回までだよ。また明日ね！ 星は「そだてる」でも使えるよ。`; render(); return; }
   if(!tch && st.stars < GC_COST){ GC.msg = `星が ${GC_COST - st.stars}こ たりないよ。`; render(); return; }
@@ -24496,7 +24497,7 @@ function gcCloseFx(silent){
   if(!silent && state.view==="gacha") render();
 }
 function gcExchange(id){
-  if((gcChar(id)||{}).r === "GR") return;
+  if((gcChar(id)||{}).r === "GR" || (gcChar(id)||{}).lim) return;
   const c = gcChar(id); if(!c) return; const st = gcLoad(); const r = gcRare(c.r);
   if(st.got[id]){ return; }
   if(st.kak < r.ex){ GC.msg = `かけらが ${r.ex - st.kak}こ たりないよ。`; render(); return; }
@@ -24895,15 +24896,16 @@ function bsBattleHTML(st){
 function gcOpenDetail(id){ GC.detail = id; GC.msg = ""; render(); }
 function renderGacha(){
   const st = gcEnsureInit();
-  const own = GC_CHARS.filter(c=>st.got[c.id]).length;
+  const own = GC_CHARS.filter(c=>st.got[c.id] && !c.lim).length; const ownLim = GC_CHARS.filter(c=>st.got[c.id] && c.lim).length; const baseN = GC_CHARS.filter(c=>!c.lim).length;
   const tabs = `<div class="gc-tabs"><button class="peer-tab ${GC.tab==="main"?"on":""}" onclick="GC.tab='main';GC.detail=null;GC.msg='';render()">🎰 ガチャ</button><button class="peer-tab ${GC.tab==="dex"?"on":""}" onclick="GC.tab='dex';GC.detail=null;GC.msg='';render()">📖 ずかん <small>${own}/${GC_CHARS.length}</small></button><button class="peer-tab ${GC.tab==="grow"?"on":""}" onclick="GC.tab='grow';GC.detail=null;GC.msg='';PT.msg='';PT.err='';render()">🐣 そだてる</button><button class="peer-tab ${GC.tab==="board"?"on":""}" onclick="GC.tab='board';GC.detail=null;GC.msg='';render()">🏆 表彰板</button><button class="peer-tab ${GC.tab==="boss"?"on":""}" onclick="GC.tab='boss';GC.detail=null;GC.msg='';BS.msg='';render()">⚔️ ボス</button></div>`;
-  const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${GC_CHARS.length}</b><small>集めたキャラ</small></div></div>`;
+  const wallet = `<div class="gc-wallet"><div><b>⭐ ${st.stars}</b><small>使える星</small></div><div><b>💎 ${st.kak}</b><small>かけら</small></div><div><b>📖 ${own}/${baseN}</b><small>集めたキャラ${ownLim?`＋限定${ownLim}`:""}</small></div></div>`;
   let body = "";
   if(GC.tab==="main" && GC.quiz){ body = `<div class="gc-main">${gqHTML()}</div>`; }
   else if(GC.tab==="main" && GC.gkStep){ body = `<div class="gc-main">${gkStepHTML()}</div>`; }
+  else if(GC.tab==="main" && GC.lim && typeof evLimShow==="function" && evLimShow()){ body = evLimEntryHTML() + evLimHTML(); }
   else if(GC.tab==="main"){
     const tch = gcIsTeacher(); const left = GC_DAY_MAX - gcTodayN(st); const can = tch || (st.stars >= GC_COST && left > 0);
-    body = `
+    body = (typeof evLimShow==="function" && evLimShow() ? evLimEntryHTML() : "") + `
     <div class="gc-main">
       <div class="gc-machine-wrap">
         <img class="gc-machine gc-machine-img" src="gacha/machine.webp" alt="ほしガチャのマシン" decoding="async" draggable="false">
@@ -24942,7 +24944,7 @@ function renderGacha(){
           ${GC.tmsg?`<div class="peer-note warn">${pEsc(GC.tmsg)}</div>`:""}`}
       </details>
       <details class="gc-help"><summary>出る確率</summary>
-        <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.id==="GR" ? "ガチャでは出ない" : r.rate+"%"}</td><td>${GC_CHARS.filter(c=>c.r===r.id).length}種類</td></tr>`).join("")}</table>
+        <table class="gc-rates">${GC_RARES.map(r=>`<tr><td><span class="gc-rb r-${r.id}">${r.id}</span> ${r.name}</td><td>${r.id==="GR" ? "ガチャでは出ない" : r.rate+"%"}</td><td>${GC_CHARS.filter(c=>c.r===r.id && !c.lim).length}種類</td></tr>`).join("")}</table>
         <div style="margin-top:6px">・<b>GR（ゲキムズレア）</b>は、SSR以上を${GK_HITS}回当てると挑戦できる「ゲキムズテスト」に合格したときだけ、${Math.round(GK_P*100)}%の確率で出会えます。</div>
         <div style="margin-top:6px">・まわす前の1問に正解すると、その1回だけ UR と LR の確率が、かんたん ×1.3／ふつう ×1.5／むずかしい ×2.0 になります（ふえた分は C から引きます）。</div>
       </details>
@@ -24962,6 +24964,7 @@ function renderGacha(){
         ${gcCardHTML(d, true, !show)}
         <div class="gc-detail-txt">
           ${show ? `<div class="gc-own">No.${String(GC_CHARS.indexOf(d)+1).padStart(3,"0")}　持っている数：${has||0}まい</div>${gcDexHTML(d)}${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
+            : d.lim ? `<p>まだ出会っていない<b>期間限定</b>のキャラだよ。冬休みイベントで出会えるかもしれない…。かけらでは交換できません。</p>`
             : r.id==="GR" ? `<p>まだ出会っていないキャラだよ。<b>ゲキムズテストに合格した人だけ</b>が出会えるかもしれない…。かけらでは交換できません。</p>`
             : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
           <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
@@ -25081,6 +25084,7 @@ function render(){
   if(state.view==="vtest") return renderVtest();
   if(state.view==="idea") return renderIdea();
   if(state.view==="meter") return renderMeter();
+  if(state.view==="event") return renderEvent();
   if(state.view==="ctest") return renderCtest();
   if(state.view==="gacha") return renderGacha();
   if(state.view==="kknote") return renderKkNote();
@@ -25440,6 +25444,7 @@ function renderCrumb(){
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学準備ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
+  if(state.view==="event"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>冬休みイベント</span>`; return; }
   if(state.view==="meter"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>みんなのまなびメーター</span>`; return; }
   if(state.view==="gacha"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ほしガチャ</span>`; return; }
   if(state.view==="kknote"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goKokugoKind()">国語</button> <span>›</span> <button onclick="state.kokugoKind='kanken';goLevels('kk_kanken')">漢検</button> <span>›</span> <span>ノート練習</span>`; return; }
@@ -25523,6 +25528,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-21", text:"🎍 冬休みイベントがはじまるよ！ みんなで「年越しレイドボス」をたおそう。12月24日からは「冬休みすごろく」、1月1日〜3日は「お正月限定ガチャ」もあるよ。" },
   { date:"2026-12-16", text:"「入試レベルにチャレンジ！」の問題が 125問ふえて、179問になったよ！ さいきんの入試に出たテーマも入っているよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「保健」が ふえたよ！ 心の健康、けがの防止、病気の予防など、5年と6年の内容を ためせるよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「家庭科」が ふえたよ！ クッキングやソーイング、こんだてなど、5年と6年の内容を ためせるよ。" },
@@ -25577,6 +25583,7 @@ function renderHome(){
     ${typeof layoutSwitchHTML==="function" ? layoutSwitchHTML() : ""}
     <div class="hm-cols"><div class="hm-col">
     ${renderPigNews()}
+    ${typeof evHomeBanner==="function" ? evHomeBanner() : ""}
     ${renderSendBar()}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
@@ -25612,7 +25619,7 @@ function renderHome(){
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
       ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
-      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
+      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); if(typeof evOtoOpen==="function" && evOtoOpen() && !evOtoUsed()) return "🎍 期間限定ガチャ開催中！"; return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
       <button class="hm-mini hm-meter" onclick="goMeter()"><span class="e">📊</span><span class="t"><b>みんなのまなび</b><small>学級の今週の取り組み</small></span></button>
       <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>こんな問題がほしい！を送ろう</small></span></button>
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
@@ -26626,7 +26633,7 @@ async function mtRefresh(){
     const j = await r.json();
     if(j && j.ok && typeof j.gq === "number") { MT.data = j; MT.at = Date.now(); } else MT.err = true;
   }catch(e){ MT.err = true; }
-  finally{ if(to) clearTimeout(to); MT.fetching = false; if(state.view==="meter") render(); }
+  finally{ if(to) clearTimeout(to); MT.fetching = false; if(state.view==="meter" || state.view==="event" || (state.view==="home" && typeof evActive==="function" && evActive())) render(); }
 }
 function mtNum(n){ return Number(n||0).toLocaleString("ja-JP"); }
 function renderMeter(){
@@ -27809,6 +27816,347 @@ Object.keys(MISS_HINTS_UNITS).forEach(function(u){ var m = MISS_HINTS_UNITS[u]; 
 function mhNorm(t){ return String(t==null?"":t).replace(/<rt>[\s\S]*?<\/rt>/g,"").replace(/<[^>]+>/g,"").replace(/\s+/g,""); }
 function missHint(qHtml, choiceHtml){ var m = MISS_HINTS[mhNorm(qHtml)]; return m ? (m[mhNorm(choiceHtml)] || "") : ""; }
 function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); return h ? '<div class="miss-hint"><b>💡 まちがいのヒント</b>　' + h + '</div>' : ""; }
+</script>
+<style id="ev-style">
+.ev-banner{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink,#2B2B2B);border-radius:16px;background:linear-gradient(135deg,#FFE3E3,#FFF4C9 55%,#E3F0FF);cursor:pointer;font-family:inherit;color:var(--ink,#2B2B2B);text-align:left;box-shadow:3px 3px 0 var(--ink,#2B2B2B)}
+.ev-banner .e{font-size:30px}.ev-banner .t{flex:1;display:flex;flex-direction:column}.ev-banner b{font-size:17px}.ev-banner small{font-size:13px;color:#5A4A3A}.ev-banner .arrow{font-size:20px;font-weight:900}
+.ev-wrap{max-width:980px;margin:0 auto}
+.ev-top{text-align:center;padding:14px 10px;border-radius:18px;background:linear-gradient(135deg,#C0392B,#E67E22);color:#fff;margin-bottom:12px;border:2.5px solid var(--ink,#2B2B2B)}
+.ev-title{font-size:26px;font-weight:900;letter-spacing:.08em}.ev-sub{font-size:14px;margin-top:4px}
+.ev-grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:820px){.ev-grid{grid-template-columns:1fr 1fr}}
+.ev-col{display:flex;flex-direction:column;gap:12px}
+.ev-box{background:#fff;border:2px solid #D5DAE5;border-radius:16px;padding:14px;box-shadow:var(--shadow-sm)}
+.ev-h{font-size:19px;font-weight:900;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.ev-h small{font-size:12px;color:#777;font-weight:600}
+.ev-line{font-size:14px;line-height:1.7;margin:6px 0}.ev-line.small{font-size:13px;color:#555}.ev-note{font-size:12px;color:#777;margin-top:8px}
+.ev-raid{background:linear-gradient(180deg,#1E2340,#3A2A55);color:#fff;border-color:#1E2340}.ev-raid .ev-h small,.ev-raid .ev-line.small,.ev-raid .ev-note{color:#D8D2F0}.ev-raid .linkish{color:#FFE08A}
+.ev-boss{position:relative;width:260px;max-width:80%;margin:4px auto 10px;animation:evFloat 3s ease-in-out infinite}.ev-boss img{width:100%;display:block;border-radius:18px;border:3px solid #E8B23A;box-shadow:0 0 22px rgba(255,180,60,.75)}
+.ev-boss.down{animation:none;filter:grayscale(.6)}.ev-ko{position:absolute;inset:auto 0 40% 0;text-align:center;font-size:28px;font-weight:900;color:#FFD23F;text-shadow:2px 2px 0 #000;transform:rotate(-8deg)}
+@keyframes evFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ev-bname{text-align:center;font-weight:900;font-size:17px;margin-bottom:6px}
+.ev-hp{position:relative;height:24px;border-radius:999px;background:#3B3B4F;border:2px solid #000;overflow:hidden}.ev-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#E74C3C,#F39C12);transition:width .6s}
+.ev-hp span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:20px;text-shadow:1px 1px 0 #000}
+.ev-get{display:block;width:100%;margin-top:10px}
+.ev-board{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.ev-sq{position:relative;min-height:58px;border:2px solid #D5DAE5;border-radius:10px;background:#F7F8FB;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+.ev-sq .n{font-weight:800;color:#777;white-space:nowrap;font-size:11px;letter-spacing:-.03em}.ev-sq .ic{font-size:20px;line-height:1.2}.ev-sq small{font-size:10px;color:#B8860B;font-weight:800}
+.ev-sq.on{background:#FFF4C9;border-color:#E6B422}.ev-sq.here{border-color:#E2554B;box-shadow:0 0 0 3px #FFD0CC}.ev-sq.goal{background:#FFE3E3}
+.ev-oto-cards{display:flex;gap:8px;justify-content:center;margin:8px 0}.ev-oto-c{width:31%;max-width:130px}
+.ev-reveal{text-align:center}.ev-rv-t{font-size:20px;font-weight:900;margin:10px 0}.ev-rv-card{max-width:280px;margin:0 auto 12px}
+
+.gl-entry{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.gl-door{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:2px solid #D5DAE5;border-radius:14px;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink,#2B2B2B)}
+.gl-door .e{font-size:24px}.gl-door b{font-size:15px}.gl-door small{font-size:12px;color:#666}
+.gl-door.on{border-color:var(--ink,#2B2B2B);box-shadow:3px 3px 0 var(--ink,#2B2B2B)}
+.gl-door.lim{background:linear-gradient(135deg,#C0392B,#E67E22);color:#fff;border-color:#8E2A1E}.gl-door.lim small{color:#FFE9C2}
+.gl-door.lim.on{box-shadow:0 0 0 3px #FFD23F,3px 3px 0 var(--ink,#2B2B2B)}
+.gl-tag{position:absolute;top:-9px;right:8px;background:#FFD23F;color:#7A2E00;font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;border:2px solid #7A2E00}
+.gl-box{background:linear-gradient(180deg,#FFF6E0,#FFE3D6);border:3px solid #C0392B;border-radius:18px;padding:14px;margin-bottom:12px}
+.gl-head{text-align:center}.gl-ttl{font-size:24px;font-weight:900;color:#B03020;letter-spacing:.06em}.gl-per{display:inline-block;margin-top:4px;background:#C0392B;color:#fff;font-size:13px;font-weight:800;padding:2px 12px;border-radius:999px}
+.gl-lead{text-align:center;font-size:14px;margin:10px 0;line-height:1.7}
+.gl-cards{display:flex;gap:8px;justify-content:center}.gl-card{position:relative;width:31%;max-width:150px;padding:0;border:0;background:none;cursor:pointer}
+.gl-have{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#16A36A;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px}
+.gl-pull{display:block;width:100%;margin-top:14px;font-size:18px;background:linear-gradient(135deg,#C0392B,#E67E22)!important;border-color:#7A2E00!important}
+</style>
+<script>
+
+/* ===================== 冬休みイベント（2026年12月21日 追加） =====================
+   ① 年越しレイドボス：学級みんなの「ちゃんと解いた問題」1問＝1ダメージ。12月21日の週から1月5日まで。
+      学級全体の数だけを受け取りシート（action=meter の raid）から読む。名前・1人ずつの数は使わない。倒せたら全員に限定カード。
+   ② 冬休みすごろく：12月24日〜1月5日に、サイクル（ノートを使った自主学習）を1回以上終えた日ごとに1マス進む。
+      10マスでゴール（13日のうち3日は休んでもゴールできる）。3・6・9マス目で星のボーナス。ゴールで限定カード。
+   ③ お正月限定ガチャ：1月1日〜3日、1日1回、星を使わずに回せる。まわす前の1問はふだんと同じ。限定カードが出ることがある。
+   ・限定カード（lim）は、ふだんのガチャ・かけらの交換では出ない。
+   ・記録は manabi_check_winter26_v1（クラウドほぞんに入る）。
+   ・ためし版だけ、localStorage の mc_ev_date に日付（例 2027-01-01）を入れると、その日として動く（先生の確認用）。 */
+const EV_KEY = "manabi_check_winter26_v1";
+const EV = { raidFrom:"2026-12-21", raidTo:"2027-01-05", sugoFrom:"2026-12-24", sugoTo:"2027-01-05", showFrom:"2026-12-21", showTo:"2027-01-12",
+  otoDays:["2027-01-01","2027-01-02","2027-01-03"], goal:10, bonus:{ 3:5, 6:5, 9:10 }, msg:"", reveal:null, oto:false };
+function evToday(){
+  try{ if(String(APP_VERSION).indexOf("ためし版")>=0){ const d = localStorage.getItem("mc_ev_date"); if(/^\d{4}-\d{2}-\d{2}$/.test(d||"")) return d; } }catch(e){}
+  return todayKey();
+}
+function evDayKey(t){ const d = new Date(t); const p = n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function evActive(){ const d = evToday(); return d >= EV.showFrom && d <= EV.showTo; }
+function evLoad(){ let o = null; try{ o = JSON.parse(localStorage.getItem(EV_KEY)); }catch(e){} if(!o || typeof o!=="object") o = {};
+  return { raid: !!o.raid, sb: (o.sb && typeof o.sb==="object") ? o.sb : {}, goal: !!o.goal, oto: (o.oto && typeof o.oto==="object") ? o.oto : {} }; }
+function evSave(s){ try{ localStorage.setItem(EV_KEY, JSON.stringify(s)); }catch(e){} }
+
+/* ---------- 限定カード ---------- */
+const EV_CARDS = [
+{ id:"ev01", r:"UR", lim:"raid", name:"除夜の大鐘竜 ヒャクハチ", type:"期間限定",
+  desc:"年越しレイドボス。みんなで力を合わせて、ついにしずめた。",
+  svg:`<defs><linearGradient id="evBellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0C77A"/><stop offset=".55" stop-color="#B07A33"/><stop offset="1" stop-color="#6E4A1E"/></linearGradient>
+    <radialGradient id="evBellE" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6B0"/><stop offset="1" stop-color="#FF6A1A"/></radialGradient></defs>
+  <g fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M22 150 q-10 -16 0 -32"/><path d="M12 158 q-14 -24 0 -48"/><path d="M178 150 q10 -16 0 -32"/><path d="M188 158 q14 -24 0 -48"/></g>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M72 46 q-24 -16 -22 -38 q16 14 32 28z" fill="#F4E6C8"/><path d="M128 46 q24 -16 22 -38 q-16 14 -32 28z" fill="#F4E6C8"/>
+  <path d="M84 42 q16 -24 32 0" fill="none" stroke-width="7"/>
+  <path d="M60 52 q40 -18 80 0 q8 40 10 80 q2 22 16 34 H34 q14 -12 16 -34 q2 -40 10 -80z" fill="url(#evBellG)"/>
+  <path d="M55 90 H145 M50 130 H150" fill="none" stroke-width="3"/>
+  <path d="M74 104 q12 -11 24 0 q-12 8 -24 0z" fill="url(#evBellE)"/><path d="M102 104 q12 -11 24 0 q-12 8 -24 0z" fill="url(#evBellE)"/>
+  <path d="M72 96 l12 4 M128 96 l-12 4" fill="none" stroke-width="4"/>
+  <path d="M78 148 q22 12 44 0" fill="none"/>
+  <path d="M86 151 l4 10 l4 -8z M106 153 l4 8 l4 -10z" fill="#FFFFFF" stroke-width="3"/>
+  <path d="M34 166 H166 v9 H34z" fill="#8A5A22"/>
+  <path d="M50 118 q-24 -4 -38 10 M150 118 q24 -4 38 10" fill="none" stroke-width="3"/>
+  </g>
+  <g fill="#FFE9A8" stroke="#6E4A1E" stroke-width="1.5">${[[66,70],[86,66],[114,66],[134,70],[66,78],[134,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join("")}</g>
+  <text x="100" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#5A3A12">百八</text>` },
+{ id:"ev02", r:"SSR", lim:"sugoroku", name:"すごろく仙人 フリダシ", type:"期間限定",
+  desc:"冬休みすごろくのゴールで待っていた、サイコロの仙人。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M146 28 V132" fill="none" stroke-width="5"/><path d="M146 30 h30 l-8 9 l8 9 h-30z" fill="#FFD23F"/>
+  <path d="M46 130 L100 112 L154 130 L100 148z" fill="#FFFFFF"/>
+  <path d="M46 130 V176 L100 194 V148z" fill="#ECEEF3"/><path d="M154 130 V176 L100 194 V148z" fill="#D5D9E2"/>
+  <path d="M70 122 q0 -40 30 -44 q30 4 30 44z" fill="#6B4FB8"/>
+  <path d="M74 118 q-14 -4 -16 -18 M126 118 q12 -6 18 -16" fill="none" stroke-width="5"/>
+  <circle cx="100" cy="62" r="20" fill="#F6D7B8"/>
+  <path d="M82 50 q18 -32 36 0z" fill="#E2554B"/>
+  <path d="M84 70 q16 50 32 0 q-6 10 -16 10 q-10 0 -16 -10z" fill="#FFFFFF"/>
+  <path d="M86 58 q7 -5 13 0 M101 58 q7 -5 13 0" fill="none" stroke-width="3"/>
+  <path d="M88 64 q4 3 8 0 M104 64 q4 3 8 0" fill="none" stroke-width="2.5"/>
+  </g>
+  <circle cx="100" cy="130" r="5" fill="#E2554B"/>
+  <g fill="#2B2B2B"><circle cx="64" cy="154" r="4"/><circle cx="82" cy="170" r="4"/><circle cx="118" cy="150" r="4"/><circle cx="127" cy="162" r="4"/><circle cx="136" cy="174" r="4"/></g>
+  <text x="161" y="43" text-anchor="middle" font-size="9" font-weight="800" fill="#7A4B00">あがり</text>` },
+{ id:"ev03", r:"UR", lim:"oto", name:"初日の出ひつじ ヒノデ", type:"期間限定",
+  desc:"元日の朝、東の空からのぼってくる、ひつじ雲の子。",
+  svg:`<defs><radialGradient id="evSunG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".6" stop-color="#FFB347"/><stop offset="1" stop-color="#F0533A"/></radialGradient></defs>
+  <circle cx="100" cy="96" r="72" fill="url(#evSunG)"/>
+  <g stroke="#FFFFFF" stroke-width="3" opacity=".55">${Array.from({length:12},(_,i)=>{ const a = i*Math.PI/6; return `<path d="M${100+78*Math.cos(a)} ${96+78*Math.sin(a)} L${100+92*Math.cos(a)} ${96+92*Math.sin(a)}"/>`; }).join("")}</g>
+  <path d="M0 150 q50 -18 100 -6 q50 12 100 -2 v58 H0z" fill="#2F4E9E"/>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M68 170 v14 M84 172 v14 M116 172 v14 M132 170 v14" fill="none" stroke-width="6"/>
+  <path d="M52 140 q-14 -18 6 -30 q2 -22 26 -18 q12 -16 30 -4 q22 -8 28 14 q20 6 12 26 q8 18 -12 22 H62 q-18 0 -10 -10z" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="112" rx="17" ry="21" fill="#3B2F2A"/>
+  <path d="M84 98 q-18 -4 -16 12 q2 10 13 6" fill="none" stroke="#E8B23A" stroke-width="7"/>
+  <path d="M116 98 q18 -4 16 12 q-2 10 -13 6" fill="none" stroke="#E8B23A" stroke-width="7"/>
+  </g>
+  <circle cx="93" cy="110" r="3" fill="#FFFFFF"/><circle cx="107" cy="110" r="3" fill="#FFFFFF"/>
+  <path d="M94 122 q6 4 12 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="86" cy="118" r="3" fill="#F28AA0" opacity=".8"/><circle cx="114" cy="118" r="3" fill="#F28AA0" opacity=".8"/>` },
+{ id:"ev04", r:"SSR", lim:"oto", name:"おみくじぎつね ダイキチ", type:"期間限定",
+  desc:"おみくじ箱にすんでいる、きつねの子。いつも大吉をにぎっている。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M70 132 q30 -10 60 0 q10 40 -30 60 q-40 -20 -30 -60z" fill="#F7A54A"/>
+  <path d="M58 64 L72 24 L94 56z" fill="#F7A54A"/><path d="M142 64 L128 24 L106 56z" fill="#F7A54A"/>
+  <path d="M66 56 L73 36 L84 52z M134 56 L127 36 L116 52z" fill="#FFE0E8" stroke-width="2.5"/>
+  <path d="M54 70 q46 -32 92 0 q-6 42 -46 58 q-40 -16 -46 -58z" fill="#F7A54A"/>
+  <path d="M76 98 q24 22 48 0 q-8 30 -24 32 q-16 -2 -24 -32z" fill="#FFFFFF"/>
+  <path d="M76 86 q8 -8 16 0 M108 86 q8 -8 16 0" fill="none"/>
+  <ellipse cx="100" cy="106" rx="6" ry="4.5" fill="#2B2B2B"/>
+  <path d="M84 138 q16 8 32 0" fill="none" stroke="#D83A3A" stroke-width="5"/>
+  <circle cx="100" cy="144" r="7" fill="#FFD23F"/>
+  <rect x="122" y="118" width="32" height="64" rx="3" fill="#FFFFFF"/>
+  <rect x="126" y="122" width="24" height="56" rx="1" fill="none" stroke="#D83A3A" stroke-width="2"/>
+  <path d="M120 150 q-8 -2 -8 8 q0 8 10 6" fill="#F7A54A"/>
+  </g>
+  <text x="138" y="146" text-anchor="middle" font-size="16" font-weight="900" fill="#D83A3A">大</text><text x="138" y="166" text-anchor="middle" font-size="16" font-weight="900" fill="#D83A3A">吉</text>
+  <path d="M72 76 l-6 -4 M128 76 l6 -4" stroke="#D83A3A" stroke-width="3" stroke-linecap="round"/>` },
+{ id:"ev05", r:"SR", lim:"oto", name:"かがみもち三兄弟", type:"期間限定",
+  desc:"お正月のあいだ、床の間で家を見守っている三兄弟。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M52 172 h96 l-12 20 h-72z" fill="#D9A15A"/>
+  <path d="M42 162 h116 v10 h-116z" fill="#FFFFFF"/><path d="M42 172 h116" stroke="#D83A3A" stroke-width="3"/>
+  <ellipse cx="100" cy="146" rx="52" ry="20" fill="#FFFDF5"/>
+  <ellipse cx="100" cy="114" rx="40" ry="17" fill="#FFFDF5"/>
+  <ellipse cx="100" cy="86" rx="28" ry="13" fill="#FFFDF5"/>
+  <circle cx="100" cy="64" r="14" fill="#F59A1E"/>
+  <path d="M100 50 q8 -10 16 -6 q-6 8 -16 6z" fill="#4CAF6A" stroke-width="3"/>
+  </g>
+  <g fill="#2B2B2B"><circle cx="86" cy="148" r="3.5"/><circle cx="114" cy="148" r="3.5"/><circle cx="90" cy="114" r="3"/><circle cx="110" cy="114" r="3"/><circle cx="93" cy="86" r="2.5"/><circle cx="107" cy="86" r="2.5"/></g>
+  <g fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"><path d="M94 156 q6 5 12 0"/><path d="M96 121 q4 3 8 0"/><path d="M97 92 q3 2 6 0"/></g>
+  <g fill="#F28AA0" opacity=".7"><circle cx="76" cy="152" r="4"/><circle cx="124" cy="152" r="4"/></g>` }
+];
+const EV_DEX = {
+  ev01:{ k:"かね竜族", h:"3.2m", w:"1080kg", home:"山の上の古いお寺", t:"一年の終わりの夜にだけ目をさます。百八回つかれるたびに、人々の「まだやっていない宿題」をひとつずつ食べるという。食べのこしが多い年は、とても機嫌が悪い。" },
+  ev02:{ k:"さいころ仙人族", h:"1.1m", w:"35kg", home:"すごろく盤のスタート", t:"何百年もサイコロをふり続けている。「ふりだしに戻る」のマスは、この仙人がこっそりかき足したものらしい。ゴールした者には、ひげを一本くれる。" },
+  ev03:{ k:"ひつじ雲族", h:"1.4m", w:"ふわふわすぎて量れない", home:"元日の東の空", t:"初日の出といっしょに、東の空からのぼってくる。毛を一本ぬくと、その年いちばんの寝ぼうをしなくてすむというが、本人はとてもいやがる。" },
+  ev04:{ k:"おみくじぎつね族", h:"0.8m", w:"6kg", home:"神社のおみくじ箱", t:"おみくじの中に住んでいる。大吉を引いた人のうしろに、しばらくついて歩く。凶を引いた人には、だまって自分の大吉を半分ちぎって分けてくれる。" },
+  ev05:{ k:"もち族", h:"0.4m（三人重なって）", w:"2kg", home:"床の間", t:"お正月のあいだ、じっと動かずに家を見守る。鏡開きの日が近づくと、三人そろって少しずつひびわれていく。それが、こわいのか、うれしいのかは、だれも知らない。" }
+};
+EV_CARDS.forEach(c=>{ if(!GC_CHARS.some(x=>x.id===c.id)) GC_CHARS.push(c); });
+GC_ART.ev01 = 1;   /* レイドボスは先生がCanvaで作った絵（gacha/ev01.webp） */
+Object.keys(EV_DEX).forEach(k=>{ if(!GC_DEX[k]) GC_DEX[k] = EV_DEX[k]; });
+
+/* 限定カードを1枚もらう（もう持っていれば、かけらになる） */
+function evGive(id){
+  const c = gcChar(id); if(!c) return;
+  const st = gcEnsureInit(); const isNew = !st.got[id];
+  st.got[id] = (st.got[id]||0) + 1;
+  if(!isNew) st.kak += gcRare(c.r).kak;
+  gcSave(st); gsSend(st);
+  EV.reveal = { id, isNew }; launchConfetti(); render(); window.scrollTo(0,0);
+}
+
+/* ---------- ① 年越しレイドボス ---------- */
+function evRaid(){ const d = MT.data && MT.data.raid; return (d && Number(d.hp) > 0) ? d : null; }
+function evRaidHTML(s){
+  const r = evRaid(); const today = evToday();
+  const over = today > EV.raidTo;
+  if(!r) return `<div class="ev-box ev-raid"><div class="ev-h">⚔️ 年越しレイドボス</div>${MT.fetching ? `<div class="peer-note">読みこみ中…</div>` : `<div class="peer-note">いまは学級のダメージを読みこめませんでした。<button class="linkish" onclick="mtRefresh()">🔄 もう一度</button></div>`}</div>`;
+  const hp = Number(r.hp), dmg = Math.min(hp, Number(r.dmg)||0), left = hp - dmg, pct = Math.max(0, left/hp*100);
+  const down = dmg >= hp;
+  let me = 0; try{ const st = gcLoad(); if(st.wkst && st.wkst.w === ptWeek()) me = st.wkst.gq||0; }catch(e){}
+  const c = gcChar("ev01");
+  return `<div class="ev-box ev-raid ${down?'down':''}">
+    <div class="ev-h">⚔️ 年越しレイドボス<small>12月21日の週 〜 1月5日</small></div>
+    <div class="ev-boss ${down?'down':''}"><img src="gacha/ev01.webp" alt="${c.name}" decoding="async" draggable="false">${down?`<div class="ev-ko">しずまった！</div>`:""}</div>
+    <div class="ev-bname">${c.name}</div>
+    <div class="ev-hp"><i style="width:${pct.toFixed(1)}%"></i><span>HP ${mtNum(left)} ／ ${mtNum(hp)}</span></div>
+    <div class="ev-line">学級みんなの「ちゃんと解いた問題」<b>1問＝1ダメージ</b>。いままでのダメージ：<b>${mtNum(dmg)}</b></div>
+    <div class="ev-line small">あなたの今週の「ちゃんと解いた問題」：<b>${mtNum(me)}問</b>（速すぎ・連打の問題は数えないよ）</div>
+    ${down ? (s.raid ? `<div class="peer-note ok">討伐のあかし「${c.name}」は、もう受けとったよ。ずかんで見てね！</div>`
+                     : `<button class="btn primary ev-get" onclick="evRaidGet()">🏆 討伐のあかしを受けとる</button>`)
+           : (over ? `<div class="peer-note">期限の1月5日までに、しずめることはできなかった…。でも、みんなで${mtNum(dmg)}問もとき進めたよ！</div>`
+                   : `<div class="ev-line">倒せたら、<b>全員</b>に期間限定カードがとどくよ。みんなで力を合わせよう！</div>`)}
+    <div class="ev-note">数は数分ごとに更新されます。<button class="linkish" onclick="mtRefresh()">🔄 読みこみ直す</button></div>
+  </div>`;
+}
+function evRaidGet(){ const r = evRaid(); if(!r || Number(r.dmg) < Number(r.hp)) return; const s = evLoad(); if(s.raid) return; s.raid = true; evSave(s); evGive("ev01"); }
+
+/* ---------- ② 冬休みすごろく ---------- */
+function evSugoDays(){
+  const set = {};
+  try{ (loadCycle().history||[]).forEach(h=>{ const t = h && (h.completedAt || h.startedAt); if(!t) return; const k = evDayKey(t); if(k >= EV.sugoFrom && k <= EV.sugoTo && k <= evToday()) set[k] = 1; }); }catch(e){}
+  return Object.keys(set).sort();
+}
+function evSugoClaim(s, pos){
+  let changed = false;
+  Object.keys(EV.bonus).forEach(k=>{ const n = Number(k); if(pos >= n && !s.sb[k]){ const st = gcEnsureInit(); gcWhy("冬休みすごろく"); st.stars += EV.bonus[k]; gcSave(st); gsSend(st); s.sb[k] = 1; changed = true; EV.msg = `${n}マス目のボーナス！ 星を ${EV.bonus[k]}こ もらったよ。`; } });
+  if(changed) evSave(s);
+}
+function evSugoHTML(s){
+  const days = evSugoDays(); const pos = Math.min(EV.goal, days.length); const today = evToday();
+  if(today >= EV.sugoFrom) evSugoClaim(s, pos);
+  const doneToday = days.indexOf(today) >= 0;
+  const icons = ["🏁","","","⭐","","","⭐","","","🌟","🎉"];
+  const cells = Array.from({length: EV.goal+1}, (_,i)=>`<div class="ev-sq ${i<=pos?'on':''} ${i===pos?'here':''} ${EV.bonus[i]?'bonus':''} ${i===EV.goal?'goal':''}"><span class="n">${i===0?"スタート":i===EV.goal?"ゴール":i}</span><span class="ic">${i===pos?"🐷":(icons[i]||"")}</span>${EV.bonus[i]?`<small>⭐+${EV.bonus[i]}</small>`:""}</div>`).join("");
+  const c = gcChar("ev02");
+  let status;
+  if(today < EV.sugoFrom) status = `すごろくは、終業式の<b>12月24日</b>からはじまるよ。`;
+  else if(pos >= EV.goal) status = s.goal ? `ゴールしたよ！「${c.name}」は、もう受けとったよ。` : `ゴール！ おめでとう！`;
+  else if(today > EV.sugoTo) status = `すごろくは1月5日でおしまい。${pos}マス進んだよ。よくがんばったね！`;
+  else status = doneToday ? `きょうはもう1マス進んだよ！ また明日、サイクルを1回やろう。` : `きょう<b>サイクル（ノートを使った自主学習）を1回</b>終えると、1マス進むよ。`;
+  return `<div class="ev-box ev-sugo">
+    <div class="ev-h">🎲 冬休みすごろく<small>12月24日 〜 1月5日（13日間）</small></div>
+    <div class="ev-line">サイクルを1回以上終えた日ごとに、1マス進むよ。<b>${EV.goal}マスでゴール</b>なので、3日までは休んでもだいじょうぶ。</div>
+    <div class="ev-board">${cells}</div>
+    <div class="ev-line">いま <b>${pos}</b> マス目 ／ のこり <b>${Math.max(0, EV.goal-pos)}</b> マス</div>
+    <div class="peer-note ${doneToday||pos>=EV.goal?'ok':''}">${status}</div>
+    ${pos >= EV.goal && !s.goal ? `<button class="btn primary ev-get" onclick="evSugoGet()">🎁 ゴールのごほうびを受けとる</button>` : ""}
+    ${days.length ? `<div class="ev-note">進んだ日：${days.map(d=>d.slice(5).replace("-","/")).join("・")}</div>` : ""}
+  </div>`;
+}
+function evSugoGet(){ const s = evLoad(); if(s.goal || evSugoDays().length < EV.goal) return; s.goal = true; evSave(s); evGive("ev02"); }
+
+/* ---------- ③ お正月限定ガチャ ---------- */
+function evOtoOpen(){ return EV.otoDays.indexOf(evToday()) >= 0; }
+function evOtoUsed(){ return !!evLoad().oto[evToday()]; }
+function evOtoHTML(){
+  const d = evToday(); const open = evOtoOpen(); const used = evOtoUsed();
+  const before = d < EV.otoDays[0];
+  const lims = EV_CARDS.filter(c=>c.lim==="oto");
+  return `<div class="ev-box ev-oto">
+    <div class="ev-h">🎍 お正月限定ガチャ<small>1月1日 〜 3日・ほしガチャの「期間限定」の入口から</small></div>
+    <div class="ev-line">1日1回、<b>星を使わずに</b>回せるよ（まわす前の1問は、いつもと同じ）。この3日間だけの限定カードが出るかも！</div>
+    <div class="ev-oto-cards">${lims.map(c=>`<div class="ev-oto-c">${gcCardHTML(c, false, !gcLoad().got[c.id])}</div>`).join("")}</div>
+    ${open ? (used ? `<div class="peer-note ok">きょうのお正月限定ガチャは回したよ。また明日ね！</div>` : `<button class="btn primary ev-get" onclick="goGachaLim()">🎍 ほしガチャの「期間限定」へ</button>`)
+           : `<div class="peer-note">${before ? "1月1日になったら回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。また来年！"}</div>`}
+  </div>`;
+}
+function evOtoStart(){
+  if(!evOtoOpen() || evOtoUsed()) return;
+  EV.oto = true; GC.lim = true; GC.tab = "main"; GC.detail = null; GC.msg = "";
+  GC.quiz = { step:"pick", subj:null, lv:null }; state.view = "gacha"; render(); window.scrollTo(0,0);
+}
+/* gcPull から呼ばれる：お正月限定ガチャで出るカード（限定カードが出やすい） */
+function evOtoPick(st, mul){
+  const ur = Math.min(20, 6 * (mul||1)), ssr = 18, sr = 30;
+  const x = Math.random()*100;
+  if(x < ur) return gcChar("ev03");
+  if(x < ur+ssr) return gcChar("ev04");
+  if(x < ur+ssr+sr) return gcChar("ev05");
+  return gcPick(st, mul);
+}
+
+/* ---------- 画面 ---------- */
+function goEvent(){ state.view = "event"; EV.msg = ""; EV.reveal = null; render(); window.scrollTo(0,0); mtRefresh(); }
+function renderEvent(){ screenEl.innerHTML = evEventHTML(); }
+function evEventHTML(){
+  const s = evLoad();
+  if(EV.reveal){
+    const c = gcChar(EV.reveal.id);
+    return `<div class="ev-wrap"><div class="ev-reveal">
+      <div class="ev-rv-t">${EV.reveal.isNew ? "🎉 期間限定カードを手に入れた！" : `もう持っていたので、かけら 💎${gcRare(c.r).kak}こ になったよ`}</div>
+      <div class="ev-rv-card">${gcCardHTML(c, true)}</div>
+      <div class="gc-zk-wrap">${gcDexHTML(c)}</div>
+      <div class="btn-row"><button class="btn primary" onclick="EV.reveal=null;render()">イベントにもどる</button><button class="btn ghost" onclick="EV.reveal=null;goGacha()">ガチャのずかんを見る</button></div>
+    </div></div>`;
+  }
+  return `<div class="ev-wrap">
+    <div class="ev-top"><div class="ev-title">🎍 冬休みイベント</div><div class="ev-sub">冬休みも、自主学習でみんなとつながろう！（1月12日まで）</div></div>
+    ${EV.msg ? `<div class="peer-note ok">${EV.msg}</div>` : ""}
+    <div class="ev-grid">${evRaidHTML(s)}<div class="ev-col">${evSugoHTML(s)}${evOtoHTML()}</div></div>
+  </div>`;
+}
+/* 起動して少したったら、ホームのバナー用にレイドの数を1回だけ読む */
+setTimeout(()=>{ try{ if(evActive() && !MT.data && !MT.fetching && syncUrl()) mtRefresh(); }catch(e){} }, 6000);
+
+/* ---------- ほしガチャの「期間限定」の入口（お正月限定ガチャ） ----------
+   ・12月21日〜1月3日のあいだ、ほしガチャの画面の上に「いつものガチャ」「期間限定」の入口が並ぶ。
+   ・1月1日より前は予告（まだ回せない）。1月1日〜3日は1日1回、星を使わずに回せる。 */
+function evLimShow(){ const d = evToday(); return d >= EV.showFrom && d <= EV.otoDays[EV.otoDays.length-1]; }
+function goGachaLim(){ GC.tab = "main"; GC.lim = true; GC.detail = null; GC.msg = ""; GC.quiz = null; state.view = "gacha"; render(); window.scrollTo(0,0); }
+function evLimEntryHTML(){
+  const open = evOtoOpen(), used = evOtoUsed();
+  return `<div class="gl-entry">
+    <button class="gl-door ${GC.lim?'':'on'}" onclick="GC.lim=false;GC.msg='';render()"><span class="e">🎰</span><b>いつものガチャ</b><small>⭐${GC_COST}で1回</small></button>
+    <button class="gl-door lim ${GC.lim?'on':''}" onclick="GC.lim=true;GC.msg='';render()"><span class="gl-tag">期間限定</span><span class="e">🎍</span><b>お正月限定ガチャ</b><small>${open ? (used ? "きょうは回したよ" : "きょう1回 無料！") : (evToday() < EV.otoDays[0] ? "1月1日から" : "")}</small></button>
+  </div>`;
+}
+function evLimHTML(){
+  const open = evOtoOpen(), used = evOtoUsed(), before = evToday() < EV.otoDays[0];
+  const st = gcLoad(); const lims = EV_CARDS.filter(c=>c.lim==="oto");
+  return `<div class="gl-box">
+    <div class="gl-head"><div class="gl-ttl">🎍 お正月限定ガチャ</div><div class="gl-per">1月1日（金）〜 3日（日）だけ</div></div>
+    <div class="gl-lead">この3日間しか出ない <b>限定キャラ</b> がいるよ！ <b>1日1回、星を使わずに</b>回せる。</div>
+    <div class="gl-cards">${lims.map(c=>`<button class="gl-card" onclick="GC.tab='dex';GC.detail='${c.id}';render()">${gcCardHTML(c, false, !st.got[c.id])}${st.got[c.id]?`<span class="gl-have">もってる</span>`:""}</button>`).join("")}</div>
+    ${open ? (used ? `<div class="peer-note ok">きょうのお正月限定ガチャは回したよ。${evToday() < EV.otoDays[EV.otoDays.length-1] ? "また明日ね！" : "3日間ありがとう！"}</div>`
+                   : `<button class="btn primary gl-pull" onclick="evOtoStart()">🎍 無料で1回まわす</button>`)
+           : `<div class="peer-note">${before ? "1月1日になったら、ここから回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。"}</div>`}
+    <details class="gc-help"><summary>出る確率</summary>
+      <table class="gc-rates">
+        <tr><td><span class="gc-rb r-UR">UR</span> 限定「${gcChar("ev03").name}」</td><td>6%</td></tr>
+        <tr><td><span class="gc-rb r-SSR">SSR</span> 限定「${gcChar("ev04").name}」</td><td>18%</td></tr>
+        <tr><td><span class="gc-rb r-SR">SR</span> 限定「${gcChar("ev05").name}」</td><td>30%</td></tr>
+        <tr><td>いつものキャラ（いつものガチャと同じ確率）</td><td>46%</td></tr>
+      </table>
+      <div style="margin-top:6px">・まわす前の1問に正解すると、限定URの確率が かんたん 7.8%／ふつう 9%／むずかしい 12% になります（ふえた分は「いつものキャラ」から引きます）。</div>
+      <div>・同じキャラが出たら「💎かけら」になります。限定キャラは、かけらでは交換できません。</div>
+      <div>・このガチャは、1日の回数（${GC_DAY_MAX}回まで）や「SSR以上確定」のカウントには入りません。</div>
+    </details>
+  </div>`;
+}
+function evHomeBanner(){
+  if(!evActive()) return "";
+  const r = evRaid(); let pct = "";
+  if(r){ const left = Math.max(0, Number(r.hp) - Number(r.dmg)); pct = left <= 0 ? "レイドボスをしずめた！" : `レイドボス HP のこり ${mtNum(left)}`; }
+  const oto = evOtoOpen() && !evOtoUsed();
+  return `<button class="ev-banner" onclick="${oto ? "goGachaLim()" : "goEvent()"}"><span class="e">🎍</span><span class="t"><b>冬休みイベント</b><small>${oto ? "🎍 お正月限定ガチャが回せるよ！（ほしガチャへ）" : (pct || "レイドボス・すごろく・お正月限定ガチャ")}</small></span><span class="arrow">→</span></button>`;
+}
+
+/* お正月限定ガチャを1回まわす（星は使わない・1日の回数にも数えない） */
+function evOtoPull(mul){
+  if(!evOtoOpen() || evOtoUsed()){ GC.msg = "きょうのお正月限定ガチャは、もう回したよ。"; render(); return; }
+  const s = evLoad(); s.oto[evToday()] = 1; evSave(s);
+  const st = gcEnsureInit(); const c = evOtoPick(st, mul); const isNew = !st.got[c.id]; const r = gcRare(c.r);
+  st.last = c.id; st.pulls += 1; st.got[c.id] = (st.got[c.id]||0) + 1;
+  let kak = 0; if(!isNew){ kak = r.kak; st.kak += kak; }
+  gcSave(st); gsSend(st); GC.msg = "";
+  gcShowFx(c, isNew, kak);
+}
+
 </script>
 </body>
 </html>
