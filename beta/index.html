@@ -25530,7 +25530,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
-  { date:"2026-12-21", text:"🎍 冬休みイベントがはじまるよ！ みんなで「年越しレイドボス」をたおそう。12月24日からは「冬休みすごろく」、1月1日〜3日は「お正月限定ガチャ」もあるよ。" },
+  { date:"2026-12-24", text:"🎍 冬休みイベントがはじまったよ！ みんなで「年越しレイドボス」をたおそう。「冬休みすごろく」も今日から。1月1日〜3日は「お正月限定ガチャ」もあるよ。" },
   { date:"2026-12-16", text:"「入試レベルにチャレンジ！」の問題が 125問ふえて、179問になったよ！ さいきんの入試に出たテーマも入っているよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「保健」が ふえたよ！ 心の健康、けがの防止、病気の予防など、5年と6年の内容を ためせるよ。" },
   { date:"2026-12-16", text:"あたらしい きょうか「家庭科」が ふえたよ！ クッキングやソーイング、こんだてなど、5年と6年の内容を ためせるよ。" },
@@ -25540,7 +25540,7 @@ const PIG_NEWS = [
   { date:"2026-12-15", text:"実力チェックテストに「教科まとめ」が ふえたよ。ひとつの きょうかを まとめて ためせるよ。" },
   { date:"2026-12-14", text:"国語に「漢検にチャレンジ（5級〜3級）」と「和語・漢語・外来語」が ふえたよ！" },
   { date:"2026-12-13", text:"あたらしい きょうか「外国語」が ふえたよ。NEW HORIZON 6の じゅんばんだよ。" }
-];
+].filter(n => { try{ return n.date <= todayKey(); }catch(e){ return true; } });   /* 日付が来るまでは出さない */
 function pigSeenKey(){ return "manabi_check_pig_seen"; }
 function pigLatestId(){ const n = PIG_NEWS[0]; return n ? (n.date + "|" + PIG_NEWS.length) : ""; }
 function pigMarkSeen(){ try{ localStorage.setItem(pigSeenKey(), pigLatestId()); }catch(e){} const b = document.getElementById("pigNewBadge"); if(b) b.remove(); }
@@ -27872,7 +27872,7 @@ function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); r
    ・記録は manabi_check_winter26_v1（クラウドほぞんに入る）。
    ・ためし版だけ、localStorage の mc_ev_date に日付（例 2027-01-01）を入れると、その日として動く（先生の確認用）。 */
 const EV_KEY = "manabi_check_winter26_v1";
-const EV = { raidFrom:"2026-12-21", raidTo:"2027-01-05", sugoFrom:"2026-12-24", sugoTo:"2027-01-05", showFrom:"2026-12-21", showTo:"2027-01-12",
+const EV = { raidFrom:"2026-12-24", raidTo:"2027-01-05", sugoFrom:"2026-12-24", sugoTo:"2027-01-05", showFrom:"2026-12-24", showTo:"2027-01-12",
   otoDays:["2027-01-01","2027-01-02","2027-01-03"], goal:10, bonus:{ 3:5, 6:5, 9:10 }, msg:"", reveal:null, oto:false };
 function evToday(){
   try{ if(String(APP_VERSION).indexOf("ためし版")>=0){ const d = localStorage.getItem("mc_ev_date"); if(/^\d{4}-\d{2}-\d{2}$/.test(d||"")) return d; } }catch(e){}
@@ -28049,7 +28049,7 @@ function evRaidHTML(s){
   let me = 0; try{ const st = gcLoad(); if(st.wkst && st.wkst.w === ptWeek()) me = st.wkst.gq||0; }catch(e){}
   const c = gcChar("ev01");
   return `<div class="ev-box ev-raid ${down?'down':''}">
-    <div class="ev-h">⚔️ 年越しレイドボス<small>${r.start ? r.start.slice(5,10).replace("-","/").replace(/^0/,"")+" "+r.start.slice(11)+" スタート" : "12月21日"} 〜 1月5日</small></div>
+    <div class="ev-h">⚔️ 年越しレイドボス<small>${r.start ? r.start.slice(5,10).replace("-","/").replace(/^0/,"")+" "+r.start.slice(11)+" スタート" : "12月24日"} 〜 1月5日</small></div>
     <div class="ev-boss ${down?'down':''}"><img src="gacha/ev01.webp" alt="${c.name}" decoding="async" draggable="false">${down?`<div class="ev-ko">しずまった！</div>`:""}</div>
     <div class="ev-bname">${c.name}</div>
     <div class="ev-hp"><i style="width:${pct.toFixed(1)}%"></i><span>HP ${mtNum(left)} ／ ${mtNum(hp)}</span></div>
