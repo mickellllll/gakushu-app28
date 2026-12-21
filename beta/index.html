@@ -28024,7 +28024,7 @@ const EV_DEX = {
   ev05:{ k:"もち族", h:"0.4m（三人重なって）", w:"2kg", home:"床の間", t:"お正月のあいだ、じっと動かずに家を見守る。鏡開きの日が近づくと、三人そろって少しずつひびわれていく。それが、こわいのか、うれしいのかは、だれも知らない。" }
 };
 EV_CARDS.forEach(c=>{ if(!GC_CHARS.some(x=>x.id===c.id)) GC_CHARS.push(c); });
-GC_ART.ev01 = 1;   /* レイドボスは先生がCanvaで作った絵（gacha/ev01.webp） */
+["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08"].forEach(id=>{ GC_ART[id] = 1; });   /* 限定キャラの絵は先生がCanvaで作ったもの（gacha/ev01〜ev08.webp） */
 Object.keys(EV_DEX).forEach(k=>{ if(!GC_DEX[k]) GC_DEX[k] = EV_DEX[k]; });
 
 /* 限定カードを1枚もらう（もう持っていれば、かけらになる） */
@@ -28119,20 +28119,20 @@ function evOtoStart(){
   GC.quiz = { step:"pick", subj:null, lv:null }; state.view = "gacha"; render(); window.scrollTo(0,0);
 }
 /* gcPull から呼ばれる：お正月限定ガチャで出るカード（限定カードが出やすい） */
+/* 一度引いた限定キャラは、もう出ない。そのレア度の限定キャラを全部持っていたら、その分は「いつものキャラ」になる */
+function evOtoLeft(r, st){ st = st || gcLoad(); return EV_CARDS.filter(c=>c.lim==="oto" && c.r===r && !st.got[c.id]); }
 function evOtoFrom(r, st){
-  const pool = EV_CARDS.filter(c=>c.lim==="oto" && c.r===r);
-  const w = pool.map(c=>Math.pow(1/(((st&&st.got[c.id])||0)+1), 1.5));   /* まだ持っていない子ほど出やすい（いつものガチャと同じ） */
-  let y = Math.random()*w.reduce((a,b)=>a+b,0);
-  for(let i=0;i<pool.length;i++){ if(y < w[i]) return pool[i]; y -= w[i]; }
-  return pool[pool.length-1];
+  const pool = evOtoLeft(r, st); if(!pool.length) return null;
+  return pool[Math.floor(Math.random()*pool.length)];
 }
 function evOtoPick(st, mul){
   const ur = Math.min(20, 6 * (mul||1)), ssr = 18, sr = 30;
   const x = Math.random()*100;
-  if(x < ur) return evOtoFrom("UR", st);
-  if(x < ur+ssr) return evOtoFrom("SSR", st);
-  if(x < ur+ssr+sr) return evOtoFrom("SR", st);
-  return gcPick(st, mul);
+  let c = null;
+  if(x < ur) c = evOtoFrom("UR", st);
+  else if(x < ur+ssr) c = evOtoFrom("SSR", st);
+  else if(x < ur+ssr+sr) c = evOtoFrom("SR", st);
+  return c || gcPick(st, mul);
 }
 
 /* ---------- 画面 ---------- */
@@ -28182,12 +28182,13 @@ function evLimHTML(){
            : `<div class="peer-note">${before ? "1月1日になったら、ここから回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。"}</div>`}
     <details class="gc-help"><summary>出る確率</summary>
       <table class="gc-rates">
-        ${[["UR",6],["SSR",18],["SR",30]].map(([r,p])=>{ const cs = lims.filter(c=>c.r===r); return `<tr><td><span class="gc-rb r-${r}">${r}</span> お正月限定キャラ（${cs.length}種類）</td><td>${p}%</td></tr>`; }).join("")}
-        <tr><td>いつものキャラ（いつものガチャと同じ確率）</td><td>46%</td></tr>
+        ${(()=>{ let other = 46; const rows = [["UR",6],["SSR",18],["SR",30]].map(([r,p])=>{ const n = lims.filter(c=>c.r===r).length, left = evOtoLeft(r, st).length; if(!left) other += p;
+          return `<tr><td><span class="gc-rb r-${r}">${r}</span> お正月限定キャラ（${n}種類${left<n?`・まだ持っていないのは${left}種類`:""}）</td><td>${left?p+"%":"—（全部持っている）"}</td></tr>`; }).join("");
+          return rows + `<tr><td>いつものキャラ（いつものガチャと同じ確率）</td><td>${other}%</td></tr>`; })()}
       </table>
-      <div style="margin-top:6px">・まわす前の1問に正解すると、限定URの確率が かんたん 7.8%／ふつう 9%／むずかしい 12% になります（ふえた分は「いつものキャラ」から引きます）。</div>
-      <div>・同じレア度の中では、まだ持っていない限定キャラほど出やすくなっています。</div>
-      <div>・同じキャラが出たら「💎かけら」になります。限定キャラは、かけらでは交換できません。1月4日からは出ません。</div>
+      <div style="margin-top:6px">・まわす前の1問に正解すると、限定URの確率が かんたん 7.8%／ふつう 9%／むずかしい 12% になります（限定URをまだ持っていないとき）（ふえた分は「いつものキャラ」から引きます）。</div>
+      <div>・<b>一度引いた限定キャラは、もう出ません。</b>同じレア度の限定キャラを全部持っているときは、その分が「いつものキャラ」になります（上の表は、あなたの今の確率です）。</div>
+      <div>・限定キャラは、かけらでは交換できません。1月4日からは出ません。</div>
       <div>・このガチャは、1日の回数（${GC_DAY_MAX}回まで）や「SSR以上確定」のカウントには入りません。</div>
     </details>
   </div>`;
