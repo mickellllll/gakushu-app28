@@ -27855,7 +27855,7 @@ function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); r
 .gl-box{background:linear-gradient(180deg,#FFF6E0,#FFE3D6);border:3px solid #C0392B;border-radius:18px;padding:14px;margin-bottom:12px}
 .gl-head{text-align:center}.gl-ttl{font-size:24px;font-weight:900;color:#B03020;letter-spacing:.06em}.gl-per{display:inline-block;margin-top:4px;background:#C0392B;color:#fff;font-size:13px;font-weight:800;padding:2px 12px;border-radius:999px}
 .gl-lead{text-align:center;font-size:14px;margin:10px 0;line-height:1.7}
-.gl-cards{display:flex;gap:8px;justify-content:center}.gl-card{position:relative;width:31%;max-width:150px;padding:0;border:0;background:none;cursor:pointer}
+.gl-cards{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center}.gl-card{position:relative;width:31%;max-width:150px;padding:0;border:0;background:none;cursor:pointer}
 .gl-have{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#16A36A;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px}
 .gl-pull{display:block;width:100%;margin-top:14px;font-size:18px;background:linear-gradient(135deg,#C0392B,#E67E22)!important;border-color:#7A2E00!important}
 </style>
@@ -27968,13 +27968,59 @@ const EV_CARDS = [
   </g>
   <g fill="#2B2B2B"><circle cx="86" cy="148" r="3.5"/><circle cx="114" cy="148" r="3.5"/><circle cx="90" cy="114" r="3"/><circle cx="110" cy="114" r="3"/><circle cx="93" cy="86" r="2.5"/><circle cx="107" cy="86" r="2.5"/></g>
   <g fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"><path d="M94 156 q6 5 12 0"/><path d="M96 121 q4 3 8 0"/><path d="M97 92 q3 2 6 0"/></g>
-  <g fill="#F28AA0" opacity=".7"><circle cx="76" cy="152" r="4"/><circle cx="124" cy="152" r="4"/></g>` }
+  <g fill="#F28AA0" opacity=".7"><circle cx="76" cy="152" r="4"/><circle cx="124" cy="152" r="4"/></g>` },
+{ id:"ev06", r:"SSR", lim:"oto", name:"獅子舞 カミカミ", type:"期間限定",
+  desc:"お正月の町をおどり歩く獅子。頭をかまれると、その年はかしこくなるらしい。",
+  svg:`<g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M40 120 q60 -20 120 0 q14 40 -6 70 H46 q-20 -30 -6 -70z" fill="#3E9B5A"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3"><path d="M58 140 q10 -8 20 0 q10 8 20 0 q10 -8 20 0 q10 8 20 0"/><path d="M54 165 q10 -8 20 0 q10 8 20 0 q10 -8 20 0 q10 8 20 0 q10 -8 20 0"/></g>
+  <path d="M50 70 q50 -50 100 0 q8 30 -4 48 H54 q-12 -18 -4 -48z" fill="#D8302F"/>
+  <path d="M60 60 q-14 -14 -6 -30 q10 10 22 14z M140 60 q14 -14 6 -30 q-10 10 -22 14z" fill="#D8302F"/>
+  <path d="M74 64 q10 -12 20 0 q-10 8 -20 0z M106 64 q10 -12 20 0 q-10 8 -20 0z" fill="#FFFFFF"/>
+  <path d="M56 104 H144 q-2 24 -44 24 q-42 0 -44 -24z" fill="#F4D23C"/>
+  <path d="M68 104 v10 M84 104 v12 M100 104 v12 M116 104 v12 M132 104 v10" stroke-width="3"/>
+  <path d="M88 80 q12 10 24 0" fill="none"/>
+  </g>
+  <circle cx="84" cy="62" r="4" fill="#2B2B2B"/><circle cx="116" cy="62" r="4" fill="#2B2B2B"/>
+  <g fill="#F4D23C"><circle cx="70" cy="44" r="4"/><circle cx="100" cy="36" r="4"/><circle cx="130" cy="44" r="4"/></g>` },
+{ id:"ev07", r:"SR", lim:"oto", name:"こままわし コマタ", type:"期間限定",
+  desc:"回っているあいだだけ起きている、こまの子。止まるとすぐねむってしまう。",
+  svg:`<g fill="none" stroke="#9AA3B5" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M26 96 q-8 -10 0 -20"/><path d="M174 96 q8 -10 0 -20"/><path d="M18 112 q-12 -18 0 -36"/><path d="M182 112 q12 -18 0 -36"/></g>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M100 18 v30" stroke-width="7"/>
+  <path d="M40 92 q60 -50 120 0 q-20 50 -60 76 q-40 -26 -60 -76z" fill="#F2B33D"/>
+  <path d="M40 92 q60 22 120 0" fill="none"/>
+  <path d="M52 118 q48 18 96 0" fill="none" stroke="#D8302F" stroke-width="6"/>
+  <path d="M60 80 q40 -26 80 0" fill="none" stroke="#2F6FDE" stroke-width="6"/>
+  <path d="M100 168 v18" stroke-width="6"/>
+  <path d="M84 98 q4 -5 8 0 M108 98 q4 -5 8 0" fill="none" stroke-width="3"/>
+  <path d="M92 110 q8 6 16 0" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="80" cy="106" r="4" fill="#F28AA0" opacity=".8"/><circle cx="120" cy="106" r="4" fill="#F28AA0" opacity=".8"/>` },
+{ id:"ev08", r:"SR", lim:"oto", name:"書きぞめ筆 ハツスミ", type:"期間限定",
+  desc:"一年で最初に書く字を、いっしょに考えてくれる筆。とめ・はね・はらいにきびしい。",
+  svg:`<rect x="24" y="30" width="78" height="148" rx="3" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="3"/>
+  <text x="63" y="96" text-anchor="middle" font-size="46" font-weight="900" fill="#1E1E1E" font-family="serif">夢</text>
+  <text x="63" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#555">六年</text>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M128 20 h28 v104 h-28z" fill="#B5763A"/>
+  <path d="M126 124 h32 l-6 12 h-20z" fill="#3B3B3B"/>
+  <path d="M132 136 h20 q2 30 -10 52 q-12 -22 -10 -52z" fill="#2B2B2B"/>
+  <path d="M136 58 q3 -4 6 0 M146 58 q3 -4 6 0" fill="none" stroke-width="3" stroke="#FFFFFF"/>
+  <path d="M138 70 q4 4 8 0 q4 4 8 0" fill="none" stroke-width="2.5" stroke="#FFFFFF"/>
+  <path d="M120 80 q-10 6 -14 18 M164 80 q10 6 14 18" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M128 36 h28" stroke="#E8B23A" stroke-width="4"/>
+  <circle cx="114" cy="182" r="5" fill="#2B2B2B"/><circle cx="104" cy="190" r="3" fill="#2B2B2B"/>` }
 ];
 const EV_DEX = {
   ev01:{ k:"かね竜族", h:"3.2m", w:"1080kg", home:"山の上の古いお寺", t:"一年の終わりの夜にだけ目をさます。百八回つかれるたびに、人々の「まだやっていない宿題」をひとつずつ食べるという。食べのこしが多い年は、とても機嫌が悪い。" },
   ev02:{ k:"さいころ仙人族", h:"1.1m", w:"35kg", home:"すごろく盤のスタート", t:"何百年もサイコロをふり続けている。「ふりだしに戻る」のマスは、この仙人がこっそりかき足したものらしい。ゴールした者には、ひげを一本くれる。" },
   ev03:{ k:"ひつじ雲族", h:"1.4m", w:"ふわふわすぎて量れない", home:"元日の東の空", t:"初日の出といっしょに、東の空からのぼってくる。毛を一本ぬくと、その年いちばんの寝ぼうをしなくてすむというが、本人はとてもいやがる。" },
   ev04:{ k:"おみくじぎつね族", h:"0.8m", w:"6kg", home:"神社のおみくじ箱", t:"おみくじの中に住んでいる。大吉を引いた人のうしろに、しばらくついて歩く。凶を引いた人には、だまって自分の大吉を半分ちぎって分けてくれる。" },
+  ev06:{ k:"獅子族", h:"1.6m（しっぽまで）", w:"12kg", home:"お正月の商店街", t:"中には二人入っているといううわさがあるが、だれも確かめたことはない。かむ力はとても弱く、かまれるとくすぐったい。おみくじぎつねとは、なわばりの話で、毎年ちょっともめる。" },
+  ev07:{ k:"こま族", h:"0.3m", w:"0.4kg", home:"縁側の板の間", t:"回り続けた最長記録は、本人いわく「三日三晩」。ただし、そのとき見ていた者はいない。ひもを上手に巻いてくれる人の言うことだけは、よく聞く。" },
+  ev08:{ k:"筆族", h:"0.5m", w:"0.1kg", home:"書きぞめ大会の会場", t:"墨のにおいがすると目をさます。下手な字を書かれると、だまって墨をたらして書き直させようとする。いちばん好きな字は「夢」で、毎年すすめてくる。" },
   ev05:{ k:"もち族", h:"0.4m（三人重なって）", w:"2kg", home:"床の間", t:"お正月のあいだ、じっと動かずに家を見守る。鏡開きの日が近づくと、三人そろって少しずつひびわれていく。それが、こわいのか、うれしいのかは、だれも知らない。" }
 };
 EV_CARDS.forEach(c=>{ if(!GC_CHARS.some(x=>x.id===c.id)) GC_CHARS.push(c); });
@@ -28073,12 +28119,19 @@ function evOtoStart(){
   GC.quiz = { step:"pick", subj:null, lv:null }; state.view = "gacha"; render(); window.scrollTo(0,0);
 }
 /* gcPull から呼ばれる：お正月限定ガチャで出るカード（限定カードが出やすい） */
+function evOtoFrom(r, st){
+  const pool = EV_CARDS.filter(c=>c.lim==="oto" && c.r===r);
+  const w = pool.map(c=>Math.pow(1/(((st&&st.got[c.id])||0)+1), 1.5));   /* まだ持っていない子ほど出やすい（いつものガチャと同じ） */
+  let y = Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){ if(y < w[i]) return pool[i]; y -= w[i]; }
+  return pool[pool.length-1];
+}
 function evOtoPick(st, mul){
   const ur = Math.min(20, 6 * (mul||1)), ssr = 18, sr = 30;
   const x = Math.random()*100;
-  if(x < ur) return gcChar("ev03");
-  if(x < ur+ssr) return gcChar("ev04");
-  if(x < ur+ssr+sr) return gcChar("ev05");
+  if(x < ur) return evOtoFrom("UR", st);
+  if(x < ur+ssr) return evOtoFrom("SSR", st);
+  if(x < ur+ssr+sr) return evOtoFrom("SR", st);
   return gcPick(st, mul);
 }
 
@@ -28122,20 +28175,19 @@ function evLimHTML(){
   const st = gcLoad(); const lims = EV_CARDS.filter(c=>c.lim==="oto");
   return `<div class="gl-box">
     <div class="gl-head"><div class="gl-ttl">🎍 お正月限定ガチャ</div><div class="gl-per">1月1日（金）〜 3日（日）だけ</div></div>
-    <div class="gl-lead">この3日間しか出ない <b>限定キャラ</b> がいるよ！ <b>1日1回、星を使わずに</b>回せる。</div>
+    <div class="gl-lead">この3日間しか出ない <b>お正月限定キャラ ${lims.length}体</b>！ <b>1日1回、星を使わずに</b>回せる。</div>
     <div class="gl-cards">${lims.map(c=>`<button class="gl-card" onclick="GC.tab='dex';GC.detail='${c.id}';render()">${gcCardHTML(c, false, !st.got[c.id])}${st.got[c.id]?`<span class="gl-have">もってる</span>`:""}</button>`).join("")}</div>
     ${open ? (used ? `<div class="peer-note ok">きょうのお正月限定ガチャは回したよ。${evToday() < EV.otoDays[EV.otoDays.length-1] ? "また明日ね！" : "3日間ありがとう！"}</div>`
                    : `<button class="btn primary gl-pull" onclick="evOtoStart()">🎍 無料で1回まわす</button>`)
            : `<div class="peer-note">${before ? "1月1日になったら、ここから回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。"}</div>`}
     <details class="gc-help"><summary>出る確率</summary>
       <table class="gc-rates">
-        <tr><td><span class="gc-rb r-UR">UR</span> 限定「${gcChar("ev03").name}」</td><td>6%</td></tr>
-        <tr><td><span class="gc-rb r-SSR">SSR</span> 限定「${gcChar("ev04").name}」</td><td>18%</td></tr>
-        <tr><td><span class="gc-rb r-SR">SR</span> 限定「${gcChar("ev05").name}」</td><td>30%</td></tr>
+        ${[["UR",6],["SSR",18],["SR",30]].map(([r,p])=>{ const cs = lims.filter(c=>c.r===r); return `<tr><td><span class="gc-rb r-${r}">${r}</span> お正月限定キャラ（${cs.length}種類）</td><td>${p}%</td></tr>`; }).join("")}
         <tr><td>いつものキャラ（いつものガチャと同じ確率）</td><td>46%</td></tr>
       </table>
       <div style="margin-top:6px">・まわす前の1問に正解すると、限定URの確率が かんたん 7.8%／ふつう 9%／むずかしい 12% になります（ふえた分は「いつものキャラ」から引きます）。</div>
-      <div>・同じキャラが出たら「💎かけら」になります。限定キャラは、かけらでは交換できません。</div>
+      <div>・同じレア度の中では、まだ持っていない限定キャラほど出やすくなっています。</div>
+      <div>・同じキャラが出たら「💎かけら」になります。限定キャラは、かけらでは交換できません。1月4日からは出ません。</div>
       <div>・このガチャは、1日の回数（${GC_DAY_MAX}回まで）や「SSR以上確定」のカウントには入りません。</div>
     </details>
   </div>`;
