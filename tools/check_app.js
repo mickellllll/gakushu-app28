@@ -14,6 +14,10 @@ const html = fs.readFileSync(file, 'utf8');
 // 1) 文法
 const re = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m, i = 0;
 while ((m = re.exec(html))) { i++; try { new Function(m[1]); } catch (e) { errors.push(`文法の誤り（script ${i}）：${e.message}`); } }
+// 2) ファイルの大きさ（太りすぎの警告。上限に近づいたら、問題データを別ファイルに分けることを考える）
+{ const bytes = Buffer.byteLength(html), gz = require('zlib').gzipSync(html).length, MB = 1024 * 1024;
+  console.log(`ファイルの大きさ：${(bytes / MB).toFixed(1)}MB（圧縮後 ${(gz / MB).toFixed(2)}MB）`);
+  if (bytes > 8 * MB || gz > 2 * MB) warns.push(`ファイルの大きさ：${(bytes / MB).toFixed(1)}MB（圧縮後 ${(gz / MB).toFixed(2)}MB）が上限（8MB／圧縮後2MB）をこえた。問題データを別ファイルに分けることを考える`); }
 if (errors.length) { report(); process.exit(1); }
 (async () => {
   const { chromium } = require(PW);
@@ -33,6 +37,16 @@ if (errors.length) { report(); process.exit(1); }
       if (![2, 4, 8].includes(n)) W.push(`${where}：選択肢が${n}個`);
       if (!Number.isInteger(a) || a < 0 || a >= n) E.push(`${where}：正解の番号（answer=${a}）が選択肢の範囲外`);
       const seen = {}; ch.forEach((x, k) => { const s = strip(x); if (!s) E.push(`${where}：選択肢${k + 1}が空`); if (seen[s] !== undefined) E.push(`${where}：選択肢${seen[s] + 1}と${k + 1}が同じ「${s}」`); seen[s] = k; });
+      // 同じ値の選択肢（例：15/8 と 1と7/8、2/3 と 4/6、0.5 と 1/2）。正解と同じ値なら、正解が2つになる
+      const val = x => { let t = strip(x).replace(/[０-９．／]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/(cm|m|g|kg|L|dL|mL|円|個|本|枚|人|分|秒|時間|日|倍|cm²|m²|cm³|m³|km|度|%|％)+$/, '');
+        let m2 = t.match(/^(\d+)と(\d+)\/(\d+)$/); if (m2) return +m2[1] + m2[2] / m2[3];
+        m2 = t.match(/^(\d+)\/(\d+)$/); if (m2) return m2[1] / m2[2];
+        m2 = t.match(/^\d+(\.\d+)?$/); if (m2) return +t; return null; };
+      const vs = ch.map(val);
+      const us0 = ch.map(x => (strip(x).match(/(cm|m|g|kg|L|dL|mL|円|個|本|枚|人|分|秒|時間|日|倍|cm²|m²|cm³|m³|km|度|%|％)+$/) || [''])[0]);
+      if (vs.filter(v => v !== null).length >= 2) vs.forEach((v, k) => { if (v === null || k === a || vs[a] === null) return; if (us0[k] === us0[a] && Math.abs(v - vs[a]) < 1e-9) E.push(`${where}：選択肢${k + 1}「${strip(ch[k])}」が正解「${strip(ch[a])}」と同じ値`); });
+      const us = ch.map(x => (strip(x).match(/(cm|m|g|kg|L|dL|mL|円|個|本|枚|人|分|秒|時間|日|倍|cm²|m²|cm³|m³|km|度|%|％)+$/) || [''])[0]);
+      vs.forEach((v, k) => { if (v === null || k === a) return; for (let j = k + 1; j < vs.length; j++) if (j !== a && vs[j] !== null && us[j] === us[k] && Math.abs(v - vs[j]) < 1e-9) E.push(`${where}：誤答の選択肢${k + 1}「${strip(ch[k])}」と${j + 1}「${strip(ch[j])}」が同じ値`); });
       if (!q.cat) W.push(where + '：cat なし');
       if (!q.explain) W.push(where + '：explain なし');
       const txt = [q.q, q.explain].concat(ch).join(' ');
