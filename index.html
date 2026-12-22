@@ -1165,6 +1165,20 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .vt-plan{ background:#fff; border:1.5px solid #C9B6EC; border-radius:14px; padding:12px 14px; margin:0 0 12px; font-size:14px; }
   .vt-plan-list{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .vt-plan small{ color:var(--ink-soft); }
+  .vt-grow .vg-lead{ margin:6px 0 8px; line-height:1.6; }
+  .vg-tbl{ width:100%; border-collapse:collapse; margin:4px 0 6px; font-size:14px; text-align:center; }
+  .vg-tbl th, .vg-tbl td{ border-bottom:1px solid #E6DDF6; padding:5px 4px; }
+  .vg-tbl th{ color:#4B3690; font-weight:700; }
+  .vg-tbl td b{ font-size:18px; }
+  .vg-tbl small{ color:var(--ink-soft); }
+  .vg-diff th, .vg-diff td{ border-bottom:none; }
+  .vg-up{ color:#1E8E5A; font-weight:800; } .vg-dn{ color:#C0392B; font-weight:800; } .vg-eq{ color:var(--ink-soft); font-weight:700; }
+  .vg-moves{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 2px; }
+  .vg-m{ padding:4px 9px; border-radius:999px; font-size:12.5px; background:#F4F0FB; }
+  .vg-m.up{ background:#E3F5EC; } .vg-m.down{ background:#FCE9E7; } .vg-m.still{ background:#FFF3DA; }
+  .vg-plan{ margin-top:12px; padding-top:10px; border-top:1.5px dashed #C9B6EC; }
+  .vg-note{ margin:4px 0; }
+  .vt-plan-list .vt-pr-btn small{ font-weight:400; color:var(--ink-soft); }
   .vt-teacher{ margin-top:26px; font-size:12px; color:var(--ink-soft); }
   .vt-teacher summary{ cursor:pointer; }
 
@@ -21732,6 +21746,7 @@ function renderVtestMenu(st){
       ${VT_FORMS.map(f=>{ const d = st.done[f.id]; const going = st.cur && st.cur.form===f.id;
         return `<button class="peer-big vt-card" onclick="vtOpen('${f.id}')"><span class="e">${f.no}</span><span><b>${f.name}</b><br><small>${d ? `おわったよ：${d.n}問中 ${d.ok}問 正解（ふりかえりが見られるよ）` : (going ? `とちゅう（${Object.keys(st.cur.ans).length}問 答えた）` : "まだ受けていないよ")}</small></span></button>`; }).join("")}
     </div>
+    ${vtGrowthHTML(st)}
     <div class="note">1回30問（国語・算数 8問ずつ、理科・社会 7問ずつ）。どのテストも、受けられるのは1回だけです。</div>`;
 }
 function renderVtestGate(st, f){
@@ -21882,6 +21897,47 @@ function vtPractice(id){
   if(u.levels) goLevels(u.id); else startQuiz(u.id);
   window.scrollTo(0,0);
 }
+/* のびのきろく（2026-12-22）：3回とも同じ「共通問題」20問の正解数を回ごとにくらべ、次に練習するところを示す。
+   共通問題の答えは③が終わるまで見せないので、ここでは○×の数と観点だけを使う */
+function vtCommonMarks(d){ if(!d || !d.picks) return null; const m = {}; VT_DATA.forEach(q=>{ if(q.part==="X") m[q.id] = d.picks[q.id]===q.a; }); return m; }
+function vtGrowthHTML(st, opt){
+  opt = opt || {};
+  const done = VT_FORMS.filter(f=>st.done[f.id]); if(done.length < 2) return "";
+  const X = VT_DATA.filter(q=>q.part==="X");
+  const rows = done.map(f=>{ const d = st.done[f.id]; const m = vtCommonMarks(d); const per = {}; VT_SUBJ.forEach(([sid])=>per[sid] = { ok:0, n:0 }); let ok = 0;
+    if(m) X.forEach(q=>{ per[q.s].n++; if(m[q.id]){ ok++; per[q.s].ok++; } }); return { f, d, m, ok, per }; });
+  const have = rows.filter(r=>r.m);
+  if(have.length < 2) return `<div class="vt-plan vt-grow"><b>📈 のびのきろく</b><div class="vg-note">前の回のきろくに、えらんだ答えがのこっていないので、くらべることができません。</div></div>`;
+  const first = have[0], prev = have[have.length-2], last = have[have.length-1];
+  const sg = x => x>0 ? `<span class="vg-up">＋${x}</span>` : x<0 ? `<span class="vg-dn">${x}</span>` : `<span class="vg-eq">±0</span>`;
+  const table = `<table class="vg-tbl"><tr><th></th><th>共通問題</th>${VT_SUBJ.map(([,nm])=>`<th>${nm}</th>`).join("")}</tr>
+    ${have.map(r=>`<tr><th>${r.f.no}</th><td><b>${r.ok}</b><small> / ${X.length}</small></td>${VT_SUBJ.map(([sid])=>`<td>${r.per[sid].ok}<small> / ${r.per[sid].n}</small></td>`).join("")}</tr>`).join("")}
+    <tr class="vg-diff"><th>のび</th><td>${sg(last.ok-first.ok)}</td>${VT_SUBJ.map(([sid])=>`<td>${sg(last.per[sid].ok-first.per[sid].ok)}</td>`).join("")}</tr></table>`;
+  const dd = last.ok - first.ok;
+  const lead = dd>0 ? `${first.f.no}から、共通問題を <b>${dd}問</b> 多く正解できるようになったよ！自主学習の成果が出ているね。`
+    : dd===0 ? `${first.f.no}と同じ正解数だよ。下の「次に力を入れるところ」を練習して、次の回でのばそう。`
+    : `${first.f.no}より正解数がへったよ。わすれかけているところがあるかもしれないね。下の「次に力を入れるところ」から練習しよう。`;
+  const lead2 = (have.length >= 3) ? `<br><small>前の回（${prev.f.no}）とくらべると ${sg(last.ok-prev.ok)} 問。</small>` : "";
+  // 前の回→今回で、共通問題がどう変わったか
+  let up = 0, keep = 0, still = 0, down = 0;
+  X.forEach(q=>{ const a = prev.m[q.id], b = last.m[q.id]; if(!a && b) up++; else if(a && b) keep++; else if(!a && !b) still++; else down++; });
+  const moves = `<div class="vg-moves"><span class="vg-m up">⤴ できるようになった <b>${up}</b></span><span class="vg-m keep">○ つづけてできた <b>${keep}</b></span><span class="vg-m still">✕ まだできていない <b>${still}</b></span><span class="vg-m down">⤵ 前はできたのに… <b>${down}</b></span></div><small>${prev.f.no}と${last.f.no}の共通問題（${X.length}問）をくらべた数だよ。</small>`;
+  // 次に力を入れるところ：くり返しまちがい＞前はできたのに＞今回まちがい（その回だけの問題もふくむ）
+  const best = {};
+  const add = (id, pr, why) => { const pi = vtPracticeInfo(id); if(!pi) return; const o = best[pi.key]; if(!o || o.pr < pr) best[pi.key] = { id, pr, why, label:pi.label }; };
+  X.forEach(q=>{ if(last.m[q.id]) return; const allNg = have.every(r=>!r.m[q.id]); add(q.id, allNg ? 3 : (prev.m[q.id] ? 2 : 1), allNg ? "くり返しまちがえている" : (prev.m[q.id] ? "前はできたのに、今回まちがえた" : "今回まちがえた")); });
+  vtItems(last.f.id).forEach(q=>{ if(q.part==="X") return; if(last.d.picks[q.id]!==q.a) add(q.id, 1, "今回まちがえた"); });
+  const list = Object.values(best).sort((a,b)=>b.pr-a.pr).slice(0, 5);
+  let weak = null; VT_SUBJ.forEach(([sid,nm])=>{ const r = last.per[sid]; if(!r.n) return; const v = r.ok/r.n; if(!weak || v < weak.v) weak = { nm, v, r }; });
+  const plan = list.length ? `<div class="vg-plan"><b>🎯 次に力を入れるところ</b>
+      ${weak && weak.v < 1 ? `<div class="vg-note">いちばんのばせそうな教科：<b>${weak.nm}</b>（共通問題 ${weak.r.ok} / ${weak.r.n}）</div>` : ""}
+      <div class="vt-plan-list">${list.map(x=>`<button class="vt-pr-btn" onclick="vtPractice('${x.id}')">${x.label}<br><small>${x.why}</small></button>`).join("")}</div>
+      <small>上のものから順に、PCDAサイクルの教科えらびに使おう。まちがえたところをノートで練習すると、次の回でのびが見えるよ。</small></div>`
+    : `<div class="vg-plan"><b>🎯 次に力を入れるところ</b><div class="vg-note">今回まちがえた問題はないよ。すばらしい！まだ練習していない単元にもチャレンジしよう。</div></div>`;
+  return `<div class="vt-plan vt-grow"><b>📈 のびのきろく</b><div class="vg-lead">${lead}${lead2}</div>${table}
+    <small>共通問題は、3回とも同じ${X.length}問だよ。この数をくらべると、どれだけのびたかがわかるよ（答えは③が終わってから見られるよ）。</small>
+    ${moves}${plan}</div>`;
+}
 function vtShowReview(){ VT.review = true; VT.unlockMsg = ""; render(); window.scrollTo(0,0); }
 function vtUnlock(){
   const el = document.getElementById("vtUnlockPw");
@@ -21940,7 +21996,8 @@ function renderVtestDone(st, f){
     </div>
     ${d.leave ? `<div class="vt-away">⚠️ テストのとちゅうで、ほかの画面を ${d.leave}回 ひらきました。${(d.forced||[]).length ? `ひらいたときの問題（${(d.forced||[]).length}問）は不正解になっています。` : ""}${d.forcedEnd ? "答えていなかった問題も不正解です。" : ""}</div>` : ""}
     ${VT.sendMsg?`<div class="peer-note">${pEsc(VT.sendMsg)}</div>`:(d.sentAt?`<div class="peer-note">先生に送りました ✓</div>`:"")}
-    <button class="btn primary vt-review-btn" onclick="vtShowReview()">📖 ふりかえりを見る（どこをまちがえたか・答えと解説）</button>
+    ${vtGrowthHTML(st)}
+     <button class="btn primary vt-review-btn" onclick="vtShowReview()">📖 ふりかえりを見る（どこをまちがえたか・答えと解説）</button>
     <div class="btn-row"><button class="btn ghost" onclick="goVtest()">まとめテストへ</button><button class="btn ghost" onclick="goHome()">ホームへ</button></div>
     <details class="vt-teacher"><summary>先生用</summary>
       <div class="vt-form"><label>先生用パスワード（この端末でやり直しできるようにする）<input type="password" id="vtReset" autocomplete="off"></label></div>
