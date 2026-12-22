@@ -10,7 +10,7 @@
    ・ページの中でエラーが起きたら、先生の受け取りシート（「アプリのエラー」シート）に知らせる。
      同じエラーは1回だけ、1回の起動で最大5件まで。名前は送らず、出席番号だけを送る。
    ・児童には「うまく動かないところがありました」と1回だけ知らせる（まとめテスト中は出さない）。 */
-var APP_VERSION = "2026.12.21";
+var APP_VERSION = "2026.12.22";
 (function(){
   var sent = {}, count = 0, noted = false;
   function no(){ try{ var n = (JSON.parse(localStorage.getItem("manabi_check_profile_v1"))||{}).name||""; var m = String(n).normalize("NFKC").match(/^\s*(\d{1,3})/); return m ? m[1] : ""; }catch(e){ return ""; } }
@@ -24985,7 +24985,7 @@ function renderGacha(){
         ${gcCardHTML(d, true, !show)}
         <div class="gc-detail-txt">
           ${show ? `<div class="gc-own">No.${String(GC_CHARS.indexOf(d)+1).padStart(3,"0")}　持っている数：${has||0}まい</div>${gcDexHTML(d)}${d.fact?`<div class="gc-fact"><b>📘 まなびメモ</b>${d.fact}</div>`:""}`
-            : d.lim ? `<p>まだ出会っていない<b>期間限定</b>のキャラだよ。冬休みイベントで出会えるかもしれない…。かけらでは交換できません。</p>`
+            : d.lim ? `<p>まだ出会っていない<b>期間限定</b>のキャラだよ。${d.lim==="nenga" ? "冬休みイベントの「みんなの年賀状」を送るともらえるよ。" : "冬休みイベントで出会えるかもしれない…。"}かけらでは交換できません。</p>`
             : r.id==="GR" ? `<p>まだ出会っていないキャラだよ。<b>ゲキムズテストに合格した人だけ</b>が出会えるかもしれない…。かけらでは交換できません。</p>`
             : `<p>まだ出会っていないキャラだよ。</p><button class="btn ${st.kak>=r.ex?'primary':'ghost'}" ${st.kak>=r.ex?"":"disabled"} onclick="gcExchange('${d.id}')">💎 かけら${r.ex}こ で交換する</button><div class="note">いま 💎${st.kak}こ</div>`}
           <button class="btn ghost" onclick="GC.detail=null;GC.msg='';render()">ずかんの一覧へ</button>
@@ -25106,6 +25106,7 @@ function render(){
   if(state.view==="idea") return renderIdea();
   if(state.view==="meter") return renderMeter();
   if(state.view==="event") return renderEvent();
+  if(state.view==="nenga") return renderNenga();
   if(state.view==="ctest") return renderCtest();
   if(state.view==="gacha") return renderGacha();
   if(state.view==="kknote") return renderKkNote();
@@ -25465,6 +25466,7 @@ function renderCrumb(){
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学準備ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
+  if(state.view==="nenga"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goEvent()">冬休みイベント</button> <span>›</span> <span>みんなの年賀状</span>`; return; }
   if(state.view==="event"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>冬休みイベント</span>`; return; }
   if(state.view==="meter"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>みんなのまなびメーター</span>`; return; }
   if(state.view==="gacha"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>ほしガチャ</span>`; return; }
@@ -27868,7 +27870,7 @@ function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); r
 .ev-wrap{max-width:980px;margin:0 auto}
 .ev-top{text-align:center;padding:14px 10px;border-radius:18px;background:linear-gradient(135deg,#C0392B,#E67E22);color:#fff;margin-bottom:12px;border:2.5px solid var(--ink,#2B2B2B)}
 .ev-title{font-size:26px;font-weight:900;letter-spacing:.08em}.ev-sub{font-size:14px;margin-top:4px}
-.ev-grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:820px){.ev-grid{grid-template-columns:1fr 1fr}}
+.ev-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}@media(min-width:820px){.ev-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .ev-col{display:flex;flex-direction:column;gap:12px}
 .ev-box{background:#fff;border:2px solid #D5DAE5;border-radius:16px;padding:14px;box-shadow:var(--shadow-sm)}
 .ev-h{font-size:19px;font-weight:900;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.ev-h small{font-size:12px;color:#777;font-weight:600}
@@ -28060,9 +28062,28 @@ const EV_CARDS = [
   <path d="M120 80 q-10 6 -14 18 M164 80 q10 6 14 18" fill="none" stroke-width="3"/>
   </g>
   <path d="M128 36 h28" stroke="#E8B23A" stroke-width="4"/>
-  <circle cx="114" cy="182" r="5" fill="#2B2B2B"/><circle cx="104" cy="190" r="3" fill="#2B2B2B"/>` }
+  <circle cx="114" cy="182" r="5" fill="#2B2B2B"/><circle cx="104" cy="190" r="3" fill="#2B2B2B"/>` },
+{ id:"ev09", r:"SSR", lim:"nenga", name:"年賀状ひつじ メェール", type:"期間限定",
+  desc:"「みんなの年賀状」を送ったお礼にとどいた。鈴の音が聞こえたら、だれかの年賀状がとどいた合図。",
+  svg:`<defs><linearGradient id="evPostG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8423A"/><stop offset=".55" stop-color="#FF6B5E"/><stop offset="1" stop-color="#B8261F"/></linearGradient></defs>
+  <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M86 186 v-14 M114 186 v-14" fill="none" stroke-width="10"/>
+  <rect x="58" y="62" width="84" height="114" rx="14" fill="url(#evPostG)"/>
+  <path d="M58 82 q42 -46 84 0z" fill="url(#evPostG)"/>
+  <rect x="50" y="56" width="100" height="12" rx="5" fill="#B8261F"/>
+  <rect x="74" y="96" width="52" height="12" rx="5" fill="#2B2B2B"/>
+  <path d="M80 98 h40 l-4 26 h-32z" fill="#FFFDF6" stroke-width="3"/>
+  <path d="M84 104 h32 M86 112 h28" fill="none" stroke="#E8423A" stroke-width="2.5"/>
+  <rect x="80" y="140" width="40" height="22" rx="4" fill="#FFFDF6" stroke-width="3"/>
+  <path d="M58 120 q-22 -2 -26 -22 M142 120 q22 -2 26 -22" fill="none" stroke="#B8261F" stroke-width="9"/>
+  </g>
+  <text x="100" y="156" text-anchor="middle" font-size="13" font-weight="900" fill="#E8423A" font-family="sans-serif">〒</text>
+  <circle cx="86" cy="80" r="5" fill="#2B2B2B"/><circle cx="114" cy="80" r="5" fill="#2B2B2B"/><circle cx="88" cy="78" r="1.8" fill="#fff"/><circle cx="116" cy="78" r="1.8" fill="#fff"/>
+  <ellipse cx="74" cy="90" rx="5" ry="3" fill="#FFB3BE"/><ellipse cx="126" cy="90" rx="5" ry="3" fill="#FFB3BE"/>
+  <g fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M22 52 l20 -6 l4 14 l-20 6z"/><path d="M156 40 l20 4 l-3 14 l-20 -4z"/><path d="M164 150 l18 -8 l6 13 l-18 8z"/></g>` }
 ];
 const EV_DEX = {
+  ev09:{ k:"年賀ひつじ族", h:"1.2m", w:"40kg（かがみもちをのせると42kg）", home:"雪の積もった神社の参道", t:"元日の朝、首の鈴を鳴らしながら、町じゅうの年賀状を一枚ずつ手わたしで配って回る。白紙の年賀状を持っているのは、まだ書いていない子の分。書き終わるまで、にこにこしながら、いつまでも家の前で待っている。" },
   ev01:{ k:"かね竜族", h:"3.2m", w:"1080kg", home:"山の上の古いお寺", t:"一年の終わりの夜にだけ目をさます。百八回つかれるたびに、人々の「まだやっていない宿題」をひとつずつ食べるという。食べのこしが多い年は、とても機嫌が悪い。" },
   ev02:{ k:"さいころ仙人族", h:"1.1m", w:"35kg", home:"すごろく盤のスタート", t:"何百年もサイコロをふり続けている。「ふりだしに戻る」のマスは、この仙人がこっそりかき足したものらしい。ゴールした者には、ひげを一本くれる。" },
   ev03:{ k:"ひつじ雲族", h:"1.4m", w:"ふわふわすぎて量れない", home:"元日の東の空", t:"初日の出といっしょに、東の空からのぼってくる。毛を一本ぬくと、その年いちばんの寝ぼうをしなくてすむというが、本人はとてもいやがる。" },
@@ -28073,7 +28094,7 @@ const EV_DEX = {
   ev05:{ k:"もち族", h:"0.4m（三人重なって）", w:"2kg", home:"床の間", t:"お正月のあいだ、じっと動かずに家を見守る。鏡開きの日が近づくと、三人そろって少しずつひびわれていく。それが、こわいのか、うれしいのかは、だれも知らない。" }
 };
 EV_CARDS.forEach(c=>{ if(!GC_CHARS.some(x=>x.id===c.id)) GC_CHARS.push(c); });
-["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08"].forEach(id=>{ GC_ART[id] = 1; });   /* 限定キャラの絵は先生がCanvaで作ったもの（gacha/ev01〜ev08.webp） */
+["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08","ev09"].forEach(id=>{ GC_ART[id] = 1; });   /* 限定キャラの絵は先生がCanvaで作ったもの（gacha/ev01〜ev08.webp） */
 Object.keys(EV_DEX).forEach(k=>{ if(!GC_DEX[k]) GC_DEX[k] = EV_DEX[k]; });
 
 /* 限定カードを1枚もらう（もう持っていれば、かけらになる） */
@@ -28202,7 +28223,7 @@ function evEventHTML(){
     <div class="ev-top"><div class="ev-title">🎍 冬休みイベント</div><div class="ev-sub">冬休みも、自主学習でみんなとつながろう！（1月12日まで）</div></div>
     ${!evPublic() ? `<div class="peer-note warn">👩‍🏫 先生用の確認画面です。児童には 12月24日 から表示されます（この画面を読みこみ直すと、先生モードは解除されます）。</div>` : ""}
     ${EV.msg ? `<div class="peer-note ok">${EV.msg}</div>` : ""}
-    <div class="ev-grid">${evRaidHTML(s)}<div class="ev-col">${evSugoHTML(s)}${evOtoHTML()}</div></div>
+    <div class="ev-grid">${evRaidHTML(s)}<div class="ev-col">${ngBoxHTML()}${evSugoHTML(s)}${evOtoHTML()}</div></div>
   </div>`;
 }
 /* 起動して少したったら、ホームのバナー用にレイドの数を1回だけ読む */
@@ -28263,7 +28284,267 @@ function evOtoPull(mul){
   gcShowFx(c, isNew, kak);
 }
 
+/* ===================== ④ みんなの年賀状（2026年12月22日 追加） =====================
+   ・12月24日〜1月3日に、1人1枚の年賀状を送れる（送り直すと、前の1枚と入れかわる）。
+     「アプリでつくる」（はがきのデザイン＋ひとこと＋今年のめあて）か、「Canvaなどで作った画像を送る」のどちらか。
+   ・画像は、この端末の中で小さくしてから送る（長い辺 900px までの JPEG）。名前・顔写真は入れないように注意を出す。
+   ・送ったものは受け取りシート「年賀状」に入り、先生用ページで「掲示」にしたものだけがボードに出る。
+   ・ボードは 1月1日〜3日だけ。出すのは出席番号だけ（名前は出さない）。
+   ・1月4日になると、アプリからボードも入口も消え、受け取り側も「年賀状」シートを自動で消す。端末の記録も消す。
+   ・はじめて送れたときに、期間限定カード（ev09）を1枚プレゼント。 */
+const NG = { from:"2026-12-24", open:"2027-01-01", to:"2027-01-03", key:"manabi_check_nenga_v1",
+  tab:"write", kind:"app", design:"hinode", msg:"", goal:"", img:null, imgInfo:"", busy:false, err:"", ok:"",
+  list:null, listInfo:null, fetching:false, imgs:{}, loadingImg:{} };
+const NG_DESIGNS = [
+  { id:"hinode", name:"初日の出" }, { id:"fuji", name:"富士山" }, { id:"hitsuji", name:"ひつじ" }, { id:"kagami", name:"かがみもち" }
+];
+function ngOn(){ const d = evToday(); return d <= NG.to && (d >= NG.from || evTeacher()); }
+function ngCanSend(){ const d = evToday(); return d <= NG.to && (d >= NG.from || evTeacher()); }
+function ngBoardOpen(){ const d = evToday(); return d >= NG.open && d <= NG.to; }
+function ngLoad(){ let o = null; try{ o = JSON.parse(localStorage.getItem(NG.key)); }catch(e){} if(!o || typeof o!=="object") o = {};
+  return { sent: !!o.sent, at: Number(o.at)||0, kind: o.kind==="img" ? "img" : "app", design: String(o.design||""), msg: String(o.msg||""), goal: String(o.goal||""), got: !!o.got }; }
+function ngSave(s){ try{ localStorage.setItem(NG.key, JSON.stringify(s)); }catch(e){} }
+/* 1月4日をすぎたら、端末の年賀状の記録を消す */
+try{ if(evToday() > NG.to) localStorage.removeItem(NG.key); }catch(e){}
+function ngMyNo(){ const m = String((loadProfile().name||"")).replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).match(/^\s*(\d{1,3})/); return m ? Number(m[1]) : null; }
+function ngClean(s, n){ return String(s||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0, n); }
+
+/* はがきの絵（アプリでつくる） */
+function ngArt(id){
+  if(id==="fuji") return `<defs><linearGradient id="ngFs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8F2"/><stop offset="1" stop-color="#DDF2FF"/></linearGradient></defs>
+    <rect width="300" height="200" fill="url(#ngFs)"/><circle cx="230" cy="52" r="22" fill="#E8423A"/>
+    <path d="M30 170 L118 62 Q150 48 182 62 L270 170Z" fill="#3D6FB6"/><path d="M118 62 Q150 48 182 62 L168 80 L156 72 L146 84 L134 74 L126 84Z" fill="#fff"/>
+    <rect y="166" width="300" height="34" fill="#2F8F5B"/><g fill="#1F6B42"><path d="M26 170 l14 -34 l14 34z"/><path d="M262 170 l12 -28 l12 28z"/></g>
+    <g fill="#fff" opacity=".9"><ellipse cx="60" cy="40" rx="26" ry="9"/><ellipse cx="80" cy="34" rx="16" ry="8"/></g>`;
+  if(id==="hitsuji") return `<rect width="300" height="200" fill="#FFF6E6"/>
+    <g fill="#F49AB3">${[[30,30],[270,40],[40,170],[262,165],[150,22]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(7*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(7*Math.sin(a*Math.PI/180)).toFixed(1)}" r="5"/>`).join("")}<circle r="3" fill="#FFE27A"/></g>`).join("")}</g>
+    <g stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"><path d="M110 150 v20 M130 152 v20 M168 152 v20 M188 150 v20" fill="none" stroke-width="7" stroke-linecap="round"/>
+    <path d="M100 120 q-18 -4 -14 -24 q-6 -22 16 -28 q6 -22 30 -18 q16 -16 36 -4 q24 -6 30 18 q20 8 12 30 q8 22 -14 28 q-6 20 -30 16 q-16 12 -36 2 q-24 6 -30 -20z" fill="#fff"/>
+    <ellipse cx="96" cy="100" rx="22" ry="26" fill="#F2DCC4"/></g>
+    <circle cx="88" cy="96" r="3.5" fill="#2B2B2B"/><circle cx="104" cy="96" r="3.5" fill="#2B2B2B"/><path d="M90 110 q6 5 12 0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M74 90 q-14 -6 -12 6 q6 6 14 2 M118 90 q14 -6 12 6 q-6 6 -14 2" fill="#F2DCC4" stroke="#2B2B2B" stroke-width="2.5"/>`;
+  if(id==="kagami") return `<rect width="300" height="200" fill="#C8302A"/>
+    <g fill="none" stroke="#E8B23A" stroke-width="2" opacity=".55">${[0,1,2,3,4,5].map(i=>`<circle cx="${25+i*50}" cy="25" r="20"/><circle cx="${i*50}" cy="175" r="20"/>`).join("")}</g>
+    <g stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"><path d="M100 172 h100 l-10 -24 h-80z" fill="#E8B23A"/>
+    <ellipse cx="150" cy="140" rx="54" ry="20" fill="#FFFDF6"/><ellipse cx="150" cy="116" rx="40" ry="16" fill="#FFFDF6"/>
+    <circle cx="150" cy="92" r="13" fill="#F39A1E"/><path d="M150 79 q8 -10 16 -6 q-6 8 -16 6z" fill="#3E9E4A"/></g>`;
+  return `<defs><linearGradient id="ngHs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3A7A"/><stop offset=".55" stop-color="#F08A5D"/><stop offset="1" stop-color="#FFD48A"/></linearGradient></defs>
+    <rect width="300" height="200" fill="url(#ngHs)"/><circle cx="150" cy="140" r="40" fill="#FF6A3D"/><circle cx="150" cy="140" r="56" fill="#FFB36B" opacity=".35"/>
+    <rect y="140" width="300" height="60" fill="#2D4E8C"/><g stroke="#9CC3F2" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M118 152 h64 M128 164 h44 M138 176 h24"/></g>
+    <g fill="#fff" opacity=".85"><ellipse cx="60" cy="60" rx="30" ry="8"/><ellipse cx="240" cy="44" rx="26" ry="7"/></g>`;
+}
+function ngCardHTML(o){
+  const no = o.no ? `${o.no}番より` : "";
+  if(o.kind === "img"){
+    const src = o.src || "";
+    return `<div class="ng-card img">${src ? `<img src="${src}" alt="年賀状" draggable="false">` : `<div class="ng-imgwait" data-id="${pEsc(o.id||"")}">🖼️ 読みこみ中…</div>`}
+      ${(o.goal) ? `<div class="ng-foot"><span class="ng-goal">🎯 ${pEsc(o.goal)}</span></div>` : ""}${no ? `<div class="ng-no">${no}</div>` : ""}</div>`;
+  }
+  return `<div class="ng-card ng-mk d-${pEsc(o.design||"hinode")}"><svg class="ng-art" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ngArt(o.design)}</svg>
+    <div class="ng-over"><div class="ng-hd">あけまして<br>おめでとうございます</div><div class="ng-yr">2027</div>
+      ${o.msg ? `<div class="ng-msg">${pEsc(o.msg)}</div>` : ""}${o.goal ? `<div class="ng-goal">🎯 今年のめあて：${pEsc(o.goal)}</div>` : ""}</div>
+    ${no ? `<div class="ng-no">${no}</div>` : ""}</div>`;
+}
+
+/* 画像をえらんだとき：この端末の中で小さくする（長い辺 900px まで・JPEG）。大きすぎたら、さらに小さくする */
+function ngPickFile(input){
+  const f = input && input.files && input.files[0]; NG.err = ""; NG.ok = "";
+  if(!f) return;
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(f.type)){ NG.err = "画像（PNG・JPEG）をえらんでね。Canvaでは「共有」→「ダウンロード」で PNG にできるよ。"; render(); return; }
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    const im = new Image();
+    im.onload = ()=>{
+      let out = null;
+      for(const [mx, q] of [[900,.78],[800,.7],[700,.62],[560,.55]]){
+        const k = Math.min(1, mx / Math.max(im.width, im.height));
+        const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(im.width*k)); cv.height = Math.max(1, Math.round(im.height*k));
+        const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL("image/jpeg", q);
+        if(out.length < 330000) break;
+      }
+      if(!out || out.length > 600000){ NG.err = "画像が大きすぎて送れません。もう少し小さい画像にしてね。"; render(); return; }
+      NG.img = out; NG.imgInfo = `${Math.round(out.length*0.75/1024)}KB`; render();
+    };
+    im.onerror = ()=>{ NG.err = "この画像は読みこめませんでした。PNG か JPEG で保存し直してね。"; render(); };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+
+async function ngSend(){
+  if(NG.busy) return;
+  NG.err = ""; NG.ok = "";
+  if(!ngCanSend()){ NG.err = "年賀状を送れるのは 12月24日〜1月3日 だよ。"; render(); return; }
+  if(ngMyNo() === null){ NG.err = "ホームの「なまえ」に、出席番号をつけて入れてね（例：12 やまだ）。"; render(); return; }
+  const msg = ngClean(NG.msg, 40), goal = ngClean(NG.goal, 30);
+  if(NG.kind === "app" && !msg){ NG.err = "「みんなへのひとこと」を書いてね。"; render(); return; }
+  if(NG.kind === "img" && !NG.img){ NG.err = "送る画像をえらんでね。"; render(); return; }
+  if(!syncUrl()){ NG.err = "送り先が設定されていません。先生に言ってね。"; render(); return; }
+  NG.busy = true; render();
+  const o = { type:"nenga", name: loadProfile().name, kind: NG.kind, design: NG.kind==="app" ? NG.design : "", msg, goal };
+  if(NG.kind === "img") o.img = String(NG.img).replace(/^data:image\/jpeg;base64,/, "");
+  const r = await clPost(o);
+  NG.busy = false;
+  if(!r || !r.ok){
+    NG.err = ({ over:"年賀状の受付は、1月3日でおしまいです。", noname:"なまえに出席番号が入っていないみたい。ホームで直してね。", toolarge:"画像が大きすぎました。もう少し小さい画像にしてね。",
+      badimg:"画像を送れませんでした。もう一度えらび直してね。", empty:"「みんなへのひとこと」を書いてね。" })[r && r.error] || "送れませんでした。インターネットにつながっているか確かめて、もう一度おしてね。";
+    render(); return;
+  }
+  const s = ngLoad(); const first = !s.got;
+  Object.assign(s, { sent:true, at:Date.now(), kind:NG.kind, design:NG.design, msg, goal });
+  if(first) s.got = true;
+  ngSave(s);
+  NG.img = null; NG.imgInfo = ""; NG.list = null;
+  NG.ok = "年賀状を送ったよ！ 先生がOKしたら、1月1日からボードに出るよ。";
+  if(first){ state.view = "event"; evGive("ev09"); EV.msg = "年賀状を送ったよ！ お礼に、期間限定カードがとどいたよ。"; return; }
+  render();
+}
+
+async function ngFetch(){
+  if(NG.fetching || !syncUrl()) return;
+  NG.fetching = true; render();
+  try{
+    const r = await fetch(syncUrl() + "?action=nenga", { cache:"no-store" }); const j = await r.json();
+    NG.listInfo = j && j.ok ? j : { error:true }; NG.list = (j && j.ok && Array.isArray(j.list)) ? j.list : [];
+  }catch(e){ NG.listInfo = { error:true }; NG.list = []; }
+  NG.fetching = false; render();
+}
+/* 画像の年賀状は、1枚ずつ（2枚まで同時に）読みこむ */
+function ngLoadImgs(){
+  const waits = Array.from(document.querySelectorAll(".ng-imgwait[data-id]"));
+  let running = Object.keys(NG.loadingImg).length;
+  for(const el of waits){
+    const id = el.getAttribute("data-id"); if(!id || NG.imgs[id] || NG.loadingImg[id]) continue;
+    if(running >= 2) break;
+    running++; NG.loadingImg[id] = 1;
+    fetch(syncUrl() + "?action=nengaimg&id=" + encodeURIComponent(id), { cache:"no-store" }).then(r=>r.json()).then(j=>{
+      delete NG.loadingImg[id];
+      if(j && j.ok && j.data){ NG.imgs[id] = "data:image/jpeg;base64," + j.data;
+        document.querySelectorAll(`.ng-imgwait[data-id="${CSS.escape(id)}"]`).forEach(w=>{ const img = document.createElement("img"); img.src = NG.imgs[id]; img.alt = "年賀状"; w.replaceWith(img); }); }
+      else document.querySelectorAll(`.ng-imgwait[data-id="${CSS.escape(id)}"]`).forEach(w=>{ w.textContent = "画像を読みこめませんでした"; w.removeAttribute("data-id"); });
+      ngLoadImgs();
+    }).catch(()=>{ delete NG.loadingImg[id]; });
+  }
+}
+
+/* 冬休みイベントの画面の中の入口 */
+function ngBoxHTML(){
+  if(!ngOn()) return "";
+  const s = ngLoad(); const open = ngBoardOpen();
+  return `<div class="ev-box ng-box">
+    <div class="ev-h">🎍 みんなの年賀状<small>12月24日 〜 1月3日</small></div>
+    <div class="ev-line">学級のみんなに年賀状を送ろう！ アプリでつくっても、<b>Canvaなどで作った画像</b>を送ってもOK。先生がOKした年賀状は、<b>1月1日〜3日</b>にボードに出るよ（出るのは出席番号だけ）。</div>
+    <div class="ev-line">送ると、<b>期間限定カード</b>のプレゼントがあるよ！</div>
+    ${s.sent ? `<div class="peer-note ok">年賀状は送ったよ。${open ? "ボードを見てみよう！" : "1月1日をお楽しみに！"}</div>` : ""}
+    <div class="btn-row"><button class="btn primary" onclick="goNenga('${s.sent && open ? "board" : "write"}')">${s.sent ? (open ? "📮 ボードを見る" : "✍️ 書き直す・見る") : "✍️ 年賀状を書く"}</button>
+      ${open && !s.sent ? `<button class="btn ghost" onclick="goNenga('board')">📮 ボードを見る</button>` : ""}</div>
+    <div class="ev-note">1月4日になると、年賀状もボードも消えます。</div>
+  </div>`;
+}
+function goNenga(tab){
+  if(!ngOn()){ goEvent(); return; }
+  NG.tab = tab || "write"; NG.err = ""; NG.ok = "";
+  const s = ngLoad(); if(s.sent && !NG.msg && !NG.goal){ NG.kind = s.kind; if(s.design) NG.design = s.design; NG.msg = s.kind==="app" ? s.msg : ""; NG.goal = s.goal; }
+  state.view = "nenga"; render(); window.scrollTo(0,0);
+  if(NG.tab === "board" && ngBoardOpen()) ngFetch();
+}
+function renderNenga(){
+  if(!ngOn()){ state.view = "home"; render(); return; }
+  screenEl.innerHTML = ngHTML();
+  if(NG.tab === "board") setTimeout(ngLoadImgs, 0);
+}
+function ngHTML(){
+  const s = ngLoad(); const open = ngBoardOpen(); const no = ngMyNo();
+  const tabs = `<div class="ng-tabs"><button class="${NG.tab==='write'?'on':''}" onclick="NG.tab='write';NG.err='';render()">✍️ 年賀状を書く</button><button class="${NG.tab==='board'?'on':''}" onclick="NG.tab='board';NG.err='';render();if(ngBoardOpen()&&!NG.list)ngFetch()">📮 みんなの年賀状</button></div>`;
+  let body = "";
+  if(NG.tab === "board"){
+    if(!open) body = `<div class="ng-wait">📮 ボードは <b>1月1日（元日）</b> に開くよ。お楽しみに！${evTeacher() ? `<div class="peer-note warn">先生：届いた年賀状の確認・OKは、先生用ページの「🎍 年賀状」でできます。</div>` : ""}</div>`;
+    else if(NG.fetching && !NG.list) body = `<div class="ng-wait">読みこみ中…</div>`;
+    else if(NG.listInfo && NG.listInfo.error) body = `<div class="ng-wait">ボードを読みこめませんでした。<button class="btn ghost" onclick="ngFetch()">もう一度</button></div>`;
+    else if(!NG.list || !NG.list.length) body = `<div class="ng-wait">まだボードに出ている年賀状はありません。先生がOKすると、ここに出るよ。<br><button class="btn ghost" onclick="ngFetch()">🔄 読みこみ直す</button></div>`;
+    else body = `<div class="ng-board">${NG.list.map(x=>ngCardHTML(Object.assign({}, x, { src: x.kind==="img" ? NG.imgs[x.id] : "" }))).join("")}</div>
+      <div class="ev-note" style="text-align:center">${NG.list.length}まいの年賀状がとどいているよ。<button class="linkish" onclick="NG.list=null;ngFetch()">🔄 読みこみ直す</button></div>`;
+  } else {
+    const prev = NG.kind==="img" ? (NG.img ? ngCardHTML({ kind:"img", src:NG.img, goal:ngClean(NG.goal,30), no }) : `<div class="ng-card img"><div class="ng-imgwait">🖼️ 画像をえらぶと、ここに出るよ</div></div>`)
+      : ngCardHTML({ kind:"app", design:NG.design, msg:ngClean(NG.msg,40), goal:ngClean(NG.goal,30), no });
+    body = `<div class="ng-grid">
+      <div class="ng-form">
+        ${s.sent ? `<div class="peer-note ok">年賀状は送ってあるよ（${new Date(s.at).getMonth()+1}/${new Date(s.at).getDate()}）。送り直すと、前の年賀状と入れかわるよ（先生がもう一度OKするまで、ボードには出ないよ）。</div>` : ""}
+        <div class="ng-seg"><button class="${NG.kind==='app'?'on':''}" onclick="NG.kind='app';NG.err='';render()">🎨 アプリでつくる</button><button class="${NG.kind==='img'?'on':''}" onclick="NG.kind='img';NG.err='';render()">🖼️ Canvaなどで作った画像を送る</button></div>
+        ${NG.kind==='app' ? `
+          <div class="ng-lbl">はがきのデザイン</div>
+          <div class="ng-designs">${NG_DESIGNS.map(d=>`<button class="ng-dz ${NG.design===d.id?'on':''}" onclick="NG.design='${d.id}';render()"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${ngArt(d.id)}</svg><span>${d.name}</span></button>`).join("")}</div>
+          <div class="ng-lbl">みんなへのひとこと（40字まで）</div>
+          <textarea class="ng-in" maxlength="40" rows="2" placeholder="例：今年もいっしょにがんばろうね！" oninput="NG.msg=this.value;ngLive()">${pEsc(NG.msg)}</textarea>`
+        : `
+          <div class="ng-how"><b>Canvaで作ったときは：</b>右上の「共有」→「ダウンロード」→ ファイルの種類「PNG」でダウンロード → 下の「画像をえらぶ」で、ダウンロードした画像をえらんでね。</div>
+          <div class="peer-note warn">⚠️ 画像に<b>名前（本名）・顔写真・住所</b>は入れないでね。みんなが見るボードに出るよ。</div>
+          <label class="btn ng-file">📁 画像をえらぶ<input type="file" accept="image/png,image/jpeg,image/webp" onchange="ngPickFile(this)" hidden></label>
+          ${NG.imgInfo ? `<span class="ev-note">えらんだ画像（小さくしたあと）：${NG.imgInfo}</span>` : ""}`}
+        <div class="ng-lbl">今年のめあて（自主学習でがんばりたいこと・30字まで・書かなくてもOK）</div>
+        <input class="ng-in" maxlength="30" placeholder="例：毎日サイクルを1回やる" value="${pEsc(NG.goal)}" oninput="NG.goal=this.value;ngLive()">
+        ${no===null ? `<div class="peer-note warn">ホームの「なまえ」に、出席番号をつけて入れてね（例：12 やまだ）。ボードには出席番号だけが出るよ。</div>` : ""}
+        ${NG.err ? `<div class="peer-note warn">${NG.err}</div>` : ""}${NG.ok ? `<div class="peer-note ok">${NG.ok}</div>` : ""}
+        <button class="btn primary ng-send" ${NG.busy?"disabled":""} onclick="ngSend()">${NG.busy ? "送っています…" : (s.sent ? "📮 この年賀状で送り直す" : "📮 年賀状を送る")}</button>
+        <div class="ev-note">送った年賀状は、先生が見てOKしたものだけがボードに出るよ。1月4日になると、年賀状もボードも消えます。</div>
+      </div>
+      <div class="ng-prev"><div class="ng-lbl">できあがり（ボードではこう見えるよ）</div><div id="ngPrev">${prev}</div></div>
+    </div>`;
+  }
+  return `<div class="ev-wrap ng-wrap">
+    <div class="ev-top"><div class="ev-title">🎍 みんなの年賀状</div><div class="ev-sub">12月24日〜1月3日に送れる・ボードは1月1日〜3日</div></div>
+    ${tabs}${body}
+    <div class="btn-row" style="margin-top:12px"><button class="btn ghost" onclick="goEvent()">← 冬休みイベントへ</button></div>
+  </div>`;
+}
+/* 入力のたびに、できあがりだけを書きかえる（入力中の文字がとばないように） */
+function ngLive(){
+  const el = document.getElementById("ngPrev"); if(!el) return;
+  const no = ngMyNo();
+  el.innerHTML = NG.kind==="img" ? (NG.img ? ngCardHTML({ kind:"img", src:NG.img, goal:ngClean(NG.goal,30), no }) : `<div class="ng-card img"><div class="ng-imgwait">🖼️ 画像をえらぶと、ここに出るよ</div></div>`)
+    : ngCardHTML({ kind:"app", design:NG.design, msg:ngClean(NG.msg,40), goal:ngClean(NG.goal,30), no });
+}
+
 </script>
+<style id="ng-css">
+/* みんなの年賀状（2026-12-22） */
+.ng-box{background:linear-gradient(135deg,#FFF3F0,#FFF9EC)}
+.ng-wrap{width:100%;box-sizing:border-box;padding-bottom:24px}
+body.lay-wide .app[data-view="nenga"] .screen{ width:100%; max-width:1040px !important; margin:0 auto; padding-bottom:28px; }
+.ng-tabs{display:flex;gap:8px;margin:6px 0 12px}.ng-tabs button{flex:1;padding:10px;border:2px solid var(--ink,#2B2B2B);border-radius:12px;background:#fff;font:inherit;font-weight:800;cursor:pointer}
+.ng-tabs button.on{background:#C8302A;color:#fff}
+.ng-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.ng-grid{grid-template-columns:1fr}}
+.ng-form{display:flex;flex-direction:column;gap:8px}
+.ng-seg{display:flex;gap:6px}.ng-seg button{flex:1;padding:9px 6px;border:2px solid var(--ink,#2B2B2B);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}.ng-seg button.on{background:#FFE27A}
+.ng-lbl{font-weight:800;font-size:13.5px;margin-top:4px}
+.ng-designs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ng-dz{padding:3px;border:2px solid #D5DAE5;border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ng-dz svg{display:block;width:100%;aspect-ratio:3/2;border-radius:6px}.ng-dz.on{border-color:#C8302A;box-shadow:0 0 0 2px #C8302A}
+.ng-in{width:100%;box-sizing:border-box;padding:9px 10px;border:2px solid var(--ink,#2B2B2B);border-radius:10px;font:inherit;font-size:15px}
+textarea.ng-in{resize:vertical}
+.ng-how{font-size:13px;line-height:1.6;background:#F2F6FF;border:1.5px solid #BFD0F2;border-radius:10px;padding:8px 10px}
+.ng-file{align-self:flex-start;cursor:pointer}
+.ng-send{font-size:17px;padding:12px}
+.ng-card{position:relative;width:100%;aspect-ratio:3/2;border:2.5px solid var(--ink,#2B2B2B);border-radius:12px;overflow:hidden;background:#fff;box-shadow:3px 3px 0 rgba(0,0,0,.18)}
+.ng-card.img{aspect-ratio:auto;min-height:120px;display:flex;flex-direction:column}
+.ng-card.img img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#fff}
+.ng-imgwait{display:flex;align-items:center;justify-content:center;min-height:160px;color:#7B8490;font-size:14px;font-weight:700;background:#F4F5F8}
+.ng-art{position:absolute;inset:0;width:100%;height:100%}
+.ng-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:7% 6%;gap:4px}
+.ng-hd{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:900;font-size:clamp(14px,3.4cqw,22px);line-height:1.25;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.35)}
+.ng-card{container-type:inline-size}
+.ng-yr{font-weight:900;font-size:clamp(12px,2.6cqw,16px);color:#FFE27A;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.ng-msg{margin-top:auto;max-width:92%;background:rgba(255,255,255,.88);border-radius:8px;padding:4px 8px;font-size:clamp(12px,3cqw,16px);font-weight:800;line-height:1.4;color:#2B2B2B}
+.ng-goal{max-width:92%;background:rgba(255,246,207,.92);border-radius:8px;padding:3px 8px;font-size:clamp(11px,2.5cqw,14px);font-weight:700;color:#5A3A00}
+.ng-foot{padding:6px 8px;background:#FFF6CF;border-top:2px solid var(--ink,#2B2B2B)}.ng-foot .ng-goal{background:none;padding:0}
+.ng-no{position:absolute;right:8px;bottom:8px;background:#C8302A;color:#fff;font-weight:900;font-size:13px;padding:2px 10px;border-radius:999px;border:2px solid #fff}
+.ng-card.d-hitsuji .ng-hd,.ng-card.d-fuji .ng-hd{color:#C8302A;text-shadow:0 0 3px #fff,0 0 6px #fff}
+.ng-card.d-hitsuji .ng-over{align-items:flex-end;text-align:right}
+.ng-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ng-wait{text-align:center;padding:30px 10px;font-size:16px;line-height:1.8;background:#fff;border:2px dashed #D5DAE5;border-radius:16px}
+</style>
 <style id="hm-fit">
 /* 横長のホームを、できるだけ1画面に収める（2026-12-21）。
    収まらない画面（小さい画面・おしらせを開いたときなど）は、これまでどおり画面の中でスクロールできる。 */

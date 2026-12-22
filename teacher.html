@@ -52,6 +52,7 @@
   .qs .c b{ color:var(--ok); }
   .msg{ padding:8px 12px; border-radius:10px; margin-bottom:10px; font-size:14px; }
   .msg.ok{ background:#E5F4EC; color:var(--ok); } .msg.ng{ background:#FDECEA; color:var(--ng); }
+  .pill{ display:inline-block; padding:1px 9px; border-radius:999px; background:#EEF0F4; font-size:12px; font-weight:700; } .pill.on{ background:#E5F4EC; color:var(--ok); }
   .empty{ color:var(--soft); text-align:center; padding:30px 0; }
   .note{ font-size:12px; color:var(--soft); line-height:1.6; }
   table.act{ border-collapse:collapse; width:100%; font-size:13px; }
@@ -82,13 +83,15 @@ const TABS = [
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
   { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
   { key:"vt",   name:"📝 まとめテスト", flag:"", readonly:true },
+  { key:"ng",   name:"🎍 年賀状", flag:"", readonly:true, until:"2027-01-03" },
   { key:"pt",   name:"🐣 そだて（ニックネーム）", flag:"ニックネームOK", on:"OK", off:"未確認", doOn:"ニックネームをOKにする", doOff:"OKを取り消す", okMsg:"ニックネームをOKにしました。表彰板に出ます。", offMsg:"OKを取り消しました。表彰板にはキャラの名前が出ます。" }
 ];
 const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見送り"];
 const HIDE = ["ID","問題キー","問題データ","先生メモ","先生からの返事","じょうたい","順番（先生）"];
 let PASS = null;          // メモリの中だけ
 const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
-const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false };   // まとめテストの記録（タブを開いたときに読みこむ）
+const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false };
+const NGS = { list:null, loading:false, imgs:{}, imgBusy:{} };   // みんなの年賀状（タブを開いたときに読みこむ・1月3日まで）   // まとめテストの記録（タブを開いたときに読みこむ）
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
 function setBtn(on){ try{ if(on) localStorage.setItem("mc_teacher_btn","1"); else localStorage.removeItem("mc_teacher_btn"); }catch(e){} S.msg = on ? "この端末のホームに「先生用ページ」ボタンを出すようにしました。" : "この端末のホームから「先生用ページ」ボタンを消しました。"; render(); }
@@ -112,7 +115,7 @@ function errText(e){
 function touch(){ S.lastAct = Date.now(); }
 setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
 document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
-function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
+function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
 
 async function login(){
   const el = document.getElementById("pw"); const v = el ? el.value : "";
@@ -340,6 +343,51 @@ function vtHTML(){
       <div class="bar"><input type="text" id="vtAllCf" autocomplete="off" placeholder="すべて消す" style="max-width:220px"><button class="btn" style="border-color:#C0392B;color:#C0392B" ${S.busy?"disabled":""} onclick="vtDelAll()">すべての記録を消す</button></div>
     </details></div>`;
 }
+
+/* ===== みんなの年賀状（2026-12-22 追加） =====
+   ・児童が送った年賀状（1人1枚）を見て、「掲示」にしたものだけが児童のボード（1月1日〜3日）に出る。
+   ・画像は、ボタンを押したときに1枚ずつ読みこむ。1月4日になると、受け取り側の「年賀状」シートは自動で消える。 */
+function ngTabOn(){ const t = tabConf("ng"); const d = new Date(); const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return k <= t.until; }
+function ngTab(){ S.tab = "ng"; S.msg = ""; S.err = ""; if(!NGS.list) ngLoadList(); else render(); }
+async function ngLoadList(m){
+  NGS.loading = true; render();
+  const r = await api("nglist"); NGS.loading = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  if(!Array.isArray(r.list)){ S.err = "受け取りスクリプトが、まだ新しい版になっていないようです（年賀状を読めませんでした）。"; NGS.list = null; render(); return; }
+  NGS.list = r.list; S.err = ""; if(m) S.msg = m; render();
+}
+async function ngImg(id){
+  if(NGS.imgs[id] || NGS.imgBusy[id]) return;
+  touch(); NGS.imgBusy[id] = 1; render();
+  const r = await api("ngimg", { id }); delete NGS.imgBusy[id];
+  if(r.ok && r.data) NGS.imgs[id] = "data:image/jpeg;base64," + r.data; else S.err = "画像を読みこめませんでした（" + esc(r.error||"") + "）。";
+  render();
+}
+async function ngSet(id, value){
+  const o = (NGS.list||[]).find(x=>x.id===id); if(!o) return;
+  touch(); S.busy = true; S.msg = ""; S.err = ""; render();
+  const r = await api("set", { key:"nenga", row:o.row, id, col:"掲示", value }); S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } if(r.error==="moved"){ await ngLoadList(); S.err = errText("moved"); render(); return; } S.err = errText(r.error); render(); return; }
+  o.ok = value; S.msg = value ? `${o.no}番の年賀状を掲示にしました。1月1日〜3日のボードに出ます。` : `${o.no}番の年賀状の掲示をやめました。`; render();
+}
+function ngHTML(){
+  if(NGS.loading && !NGS.list) return `<div class="card empty">読みこみ中…</div>`;
+  if(!NGS.list) return `<div class="card empty"><button class="btn" onclick="ngLoadList()">年賀状を読みこむ</button></div>`;
+  const list = NGS.list.filter(o=>S.filter==="all" || !o.ok);
+  const head = `<div class="card note" style="margin-bottom:12px">児童が送った年賀状です（1人1枚。送り直すと入れかわり、掲示が外れます）。<b>「掲示する」にしたものだけ</b>が、1月1日〜3日に児童のボードに出ます（出るのは出席番号だけ）。
+    画像に<b>本名・顔写真・住所</b>などが入っていないか確かめてください。<b>1月4日になると、年賀状のシートとボードは自動で消えます。</b>
+    <div style="margin-top:8px"><button class="btn" ${NGS.loading?"disabled":""} onclick="ngLoadList('年賀状を読みこみ直しました。')">🔄 読みこみ直す</button>
+    <span style="margin-left:8px">届いた年賀状：${NGS.list.length}枚 ／ 掲示中：${NGS.list.filter(o=>o.ok).length}枚</span></div></div>`;
+  if(!list.length) return head + `<div class="card empty">${S.filter==="todo" ? "まだ掲示していない年賀状はありません。" : "年賀状はまだ届いていません。"}</div>`;
+  return head + list.map(o=>`<div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(o.no)}番 ${esc(o.name)}</b><span class="pill">${o.kind==="img" ? "🖼️ 画像" : "🎨 アプリ（" + esc(o.design) + "）"}</span>
+      <span class="note">${esc(o.at)}</span><span style="flex:1"></span><span class="pill ${o.ok?'on':''}">${o.ok ? "掲示中" : "未掲示"}</span>
+      <button class="btn ${o.ok?'':'ok'}" ${S.busy?"disabled":""} onclick="ngSet('${esc(o.id)}', ${!o.ok})">${o.ok ? "掲示をやめる" : "掲示する"}</button></div>
+    ${o.msg ? `<div style="margin-top:6px">ひとこと：${esc(o.msg)}</div>` : ""}${o.goal ? `<div>今年のめあて：${esc(o.goal)}</div>` : ""}
+    ${o.kind==="img" ? (NGS.imgs[o.id] ? `<img src="${NGS.imgs[o.id]}" alt="" style="display:block;max-width:100%;max-height:420px;margin-top:8px;border:1.5px solid var(--line);border-radius:10px">`
+      : `<div style="margin-top:8px"><button class="btn" ${NGS.imgBusy[o.id]?"disabled":""} onclick="ngImg('${esc(o.id)}')">${NGS.imgBusy[o.id] ? "読みこみ中…" : "🖼️ 画像を見る（" + Math.round((o.size||0)*0.75/1024) + "KB）"}</button></div>`) : ""}
+  </div>`).join("");
+}
 function render(){
   const app = document.getElementById("app");
   if(!PASS || !S.data){
@@ -364,16 +412,16 @@ function render(){
       <a class="btn" href="index.html" style="text-decoration:none;color:inherit">← まなびチェック</a>
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
-    <div class="tabs">${TABS.map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${counts[x.key]?`<span class="badge">${counts[x.key]}</span>`:""}</button>`).join("")}</div>
+    <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
     <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
-      <span class="note">${S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
+      <span class="note">${S.tab==="ng" ? "「まだのもの」＝まだ掲示していない年賀状" : S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${inboxNote()}
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
     ${(S.tab==="q"||S.tab==="w") && bulkTargets(S.tab).length ? `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <button class="btn ok" ${S.busy?"disabled":""} onclick="bulkApprove('${S.tab}')">✓ 未承認の ${bulkTargets(S.tab).length}件 をまとめて承認</button>
       <span class="note">承認したあとも、児童の「🚩 問題のまちがいを知らせる」で、ちがう子2人以上から報告が来たものは自動で非公開になります（「🚩 問題の報告」タブで確認）。</span></div>` : ""}
     ${S.tab==="rep" ? `<div class="note" style="margin:0 0 10px">児童が結果画面から送った報告です。アプリの問題のまちがいは、Claude に「問題の報告を直して」と頼むと直せます。直したら「対応済みにする」を押してください。</div>` : ""}
-    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : S.tab==="ng" ? ngHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
 }

@@ -28065,8 +28065,8 @@ const EV_CARDS = [
   </g>
   <path d="M128 36 h28" stroke="#E8B23A" stroke-width="4"/>
   <circle cx="114" cy="182" r="5" fill="#2B2B2B"/><circle cx="104" cy="190" r="3" fill="#2B2B2B"/>` },
-{ id:"ev09", r:"SSR", lim:"nenga", name:"年賀ポスト ハコマル", type:"期間限定",
-  desc:"「みんなの年賀状」を送ったお礼にとどいた。年賀状を食べるのが、なによりの楽しみ。",
+{ id:"ev09", r:"SSR", lim:"nenga", name:"年賀状ひつじ メェール", type:"期間限定",
+  desc:"「みんなの年賀状」を送ったお礼にとどいた。鈴の音が聞こえたら、だれかの年賀状がとどいた合図。",
   svg:`<defs><linearGradient id="evPostG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8423A"/><stop offset=".55" stop-color="#FF6B5E"/><stop offset="1" stop-color="#B8261F"/></linearGradient></defs>
   <g stroke="#2B2B2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
   <path d="M86 186 v-14 M114 186 v-14" fill="none" stroke-width="10"/>
@@ -28085,7 +28085,7 @@ const EV_CARDS = [
   <g fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M22 52 l20 -6 l4 14 l-20 6z"/><path d="M156 40 l20 4 l-3 14 l-20 -4z"/><path d="M164 150 l18 -8 l6 13 l-18 8z"/></g>` }
 ];
 const EV_DEX = {
-  ev09:{ k:"ゆうびん族", h:"1.3m", w:"60kg（年賀状が入ると100kg）", home:"お正月の町かど", t:"元日の朝だけ、町じゅうの年賀状を集めて回る。とどけるのはとても速いが、ときどき一枚だけ食べてしまう。食べた年賀状の文字は、おなかの中でずっとおぼえているらしい。" },
+  ev09:{ k:"年賀ひつじ族", h:"1.2m", w:"40kg（かがみもちをのせると42kg）", home:"雪の積もった神社の参道", t:"元日の朝、首の鈴を鳴らしながら、町じゅうの年賀状を一枚ずつ手わたしで配って回る。白紙の年賀状を持っているのは、まだ書いていない子の分。書き終わるまで、にこにこしながら、いつまでも家の前で待っている。" },
   ev01:{ k:"かね竜族", h:"3.2m", w:"1080kg", home:"山の上の古いお寺", t:"一年の終わりの夜にだけ目をさます。百八回つかれるたびに、人々の「まだやっていない宿題」をひとつずつ食べるという。食べのこしが多い年は、とても機嫌が悪い。" },
   ev02:{ k:"さいころ仙人族", h:"1.1m", w:"35kg", home:"すごろく盤のスタート", t:"何百年もサイコロをふり続けている。「ふりだしに戻る」のマスは、この仙人がこっそりかき足したものらしい。ゴールした者には、ひげを一本くれる。" },
   ev03:{ k:"ひつじ雲族", h:"1.4m", w:"ふわふわすぎて量れない", home:"元日の東の空", t:"初日の出といっしょに、東の空からのぼってくる。毛を一本ぬくと、その年いちばんの寝ぼうをしなくてすむというが、本人はとてもいやがる。" },
@@ -28096,7 +28096,7 @@ const EV_DEX = {
   ev05:{ k:"もち族", h:"0.4m（三人重なって）", w:"2kg", home:"床の間", t:"お正月のあいだ、じっと動かずに家を見守る。鏡開きの日が近づくと、三人そろって少しずつひびわれていく。それが、こわいのか、うれしいのかは、だれも知らない。" }
 };
 EV_CARDS.forEach(c=>{ if(!GC_CHARS.some(x=>x.id===c.id)) GC_CHARS.push(c); });
-["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08"].forEach(id=>{ GC_ART[id] = 1; });   /* 限定キャラの絵は先生がCanvaで作ったもの（gacha/ev01〜ev08.webp） */
+["ev01","ev02","ev03","ev04","ev05","ev06","ev07","ev08","ev09"].forEach(id=>{ GC_ART[id] = 1; });   /* 限定キャラの絵は先生がCanvaで作ったもの（gacha/ev01〜ev08.webp） */
 Object.keys(EV_DEX).forEach(k=>{ if(!GC_DEX[k]) GC_DEX[k] = EV_DEX[k]; });
 
 /* 限定カードを1枚もらう（もう持っていれば、かけらになる） */
