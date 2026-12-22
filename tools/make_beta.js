@@ -15,6 +15,10 @@ for (const f of ['index.html', 'teacher.html']) {
   s = s.replace(/<body([^>]*)>/i, (m) => m + '\n' + banner);
   s = s.replace(/var APP_VERSION = "([^"]+)";/, 'var APP_VERSION = "$1-ためし版";');
   s = s.replace(/href="index\.html"/g, 'href="beta/index.html"').replace(/href="teacher\.html"/g, 'href="beta/teacher.html"').replace(/location\.href = "teacher\.html"/g, 'location.href = "beta/teacher.html"');
+  // まちがい別ヒント（2026-12-22 別ファイル）：ためし版は beta/miss_hints.js を読む（本番のヒントを、反映前に変えないため）
+  s = s.replace(/var MH_FILE = "miss_hints\.js"/, 'var MH_FILE = "beta/miss_hints.js"');
   fs.writeFileSync(path.join(root, 'beta', f), s);
   console.log('beta/' + f + ' をつくりました（' + Math.round(s.length / 1024) + 'KB）');
 }
+fs.copyFileSync(path.join(root, 'miss_hints.js'), path.join(root, 'beta', 'miss_hints.js'));
+console.log('beta/miss_hints.js をつくりました');

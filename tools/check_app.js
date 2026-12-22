@@ -18,6 +18,14 @@ while ((m = re.exec(html))) { i++; try { new Function(m[1]); } catch (e) { error
 { const bytes = Buffer.byteLength(html), gz = require('zlib').gzipSync(html).length, MB = 1024 * 1024;
   console.log(`ファイルの大きさ：${(bytes / MB).toFixed(1)}MB（圧縮後 ${(gz / MB).toFixed(2)}MB）`);
   if (bytes > 8 * MB || gz > 2 * MB) warns.push(`ファイルの大きさ：${(bytes / MB).toFixed(1)}MB（圧縮後 ${(gz / MB).toFixed(2)}MB）が上限（8MB／圧縮後2MB）をこえた。問題データを別ファイルに分けることを考える`); }
+// 2b) まちがい別ヒント（別ファイル miss_hints.js）：ファイルがあるか・版のしるしが合っているか
+{ const mv = (html.match(/MH_VER = "([0-9a-f]*)"/) || [])[1], mf = (html.match(/var MH_FILE = "([^"]+)"/) || [])[1];
+  if (mv !== undefined) {
+    const base = /<base href="\.\.\/">/.test(html) ? path.join(path.dirname(file), '..') : path.dirname(file);
+    const hf = path.join(base, mf || 'miss_hints.js');
+    if (!fs.existsSync(hf)) errors.push('まちがい別ヒントのファイルがない：' + hf);
+    else { const hv = require('crypto').createHash('sha1').update(fs.readFileSync(hf)).digest('hex').slice(0, 10);
+      if (hv !== mv) errors.push(`まちがい別ヒントの版のしるし（MH_VER=${mv}）が、ファイルの中身（${hv}）と合っていない。node tools/hints_ver.js を実行する`); } } }
 if (errors.length) { report(); process.exit(1); }
 (async () => {
   const { chromium } = require(PW);
@@ -26,6 +34,8 @@ if (errors.length) { report(); process.exit(1); }
   const p = await c.newPage();
   p.on('pageerror', e => errors.push('ページを開いたときのエラー：' + e.message));
   await p.goto('file://' + file); await p.waitForTimeout(2000);
+  { const mh = await p.evaluate(() => typeof MH_STATE === 'undefined' ? null : [MH_STATE, Object.keys(MISS_HINTS).length]);
+    if (mh) { if (mh[0] !== 'ok') errors.push('まちがい別ヒントのファイルを読みこめなかった（' + mh[0] + '）'); else console.log('まちがい別ヒント：' + mh[1] + '問分を読みこみ'); } }
   const res = await p.evaluate(() => {
     const E = [], W = [], strip = t => String(t == null ? '' : t).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/[\s　]+/g, ' ').trim();   // 空白は1つにまとめる（英語の語の区切りは区別する）
     let nq = 0;
