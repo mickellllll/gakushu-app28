@@ -8426,9 +8426,10 @@ const DATA = {
     const others = pairs.filter((p,i)=>i!==idx).map(p=>p[1]);
     const wrongArr = shuffle(others).slice(0,3);
     const choices = shuffle([meaning, ...wrongArr]);
+    const mhl = choices.map(c=>{ if(c===meaning) return null; const pp = pairs.find(p=>p[1]===c); return pp ? `「${c}」は「${pp[0]}」の意味です。「${phrase}」の体の部分や物が、どんな様子をたとえているか考えよう。` : null; });
     return {
       q: `「${phrase}」の<ruby>意味<rt>いみ</rt></ruby>として<ruby>最<rt>もっと</rt></ruby>もふさわしいものはどれか。`,
-      choices, answer: choices.indexOf(meaning),
+      choices, answer: choices.indexOf(meaning), mhl,
       explain: `「${phrase}」は、${meaning}を<ruby>表<rt>あらわ</rt></ruby>す<ruby>慣用句<rt>かんようく</rt></ruby>です。`
     };
   }
@@ -17833,7 +17834,8 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const near = shuf(D.filter(x=>x[1]!==y && x[0]!==w && Math.abs(x[1].length - y.length) <= 1));
     const ds = []; for(const x of near){ if(!ds.includes(x[1])) ds.push(x[1]); if(ds.length>=7) break; }
     const other = D.find(x=>x[2]===k && x[0]!==w && x[1]!==y);
-    return { q:`次の言葉の読みを選ぼう。<div class="kk-w">${w}</div>`, choices:[y].concat(ds), answer:0,
+    const mhl = [null].concat(ds.map(d=>{ const o = D.find(x=>x[1]===d && x[0]!==w); return `「${d}」は「${o?o[0]:"別の言葉"}」の読みです。` + (yomiTxt(k) || "") + `「${w}」の読み方を、字ごとに確かめよう。`; }));
+    return { q:`次の言葉の読みを選ぼう。<div class="kk-w">${w}</div>`, choices:[y].concat(ds), answer:0, mhl,
       explain:R(`「${w}」は「${y}」と読みます。${m?`（意味：${m}）`:""}${yomiTxt(k)}` +
         (other ? `同じ「${k}」を使う言葉に「${other[0]}（${other[1]}）」もあります。` : "") + `一つの漢字に読み方がいくつかあることも多いので、形の似た字と取りちがえないように、言葉ごとに読み方を覚えよう。`) };
   });
@@ -17842,14 +17844,18 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const it = pick(KK.lv[L].W);
     const [w, y, k, f1, c1, f2, c2, f3, c3] = it, m = it[9];
     const cs = [c1, c2, c3];
-    return { q:`「${y}」を漢字で書くと、どれかな。`, choices:[w, f1, f2, f3].concat((E8_KKW[w]||[]).length===4 ? E8_KKW[w].map(x=>x[0]) : []), answer:0,
+    const add = (E8_KKW[w]||[]).length===4 ? E8_KKW[w] : [];
+    const wh = c => `「${c}」${kunHint(c)}は同じ音読みでも、別の意味の字です。「${y}」${m?`（${m}）`:""}に合うのは「${k}」${kunHint(k)}です。`;
+    const mhl = [null, wh(c1), wh(c2), wh(c3)].concat(add.map(x=>wh(x[1])));
+    return { q:`「${y}」を漢字で書くと、どれかな。`, choices:[w, f1, f2, f3].concat(add.map(x=>x[0])), answer:0, mhl,
       explain:R(`「${y}」は「${w}」と書きます。${m?`（意味：${m}）`:""}「${k}」${kunHint(k)}を使います。` +
         `選択肢の「${cs.map(c=>c+kunHint(c)).join("」「")}」も同じ音読みの字ですが、別の意味の字です。同じ音の字は、訓読みや意味を手がかりに区別しよう。`) };
   });
   /* 送りがな */
   const tOku = L => T(L, "送りがな", function(){
     const [w, y, k, d1, d2, d3] = pick(KK.lv[L].O);
-    return { q:`「${y}」を、漢字と送りがなで正しく書いたものはどれかな。`, choices:[w, d1, d2, d3], answer:0,
+    const oh = d => (d.length > w.length ? `「${d}」は送りがなが多すぎます。` : d.length < w.length ? `「${d}」は送りがなが足りません。` : `「${d}」は送りがなを付ける位置がちがいます。`) + `「${y}」を「〜ない」「〜ます」の形に変えて、形が変わるところから送りがなにしよう。`;
+    return { q:`「${y}」を、漢字と送りがなで正しく書いたものはどれかな。`, choices:[w, d1, d2, d3], answer:0, mhl:[null, oh(d1), oh(d2), oh(d3)],
       explain:R(`「${y}」は「${w}」と書きます。送りがなは「${w.slice(1)}」です。` +
         `送りがなは、「〜ない」「〜ます」などの形に変えたときに形が変わる部分を目安に付けます。「${y}」を変化させて、どこから形が変わるかを確かめると、まちがえにくくなります。`) };
   });
@@ -17860,7 +17866,9 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const pool = []; P.forEach(x=>{ if(x!==p){ pool.push([x[0],x[1],x[2]]); pool.push([x[3],x[4],x[5]]); } });
     const ds = shuf(pool).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i && x[0]!==b[0] && x[0]!==a[0]).slice(0,7);
     const lab = x => `${x[0]}（${x[1]}）`;
-    return { q:`「${lab(a)}」と反対や対になる意味の言葉はどれかな。`, choices:[lab(b)].concat(ds.map(lab)), answer:0,
+    const mate = x => { const q = P.find(z=>z[0]===x[0]||z[3]===x[0]); return q ? (q[0]===x[0] ? q[3] : q[0]) : ""; };
+    const mhl = [null].concat(ds.map(x=>`「${x[0]}」は「${x[2]}」という意味で、` + (mate(x) ? `対になるのは「${mate(x)}」です。` : `「${a[0]}」とは組になりません。`) + `「${a[0]}」（${a[2]}）の反対の意味を考えよう。`));
+    return { q:`「${lab(a)}」と反対や対になる意味の言葉はどれかな。`, choices:[lab(b)].concat(ds.map(lab)), answer:0, mhl,
       explain:R(`「${a[0]}」は「${a[2]}」、「${b[0]}」は「${b[2]}」という意味なので、反対や対になる組み合わせです。` +
         `「${ds[0][0]}」は「${ds[0][2]}」という意味で、「${a[0]}」とは組になりません。漢字一字ずつの意味を比べると、対になっているかが分かりやすくなります。`) };
   });
@@ -17875,7 +17883,8 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const c = w[h], blank = w.slice(0,h) + "□" + w.slice(h+1);
     let ds = homoOf(c, L).filter(x=>!w.includes(x)).slice(0,7);
     if(ds.length < 7){ const lv = shuf(KK.lv[L].R.map(r=>r[2])).filter(x=>x!==c && !w.includes(x) && !ds.includes(x)); ds = ds.concat([...new Set(lv)].slice(0, 7-ds.length)); }
-    return { q:`四字熟語「${blank}」（${y}）の□に入る漢字はどれかな。<small>意味：${m}</small>`, choices:[c].concat(ds), answer:0,
+    const mhl = [null].concat(ds.map(x=>(yomiTxt(x) || `「${x}」は別の意味の字です。`) + `「${w.slice(0,h)}□${w.slice(h+1)}」の□は、意味「${m}」に合う字です。`));
+    return { q:`四字熟語「${blank}」（${y}）の□に入る漢字はどれかな。<small>意味：${m}</small>`, choices:[c].concat(ds), answer:0, mhl,
       explain:R(`□には「${c}」が入り、「${w}」となります。「${w}」は「${m}」という意味です。` +
         `「${ds.slice(0,3).join("」「")}」などは読み方が似ていたり同じだったりしますが、この四字熟語には使いません。四字熟語は、意味と字をセットで覚えよう。`) };
   });
@@ -17890,7 +17899,9 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
   const tKosei = L => T(L, "熟語の構成", function(){
     const [w, y, t, ex] = pick(KK_HAND.kosei[L]);
     const others = shuf([0,1,2,3,4].filter(i=>i!==t)).slice(0,3);
-    return { q:`熟語「${w}」（${y}）の組み立てとして正しいものはどれかな。`, choices:[KK_KOSEI_TYPES[t]].concat(others.map(i=>KK_KOSEI_TYPES[i])), answer:0,
+    const KTEST = ["二つの字が似た意味かどうか（例：森林）","二つの字が反対や対の意味かどうか（例：高低）","上の字を「〜な」「〜に」と読んで、下の字につながるかどうか（例：青空）","下から「〜を…する」「〜に…する」と読めるかどうか（例：読書）","上の字が「不・未・無・非」などかどうか（例：無力）"];
+    const mhl = [null].concat(others.map(i=>`「${KK_KOSEI_TYPES[i]}」かどうかは、${KTEST[i]}で確かめます。「${w}」の上と下の字の関係を、言葉にしてみよう。`));
+    return { q:`熟語「${w}」（${y}）の組み立てとして正しいものはどれかな。`, choices:[KK_KOSEI_TYPES[t]].concat(others.map(i=>KK_KOSEI_TYPES[i])), answer:0, mhl,
       explain:R(`「${w}」は「${KK_KOSEI_TYPES[t]}」です（${ex}）。${KOSEI_HINT[t]}` +
         (t===2 || t===3 ? `「上が下をくわしくする」と「下が上の目的・対象」はまちがえやすいので、「〜を…する」と下から読めるかどうかで区別しよう。` : `「上が下をくわしくする」型や「下が上の目的・対象」型と区別するには、上下の字の関係を言葉にして確かめよう。`)) };
   });
@@ -18146,13 +18157,28 @@ function egMisspell(word){
   make(s=>{ const i = 1+Math.floor(Math.random()*(s.length-1)); if(vowels.includes(s[i].toLowerCase())) return null; return s.slice(0,i)+s[i]+s.slice(i); });
   return egShuffle([...outs]).slice(0,3);
 }
+/* まちがい別ヒント用：つづりのちがいを言葉にする */
+function egSpellDiff(ok, ng){
+  const a = ok.toLowerCase(), b = ng.toLowerCase();
+  if(a.length === b.length){
+    const d = [...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);
+    if(d.length===2 && d[1]===d[0]+1 && a[d[0]]===b[d[1]] && a[d[1]]===b[d[0]]) return `「${ok.slice(d[0],d[0]+2)}」の{順番|じゅんばん}が{入|い}れかわって「${ng.slice(d[0],d[0]+2)}」になっています。`;
+    if(d.length===1) return `「${ok[d[0]]}」のところが「${ng[d[0]]}」になっています。`;
+  } else {
+    const L = a.length > b.length ? a : b, S = a.length > b.length ? b : a;
+    for(let i=0;i<L.length;i++){ if(L.slice(0,i)+L.slice(i+1) === S){ return a.length > b.length ? `「${ok[i]}」が1つぬけています。` : `「${ng[i]}」が1つ{多|おお}く{入|はい}っています。`; } }
+  }
+  return "{正|ただ}しいつづりと1{文字|もじ}ずつ{比|くら}べてみよう。";
+}
+const egJa = en => (EG_WORDS.find(w=>w.en===en)||{}).ja || "";
 /* ---------- テンプレート問題 ---------- */
 function egTplMeaning(id, filter, listen){
   return { id, isTemplate:true, cat: listen ? "{聞|き}いて{意味|いみ}をつかむ（ランダム）" : "{英語|えいご}を{読|よ}んで{意味|いみ}をつかむ（ランダム）", generate(){
     const pool = egPool(filter); let w, ws, g=0; do{ w = egPick(pool); ws = egSameCat(w,3,EG_WORDS); g++; }while(ws.length<3 && g<50);
     const r = egChoices(EG_R(w.ja), ws.map(x=>EG_R(x.ja)));
     const q = listen ? `${EGSAY(w.en)} を{押|お}して{英語|えいご}を{聞|き}こう。{聞|き}こえた{英語|えいご}の{意味|いみ}はどれかな。` : `<div class="en-big">${w.en} ${EGSAY(w.en)}</div>この{英語|えいご}の{意味|いみ}はどれかな。`;
-    return { q:EG_R(q), choices:r.choices, answer:0,
+    const mhl = [null].concat(ws.map(x=>`「${x.ja}」は ${x.en} です。${listen ? `もう{一度|いちど}{聞|き}いて、${x.en} との{音|おと}のちがいを{確|たし}かめよう。` : `${w.en} と ${x.en} のつづりを{比|くら}べよう。`}`));
+    return { q:EG_R(q), choices:r.choices, answer:0, mhl,
       explain:EG_R(`<b>${w.en}</b> は「${w.ja}」という{意味|いみ}です（${EG_CATS[w.cat].name}の{仲間|なかま}）。{同|おな}じ{仲間|なかま}の ${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} と{区別|くべつ}しましょう。${listen?"{聞|き}き{取|と}れなかったときは、もう{一度|いちど}🔊を{押|お}して、{口|くち}の{形|かたち}をまねして{言|い}ってみよう。":""}`) };
   }};
 }
@@ -18160,7 +18186,7 @@ function egTplSpell(id, filter){
   return { id, isTemplate:true, cat:"{正|ただ}しいつづり（ランダム）", generate(){
     const pool = egPool(filter); let w, mis, g=0; do{ w = egPick(pool); mis = egMisspell(w.en); g++; }while(mis.length<3 && g<60);
     const tip = EG_TIPS[w.en] ? EG_TIPS[w.en] : "{一文字|ひともじ}ずつ{指|ゆび}でなぞりながら{読|よ}むと、{入|い}れかわりやぬけに{気|き}づきやすいよ。";
-    return { q:EG_R(`「${w.ja}」を{英語|えいご}で{書|か}くと、{正|ただ}しいつづりはどれかな。 ${EGSAY(w.en)}`), choices:[w.en].concat(mis), answer:0,
+    return { q:EG_R(`「${w.ja}」を{英語|えいご}で{書|か}くと、{正|ただ}しいつづりはどれかな。 ${EGSAY(w.en)}`), choices:[w.en].concat(mis), answer:0, mhl:[null].concat(mis.map(x=>egSpellDiff(w.en, x))),
       explain:EG_R(`{正|ただ}しくは <b>${w.en}</b> です。ほかの{選択肢|せんたくし}は、{文字|もじ}の{順番|じゅんばん}が{入|い}れかわったり、{文字|もじ}がぬけたり{増|ふ}えたりしています。${tip}`) };
   }};
 }
@@ -18168,6 +18194,7 @@ function egTplListenSpell(id, filter){
   return { id, isTemplate:true, cat:"{聞|き}いて{英語|えいご}を{選|えら}ぶ（ランダム）", generate(){
     const pool = egPool(filter); let w, ws, g=0; do{ w = egPick(pool); ws = egSameCat(w,3,EG_WORDS); g++; }while(ws.length<3 && g<50);
     return { q:EG_R(`${EGSAY(w.en)} を{押|お}して{聞|き}こう。{聞|き}こえた{英語|えいご}はどれかな。`), choices:[w.en].concat(ws.map(x=>x.en)), answer:0,
+      mhl:[null].concat(ws.map(x=>`${x.en} は「${x.ja}」です。もう{一度|いちど}{聞|き}いて、{最初|さいしょ}の{音|おと}が「${x.en[0]}」かどうか{確|たし}かめよう。`)),
       explain:EG_R(`{聞|き}こえたのは <b>${w.en}</b>（${w.ja}）です。${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} と、{音|おと}のちがいを{確|たし}かめよう。{最初|さいしょ}の{音|おと}と{最後|さいご}の{音|おと}に{注目|ちゅうもく}すると{聞|き}き{分|わ}けやすいよ。`) };
   }};
 }
@@ -18177,6 +18204,7 @@ function egTplOdd(id, filter){
     const c = egPick(cats); const three = egShuffle(pool.filter(w=>w.cat===c)).slice(0,3);
     const others = pool.filter(w=>EG_CATS[w.cat].grp!==EG_CATS[c].grp); const o = egPick(others);
     return { q:EG_R(`{次|つぎ}の4つのうち、ほかの3つと{仲間|なかま}がちがうものはどれかな。`), choices:[o.en].concat(three.map(x=>x.en)), answer:0,
+      mhl:[null].concat(three.map(x=>`${x.en}（${x.ja}）は、ほかの2つと{同|おな}じ「${EG_CATS[c].name}」の{仲間|なかま}です。{残|のこ}りの{単語|たんご}の{意味|いみ}も{確|たし}かめよう。`)),
       explain:EG_R(`${three.map(x=>`${x.en}（${x.ja}）`).join("、")} は「${EG_CATS[c].name}」の{仲間|なかま}です。<b>${o.en}</b> は「${o.ja}」で、「${EG_CATS[o.cat].name}」の{仲間|なかま}です。{単語|たんご}は{仲間|なかま}ごとにまとめて{覚|おぼ}えると、{思|おも}い{出|だ}しやすくなります。`) };
   }};
 }
@@ -18188,7 +18216,9 @@ function egTplOrder(id){
     const ans = L[(i+1)%n]; const wrongs = egShuffle([L[(i+n-1)%n], L[(i+2)%n], L[(i+3)%n], L[(i+n-2)%n]].filter(x=>x!==ans && x!==L[i])).slice(0,3);
     const jaOf = en => (EG_WORDS.find(w=>w.en===en)||{}).ja||"";
     const q = useDay ? `<div class="en-big">Today is ${L[i]}. Tomorrow is ( ? ).</div>（ ? ）に{入|はい}る{英語|えいご}はどれかな。` : `<div class="en-big">${L[i]} → ( ? )</div>${L[i]} の{次|つぎ}の{月|つき}はどれかな。`;
-    return { q:EG_R(q), choices:[ans].concat(wrongs), answer:0,
+    const off = x => { const d = (L.indexOf(x) - i + n) % n; return d===0 ? "{同|おな}じ" : d < n/2 ? `${d}つ{後|あと}` : `${n-d}つ{前|まえ}`; };
+    const mhl = [null].concat(wrongs.map(x=>`${x}（${jaOf(x)}）は ${L[i]} の${off(x)}です。${L[i]} の{次|つぎ}を{考|かんが}えよう。`));
+    return { q:EG_R(q), choices:[ans].concat(wrongs), answer:0, mhl,
       explain:EG_R(`${L[i]}（${jaOf(L[i])}）の{次|つぎ}は <b>${ans}</b>（${jaOf(ans)}）です。${useDay?"Today is 〜.（{今日|きょう}は〜です）、Tomorrow is 〜.（{明日|あした}は〜です）の{形|かたち}も{覚|おぼ}えよう。":"{月|つき}の{名前|なまえ}は{必|かなら}ず{大文字|おおもじ}で{書|か}き{始|はじ}めます。"}`) };
   }};
 }
@@ -18207,6 +18237,7 @@ function egTplDef(id){
     const d = egPick(EG_DEFS); const w = EG_WORDS.find(x=>x.en===d[0]); const ws = egSameCat(w,3,EG_WORDS);
     const txt = d[1].indexOf("( ? )")>=0 ? d[1] : d[1];
     return { q:EG_R(`<div class="en-mid">${txt} ${EGSAY(d[1].replace("( ? )","blank"))}</div>この{英語|えいご}の{説明|せつめい}に{合|あ}うものはどれかな。`), choices:[w.en].concat(ws.map(x=>x.en)), answer:0,
+      mhl:[null].concat(ws.map(x=>`${x.en} は「${x.ja}」です。{説明|せつめい}の{中|なか}の{分|わ}かる{単語|たんご}と{合|あ}うか、もう{一度|いちど}{読|よ}んでみよう。`)),
       explain:EG_R(`<b>${w.en}</b>（${w.ja}）です。「${d[1]}」の{中|なか}の{分|わ}かる{単語|たんご}（${d[1].match(/[A-Za-z’]+/g).filter(t=>t.length>=4).slice(0,3).join("、")}）を{手|て}がかりにしよう。${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} とはちがいます。`) };
   }};
 }
@@ -18219,7 +18250,8 @@ function egTplVO(id){
     const v = egPick(EG_VO); const clash = { read:["write","watch"], write:["read"], watch:["read","eat"], cook:["eat","buy"], eat:["cook","buy"], buy:["cook","eat","use"], use:["buy"], teach:["use"], swim:["run","live"], run:["swim","live"], live:["run","swim","visit"], visit:["live"] };
     const bad = new Set([v[0]].concat(clash[v[0]]||[]));
     const ws = egShuffle(EG_VO.map(x=>x[0]).filter(x=>!bad.has(x))).slice(0,3);
-    return { q:EG_R(`「${v[2]}」という{意味|いみ}になるように、（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-big">${v[1]}</div>`), choices:[v[0]].concat(ws), answer:0,
+    const voh = x => { const z = EG_VO.find(y=>y[0]===x); return z ? `${x} は「${z[1].replace("( ? )",x)}（${z[2]}）」のように{使|つか}う{言葉|ことば}です。「${v[2]}」に{合|あ}う{動作|どうさ}を{考|かんが}えよう。` : ""; };
+    return { q:EG_R(`「${v[2]}」という{意味|いみ}になるように、（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-big">${v[1]}</div>`), choices:[v[0]].concat(ws), answer:0, mhl:[null].concat(ws.map(voh)),
       explain:EG_R(`<b>${v[1].replace("( ? )",v[0])}</b> で「${v[2]}」です。{英語|えいご}では「{読|よ}む（read）＋{本|ほん}（a book）」のように、{動作|どうさ}の{言葉|ことば}が{先|さき}にきます。{日本語|にほんご}と{順番|じゅんばん}が{逆|ぎゃく}になることに{注意|ちゅうい}しよう。`) };
   }};
 }
@@ -18231,7 +18263,8 @@ function egTplOpp(id){
     const p = egPick(EG_OPP); const flip = Math.random()<0.5 && p[0]!=="tall" && p[0]!=="long"; const a = flip?p[1]:p[0], b = flip?p[0]:p[1];
     const ok = new Set(EG_OPP.filter(x=>x[0]===a||x[1]===a).map(x=>x[0]===a?x[1]:x[0]).concat([a]));
     const ws = egShuffle([...new Set(EG_OPP.flat())].filter(x=>!ok.has(x))).slice(0,3);
-    return { q:EG_R(`<div class="en-big">${a} ${EGSAY(a)}</div>{反対|はんたい}の{意味|いみ}の{英語|えいご}はどれかな。`), choices:[b].concat(ws), answer:0,
+    const oph = x => { const m = EG_OPP.filter(z=>z[0]===x||z[1]===x).map(z=>z[0]===x?z[1]:z[0]); return `${x} は「${EG_OPP_JA[x]}」という{意味|いみ}で、${m.length ? `{反対|はんたい}は ${m.join("・")} です。` : `${a} の{反対|はんたい}ではありません。`}`; };
+    return { q:EG_R(`<div class="en-big">${a} ${EGSAY(a)}</div>{反対|はんたい}の{意味|いみ}の{英語|えいご}はどれかな。`), choices:[b].concat(ws), answer:0, mhl:[null].concat(ws.map(oph)),
       explain:EG_R(`${a}（${EG_OPP_JA[a]}）の{反対|はんたい}は <b>${b}</b>（${EG_OPP_JA[b]}）です。short は「{短|みじか}い（long の{反対|はんたい}）」と「{背|せ}が{低|ひく}い（tall の{反対|はんたい}）」の2つの{意味|いみ}があるよ。{反対|はんたい}の{言葉|ことば}はセットで{覚|おぼ}えよう。`) };
   }};
 }
@@ -18241,10 +18274,13 @@ function egTplPh(id, mode, filter){
     const pool = EG_PHRASES.filter(filter); const p = egPick(pool); const others = egShuffle(EG_PHRASES.filter(x=>x!==p && x.ja!==p.ja)).slice(0,3);
     const form = x=>x.en2||x.en;
     if(mode==="mean") return { q:EG_R(`<div class="en-big">${p.en} ${EGSAY(p.en.replace("~","something"))}</div>この{表現|ひょうげん}の{意味|いみ}はどれかな。`), choices:[EG_R(p.ja)].concat(others.map(x=>EG_R(x.ja))), answer:0,
+      mhl:[null].concat(others.map(x=>`「${x.ja}」は ${x.en} です。${p.en} の{中|なか}の{単語|たんご}（${p.en.split(" ")[0]} など）を{手|て}がかりにしよう。`)),
       explain:EG_R(`<b>${p.en}</b> は「${p.ja}」です。{例|れい}：${p.ex.replace("___",form(p))}（${p.exj}）　{単語|たんご}1つずつの{意味|いみ}ではなく、まとまりで{覚|おぼ}えるのが{中学校|ちゅうがっこう}の{英語|えいご}のコツです。`) };
     if(mode==="rev") return { q:EG_R(`「${p.ja}」を{表|あらわ}す{英語|えいご}はどれかな。`), choices:[p.en].concat(others.map(x=>x.en)), answer:0,
+      mhl:[null].concat(others.map(x=>`${x.en} は「${x.ja}」という{意味|いみ}です。`)),
       explain:EG_R(`「${p.ja}」は <b>${p.en}</b> です。{例|れい}：${p.ex.replace("___",form(p))}（${p.exj}）　${others.slice(0,2).map(x=>`${x.en}は「${x.ja}」`).join("、")}です。`) };
     return { q:EG_R(`（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-mid">${p.ex.replace("___","( ? )")}</div><small>（{意味|いみ}：${p.exj}）</small>`), choices:[form(p)].concat(others.map(form)), answer:0,
+      mhl:[null].concat(others.map(x=>`${form(x)} は「${x.ja}」という{意味|いみ}で、{文|ぶん}の{意味|いみ}（${p.exj}）に{合|あ}いません。`)),
       explain:EG_R(`<b>${p.ex.replace("___",form(p))}</b>（${p.exj}）。${form(p)} は「${p.ja}」という{意味|いみ}です。{日本語|にほんご}の{意味|いみ}をヒントに、{文|ぶん}に{合|あ}う{表現|ひょうげん}を{選|えら}ぼう。`) };
   }};
 }
@@ -18459,7 +18495,9 @@ const EGNH = (function(){
     const q = DLG([[G,"What is your treasure?"],[p[0],`My treasure is ${t[0]}. It’s from ${g[0]}.`]]) +
       (mode==="what" ? `${p[0]} の{宝物|たからもの}は{何|なん}ですか。` : `${p[0]} の{宝物|たからもの}は、だれからもらったものですか。`);
     const ans = mode==="what" ? t : g, list = mode==="what" ? TREAS : GIVER;
-    return { q:R(q), choices:[R(ans[1])].concat(others(list,ans,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(list,ans,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」は{英語|えいご}で ${x[0]} です。{会話|かいわ}の ${mode==="what" ? "My treasure is" : "It’s from"} の{後|あと}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(ans[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`My treasure is ${t[0]}.（わたしの{宝物|たからもの}は${t[1]}です）、It’s from ${g[0]}.（${g[1]}からもらったものです）と{言|い}っています。` +
         `ここでの It’s from 〜. は「〜からもらった」という{意味|いみ}です。Unit 5 で{学|まな}ぶ It’s from Vietnam.（ベトナム{産|さん}です）のように、from の{後|あと}に{国|くに}の{名前|なまえ}が{来|く}ると「どこの{国|くに}から{来|き}たか」の{意味|いみ}になるので、from の{後|あと}の{言葉|ことば}をよく{見|み}て{区別|くべつ}しよう。`) };
   });
@@ -18473,7 +18511,9 @@ const EGNH = (function(){
   T.freq = () => tpl("u2","{会話|かいわ}の{読|よ}み{取|と}り（どのくらいするか）（ランダム）", function(){
     const p = pick(P), a = pick(ACT), f = pick(FREQ), d = pick(DAYS);
     const q = DLG([[G,`Do you ${a[0]} ${d[0]}?`],[p[0],`I ${f[0]} ${a[1]} ${d[0]}.`]]) + `${p[0]} は${d[1]}に、${a[2]}ことをどのくらいしますか。`;
-    return { q:R(q), choices:[R(f[1])].concat(others(FREQ,f,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(FREQ,f,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」なら ${x[0]} です。{会話|かいわ}の I と ${a[1].split(" ")[0]} の{間|あいだ}にある{言葉|ことば}を{見|み}よう。`));
+    return { q:R(q), choices:[R(f[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`I <b>${f[0]}</b> ${a[1]} ${d[0]}. と{言|い}っているので「${f[1]}」です。${FREQ_EX}`) };
   });
   T.freqEn = () => tpl("u2","どのくらいするかを{英語|えいご}で{言|い}う（ランダム）", function(){
@@ -18481,7 +18521,9 @@ const EGNH = (function(){
     const ja = { always:"いつも", usually:"たいてい", sometimes:"ときどき", never:"{一度|いちど}も〜ない" };
     const jaS = f[0]==="never" ? `わたしは${d[1]}に${a[2]}ことは{一度|いちど}もない。` : `わたしは${d[1]}に${ja[f[0]]}${a[2]}。`;
     const sent = x => `I ${x} ${a[1]} ${d[0]}.`;
-    return { q:R(`「${jaS}」を{英語|えいご}で{言|い}うと、どれかな。`), choices:[sent(f[0])].concat(others(FREQ,f,3,x=>x[0]).map(x=>sent(x[0]))), answer:0,
+    const os = others(FREQ,f,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`${x[0]} は「${ja[x[0]]}」という{意味|いみ}です。「${ja[f[0]]}」に{合|あ}う{言葉|ことば}を{選|えら}ぼう。`));
+    return { q:R(`「${jaS}」を{英語|えいご}で{言|い}うと、どれかな。`), choices:[sent(f[0])].concat(os.map(x=>sent(x[0]))), answer:0, mhl,
       explain:R(`「${ja[f[0]]}」は <b>${f[0]}</b> です。${FREQ_EX}`) };
   });
 
@@ -18494,7 +18536,9 @@ const EGNH = (function(){
     const q = DLG([[G,"How was your weekend?"],[p[0],`It was great. I went to ${w[0]}. ${w[2]}`]]) +
       (mode==="where" ? `${p[0]} は{週末|しゅうまつ}にどこへ{行|い}きましたか。` : `${p[0]} が{週末|しゅうまつ}にしたことはどれですか。`);
     const k = mode==="where" ? 1 : 3;
-    return { q:R(q), choices:[R(w[k])].concat(others(WKND,w,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(WKND,w,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら I went to ${x[0]}. と{言|い}うはずです。went to の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。{会話|かいわ}の{最後|さいご}の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(w[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`I went to ${w[0]}.（${w[1]}へ{行|い}った）、${w[2]}（${w[3]}）と{言|い}っています。went は go、saw は see、ate は eat、swam は swim、read は read（{形|かたち}は{同|おな}じで{読|よ}み{方|かた}が「レッド」に{変|か}わる）の「〜した」の{形|かたち}です。{過去|かこ}の{形|かたち}は、もとの{形|かたち}と{見|み}た{目|め}が{大|おお}きく{変|か}わるものがあるので、セットで{覚|おぼ}えよう。`) };
   });
 
@@ -18507,7 +18551,9 @@ const EGNH = (function(){
     const q = DLG([[G,"Where do you want to go?"],[p[0],`I want to go to ${t[0]}. ${t[2]} ${t[0]} is a nice country.`]]) +
       (mode==="where" ? `${p[0]} が{行|い}きたい{国|くに}はどこですか。` : `${p[0]} がその{国|くに}でしたいことはどれですか。`);
     const k = mode==="where" ? 1 : 3;
-    return { q:R(q), choices:[R(t[k])].concat(others(TRIP,t,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(TRIP,t,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら I want to go to ${x[0]}. と{言|い}うはずです。go to の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。I want to see / eat の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(t[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`I want to go to ${t[0]}.（${t[1]}に{行|い}きたい）、${t[2]}（${t[3]}）と{言|い}っています。I want to go to 〜. は「{行|い}きたい{場所|ばしょ}」、I want to see / eat 〜. は「そこでしたいこと」です。${t[0]} is a nice country.（すてきな{国|くに}です）は{感想|かんそう}なので、{答|こた}えの{手|て}がかりと{区別|くべつ}しよう。`) };
   });
 
@@ -18519,9 +18565,10 @@ const EGNH = (function(){
     const p = pick(P), it = pick(ITEM), m = pick(MADE), mode = Math.random()<0.6 ? "country" : "region";
     const q = DLG([[p[0],`This is my ${it[0]}.`],[G,"Nice! Where is it from?"],[p[0],`It’s from ${m[0]}. ${m[0]} is in ${m[2]}.`]]) +
       (mode==="country" ? `${p[0]} の${it[1]}は、どこの{国|くに}でつくられたものですか。` : `${p[0]} の${it[1]}がつくられた{国|くに}は、{世界|せかい}のどの{地域|ちいき}にありますか。`);
-    const ch = mode==="country" ? [R(m[1])].concat(others(MADE,m,3,x=>x[0]).map(x=>R(x[1])))
-      : [R(REG[m[2]])].concat(shuf(Object.keys(REG).filter(r=>r!==m[2])).slice(0,3).map(r=>R(REG[r])));
-    return { q:R(q), choices:ch, answer:0,
+    const oc = others(MADE,m,3,x=>x[0]), orr = shuf(Object.keys(REG).filter(r=>r!==m[2])).slice(0,3);
+    const ch = mode==="country" ? [R(m[1])].concat(oc.map(x=>R(x[1]))) : [R(REG[m[2]])].concat(orr.map(r=>R(REG[r])));
+    const mhl = [null].concat(mode==="country" ? oc.map(x=>`「${x[1]}」なら It’s from ${x[0]}. と{言|い}うはずです。from の{後|あと}を{見|み}よう。`) : orr.map(r=>`「${REG[r]}」は{英語|えいご}で ${r} です。is in の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:ch, answer:0, mhl,
       explain:R(`Where is it from?（それはどこの{国|くに}から{来|き}たの？）に、It’s from ${m[0]}.（${m[1]}から{来|き}ました＝${m[1]}でつくられました）、${m[0]} is in ${m[2]}.（${m[1]}は${REG[m[2]]}にあります）と{答|こた}えています。` +
         `「{国|くに}」は It’s from の{後|あと}、「{地域|ちいき}」は is in の{後|あと}に{来|き}ます。from と in のどちらの{後|あと}かを{見|み}て、{国|くに}の{名前|なまえ}と{地域|ちいき}の{名前|なまえ}を{区別|くべつ}しよう。`) };
   });
@@ -18530,7 +18577,7 @@ const EGNH = (function(){
     const c = pick(CREG), ja = EG_WORDS.find(w=>w.en===c[0]).ja;
     const wr = shuf(Object.keys(REG).filter(r=>r!==c[1] && !(c[1].includes("America") && r.includes("America")))).slice(0,3);
     return { q:R(`（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-mid">${c[0]} is in ( ? ). ${EGSAY(c[0]+" is in "+c[1]+".")}</div><small>（${ja}は（ ? ）にあります。）</small>`),
-      choices:[c[1]].concat(wr), answer:0,
+      choices:[c[1]].concat(wr), answer:0, mhl:[null].concat(wr.map(r=>`${r} は「${REG[r]}」です。${ja}がどの{地域|ちいき}にあるか、{世界地図|せかいちず}で{確|たし}かめよう。`)),
       explain:R(`${c[0]}（${ja}）は ${c[1]}（${REG[c[1]]}）にあります。〈{国|くに}の{名前|なまえ}〉 is in 〈{地域|ちいき}〉. で「〜は…にあります」と{言|い}えます。{社会|しゃかい}の{学習|がくしゅう}で{使|つか}う{世界地図|せかいちず}で{位置|いち}を{確|たし}かめよう。{北|きた}アメリカと{南|みなみ}アメリカ、ヨーロッパとアフリカなど、{近|ちか}くにある{地域|ちいき}を{混|ま}ぜないように{注意|ちゅうい}しよう。`) };
   });
 
@@ -18542,7 +18589,9 @@ const EGNH = (function(){
   T.live = () => tpl("u6","{会話|かいわ}の{読|よ}み{取|と}り（{生|い}き{物|もの}のすむ{場所|ばしょ}）（ランダム）", function(){
     const p = pick(P), a = pick(LIVE), h = HAB.find(x=>x[0]===a[2]);
     const q = DLG([[p[0],`Let’s save the ${a[0]}!`],[G,`Where do ${a[0]} live?`],[p[0],`${cap(a[0])} live in ${a[2]}.`]]) + `${a[1]}は、どこにすんでいると{言|い}っていますか。`;
-    return { q:R(q), choices:[R(h[1])].concat(others(HAB,h,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(HAB,h,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」なら live in ${x[0]} と{言|い}うはずです。live in の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:[R(h[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`Where do ${a[0]} live?（${a[1]}はどこにすんでいますか）に、${cap(a[0])} live in ${a[2]}.（${h[1]}にすんでいます）と{答|こた}えています。live in 〜 で「〜にすんでいる」です。Let’s save the ${a[0]}!（${a[1]}を{守|まも}ろう！）の save は「{守|まも}る・{救|すく}う」という{意味|いみ}で、すむ{場所|ばしょ}ではありません。`) };
   });
   const LIVE2 = [["sea turtles","ウミガメ","the sea"],["whales","クジラ","the sea"],["camels","ラクダ","the desert"],["polar bears","ホッキョクグマ","the Arctic"],["koalas","コアラ","the forest"]];
@@ -18550,7 +18599,7 @@ const EGNH = (function(){
   T.live2 = () => tpl("u6","{生|い}き{物|もの}とすむ{場所|ばしょ}（ランダム）", function(){
     const a = pick(LIVE2), s = h => `They live in ${h}.`;
     return { q:R(`Where do ${a[0]} live? ${EGSAY("Where do "+a[0]+" live?")} への{答|こた}えとして{正|ただ}しいものはどれかな。<small>（${a[0]}：${a[1]}）</small>`),
-      choices:[s(a[2])].concat(H2.filter(h=>h!==a[2]).map(s)), answer:0,
+      choices:[s(a[2])].concat(H2.filter(h=>h!==a[2]).map(s)), answer:0, mhl:[null].concat(H2.filter(h=>h!==a[2]).map(h=>`${h} は「${HAB.find(x=>x[0]===h)[1]}」です。${a[1]}がすむ{場所|ばしょ}を{考|かんが}えよう。`)),
       explain:R(`${a[1]}は ${a[2]}（${HAB.find(x=>x[0]===a[2])[1]}）にすんでいます。Where do 〜 live? には They live in 〜.（それらは〜にすんでいます）と{答|こた}えます。{生|い}き{物|もの}が{何匹|なんびき}もいることを{表|あらわ}すので、${a[0]} のように s が{付|つ}いた{形|かたち}を{使|つか}い、{答|こた}えでは They で{言|い}いかえます。{理科|りか}の「{生物|せいぶつ}と{環境|かんきょう}」の{学習|がくしゅう}とつなげて{考|かんが}えよう。`) };
   });
 
@@ -18563,7 +18612,9 @@ const EGNH = (function(){
     const q = DLG([[G,"What’s your best memory?"],[p[0],`My best memory is our ${m[0]}. ${m[2]} It was fun.`]]) +
       (mode==="what" ? `${p[0]} のいちばんの{思|おも}い{出|で}は{何|なん}ですか。` : `${p[0]} がその{行事|ぎょうじ}でしたことはどれですか。`);
     const k = mode==="what" ? 1 : 3;
-    return { q:R(q), choices:[R(m[k])].concat(others(MEM,m,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(MEM,m,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら our ${x[0]} と{言|い}うはずです。My best memory is の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。{行事|ぎょうじ}の{名前|なまえ}の{後|あと}の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(m[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`My best memory is our ${m[0]}.（いちばんの{思|おも}い{出|で}は${m[1]}です）、${m[2]}（${m[3]}）と{言|い}っています。My best memory is 〜. で「いちばんの{思|おも}い{出|で}」、そのあとの went・saw・sang・ran・swam・was などの「〜した」の{形|かたち}で、{何|なに}をしたかを{伝|つた}えます。{行事|ぎょうじ}の{名前|なまえ}（${m[0]}）と、したことの{文|ぶん}を{分|わ}けて{読|よ}もう。`) };
   });
 
@@ -18575,8 +18626,10 @@ const EGNH = (function(){
     const p = pick(P), j = pick(JOBS), c = pick(CLUB), mode = Math.random()<0.5 ? "job" : "club";
     const q = DLG([[G,"What do you want to be?"],[p[0],`I want to be ${j[0]}. ${j[2]}`],[G,"What do you want to do in junior high school?"],[p[0],`I want to join ${c[0]}.`]]) +
       (mode==="job" ? `${p[0]} は{将来|しょうらい}、{何|なに}になりたいですか。` : `${p[0]} は{中学校|ちゅうがっこう}で{何|なに}をしたいですか。`);
-    const ch = mode==="job" ? [R(j[1])].concat(others(JOBS,j,3,x=>x[0]).map(x=>R(x[1]))) : [R(c[1]+"に{入|はい}る")].concat(others(CLUB,c,3,x=>x[0]).map(x=>R(x[1]+"に{入|はい}る")));
-    return { q:R(q), choices:ch, answer:0,
+    const oj = others(JOBS,j,3,x=>x[0]), oc = others(CLUB,c,3,x=>x[0]);
+    const ch = mode==="job" ? [R(j[1])].concat(oj.map(x=>R(x[1]))) : [R(c[1]+"に{入|はい}る")].concat(oc.map(x=>R(x[1]+"に{入|はい}る")));
+    const mhl = [null].concat(mode==="job" ? oj.map(x=>`「${x[1]}」なら I want to be ${x[0]}. と{言|い}うはずです。want to be の{後|あと}を{見|み}よう。`) : oc.map(x=>`「${x[1]}」なら I want to join ${x[0]}. と{言|い}うはずです。want to join の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:ch, answer:0, mhl,
       explain:R(`I want to be ${j[0]}.（${j[1]}になりたい）、I want to join ${c[0]}.（${c[1]}に{入|はい}りたい）と{言|い}っています。want to be 〜 は「〜になりたい」、want to join 〜 は「（{部活動|ぶかつどう}など）に{入|はい}りたい」です。be と join のちがいに{注意|ちゅうい}して、どちらの{質問|しつもん}への{答|こた}えかを{確|たし}かめよう。`) };
   });
 
@@ -18898,6 +18951,7 @@ function recordWrongList(answers){
     const correctText = q.choices[q.answerIndex];
     const wrongChoiceText = q.choices[a.chosen];
     const meta = q._meta || {};
+    const genH = (typeof mhGen === "function") ? mhGen(q.q, wrongChoiceText) : "";
     if(existingIdx>=0){
       const item = list[existingIdx];
       item.missCount = (item.missCount||1) + 1;
@@ -18905,13 +18959,15 @@ function recordWrongList(answers){
       item.wrongChoices.push(wrongChoiceText);
       if(item.wrongChoices.length>5) item.wrongChoices = item.wrongChoices.slice(-5);
       item.lastMissedAt = Date.now();
+      if(genH){ item.mh = item.mh || {}; item.mh[mhNorm(wrongChoiceText)] = genH; }
     } else {
       list.push({
         qText: q.q, explain: q.explain, cat: q.cat,
         subjectId: meta.subjectId||null, unitId: meta.unitId||null, levelId: meta.levelId||null, unitName: meta.unitName||"",
         choices: q.choices.slice(), correctText,
         wrongChoices: [wrongChoiceText],
-        missCount: 1, addedAt: Date.now(), lastMissedAt: Date.now()
+        missCount: 1, addedAt: Date.now(), lastMissedAt: Date.now(),
+        mh: genH ? { [mhNorm(wrongChoiceText)]: genH } : undefined
       });
     }
   });
@@ -19442,7 +19498,9 @@ function e8Term(q, rawQ){
 
 function materializeQuestion(q){
   if(q.isTemplate && typeof q.generate === "function"){
-    const generated = tplSanitize(q.generate());
+    const raw = q.generate(); const rawCh = raw && Array.isArray(raw.choices) ? raw.choices.slice() : [];
+    const generated = tplSanitize(raw);
+    try{ if(raw && Array.isArray(raw.mhl)) mhRegList(generated.q, generated.choices, raw.mhl, rawCh); }catch(e){}
     return { cat: generated.cat || q.cat, q: generated.q, choices: generated.choices, answer: generated.answer, explain: generated.explain };
   }
   return q;
@@ -19517,9 +19575,11 @@ function pickReadingQuestions(unit, bagKeyPrefix, forcedWords){
 
     const choiceReadings = e8ReadingChoices(it, unit);
     const answerIndex = choiceReadings.indexOf(it.r);
+    const qText = `「${it.w}」の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。`;
+    try{ mhRegList(qText, choiceReadings, choiceReadings.map(r=>r===it.r ? null : mhReadingHint(it, r, unit))); }catch(e){}
     return {
       cat: unit.name,
-      q: `「${it.w}」の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。`,
+      q: qText,
       explain: generateReadingExplain(unit, it),
       choices: choiceReadings,
       answerIndex: answerIndex,
@@ -21412,14 +21472,14 @@ function computeCatStats(){
 const VT_KEY = "manabi_check_vtest_v1";
 const VT_DATA = [{"id": "X01", "s": "kokugo", "part": "X", "pair": "", "hard": false, "cat": "漢字（書き）", "q": "【　】の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>漢字<rt>かんじ</rt></ruby>で<ruby>書<rt>か</rt></ruby>いたものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。<br>「<ruby>町<rt>まち</rt></ruby>の【けいざい】について<ruby>調<rt>しら</rt></ruby>べる。」", "c": ["経剤", "経際", "計済", "経済", "径済", "軽済", "計剤", "経斉"], "a": 3, "e": "「けいざい」は「<ruby>経済<rt>けいざい</rt></ruby>」と<ruby>書<rt>か</rt></ruby>きます。「<ruby>済<rt>さい</rt></ruby>」は「すむ・すませる」の「<ruby>済<rt>さい</rt></ruby>」で、「<ruby>剤<rt>ざい</rt></ruby>（<ruby>薬剤<rt>やくざい</rt></ruby>の<ruby>剤<rt>ざい</rt></ruby>）」や「<ruby>斉<rt>せい</rt></ruby>」と<ruby>形<rt>かたち</rt></ruby>がにているので<ruby>注意<rt>ちゅうい</rt></ruby>しよう。"}, {"id": "X02", "s": "kokugo", "part": "X", "pair": "", "hard": false, "cat": "漢字（書き・送りがな）", "q": "【　】の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>漢字<rt>かんじ</rt></ruby>と<ruby>送<rt>おく</rt></ruby>りがなで<ruby>書<rt>か</rt></ruby>いたものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。<br>「<ruby>国<rt>くに</rt></ruby>に<ruby>税金<rt>ぜいきん</rt></ruby>を【おさめる】。」", "c": ["治める", "収る", "納める", "納る", "修める", "収める", "治る", "納さめる"], "a": 2, "e": "<ruby>税金<rt>ぜいきん</rt></ruby>を<ruby>国<rt>くに</rt></ruby>や<ruby>役所<rt>やくしょ</rt></ruby>にわたすときは「<ruby>納<rt>おさ</rt></ruby>める」です。「<ruby>収<rt>おさ</rt></ruby>める（<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>い</rt></ruby>れる・<ruby>手<rt>て</rt></ruby>に<ruby>入<rt>い</rt></ruby>れる）」「<ruby>治<rt>おさ</rt></ruby>める（<ruby>国<rt>くに</rt></ruby>をおさめる）」「<ruby>修<rt>おさ</rt></ruby>める（<ruby>学問<rt>がくもん</rt></ruby>をおさめる）」と<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>けます。"}, {"id": "X03", "s": "kokugo", "part": "X", "pair": "", "hard": false, "cat": "三字以上の熟語の構成", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>三字熟語<rt>さんじじゅくご</rt></ruby>のうち、<ruby>上<rt>うえ</rt></ruby>の<ruby>一字<rt>いちじ</rt></ruby>が<ruby>下<rt>した</rt></ruby>の<ruby>二字<rt>にじ</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>を<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しているものはどれ。", "c": ["<ruby>無<rt>む</rt></ruby><ruby>意識<rt>いしき</rt></ruby>", "<ruby>低<rt>てい</rt></ruby><ruby>学年<rt>がくねん</rt></ruby>", "<ruby>市町村<rt>しちょうそん</rt></ruby>", "<ruby>高性能<rt>こうせいのう</rt></ruby>"], "a": 0, "e": "「<ruby>無意識<rt>むいしき</rt></ruby>」は「<ruby>無<rt>む</rt></ruby>＋<ruby>意識<rt>いしき</rt></ruby>」で、「<ruby>無<rt>む</rt></ruby>」が「<ruby>意識<rt>いしき</rt></ruby>がない」と<ruby>下<rt>した</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>を<ruby>打<rt>う</rt></ruby>ち<ruby>消<rt>け</rt></ruby>しています。「<ruby>高性能<rt>こうせいのう</rt></ruby>」「<ruby>低<rt>てい</rt></ruby><ruby>学年<rt>がくねん</rt></ruby>」は<ruby>上<rt>うえ</rt></ruby>の<ruby>字<rt>じ</rt></ruby>が<ruby>下<rt>した</rt></ruby>をくわしくし、「<ruby>市町村<rt>しちょうそん</rt></ruby>」は<ruby>三<rt>みっ</rt></ruby>つの<ruby>字<rt>じ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんでいます。"}, {"id": "X04", "s": "kokugo", "part": "X", "pair": "", "hard": false, "cat": "複合語", "q": "「<ruby>雨<rt>あめ</rt></ruby>」と「<ruby>雲<rt>くも</rt></ruby>」が<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わさってできた<ruby>複合語<rt>ふくごうご</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["あまくも", "あまぐも", "あめくも", "あめぐも"], "a": 1, "e": "<ruby>二<rt>ふた</rt></ruby>つの<ruby>言葉<rt>ことば</rt></ruby>が<ruby>合<rt>あ</rt></ruby>わさると、<ruby>音<rt>おと</rt></ruby>が<ruby>変<rt>か</rt></ruby>わることがあります。「<ruby>雨<rt>あめ</rt></ruby>」は「あま」に、「<ruby>雲<rt>くも</rt></ruby>」は「ぐも」とにごって、「あまぐも」になります（「<ruby>雨戸<rt>あまど</rt></ruby>（あまど）」「<ruby>本箱<rt>ほんばこ</rt></ruby>（ほんばこ）」も<ruby>同<rt>おな</rt></ruby>じなかま）。"}, {"id": "X05", "s": "kokugo", "part": "X", "pair": "", "hard": true, "cat": "三字以上の熟語の構成", "q": "「<ruby>入場券<rt>にゅうじょうけん</rt></ruby>」は「<ruby>入場<rt>にゅうじょう</rt></ruby>＋<ruby>券<rt>けん</rt></ruby>」のように、<ruby>二字<rt>にじ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>に<ruby>一字<rt>いちじ</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いた<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。<ruby>次<rt>つぎ</rt></ruby>の①〜④のうち、これと<ruby>同<rt>おな</rt></ruby>じ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>ての<ruby>熟語<rt>じゅくご</rt></ruby>をすべて<ruby>選<rt>えら</rt></ruby>んだものはどれ。<br>①<ruby>運動会<rt>うんどうかい</rt></ruby>　②<ruby>未完成<rt>みかんせい</rt></ruby>　③<ruby>消防署<rt>しょうぼうしょ</rt></ruby>　④<ruby>松竹梅<rt>しょうちくばい</rt></ruby>", "c": ["①と③と④", "②と④", "①と②", "①と③"], "a": 3, "e": "「<ruby>運動会<rt>うんどうかい</rt></ruby>」は「<ruby>運動<rt>うんどう</rt></ruby>＋<ruby>会<rt>かい</rt></ruby>」、「<ruby>消防署<rt>しょうぼうしょ</rt></ruby>」は「<ruby>消防<rt>しょうぼう</rt></ruby>＋<ruby>署<rt>しょ</rt></ruby>」で、「<ruby>入場<rt>にゅうじょう</rt></ruby>＋<ruby>券<rt>けん</rt></ruby>」と<ruby>同<rt>おな</rt></ruby>じ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。「<ruby>未完成<rt>みかんせい</rt></ruby>」は「<ruby>未<rt>み</rt></ruby>＋<ruby>完成<rt>かんせい</rt></ruby>」、「<ruby>松竹梅<rt>しょうちくばい</rt></ruby>」は<ruby>三<rt>みっ</rt></ruby>つの<ruby>字<rt>じ</rt></ruby>が<ruby>対等<rt>たいとう</rt></ruby>にならんだ<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てです。"}, {"id": "A01", "s": "kokugo", "part": "A", "pair": "K1", "hard": false, "cat": "漢字（書き）", "q": "【　】の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>漢字<rt>かんじ</rt></ruby>で<ruby>書<rt>か</rt></ruby>いたものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。<br>「<ruby>虫<rt>むし</rt></ruby>の【せんもんか】に<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>く。」", "c": ["専門化", "専問家", "先問家", "先門家", "専門家", "宣門家", "専紋家", "銭門家"], "a": 4, "e": "「せんもんか」は「<ruby>専門<rt>せんもん</rt></ruby><ruby>家<rt>か</rt></ruby>」。「<ruby>門<rt>もん</rt></ruby>」を、<ruby>同<rt>おな</rt></ruby>じ<ruby>読<rt>よ</rt></ruby>みの「<ruby>問<rt>もん</rt></ruby>」と<ruby>書<rt>か</rt></ruby>くまちがいが<ruby>多<rt>おお</rt></ruby>いので<ruby>注意<rt>ちゅうい</rt></ruby>しよう。「<ruby>専門<rt>せんもん</rt></ruby><ruby>化<rt>か</rt></ruby>」は「<ruby>専門<rt>せんもん</rt></ruby>になること」で、<ruby>人<rt>ひと</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すときは「<ruby>家<rt>いえ</rt></ruby>」です。"}, {"id": "A03", "s": "kokugo", "part": "A", "pair": "K3", "hard": false, "cat": "慣用句", "q": "「<ruby>目<rt>め</rt></ruby>を<ruby>丸<rt>まる</rt></ruby>くする」の<ruby>意味<rt>いみ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>見<rt>み</rt></ruby>ないふりをする", "ねむくて、<ruby>目<rt>め</rt></ruby>をこする", "<ruby>注意深<rt>ちゅういぶか</rt></ruby>く、じっと<ruby>見守<rt>みまも</rt></ruby>る", "おどろいて、<ruby>目<rt>め</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>見開<rt>みひら</rt></ruby>く"], "a": 3, "e": "「<ruby>目<rt>め</rt></ruby>を<ruby>丸<rt>まる</rt></ruby>くする」は、おどろいて<ruby>目<rt>め</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>見開<rt>みひら</rt></ruby>くようすを<ruby>表<rt>あらわ</rt></ruby>す<ruby>慣用<rt>かんよう</rt></ruby><ruby>句<rt>く</rt></ruby>です。"}, {"id": "A05", "s": "kokugo", "part": "A", "pair": "K5", "hard": false, "cat": "四字熟語", "q": "「<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>」の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>雨<rt>あめ</rt></ruby>で<ruby>遠足<rt>えんそく</rt></ruby>が<ruby>中止<rt>ちゅうし</rt></ruby>になったうえに<ruby>宿題<rt>しゅくだい</rt></ruby>も<ruby>増<rt>ふ</rt></ruby>えて、<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>だ。", "<ruby>二人<rt>ふたり</rt></ruby>で<ruby>一<rt>ひと</rt></ruby>つの<ruby>石<rt>いし</rt></ruby>を<ruby>運<rt>はこ</rt></ruby>んだので、<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>だった。", "<ruby>通学<rt>つうがく</rt></ruby><ruby>路<rt>ろ</rt></ruby>のごみを<ruby>拾<rt>ひろ</rt></ruby>いながら<ruby>歩<rt>ある</rt></ruby>いたら、<ruby>町<rt>まち</rt></ruby>もきれいになって<ruby>運動<rt>うんどう</rt></ruby>にもなり、<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>だ。", "<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>の<ruby>思<rt>おも</rt></ruby>いで、<ruby>一<rt>ひと</rt></ruby>つの<ruby>問題<rt>もんだい</rt></ruby>をじっくり<ruby>考<rt>かんが</rt></ruby>えた。"], "a": 2, "e": "「<ruby>一石二鳥<rt>いっせきにちょう</rt></ruby>」は、<ruby>一<rt>ひと</rt></ruby>つのことをして<ruby>二<rt>ふた</rt></ruby>つのよいことを<ruby>得<rt>え</rt></ruby>ることです。ごみ<ruby>拾<rt>ひろ</rt></ruby>いで「<ruby>町<rt>まち</rt></ruby>がきれいになる」と「<ruby>運動<rt>うんどう</rt></ruby>になる」の<ruby>二<rt>ふた</rt></ruby>つの<ruby>得<rt>とく</rt></ruby>をしている<ruby>文<rt>ぶん</rt></ruby>が<ruby>正解<rt>せいかい</rt></ruby>です。"}, {"id": "B01", "s": "kokugo", "part": "B", "pair": "K1", "hard": false, "cat": "漢字（書き）", "q": "【　】の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>漢字<rt>かんじ</rt></ruby>で<ruby>書<rt>か</rt></ruby>いたものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。<br>「<ruby>駅前<rt>えきまえ</rt></ruby>に【こうそう】ビルが<ruby>立<rt>た</rt></ruby>ち<ruby>並<rt>なら</rt></ruby>ぶ。」", "c": ["高層", "高装", "高増", "高相", "高総", "考層", "校層", "構層"], "a": 0, "e": "「こうそう」は「<ruby>高層<rt>こうそう</rt></ruby>」。「<ruby>層<rt>そう</rt></ruby>」は「<ruby>地層<rt>ちそう</rt></ruby>」の「<ruby>層<rt>そう</rt></ruby>」で、<ruby>重<rt>かさ</rt></ruby>なりを<ruby>表<rt>あらわ</rt></ruby>します。<ruby>形<rt>かたち</rt></ruby>のにた「<ruby>増<rt>ぞう</rt></ruby>」や「<ruby>総<rt>そう</rt></ruby>」とまちがえないようにしよう。"}, {"id": "B03", "s": "kokugo", "part": "B", "pair": "K3", "hard": false, "cat": "慣用句", "q": "「<ruby>耳<rt>みみ</rt></ruby>をうたがう」の<ruby>意味<rt>いみ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>人<rt>ひと</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>を、<ruby>注意深<rt>ちゅういぶか</rt></ruby>く<ruby>聞<rt>き</rt></ruby>く", "<ruby>聞<rt>き</rt></ruby>こえないふりをする", "<ruby>思<rt>おも</rt></ruby>いがけないことを<ruby>聞<rt>き</rt></ruby>いて、<ruby>聞<rt>き</rt></ruby>きまちがいかと<ruby>思<rt>おも</rt></ruby>う", "<ruby>聞<rt>き</rt></ruby>いたことを、すぐに<ruby>忘<rt>わす</rt></ruby>れてしまう"], "a": 2, "e": "「<ruby>耳<rt>みみ</rt></ruby>をうたがう」は、<ruby>思<rt>おも</rt></ruby>いがけないことを<ruby>聞<rt>き</rt></ruby>いて、<ruby>聞<rt>き</rt></ruby>きまちがいではないかと<ruby>思<rt>おも</rt></ruby>うようすを<ruby>表<rt>あらわ</rt></ruby>す<ruby>慣用<rt>かんよう</rt></ruby><ruby>句<rt>く</rt></ruby>です。"}, {"id": "B05", "s": "kokugo", "part": "B", "pair": "K5", "hard": false, "cat": "四字熟語", "q": "「<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>」の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>の<ruby>意見<rt>いけん</rt></ruby>がそろったので、<ruby>話<rt>はな</rt></ruby>し<ruby>合<rt>あ</rt></ruby>いはすぐに<ruby>決<rt>き</rt></ruby>まった。", "<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>の<ruby>絵<rt>え</rt></ruby>の<ruby>具<rt>ぐ</rt></ruby>を、<ruby>新<rt>あたら</rt></ruby>しく<ruby>買<rt>か</rt></ruby>ってもらった。", "<ruby>好<rt>す</rt></ruby>きな<ruby>給食<rt>きゅうしょく</rt></ruby>のメニューは<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>で、クラスの<ruby>意見<rt>いけん</rt></ruby>が<ruby>分<rt>わ</rt></ruby>かれた。", "<ruby>十人<rt>じゅうにん</rt></ruby>で<ruby>力<rt>ちから</rt></ruby>を<ruby>合<rt>あ</rt></ruby>わせてがんばることを、<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>という。"], "a": 2, "e": "「<ruby>十人十色<rt>じゅうにんといろ</rt></ruby>」は、<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>や<ruby>好<rt>この</rt></ruby>みが<ruby>人<rt>ひと</rt></ruby>によってちがうことです。<ruby>好<rt>す</rt></ruby>きなメニューが<ruby>人<rt>ひと</rt></ruby>によって<ruby>分<rt>わ</rt></ruby>かれた<ruby>文<rt>ぶん</rt></ruby>が<ruby>正解<rt>せいかい</rt></ruby>で、「<ruby>意見<rt>いけん</rt></ruby>がそろった」は<ruby>反対<rt>はんたい</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>になります。"}, {"id": "C01", "s": "kokugo", "part": "C", "pair": "", "hard": false, "cat": "漢字（書き）", "q": "【　】の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>漢字<rt>かんじ</rt></ruby>で<ruby>書<rt>か</rt></ruby>いたものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。<br>「この<ruby>問題<rt>もんだい</rt></ruby>は<ruby>思<rt>おも</rt></ruby>ったより【かんたん】だった。」", "c": ["間短", "簡端", "管単", "間単", "館単", "簡短", "簡単", "刊単"], "a": 6, "e": "「かんたん」は「<ruby>簡単<rt>かんたん</rt></ruby>」。「<ruby>簡<rt>かん</rt></ruby>」は<ruby>竹<rt>たけ</rt></ruby>かんむりで、「<ruby>間<rt>かん</rt></ruby>」と<ruby>書<rt>か</rt></ruby>くまちがいが<ruby>多<rt>おお</rt></ruby>いので<ruby>注意<rt>ちゅうい</rt></ruby>しよう。"}, {"id": "C04", "s": "kokugo", "part": "C", "pair": "", "hard": false, "cat": "文と文とのつながり", "q": "「<ruby>練習<rt>れんしゅう</rt></ruby>をたくさんした。（　　）、<ruby>試合<rt>しあい</rt></ruby>には<ruby>負<rt>ま</rt></ruby>けてしまった。」の（　　）に<ruby>入<rt>はい</rt></ruby>る<ruby>言葉<rt>ことば</rt></ruby>として、<ruby>最<rt>もっと</rt></ruby>も<ruby>適切<rt>てきせつ</rt></ruby>なものはどれ。", "c": ["たとえば", "ところが", "だから", "そのうえ"], "a": 1, "e": "「たくさん<ruby>練習<rt>れんしゅう</rt></ruby>した」のに「<ruby>負<rt>ま</rt></ruby>けてしまった」と、<ruby>前<rt>まえ</rt></ruby>と<ruby>反対<rt>はんたい</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>が<ruby>続<rt>つづ</rt></ruby>くので、<ruby>逆接<rt>ぎゃくせつ</rt></ruby>の「ところが」が<ruby>入<rt>はい</rt></ruby>ります。"}, {"id": "C05", "s": "kokugo", "part": "C", "pair": "", "hard": false, "cat": "ことわざ", "q": "「<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたる」の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>兄<rt>あに</rt></ruby>は<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたる<ruby>性格<rt>せいかく</rt></ruby>で、<ruby>出<rt>で</rt></ruby>かける<ruby>前<rt>まえ</rt></ruby>に<ruby>持<rt>も</rt></ruby>ち<ruby>物<rt>もの</rt></ruby>を<ruby>三<rt>さん</rt></ruby><ruby>回<rt>かい</rt></ruby>も<ruby>確<rt>たし</rt></ruby>かめる。", "<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたったら、<ruby>橋<rt>はし</rt></ruby>がこわれてしまった。", "<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたるように、<ruby>思<rt>おも</rt></ruby>いついたらすぐに<ruby>行動<rt>こうどう</rt></ruby>した。", "<ruby>弟<rt>おとうと</rt></ruby>は<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたるので、よく<ruby>忘<rt>わす</rt></ruby>れ<ruby>物<rt>もの</rt></ruby>をする。"], "a": 0, "e": "「<ruby>石橋<rt>いしばし</rt></ruby>をたたいてわたる」は、じょうぶな<ruby>石橋<rt>いしばし</rt></ruby>でもたたいて<ruby>確<rt>たし</rt></ruby>かめるほど、<ruby>用心深<rt>ようじんぶか</rt></ruby>く<ruby>物事<rt>ものごと</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことです。<ruby>持<rt>も</rt></ruby>ち<ruby>物<rt>もの</rt></ruby>を<ruby>何<rt>なん</rt></ruby><ruby>回<rt>かい</rt></ruby>も<ruby>確<rt>たし</rt></ruby>かめる<ruby>文<rt>ぶん</rt></ruby>が<ruby>正解<rt>せいかい</rt></ruby>です。"}, {"id": "X06", "s": "sansu", "part": "X", "pair": "", "hard": false, "cat": "円の面積", "q": "<ruby>半径<rt>はんけい</rt></ruby>7cmの<ruby>円<rt>えん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cm²ですか。<ruby>円周率<rt>えんしゅうりつ</rt></ruby>は3.14とします。", "c": ["153.86cm²", "615.44cm²", "43.96cm²", "21.98cm²"], "a": 0, "e": "<ruby>円<rt>えん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>＝<ruby>半径<rt>はんけい</rt></ruby>×<ruby>半径<rt>はんけい</rt></ruby>×3.14です。7×7×3.14＝153.86（cm²）。<ruby>直径<rt>ちょっけい</rt></ruby>×3.14（<ruby>円周<rt>えんしゅう</rt></ruby>）とまちがえないようにしよう。"}, {"id": "X07", "s": "sansu", "part": "X", "pair": "", "hard": false, "cat": "比", "q": "x：12＝5：3 のとき、xにあてはまる<ruby>数<rt>かず</rt></ruby>はどれ。", "c": ["7.2", "20", "60", "4"], "a": 1, "e": "5：3の<ruby>両方<rt>りょうほう</rt></ruby>に<ruby>同<rt>おな</rt></ruby>じ<ruby>数<rt>かず</rt></ruby>をかけて、3を12にします。3×4＝12なので、5×4＝20です。"}, {"id": "X08", "s": "sansu", "part": "X", "pair": "", "hard": false, "cat": "比例と反比例", "q": "<ruby>面積<rt>めんせき</rt></ruby>が24cm²の<ruby>長方形<rt>ちょうほうけい</rt></ruby>の、たての<ruby>長<rt>なが</rt></ruby>さをx cm、<ruby>横<rt>よこ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さをy cmとします。xとyの<ruby>関係<rt>かんけい</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>す<ruby>式<rt>しき</rt></ruby>はどれ。", "c": ["y＝x÷24", "y＝24－x", "y＝24×x", "y＝24÷x"], "a": 3, "e": "<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>＝たて×<ruby>横<rt>よこ</rt></ruby>なので、x×y＝24、つまり y＝24÷x です。xとyは<ruby>反比例<rt>はんぴれい</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>です。"}, {"id": "X09", "s": "sansu", "part": "X", "pair": "", "hard": false, "cat": "角柱と円柱の体積", "q": "<ruby>底面<rt>ていめん</rt></ruby>の<ruby>半径<rt>はんけい</rt></ruby>が4cm、<ruby>高<rt>たか</rt></ruby>さが5cmの<ruby>円柱<rt>えんちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cm³ですか。<ruby>円周率<rt>えんしゅうりつ</rt></ruby>は3.14とします。", "c": ["125.6cm³", "50.24cm³", "1004.8cm³", "251.2cm³"], "a": 3, "e": "<ruby>円柱<rt>えんちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>＝<ruby>底面<rt>ていめん</rt></ruby><ruby>積<rt>せき</rt></ruby>×<ruby>高<rt>たか</rt></ruby>さです。<ruby>底面<rt>ていめん</rt></ruby><ruby>積<rt>せき</rt></ruby>は4×4×3.14＝50.24（cm²）なので、50.24×5＝251.2（cm³）。"}, {"id": "X10", "s": "sansu", "part": "X", "pair": "", "hard": true, "cat": "比例と反比例・比", "q": "ある<ruby>自動車<rt>じどうしゃ</rt></ruby>は、ガソリン5Lで60km<ruby>走<rt>はし</rt></ruby>ります。<ruby>走<rt>はし</rt></ruby>る<ruby>道<rt>みち</rt></ruby>のりは、<ruby>使<rt>つか</rt></ruby>うガソリンの<ruby>量<rt>りょう</rt></ruby>に<ruby>比例<rt>ひれい</rt></ruby>します。この<ruby>自動車<rt>じどうしゃ</rt></ruby>で、<ruby>家<rt>いえ</rt></ruby>から126kmはなれたおじいさんの<ruby>家<rt>いえ</rt></ruby>まで<ruby>行<rt>い</rt></ruby>き、<ruby>同<rt>おな</rt></ruby>じ<ruby>道<rt>みち</rt></ruby>で<ruby>帰<rt>かえ</rt></ruby>ってきます。ガソリン1Lのねだんを170<ruby>円<rt>えん</rt></ruby>とすると、ガソリン<ruby>代<rt>だい</rt></ruby>は<ruby>全部<rt>ぜんぶ</rt></ruby>でいくらですか。", "c": ["7140<ruby>円<rt>えん</rt></ruby>", "1785<ruby>円<rt>えん</rt></ruby>", "2040<ruby>円<rt>えん</rt></ruby>", "3570<ruby>円<rt>えん</rt></ruby>"], "a": 3, "e": "5Lで60kmなので、1Lで12km<ruby>走<rt>はし</rt></ruby>ります。<ruby>往復<rt>おうふく</rt></ruby>は126×2＝252kmなので、ガソリンは252÷12＝21L。21×170＝3570<ruby>円<rt>えん</rt></ruby>です。「<ruby>往復<rt>おうふく</rt></ruby>」を<ruby>見落<rt>みお</rt></ruby>とすと<ruby>半分<rt>はんぶん</rt></ruby>の1785<ruby>円<rt>えん</rt></ruby>になります。"}, {"id": "A08", "s": "sansu", "part": "A", "pair": "M3", "hard": false, "cat": "比", "q": "<ruby>赤<rt>あか</rt></ruby>いテープと<ruby>青<rt>あお</rt></ruby>いテープの<ruby>長<rt>なが</rt></ruby>さの<ruby>比<rt>ひ</rt></ruby>は3：5で、<ruby>2本<rt>にほん</rt></ruby>を<ruby>合<rt>あ</rt></ruby>わせた<ruby>長<rt>なが</rt></ruby>さは120cmです。<ruby>赤<rt>あか</rt></ruby>いテープの<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。", "c": ["40cm", "24cm", "72cm", "45cm"], "a": 3, "e": "<ruby>全体<rt>ぜんたい</rt></ruby>を3＋5＝8とみると、<ruby>赤<rt>あか</rt></ruby>はそのうちの3です。120×3/8＝45（cm）。"}, {"id": "A09", "s": "sansu", "part": "A", "pair": "M4", "hard": false, "cat": "比例と反比例", "q": "ある<ruby>針金<rt>はりがね</rt></ruby>3mの<ruby>重<rt>おも</rt></ruby>さは45gです。<ruby>針金<rt>はりがね</rt></ruby>の<ruby>重<rt>おも</rt></ruby>さは<ruby>長<rt>なが</rt></ruby>さに<ruby>比例<rt>ひれい</rt></ruby>します。この<ruby>針金<rt>はりがね</rt></ruby>8mの<ruby>重<rt>おも</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>gですか。", "c": ["360g", "120g", "15g", "135g"], "a": 1, "e": "3mで45gなので、1mあたり45÷3＝15g。8mでは15×8＝120gです。"}, {"id": "A10", "s": "sansu", "part": "A", "pair": "M5", "hard": false, "cat": "角柱と円柱の体積", "q": "<ruby>底面<rt>ていめん</rt></ruby>が「<ruby>底辺<rt>ていへん</rt></ruby>6cm・<ruby>高<rt>たか</rt></ruby>さ4cmの<ruby>三角形<rt>さんかっけい</rt></ruby>」で、<ruby>高<rt>たか</rt></ruby>さが10cmの<ruby>三角柱<rt>さんかくちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cm³ですか。", "c": ["12cm³", "240cm³", "120cm³", "60cm³"], "a": 2, "e": "<ruby>三角柱<rt>さんかくちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>＝<ruby>底面<rt>ていめん</rt></ruby><ruby>積<rt>せき</rt></ruby>×<ruby>高<rt>たか</rt></ruby>さです。<ruby>底面<rt>ていめん</rt></ruby>の<ruby>三角形<rt>さんかっけい</rt></ruby>は6×4÷2＝12（cm²）なので、12×10＝120（cm³）。÷2をわすれると240になります。"}, {"id": "B08", "s": "sansu", "part": "B", "pair": "M3", "hard": false, "cat": "比", "q": "えんぴつ<ruby>48本<rt>よんじゅうはっぽん</rt></ruby>を、<ruby>姉<rt>あね</rt></ruby>と<ruby>妹<rt>いもうと</rt></ruby>で5：3になるように<ruby>分<rt>わ</rt></ruby>けます。<ruby>姉<rt>あね</rt></ruby>のえんぴつは<ruby>何本<rt>なんぼん</rt></ruby>ですか。", "c": ["18本", "30本", "16本", "24本"], "a": 1, "e": "<ruby>全体<rt>ぜんたい</rt></ruby>を5＋3＝8とみると、<ruby>姉<rt>あね</rt></ruby>はそのうちの5です。48×5/8＝30（<ruby>本<rt>ほん</rt></ruby>）。"}, {"id": "B09", "s": "sansu", "part": "B", "pair": "M4", "hard": false, "cat": "比例と反比例", "q": "<ruby>水<rt>すい</rt></ruby>そうに<ruby>水<rt>みず</rt></ruby>を<ruby>入<rt>い</rt></ruby>れます。<ruby>水<rt>みず</rt></ruby>の<ruby>深<rt>ふか</rt></ruby>さは<ruby>入<rt>い</rt></ruby>れた<ruby>時間<rt>じかん</rt></ruby>に<ruby>比例<rt>ひれい</rt></ruby>し、<ruby>4分間<rt>よんふんかん</rt></ruby>で10cmになりました。<ruby>14分間<rt>じゅうよんぷんかん</rt></ruby><ruby>入<rt>い</rt></ruby>れると、<ruby>深<rt>ふか</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmになりますか。", "c": ["35cm", "140cm", "56cm", "20cm"], "a": 0, "e": "4<ruby>分<rt>ふん</rt></ruby>で10cmなので、1<ruby>分<rt>ふん</rt></ruby>で10÷4＝2.5cm<ruby>深<rt>ふか</rt></ruby>くなります。14<ruby>分<rt>ふん</rt></ruby>では2.5×14＝35（cm）。"}, {"id": "B10", "s": "sansu", "part": "B", "pair": "M5", "hard": false, "cat": "角柱と円柱の体積", "q": "<ruby>底面<rt>ていめん</rt></ruby>が「<ruby>底辺<rt>ていへん</rt></ruby>8cm・<ruby>高<rt>たか</rt></ruby>さ5cmの<ruby>三角形<rt>さんかっけい</rt></ruby>」で、<ruby>高<rt>たか</rt></ruby>さが9cmの<ruby>三角柱<rt>さんかくちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cm³ですか。", "c": ["20cm³", "90cm³", "360cm³", "180cm³"], "a": 3, "e": "<ruby>底面<rt>ていめん</rt></ruby>の<ruby>三角形<rt>さんかっけい</rt></ruby>は8×5÷2＝20（cm²）。<ruby>三角柱<rt>さんかくちゅう</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>は20×9＝180（cm³）です。"}, {"id": "C06", "s": "sansu", "part": "C", "pair": "", "hard": false, "cat": "文字と式", "q": "<ruby>1個<rt>いっこ</rt></ruby>x<ruby>円<rt>えん</rt></ruby>のりんごを<ruby>6個<rt>ろっこ</rt></ruby><ruby>買<rt>か</rt></ruby>って、500<ruby>円<rt>えん</rt></ruby><ruby>玉<rt>だま</rt></ruby>1まいでしはらいました。おつりを<ruby>表<rt>あらわ</rt></ruby>す<ruby>式<rt>しき</rt></ruby>はどれ。", "c": ["500－x＋6", "x×6－500", "500－x×6", "（500－x）×6"], "a": 2, "e": "りんご<ruby>6個<rt>ろっこ</rt></ruby>の<ruby>代金<rt>だいきん</rt></ruby>は x×6 <ruby>円<rt>えん</rt></ruby>。500<ruby>円<rt>えん</rt></ruby>からその<ruby>代金<rt>だいきん</rt></ruby>をひくので、おつりは 500－x×6 です。"}, {"id": "C08", "s": "sansu", "part": "C", "pair": "", "hard": false, "cat": "分数のわり算", "q": "2/5Lで、かべを4/3m²ぬることができるペンキがあります。このペンキ1Lでは、かべを<ruby>何<rt>なん</rt></ruby>m²ぬることができますか。", "c": ["8/15m²", "3/10m²", "26/15m²", "10/3m²"], "a": 3, "e": "1Lあたりを<ruby>求<rt>もと</rt></ruby>めるので、4/3÷2/5 を<ruby>計算<rt>けいさん</rt></ruby>します。わる<ruby>数<rt>すう</rt></ruby>の<ruby>逆数<rt>ぎゃくすう</rt></ruby>をかけて、4/3×5/2＝20/6＝10/3（m²）。"}, {"id": "C09", "s": "sansu", "part": "C", "pair": "", "hard": false, "cat": "並べ方と組み合わせ方", "q": "A、B、C、Dの<ruby>4人<rt>よにん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>から、リレーの<ruby>第1走者<rt>だいいちそうしゃ</rt></ruby>と<ruby>第2走者<rt>だいにそうしゃ</rt></ruby>を<ruby>1人<rt>ひとり</rt></ruby>ずつ<ruby>決<rt>き</rt></ruby>めます。<ruby>決<rt>き</rt></ruby>め<ruby>方<rt>かた</rt></ruby>は<ruby>全部<rt>ぜんぶ</rt></ruby>で<ruby>何<rt>なん</rt></ruby><ruby>通<rt>とお</rt></ruby>りありますか。", "c": ["12<ruby>通<rt>とお</rt></ruby>り", "6<ruby>通<rt>とお</rt></ruby>り", "16<ruby>通<rt>とお</rt></ruby>り", "24<ruby>通<rt>とお</rt></ruby>り"], "a": 0, "e": "<ruby>第1走者<rt>だいいちそうしゃ</rt></ruby>は4<ruby>通<rt>とお</rt></ruby>り、そのそれぞれに<ruby>第2走者<rt>だいにそうしゃ</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>りの3<ruby>通<rt>とお</rt></ruby>りあるので、4×3＝12（<ruby>通<rt>とお</rt></ruby>り）。<ruby>順番<rt>じゅんばん</rt></ruby>が<ruby>関係<rt>かんけい</rt></ruby>する「<ruby>並<rt>なら</rt></ruby>べ<ruby>方<rt>かた</rt></ruby>」です。"}, {"id": "X11", "s": "rika", "part": "X", "pair": "", "hard": false, "cat": "水よう液の性質", "q": "リトマス<ruby>紙<rt>し</rt></ruby>で<ruby>調<rt>しら</rt></ruby>べたとき、<ruby>赤色<rt>あかいろ</rt></ruby>のリトマス<ruby>紙<rt>し</rt></ruby>を<ruby>青色<rt>あおいろ</rt></ruby>に<ruby>変<rt>か</rt></ruby>える<ruby>水<rt>すい</rt></ruby>よう<ruby>液<rt>えき</rt></ruby>はどれ。", "c": ["<ruby>塩酸<rt>えんさん</rt></ruby>", "<ruby>炭酸水<rt>たんさんすい</rt></ruby>", "<ruby>食塩水<rt>しょくえんすい</rt></ruby>", "アンモニア<ruby>水<rt>すい</rt></ruby>"], "a": 3, "e": "アルカリ<ruby>性<rt>せい</rt></ruby>の<ruby>水<rt>すい</rt></ruby>よう<ruby>液<rt>えき</rt></ruby>は、<ruby>赤色<rt>あかいろ</rt></ruby>のリトマス<ruby>紙<rt>し</rt></ruby>を<ruby>青色<rt>あおいろ</rt></ruby>に<ruby>変<rt>か</rt></ruby>えます。アンモニア<ruby>水<rt>すい</rt></ruby>はアルカリ<ruby>性<rt>せい</rt></ruby>、<ruby>炭酸水<rt>たんさんすい</rt></ruby>と<ruby>塩酸<rt>えんさん</rt></ruby>は<ruby>酸性<rt>さんせい</rt></ruby>、<ruby>食塩水<rt>しょくえんすい</rt></ruby>は<ruby>中性<rt>ちゅうせい</rt></ruby>です。"}, {"id": "X12", "s": "rika", "part": "X", "pair": "", "hard": false, "cat": "てこのはたらき", "q": "<ruby>棒<rt>ぼう</rt></ruby>をてこにして<ruby>重<rt>おも</rt></ruby>い<ruby>物<rt>もの</rt></ruby>を<ruby>持<rt>も</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げます。より<ruby>小<rt>ちい</rt></ruby>さな<ruby>力<rt>ちから</rt></ruby>で<ruby>持<rt>も</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げるには、どうすればよいですか。", "c": ["<ruby>支点<rt>してん</rt></ruby>を、<ruby>作用点<rt>さようてん</rt></ruby>から<ruby>遠<rt>とお</rt></ruby>ざける", "<ruby>作用点<rt>さようてん</rt></ruby>を、<ruby>支点<rt>してん</rt></ruby>から<ruby>遠<rt>とお</rt></ruby>ざける", "<ruby>力点<rt>りきてん</rt></ruby>を、<ruby>支点<rt>してん</rt></ruby>から<ruby>遠<rt>とお</rt></ruby>ざける", "<ruby>力点<rt>りきてん</rt></ruby>を、<ruby>支点<rt>してん</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>づける"], "a": 2, "e": "てこは、<ruby>支点<rt>してん</rt></ruby>から<ruby>力点<rt>りきてん</rt></ruby>までのきょりが<ruby>長<rt>なが</rt></ruby>いほど、<ruby>小<rt>ちい</rt></ruby>さな<ruby>力<rt>ちから</rt></ruby>で<ruby>持<rt>も</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げられます。だから<ruby>力点<rt>りきてん</rt></ruby>を<ruby>支点<rt>してん</rt></ruby>から<ruby>遠<rt>とお</rt></ruby>ざけます。"}, {"id": "X13", "s": "rika", "part": "X", "pair": "", "hard": false, "cat": "月と太陽", "q": "<ruby>夕方<rt>ゆうがた</rt></ruby>（<ruby>午後6時<rt>ごごろくじ</rt></ruby>ごろ）、<ruby>南<rt>みなみ</rt></ruby>の<ruby>空<rt>そら</rt></ruby>に<ruby>見<rt>み</rt></ruby>える<ruby>月<rt>つき</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>左側<rt>ひだりがわ</rt></ruby>が<ruby>光<rt>ひか</rt></ruby>って<ruby>見<rt>み</rt></ruby>える<ruby>半月<rt>はんげつ</rt></ruby>", "<ruby>右側<rt>みぎがわ</rt></ruby>が<ruby>光<rt>ひか</rt></ruby>って<ruby>見<rt>み</rt></ruby>える<ruby>半月<rt>はんげつ</rt></ruby>", "<ruby>丸<rt>まる</rt></ruby>く<ruby>光<rt>ひか</rt></ruby>って<ruby>見<rt>み</rt></ruby>える<ruby>満月<rt>まんげつ</rt></ruby>", "<ruby>細<rt>ほそ</rt></ruby>く<ruby>光<rt>ひか</rt></ruby>って<ruby>見<rt>み</rt></ruby>える<ruby>三日月<rt>みかづき</rt></ruby>で、<ruby>右側<rt>みぎがわ</rt></ruby>が<ruby>欠<rt>か</rt></ruby>けているもの"], "a": 1, "e": "<ruby>夕方<rt>ゆうがた</rt></ruby>に<ruby>南<rt>みなみ</rt></ruby>の<ruby>空<rt>そら</rt></ruby>に<ruby>見<rt>み</rt></ruby>えるのは、<ruby>右側<rt>みぎがわ</rt></ruby>が<ruby>光<rt>ひか</rt></ruby>る<ruby>半月<rt>はんげつ</rt></ruby>（<ruby>上弦<rt>じょうげん</rt></ruby>の<ruby>月<rt>つき</rt></ruby>）です。<ruby>満月<rt>まんげつ</rt></ruby>は<ruby>夕方<rt>ゆうがた</rt></ruby>には<ruby>東<rt>ひがし</rt></ruby>の<ruby>空<rt>そら</rt></ruby>に<ruby>見<rt>み</rt></ruby>えます。"}, {"id": "X14", "s": "rika", "part": "X", "pair": "", "hard": false, "cat": "土地のつくりと変化", "q": "ある<ruby>地層<rt>ちそう</rt></ruby>から、<ruby>丸<rt>まる</rt></ruby>みのあるれきや<ruby>砂<rt>すな</rt></ruby>、<ruby>貝<rt>かい</rt></ruby>の<ruby>化石<rt>かせき</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかりました。この<ruby>地層<rt>ちそう</rt></ruby>は、<ruby>主<rt>おも</rt></ruby>にどのようなはたらきでできたと<ruby>考<rt>かんが</rt></ruby>えられますか。", "c": ["<ruby>火山<rt>かざん</rt></ruby>のはたらき", "<ruby>風<rt>かぜ</rt></ruby>だけのはたらき", "<ruby>流<rt>なが</rt></ruby>れる<ruby>水<rt>みず</rt></ruby>のはたらき", "<ruby>地<rt>じ</rt></ruby>しんのはたらき"], "a": 2, "e": "<ruby>丸<rt>まる</rt></ruby>みのあるれきや<ruby>砂<rt>すな</rt></ruby>、<ruby>貝<rt>かい</rt></ruby>の<ruby>化石<rt>かせき</rt></ruby>は、<ruby>流<rt>なが</rt></ruby>れる<ruby>水<rt>みず</rt></ruby>に<ruby>運<rt>はこ</rt></ruby>ばれて<ruby>海<rt>うみ</rt></ruby>や<ruby>湖<rt>みずうみ</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>に<ruby>積<rt>つ</rt></ruby>もったことを<ruby>示<rt>しめ</rt></ruby>しています。"}, {"id": "X15", "s": "rika", "part": "X", "pair": "", "hard": true, "cat": "てこのはたらき", "q": "<ruby>実験用<rt>じっけんよう</rt></ruby>てこの<ruby>左<rt>ひだり</rt></ruby>のうでの、<ruby>支点<rt>してん</rt></ruby>から3の<ruby>位置<rt>いち</rt></ruby>に10gのおもりを<ruby>4個<rt>よんこ</rt></ruby>、<ruby>支点<rt>してん</rt></ruby>から5の<ruby>位置<rt>いち</rt></ruby>に10gのおもりを<ruby>2個<rt>にこ</rt></ruby>つるしました。<ruby>右<rt>みぎ</rt></ruby>のうでの<ruby>支点<rt>してん</rt></ruby>から4の<ruby>位置<rt>いち</rt></ruby>に<ruby>何<rt>なん</rt></ruby>gのおもりをつるすと、てこは<ruby>水平<rt>すいへい</rt></ruby>につり<ruby>合<rt>あ</rt></ruby>いますか。", "c": ["55g", "40g", "75g", "60g"], "a": 0, "e": "<ruby>左<rt>ひだり</rt></ruby>のうでのかたむけるはたらきは、40g×3＋20g×5＝220。<ruby>右<rt>みぎ</rt></ruby>は4の<ruby>位置<rt>いち</rt></ruby>なので、220÷4＝55（g）でつり<ruby>合<rt>あ</rt></ruby>います。"}, {"id": "A11", "s": "rika", "part": "A", "pair": "R1", "hard": false, "cat": "水よう液の性質", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>水<rt>すい</rt></ruby>よう<ruby>液<rt>えき</rt></ruby>の<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせのうち、<ruby>水<rt>みず</rt></ruby>を<ruby>蒸発<rt>じょうはつ</rt></ruby>させても、どちらも<ruby>何<rt>なに</rt></ruby>も<ruby>残<rt>のこ</rt></ruby>らないものはどれ。", "c": ["<ruby>塩酸<rt>えんさん</rt></ruby>とアンモニア<ruby>水<rt>すい</rt></ruby>", "<ruby>石灰水<rt>せっかいすい</rt></ruby>とアンモニア<ruby>水<rt>すい</rt></ruby>", "<ruby>塩酸<rt>えんさん</rt></ruby>と<ruby>食塩水<rt>しょくえんすい</rt></ruby>", "<ruby>食塩水<rt>しょくえんすい</rt></ruby>と<ruby>石灰水<rt>せっかいすい</rt></ruby>"], "a": 0, "e": "<ruby>塩酸<rt>えんさん</rt></ruby>（<ruby>塩化水素<rt>えんかすいそ</rt></ruby>）とアンモニア<ruby>水<rt>すい</rt></ruby>には<ruby>気体<rt>きたい</rt></ruby>がとけているので、<ruby>水<rt>みず</rt></ruby>を<ruby>蒸発<rt>じょうはつ</rt></ruby>させると<ruby>何<rt>なに</rt></ruby>も<ruby>残<rt>のこ</rt></ruby>りません。<ruby>食塩水<rt>しょくえんすい</rt></ruby>と<ruby>石灰水<rt>せっかいすい</rt></ruby>は<ruby>固体<rt>こたい</rt></ruby>がとけているので<ruby>白<rt>しろ</rt></ruby>い<ruby>固体<rt>こたい</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ります。"}, {"id": "A13", "s": "rika", "part": "A", "pair": "R3", "hard": false, "cat": "月と太陽", "q": "<ruby>満月<rt>まんげつ</rt></ruby>が<ruby>見<rt>み</rt></ruby>えるとき、<ruby>太陽<rt>たいよう</rt></ruby>・<ruby>地球<rt>ちきゅう</rt></ruby>・<ruby>月<rt>つき</rt></ruby>はどのように<ruby>並<rt>なら</rt></ruby>んでいますか。", "c": ["<ruby>太陽<rt>たいよう</rt></ruby>－<ruby>月<rt>つき</rt></ruby>－<ruby>地球<rt>ちきゅう</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>に、ほぼ<ruby>一直線<rt>いっちょくせん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>んでいる", "<ruby>地球<rt>ちきゅう</rt></ruby>から<ruby>見<rt>み</rt></ruby>て、<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>月<rt>つき</rt></ruby>が<ruby>直角<rt>ちょっかく</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>にある", "<ruby>太陽<rt>たいよう</rt></ruby>－<ruby>地球<rt>ちきゅう</rt></ruby>－<ruby>月<rt>つき</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>に、ほぼ<ruby>一直線<rt>いっちょくせん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>んでいる", "<ruby>月<rt>つき</rt></ruby>－<ruby>太陽<rt>たいよう</rt></ruby>－<ruby>地球<rt>ちきゅう</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>に、ほぼ<ruby>一直線<rt>いっちょくせん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>んでいる"], "a": 2, "e": "<ruby>満月<rt>まんげつ</rt></ruby>は、<ruby>地球<rt>ちきゅう</rt></ruby>から<ruby>見<rt>み</rt></ruby>て<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>反対<rt>はんたい</rt></ruby><ruby>側<rt>がわ</rt></ruby>に<ruby>月<rt>つき</rt></ruby>があり、<ruby>光<rt>ひか</rt></ruby>っている<ruby>面<rt>めん</rt></ruby>が<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>見<rt>み</rt></ruby>えるときです。<ruby>並<rt>なら</rt></ruby>び<ruby>方<rt>かた</rt></ruby>は<ruby>太陽<rt>たいよう</rt></ruby>－<ruby>地球<rt>ちきゅう</rt></ruby>－<ruby>月<rt>つき</rt></ruby>です。"}, {"id": "B11", "s": "rika", "part": "B", "pair": "", "hard": false, "cat": "土地のつくりと変化", "q": "がけに<ruby>見<rt>み</rt></ruby>られる<ruby>地層<rt>ちそう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>から、<ruby>貝<rt>かい</rt></ruby>の<ruby>化石<rt>かせき</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかりました。このことから<ruby>考<rt>かんが</rt></ruby>えられることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["その<ruby>地層<rt>ちそう</rt></ruby>ができたころ、その<ruby>場所<rt>ばしょ</rt></ruby>は<ruby>火山<rt>かざん</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くだった", "その<ruby>地層<rt>ちそう</rt></ruby>ができたころ、その<ruby>場所<rt>ばしょ</rt></ruby>は<ruby>水<rt>みず</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>（<ruby>海<rt>うみ</rt></ruby>など）だった", "その<ruby>地層<rt>ちそう</rt></ruby>は、<ruby>強<rt>つよ</rt></ruby>い<ruby>風<rt>かぜ</rt></ruby>で<ruby>運<rt>はこ</rt></ruby>ばれた<ruby>砂<rt>すな</rt></ruby>だけでできている", "その<ruby>地層<rt>ちそう</rt></ruby>は、<ruby>地面<rt>じめん</rt></ruby>の<ruby>下<rt>した</rt></ruby>でマグマが<ruby>冷<rt>ひ</rt></ruby>えてできた"], "a": 1, "e": "<ruby>貝<rt>かい</rt></ruby>は<ruby>水<rt>みず</rt></ruby>の<ruby>中<rt>なか</rt></ruby>にすむ<ruby>生<rt>い</rt></ruby>き<ruby>物<rt>もの</rt></ruby>なので、<ruby>貝<rt>かい</rt></ruby>の<ruby>化石<rt>かせき</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかった<ruby>地層<rt>ちそう</rt></ruby>は、<ruby>水<rt>みず</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>（<ruby>海<rt>うみ</rt></ruby>など）でできたと<ruby>考<rt>かんが</rt></ruby>えられます。<ruby>地層<rt>ちそう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<ruby>化石<rt>かせき</rt></ruby>から、その<ruby>地層<rt>ちそう</rt></ruby>ができたころのようすがわかります。"}, {"id": "B13", "s": "rika", "part": "B", "pair": "R3", "hard": false, "cat": "月と太陽", "q": "<ruby>夕方<rt>ゆうがた</rt></ruby>、<ruby>南<rt>みなみ</rt></ruby>の<ruby>空<rt>そら</rt></ruby>に、<ruby>右側<rt>みぎがわ</rt></ruby>が<ruby>光<rt>ひか</rt></ruby>った<ruby>半月<rt>はんげつ</rt></ruby>が<ruby>見<rt>み</rt></ruby>えました。このとき、<ruby>地球<rt>ちきゅう</rt></ruby>から<ruby>見<rt>み</rt></ruby>た<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>月<rt>つき</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>月<rt>つき</rt></ruby>が、ほぼ<ruby>同<rt>おな</rt></ruby>じ<ruby>方向<rt>ほうこう</rt></ruby>にある", "<ruby>地球<rt>ちきゅう</rt></ruby>をはさんで、<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>月<rt>つき</rt></ruby>がほぼ<ruby>反対側<rt>はんたいがわ</rt></ruby>にある", "<ruby>太陽<rt>たいよう</rt></ruby>が<ruby>北<rt>きた</rt></ruby>、<ruby>月<rt>つき</rt></ruby>が<ruby>南<rt>みなみ</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>にある", "<ruby>地球<rt>ちきゅう</rt></ruby>から<ruby>見<rt>み</rt></ruby>て、<ruby>太陽<rt>たいよう</rt></ruby>と<ruby>月<rt>つき</rt></ruby>がほぼ<ruby>直角<rt>ちょっかく</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>にある"], "a": 3, "e": "<ruby>夕方<rt>ゆうがた</rt></ruby>、<ruby>太陽<rt>たいよう</rt></ruby>は<ruby>西<rt>にし</rt></ruby>の<ruby>空<rt>そら</rt></ruby>にあり、<ruby>月<rt>つき</rt></ruby>は<ruby>南<rt>みなみ</rt></ruby>の<ruby>空<rt>そら</rt></ruby>にあるので、<ruby>地球<rt>ちきゅう</rt></ruby>から<ruby>見<rt>み</rt></ruby>て<ruby>直角<rt>ちょっかく</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>です。<ruby>月<rt>つき</rt></ruby>は<ruby>太陽<rt>たいよう</rt></ruby>のある<ruby>側<rt>がわ</rt></ruby>（<ruby>右側<rt>みぎがわ</rt></ruby>・<ruby>西側<rt>にしがわ</rt></ruby>）が<ruby>光<rt>ひか</rt></ruby>ります。<ruby>同<rt>おな</rt></ruby>じ<ruby>方向<rt>ほうこう</rt></ruby>なら<ruby>新月<rt>しんげつ</rt></ruby>や<ruby>三日月<rt>みかづき</rt></ruby>、<ruby>反対側<rt>はんたいがわ</rt></ruby>なら<ruby>満月<rt>まんげつ</rt></ruby>です。"}, {"id": "C12", "s": "rika", "part": "C", "pair": "", "hard": false, "cat": "体のつくりとはたらき", "q": "でんぷんの<ruby>液<rt>えき</rt></ruby>を2<ruby>本<rt>ほん</rt></ruby>の<ruby>試験管<rt>しけんかん</rt></ruby>に<ruby>入<rt>い</rt></ruby>れ、アにはだ<ruby>液<rt>えき</rt></ruby>を、イには<ruby>水<rt>みず</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えて、<ruby>約<rt>やく</rt></ruby>40℃の<ruby>湯<rt>ゆ</rt></ruby>で<ruby>温<rt>あたた</rt></ruby>めました。そのあとヨウ<ruby>素液<rt>そえき</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えると、アは<ruby>色<rt>いろ</rt></ruby>が<ruby>変<rt>か</rt></ruby>わらず、イは<ruby>青<rt>あお</rt></ruby>むらさき<ruby>色<rt>いろ</rt></ruby>になりました。この<ruby>結果<rt>けっか</rt></ruby>からわかることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>水<rt>みず</rt></ruby>によって、でんぷんが<ruby>別<rt>べつ</rt></ruby>のものに<ruby>変<rt>か</rt></ruby>わった", "だ<ruby>液<rt>えき</rt></ruby>によって、でんぷんが<ruby>別<rt>べつ</rt></ruby>のものに<ruby>変<rt>か</rt></ruby>わった", "<ruby>温<rt>あたた</rt></ruby>めると、でんぷんはどれも<ruby>別<rt>べつ</rt></ruby>のものに<ruby>変<rt>か</rt></ruby>わる", "だ<ruby>液<rt>えき</rt></ruby>によって、でんぷんの<ruby>量<rt>りょう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えた"], "a": 1, "e": "ヨウ<ruby>素液<rt>そえき</rt></ruby>は、でんぷんがあると<ruby>青<rt>あお</rt></ruby>むらさき<ruby>色<rt>いろ</rt></ruby>になります。だ<ruby>液<rt>えき</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えたアだけ<ruby>色<rt>いろ</rt></ruby>が<ruby>変<rt>か</rt></ruby>わらなかったので、だ<ruby>液<rt>えき</rt></ruby>がでんぷんを<ruby>別<rt>べつ</rt></ruby>のものに<ruby>変<rt>か</rt></ruby>えたとわかります。<ruby>水<rt>みず</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えたイも<ruby>同<rt>おな</rt></ruby>じように<ruby>温<rt>あたた</rt></ruby>めたのに<ruby>色<rt>いろ</rt></ruby>が<ruby>変<rt>か</rt></ruby>わったので、「<ruby>温<rt>あたた</rt></ruby>めたから」ではありません。"}, {"id": "C14", "s": "rika", "part": "C", "pair": "", "hard": false, "cat": "私たちの生活と電気", "q": "<ruby>光電池<rt>こうでんち</rt></ruby>に<ruby>光<rt>ひかり</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てて、モーターを<ruby>回<rt>まわ</rt></ruby>しました。このとき、エネルギーはどのように<ruby>変<rt>か</rt></ruby>わっていますか。", "c": ["<ruby>電気<rt>でんき</rt></ruby>→<ruby>光<rt>ひかり</rt></ruby>→<ruby>運動<rt>うんどう</rt></ruby>", "<ruby>運動<rt>うんどう</rt></ruby>→<ruby>電気<rt>でんき</rt></ruby>→<ruby>光<rt>ひかり</rt></ruby>", "<ruby>光<rt>ひかり</rt></ruby>→<ruby>電気<rt>でんき</rt></ruby>→<ruby>運動<rt>うんどう</rt></ruby>", "<ruby>光<rt>ひかり</rt></ruby>→<ruby>運動<rt>うんどう</rt></ruby>→<ruby>電気<rt>でんき</rt></ruby>"], "a": 2, "e": "<ruby>光電池<rt>こうでんち</rt></ruby>は<ruby>光<rt>ひかり</rt></ruby>を<ruby>電気<rt>でんき</rt></ruby>に<ruby>変<rt>か</rt></ruby>え、モーターはその<ruby>電気<rt>でんき</rt></ruby>を<ruby>運動<rt>うんどう</rt></ruby>（<ruby>回<rt>まわ</rt></ruby>るはたらき）に<ruby>変<rt>か</rt></ruby>えます。<ruby>順番<rt>じゅんばん</rt></ruby>は<ruby>光<rt>ひかり</rt></ruby>→<ruby>電気<rt>でんき</rt></ruby>→<ruby>運動<rt>うんどう</rt></ruby>です。<ruby>手回<rt>てまわ</rt></ruby>し<ruby>発電機<rt>はつでんき</rt></ruby>なら、<ruby>運動<rt>うんどう</rt></ruby>→<ruby>電気<rt>でんき</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>になります。"}, {"id": "X16", "s": "shakai", "part": "X", "pair": "", "hard": false, "cat": "縄文・弥生・古墳時代", "q": "<ruby>米<rt>こめ</rt></ruby>づくりが<ruby>広<rt>ひろ</rt></ruby>まった<ruby>弥生時代<rt>やよいじだい</rt></ruby>のようすとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>人々<rt>ひとびと</rt></ruby>は、<ruby>主<rt>おも</rt></ruby>に<ruby>狩<rt>か</rt></ruby>りや<ruby>漁<rt>りょう</rt></ruby>、<ruby>木<rt>き</rt></ruby>の<ruby>実<rt>み</rt></ruby>の<ruby>採集<rt>さいしゅう</rt></ruby>でくらしていた", "<ruby>武士<rt>ぶし</rt></ruby>が、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>領地<rt>りょうち</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るために<ruby>戦<rt>たたか</rt></ruby>った", "むらどうしで、<ruby>土地<rt>とち</rt></ruby>や<ruby>水<rt>みず</rt></ruby>をめぐる<ruby>争<rt>あらそ</rt></ruby>いが<ruby>起<rt>お</rt></ruby>こるようになった", "<ruby>都<rt>みやこ</rt></ruby>に<ruby>大<rt>おお</rt></ruby>きな<ruby>寺<rt>てら</rt></ruby>が<ruby>建<rt>た</rt></ruby>てられ、<ruby>仏教<rt>ぶっきょう</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>まった"], "a": 2, "e": "<ruby>弥生時代<rt>やよいじだい</rt></ruby>に<ruby>米<rt>こめ</rt></ruby>づくりが<ruby>広<rt>ひろ</rt></ruby>まると、たくわえた<ruby>米<rt>こめ</rt></ruby>や<ruby>土地<rt>とち</rt></ruby>・<ruby>水<rt>みず</rt></ruby>をめぐって、むらどうしの<ruby>争<rt>あらそ</rt></ruby>いが<ruby>起<rt>お</rt></ruby>こるようになりました。<ruby>狩<rt>か</rt></ruby>りや<ruby>採集<rt>さいしゅう</rt></ruby>が<ruby>中心<rt>ちゅうしん</rt></ruby>だったのは<ruby>縄文<rt>じょうもん</rt></ruby><ruby>時代<rt>じだい</rt></ruby>です。"}, {"id": "X17", "s": "shakai", "part": "X", "pair": "", "hard": false, "cat": "奈良時代", "q": "<ruby>聖武天皇<rt>しょうむてんのう</rt></ruby>が、<ruby>全国<rt>ぜんこく</rt></ruby>に<ruby>国分寺<rt>こくぶんじ</rt></ruby>を<ruby>建<rt>た</rt></ruby>て、<ruby>奈良<rt>なら</rt></ruby>に<ruby>大仏<rt>だいぶつ</rt></ruby>をつくらせた<ruby>主<rt>おも</rt></ruby>なねらいはどれ。", "c": ["<ruby>貴族<rt>きぞく</rt></ruby>のくらしを、よりはなやかにするため", "キリスト<ruby>教<rt>きょう</rt></ruby>を、<ruby>国中<rt>くにじゅう</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>めるため", "<ruby>仏教<rt>ぶっきょう</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>で、<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>不安<rt>ふあん</rt></ruby>をしずめて<ruby>国<rt>くに</rt></ruby>を<ruby>治<rt>おさ</rt></ruby>めるため", "<ruby>中国<rt>ちゅうごく</rt></ruby>に、<ruby>日本<rt>にほん</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>を<ruby>見<rt>み</rt></ruby>せつけるため"], "a": 2, "e": "<ruby>奈良<rt>なら</rt></ruby><ruby>時代<rt>じだい</rt></ruby>は、ききんや<ruby>病気<rt>びょうき</rt></ruby>の<ruby>流行<rt>りゅうこう</rt></ruby>、<ruby>反乱<rt>はんらん</rt></ruby>などで<ruby>社会<rt>しゃかい</rt></ruby>が<ruby>不安定<rt>ふあんてい</rt></ruby>でした。<ruby>聖武天皇<rt>しょうむてんのう</rt></ruby>は<ruby>仏教<rt>ぶっきょう</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>で<ruby>国<rt>くに</rt></ruby>を<ruby>守<rt>まも</rt></ruby>り<ruby>治<rt>おさ</rt></ruby>めようとして、<ruby>国分寺<rt>こくぶんじ</rt></ruby>や<ruby>大仏<rt>だいぶつ</rt></ruby>をつくらせました。"}, {"id": "X18", "s": "shakai", "part": "X", "pair": "", "hard": false, "cat": "鎌倉時代", "q": "<ruby>鎌倉時代<rt>かまくらじだい</rt></ruby>の「ご<ruby>恩<rt>おん</rt></ruby>と<ruby>奉公<rt>ほうこう</rt></ruby>」の<ruby>関係<rt>かんけい</rt></ruby>で、「<ruby>奉公<rt>ほうこう</rt></ruby>」にあたるものはどれ。", "c": ["<ruby>将軍<rt>しょうぐん</rt></ruby>が、<ruby>御家人<rt>ごけにん</rt></ruby>の<ruby>領地<rt>りょうち</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めたり、<ruby>新<rt>あたら</rt></ruby>しい<ruby>領地<rt>りょうち</rt></ruby>をあたえたりすること", "<ruby>御家人<rt>ごけにん</rt></ruby>が、いざというときに<ruby>幕府<rt>ばくふ</rt></ruby>のために<ruby>戦<rt>たたか</rt></ruby>うこと", "<ruby>天皇<rt>てんのう</rt></ruby>が、<ruby>将軍<rt>しょうぐん</rt></ruby>を<ruby>任命<rt>にんめい</rt></ruby>すること", "<ruby>農民<rt>のうみん</rt></ruby>が、<ruby>領主<rt>りょうしゅ</rt></ruby>に<ruby>年貢<rt>ねんぐ</rt></ruby>を<ruby>納<rt>おさ</rt></ruby>めること"], "a": 1, "e": "「ご<ruby>恩<rt>おん</rt></ruby>」は<ruby>将軍<rt>しょうぐん</rt></ruby>が<ruby>御家人<rt>ごけにん</rt></ruby>の<ruby>領地<rt>りょうち</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めたり<ruby>新<rt>あたら</rt></ruby>しい<ruby>領地<rt>りょうち</rt></ruby>をあたえたりすること、「<ruby>奉公<rt>ほうこう</rt></ruby>」は<ruby>御家人<rt>ごけにん</rt></ruby>が「いざ<ruby>鎌倉<rt>かまくら</rt></ruby>」と<ruby>幕府<rt>ばくふ</rt></ruby>のために<ruby>戦<rt>たたか</rt></ruby>うことです。"}, {"id": "X19", "s": "shakai", "part": "X", "pair": "", "hard": false, "cat": "江戸時代（幕藩体制）", "q": "<ruby>江戸幕府<rt>えどばくふ</rt></ruby>が、<ruby>大名<rt>だいみょう</rt></ruby>に<ruby>1年<rt>いちねん</rt></ruby>おきに<ruby>江戸<rt>えど</rt></ruby>と<ruby>領地<rt>りょうち</rt></ruby>を<ruby>行<rt>い</rt></ruby>き<ruby>来<rt>き</rt></ruby>させたしくみはどれ。", "c": ["<ruby>参勤交代<rt>さんきんこうたい</rt></ruby>", "<ruby>鎖国<rt>さこく</rt></ruby>", "<ruby>楽市<rt>らくいち</rt></ruby>・<ruby>楽座<rt>らくざ</rt></ruby>", "<ruby>刀狩<rt>かたながり</rt></ruby>"], "a": 0, "e": "<ruby>参勤交代<rt>さんきんこうたい</rt></ruby>は、<ruby>大名<rt>だいみょう</rt></ruby>に<ruby>1年<rt>いちねん</rt></ruby>おきに<ruby>江戸<rt>えど</rt></ruby>と<ruby>領地<rt>りょうち</rt></ruby>を<ruby>行<rt>い</rt></ruby>き<ruby>来<rt>き</rt></ruby>させ、<ruby>妻<rt>つま</rt></ruby>や<ruby>子<rt>こ</rt></ruby>を<ruby>江戸<rt>えど</rt></ruby>に<ruby>住<rt>す</rt></ruby>まわせたしくみです。<ruby>大名<rt>だいみょう</rt></ruby>にお<ruby>金<rt>かね</rt></ruby>を<ruby>使<rt>つか</rt></ruby>わせ、<ruby>力<rt>ちから</rt></ruby>を<ruby>弱<rt>よわ</rt></ruby>めるねらいもありました。"}, {"id": "X20", "s": "shakai", "part": "X", "pair": "", "hard": true, "cat": "幕末から明治維新へ", "q": "<ruby>次<rt>つぎ</rt></ruby>のできごとを、<ruby>古<rt>ふる</rt></ruby>い<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べたものはどれ。<br>①　ペリーが<ruby>浦賀<rt>うらが</rt></ruby>に<ruby>来航<rt>らいこう</rt></ruby>した<br>②　<ruby>徳川慶喜<rt>とくがわよしのぶ</rt></ruby>が<ruby>政権<rt>せいけん</rt></ruby>を<ruby>朝廷<rt>ちょうてい</rt></ruby>に<ruby>返<rt>かえ</rt></ruby>した（<ruby>大政奉還<rt>たいせいほうかん</rt></ruby>）<br>③　<ruby>日米修好通商条約<rt>にちべいしゅうこうつうしょうじょうやく</rt></ruby>が<ruby>結<rt>むす</rt></ruby>ばれた<br>④　<ruby>五箇条<rt>ごかじょう</rt></ruby>の<ruby>御誓文<rt>ごせいもん</rt></ruby>が<ruby>出<rt>だ</rt></ruby>された", "c": ["①→②→③→④", "③→①→②→④", "①→③→②→④", "①→③→④→②"], "a": 2, "e": "ペリー<ruby>来航<rt>らいこう</rt></ruby>（<ruby>1853年<rt>せんはっぴゃくごじゅうさんねん</rt></ruby>）→<ruby>日米修好通商条約<rt>にちべいしゅうこうつうしょうじょうやく</rt></ruby>（<ruby>1858年<rt>せんはっぴゃくごじゅうはちねん</rt></ruby>）→<ruby>大政奉還<rt>たいせいほうかん</rt></ruby>（<ruby>1867年<rt>せんはっぴゃくろくじゅうななねん</rt></ruby>）→<ruby>五箇条<rt>ごかじょう</rt></ruby>の<ruby>御誓文<rt>ごせいもん</rt></ruby>（<ruby>1868年<rt>せんはっぴゃくろくじゅうはちねん</rt></ruby>）の<ruby>順<rt>じゅん</rt></ruby>です。<ruby>江戸幕府<rt>えどばくふ</rt></ruby>が<ruby>政権<rt>せいけん</rt></ruby>を<ruby>返<rt>かえ</rt></ruby>したあとに、<ruby>明治<rt>めいじ</rt></ruby>の<ruby>新<rt>あたら</rt></ruby>しい<ruby>政治<rt>せいじ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>が<ruby>示<rt>しめ</rt></ruby>されました。"}, {"id": "A17", "s": "shakai", "part": "A", "pair": "S2", "hard": false, "cat": "平安時代", "q": "<ruby>平安時代<rt>へいあんじだい</rt></ruby>の<ruby>貴族<rt>きぞく</rt></ruby>のくらしの<ruby>中<rt>なか</rt></ruby>で<ruby>生<rt>う</rt></ruby>まれた<ruby>文化<rt>ぶんか</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>鉄砲<rt>てっぽう</rt></ruby>やキリスト<ruby>教<rt>きょう</rt></ruby>が、ヨーロッパから<ruby>伝<rt>つた</rt></ruby>わった", "かな<ruby>文字<rt>もじ</rt></ruby>が<ruby>使<rt>つか</rt></ruby>われ、<ruby>紫式部<rt>むらさきしきぶ</rt></ruby>が『<ruby>源氏物語<rt>げんじものがたり</rt></ruby>』を<ruby>書<rt>か</rt></ruby>いた", "<ruby>茶<rt>ちゃ</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>や<ruby>生<rt>い</rt></ruby>け<ruby>花<rt>ばな</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>まり、<ruby>書院造<rt>しょいんづくり</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>がつくられた", "<ruby>歌舞伎<rt>かぶき</rt></ruby>や<ruby>浮世絵<rt>うきよえ</rt></ruby>が、<ruby>町人<rt>ちょうにん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>で<ruby>人気<rt>にんき</rt></ruby>になった"], "a": 1, "e": "<ruby>平安時代<rt>へいあんじだい</rt></ruby>には、<ruby>漢字<rt>かんじ</rt></ruby>からかな<ruby>文字<rt>もじ</rt></ruby>が<ruby>生<rt>う</rt></ruby>まれ、<ruby>紫式部<rt>むらさきしきぶ</rt></ruby>の『<ruby>源氏物語<rt>げんじものがたり</rt></ruby>』や<ruby>清少納言<rt>せいしょうなごん</rt></ruby>の『<ruby>枕草子<rt>まくらのそうし</rt></ruby>』が<ruby>書<rt>か</rt></ruby>かれました。<ruby>茶<rt>ちゃ</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>や<ruby>書院造<rt>しょいんづくり</rt></ruby>は<ruby>室町時代<rt>むろまちじだい</rt></ruby>、<ruby>歌舞伎<rt>かぶき</rt></ruby>や<ruby>浮世絵<rt>うきよえ</rt></ruby>は<ruby>江戸時代<rt>えどじだい</rt></ruby>です。"}, {"id": "A20", "s": "shakai", "part": "A", "pair": "S5", "hard": false, "cat": "明治の国づくり", "q": "<ruby>明治政府<rt>めいじせいふ</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>った<ruby>地租改正<rt>ちそかいせい</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>土地<rt>とち</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて、<ruby>税<rt>ぜい</rt></ruby>を<ruby>現金<rt>げんきん</rt></ruby>で<ruby>納<rt>おさ</rt></ruby>めさせた", "<ruby>6才<rt>ろくさい</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>の<ruby>子<rt>こ</rt></ruby>どもを、<ruby>学校<rt>がっこう</rt></ruby>に<ruby>通<rt>かよ</rt></ruby>わせることにした", "<ruby>20才<rt>はたち</rt></ruby>になった<ruby>男子<rt>だんし</rt></ruby>に、<ruby>軍隊<rt>ぐんたい</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ることを<ruby>義務<rt>ぎむ</rt></ruby>づけた", "とれた<ruby>米<rt>こめ</rt></ruby>で、<ruby>年貢<rt>ねんぐ</rt></ruby>を<ruby>納<rt>おさ</rt></ruby>めさせた"], "a": 0, "e": "<ruby>地租改正<rt>ちそかいせい</rt></ruby>では、<ruby>土地<rt>とち</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、その3％を<ruby>税<rt>ぜい</rt></ruby>として<ruby>現金<rt>げんきん</rt></ruby>で<ruby>納<rt>おさ</rt></ruby>めさせました。<ruby>国<rt>くに</rt></ruby>の<ruby>収入<rt>しゅうにゅう</rt></ruby>を<ruby>安定<rt>あんてい</rt></ruby>させるためです。"}, {"id": "B17", "s": "shakai", "part": "B", "pair": "S2", "hard": false, "cat": "室町時代", "q": "<ruby>室町時代<rt>むろまちじだい</rt></ruby>に<ruby>生<rt>う</rt></ruby>まれ、<ruby>今<rt>いま</rt></ruby>のくらしにも<ruby>受<rt>う</rt></ruby>けつがれている<ruby>文化<rt>ぶんか</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>寝殿造<rt>しんでんづくり</rt></ruby>のやしきや、かな<ruby>文字<rt>もじ</rt></ruby>の<ruby>物語<rt>ものがたり</rt></ruby>", "<ruby>古墳<rt>こふん</rt></ruby>や、まわりに<ruby>並<rt>なら</rt></ruby>べられたはにわ", "<ruby>町人<rt>ちょうにん</rt></ruby>が<ruby>楽<rt>たの</rt></ruby>しんだ<ruby>歌舞伎<rt>かぶき</rt></ruby>や<ruby>浮世絵<rt>うきよえ</rt></ruby>", "<ruby>書院造<rt>しょいんづくり</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>や、<ruby>茶<rt>ちゃ</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>・<ruby>生<rt>い</rt></ruby>け<ruby>花<rt>ばな</rt></ruby>"], "a": 3, "e": "<ruby>室町時代<rt>むろまちじだい</rt></ruby>には、たたみやふすまのある<ruby>書院造<rt>しょいんづくり</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>がつくられ、<ruby>茶<rt>ちゃ</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>や<ruby>生<rt>い</rt></ruby>け<ruby>花<rt>ばな</rt></ruby>も<ruby>広<rt>ひろ</rt></ruby>まりました。<ruby>今<rt>いま</rt></ruby>の<ruby>和室<rt>わしつ</rt></ruby>のもとになっています。"}, {"id": "B20", "s": "shakai", "part": "B", "pair": "S5", "hard": false, "cat": "明治の国づくり", "q": "<ruby>明治政府<rt>めいじせいふ</rt></ruby>が<ruby>出<rt>だ</rt></ruby>した<ruby>徴兵令<rt>ちょうへいれい</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれ。", "c": ["<ruby>土地<rt>とち</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて、<ruby>税<rt>ぜい</rt></ruby>を<ruby>現金<rt>げんきん</rt></ruby>で<ruby>納<rt>おさ</rt></ruby>めさせた", "<ruby>藩<rt>はん</rt></ruby>を<ruby>廃止<rt>はいし</rt></ruby>して、<ruby>県<rt>けん</rt></ruby>を<ruby>置<rt>お</rt></ruby>いた", "<ruby>全国<rt>ぜんこく</rt></ruby>に<ruby>小学校<rt>しょうがっこう</rt></ruby>をつくり、<ruby>子<rt>こ</rt></ruby>どもを<ruby>通<rt>かよ</rt></ruby>わせることにした", "<ruby>20才<rt>はたち</rt></ruby>になった<ruby>男子<rt>だんし</rt></ruby>に、<ruby>軍隊<rt>ぐんたい</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ることを<ruby>義務<rt>ぎむ</rt></ruby>づけた"], "a": 3, "e": "<ruby>徴兵令<rt>ちょうへいれい</rt></ruby>では、<ruby>20才<rt>はたち</rt></ruby>になった<ruby>男子<rt>だんし</rt></ruby>に<ruby>軍隊<rt>ぐんたい</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ることを<ruby>義務<rt>ぎむ</rt></ruby>づけました。<ruby>地租改正<rt>ちそかいせい</rt></ruby>・<ruby>学制<rt>がくせい</rt></ruby>とともに、<ruby>明治政府<rt>めいじせいふ</rt></ruby>が<ruby>進<rt>すす</rt></ruby>めた<ruby>改革<rt>かいかく</rt></ruby>の<ruby>一<rt>ひと</rt></ruby>つです。"}, {"id": "C16", "s": "shakai", "part": "C", "pair": "", "hard": false, "cat": "くらしと政治", "q": "<ruby>次<rt>つぎ</rt></ruby>の<ruby>文<rt>ぶん</rt></ruby>は、<ruby>日本国憲法<rt>にほんこくけんぽう</rt></ruby>の<ruby>三<rt>みっ</rt></ruby>つの<ruby>原則<rt>げんそく</rt></ruby>のうち、どれにもとづくものですか。「だれもが、<ruby>健康<rt>けんこう</rt></ruby>で<ruby>文化的<rt>ぶんかてき</rt></ruby>な<ruby>生活<rt>せいかつ</rt></ruby>を<ruby>送<rt>おく</rt></ruby>ることができる。」", "c": ["<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>", "<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>", "<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>尊重<rt>そんちょう</rt></ruby>", "<ruby>天皇主権<rt>てんのうしゅけん</rt></ruby>"], "a": 2, "e": "「<ruby>健康<rt>けんこう</rt></ruby>で<ruby>文化的<rt>ぶんかてき</rt></ruby>な<ruby>生活<rt>せいかつ</rt></ruby>を<ruby>送<rt>おく</rt></ruby>る<ruby>権利<rt>けんり</rt></ruby>」は、だれもが<ruby>生<rt>う</rt></ruby>まれながらにもつ<ruby>基本的人権<rt>きほんてきじんけん</rt></ruby>の<ruby>一<rt>ひと</rt></ruby>つです。<ruby>国民主権<rt>こくみんしゅけん</rt></ruby>は<ruby>政治<rt>せいじ</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>力<rt>ちから</rt></ruby>が<ruby>国民<rt>こくみん</rt></ruby>にあること、<ruby>平和主義<rt>へいわしゅぎ</rt></ruby>は<ruby>戦争<rt>せんそう</rt></ruby>をしないことです。<ruby>天皇主権<rt>てんのうしゅけん</rt></ruby>は<ruby>大日本帝国憲法<rt>だいにっぽんていこくけんぽう</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>です。"}, {"id": "C19", "s": "shakai", "part": "C", "pair": "", "hard": false, "cat": "昭和（戦争の時代）", "q": "<ruby>1945年<rt>せんきゅうひゃくよんじゅうごねん</rt></ruby><ruby>8月6日<rt>はちがつむいか</rt></ruby>に、<ruby>世界<rt>せかい</rt></ruby>で<ruby>初<rt>はじ</rt></ruby>めて<ruby>原子爆弾<rt>げんしばくだん</rt></ruby>が<ruby>投下<rt>とうか</rt></ruby>された<ruby>都市<rt>とし</rt></ruby>はどこですか。", "c": ["<ruby>長崎<rt>ながさき</rt></ruby>", "<ruby>東京<rt>とうきょう</rt></ruby>", "<ruby>広島<rt>ひろしま</rt></ruby>", "<ruby>沖縄<rt>おきなわ</rt></ruby>"], "a": 2, "e": "<ruby>1945年<rt>せんきゅうひゃくよんじゅうごねん</rt></ruby><ruby>8月6日<rt>はちがつむいか</rt></ruby>に<ruby>広島<rt>ひろしま</rt></ruby>に、<ruby>8月9日<rt>はちがつここのか</rt></ruby>に<ruby>長崎<rt>ながさき</rt></ruby>に<ruby>原子爆弾<rt>げんしばくだん</rt></ruby>が<ruby>投下<rt>とうか</rt></ruby>されました。<ruby>8月6日<rt>はちがつむいか</rt></ruby>は<ruby>広島<rt>ひろしま</rt></ruby>です。"}];
 const VT_FORMS = [
-  { id:"A", no:"①", name:"2学期 まとめテスト",   pw:"1noyukw" },
-  { id:"B", no:"②", name:"3学期 はじめテスト",   pw:"1prmspr" },
-  { id:"C", no:"③", name:"6年 まとめテスト",     pw:"zkcfcv" }
+  { id:"A", no:"①", name:"2学期 まとめテスト",   pw:"1noyukw", alt:"1adsjh0" },
+  { id:"B", no:"②", name:"3学期 はじめテスト",   pw:"1prmspr", alt:"6w4cpc" },
+  { id:"C", no:"③", name:"6年 まとめテスト",     pw:"zkcfcv", alt:"tueixs" }
 ];
 const VT_SUBJ = [["kokugo","国語"],["sansu","算数"],["rika","理科"],["shakai","社会"]];
 /* ふりかえり：その回だけの問題は、終わったらすぐ答え・解説が見られる。3回すべてに出る問題（part:"X"）は○×だけ。
    ③のあとで先生が「答えを見るパスワード」を伝えると、その端末で全部の答えが見られるようになる */
-const VT_UNLOCK_PW = "17yxo64";
+const VT_UNLOCK_PW = "17yxo64", VT_UNLOCK_ALT = "gw0e6u";   /* alt：日本語入力のまま打ったとき（ひらがな）でも通す（2026-12-23） */
 const VT = { form:null, i:0, msg:"", pwErr:"", sendMsg:"", confirm:false, review:false, onlyWrong:false, unlockMsg:"" };
 function vtLoad(){ try{ const o = JSON.parse(localStorage.getItem(VT_KEY)); if(o && typeof o==="object") return { done:o.done||{}, cur:o.cur||null, unlocked:!!o.unlocked, retook:o.retook||{} }; }catch(e){} return { done:{}, cur:null, unlocked:false, retook:{} }; }
 function vtSave(st){ try{ localStorage.setItem(VT_KEY, JSON.stringify(st)); }catch(e){} }
@@ -21472,7 +21532,7 @@ async function vtStart(){
   const nm = (loadProfile().name||"").normalize("NFKC");
   if(!/^\s*\d{1,3}/.test(nm)){ VT.pwErr = "なまえの先頭に出席番号を入れてね（例：12 たかはし）。"; render(); return; }
   const pwEl = document.getElementById("vtPw");
-  if(!pwEl || vtHash(pwEl.value) !== f.pw){ VT.pwErr = "パスワードがちがいます。先生に聞いてね。"; render(); return; }
+  if(!pwEl || ![f.pw, f.alt].includes(vtHash(pwEl.value))){ VT.pwErr = "パスワードがちがいます。先生に聞いてね。"; render(); return; }
   const st0 = vtLoad();
   if(st0.done[f.id]){ VT.pwErr = ""; render(); return; }
   // ② 全画面にする（ボタンを押したその場でないと全画面にできないので、問い合わせより先に）
@@ -21943,7 +22003,7 @@ function vtGrowthHTML(st, opt){
 function vtShowReview(){ VT.review = true; VT.unlockMsg = ""; render(); window.scrollTo(0,0); }
 function vtUnlock(){
   const el = document.getElementById("vtUnlockPw");
-  if(!el || vtHash(el.value) !== VT_UNLOCK_PW){ VT.unlockMsg = "パスワードがちがいます。"; render(); return; }
+  if(!el || ![VT_UNLOCK_PW, VT_UNLOCK_ALT].includes(vtHash(el.value))){ VT.unlockMsg = "パスワードがちがいます。"; render(); return; }
   const st = vtLoad(); st.unlocked = true; vtSave(st); VT.unlockMsg = "すべての答えが見られるようになったよ。"; render();
 }
 function renderVtestReview(st, f){
@@ -25819,7 +25879,7 @@ function renderReview(){
               <div class="review-body">
                 <div class="correct-ans">正しい答え：${item.correctText}</div>
                 ${showPattern ? `<div class="your-ans wrong">よく選んでしまう答え：${freq.value}（${freq.count}回）</div>` : ""}
-                ${freq ? missHintHTML(item.qText, freq.value) : ""}
+                ${freq ? missHintHTML(item.qText, freq.value, item.mh) : ""}
                 <div class="explain">${item.explain}</div>
                 <div class="meta" style="margin-top:6px;color:#888;font-size:13px;">これまでに${item.missCount||1}回まちがえています</div>
               </div>
@@ -27936,8 +27996,27 @@ function mhLoad(n){ n = n || 0; if(MH_STATE === "ok" || MH_STATE === "loading") 
 if(document.readyState === "complete") setTimeout(mhLoad, 800); else window.addEventListener("load", function(){ setTimeout(mhLoad, 800); });
 var _mhQ2U = null;
 function mhQ2U(){ if(_mhQ2U) return _mhQ2U; var r = {}; try{ ["rika","shakai","kokugo","katei","eigo"].forEach(function(s){ ((DATA[s]&&DATA[s].units)||[]).forEach(function(u){ if(!u || !MISS_HINTS_GLOSS[u.id]) return; var add = function(a){ (a||[]).forEach(function(q){ if(q && q.q){ var k = mhNorm(q.q); (r[k] || (r[k] = [])).indexOf(u.id) < 0 && r[k].push(u.id); } }); }; add(u.questions); add(u.hardQuestions); (u.levels||[]).forEach(function(l){ add(l.questions); add(l.hardQuestions); }); }); }); }catch(e){} _mhQ2U = r; return r; }
-function missHint(qHtml, choiceHtml){ var nq = mhNorm(qHtml), nc = mhNorm(choiceHtml); var m = MISS_HINTS[nq]; if(m && m[nc]) return m[nc]; if(m && m["*"]) return m["*"];   /* "*"＝その問題のどの誤答にも同じヒント（国語の読みなど） */ var us = mhQ2U()[nq] || []; for(var i = 0; i < us.length; i++){ var g = MISS_HINTS_GLOSS[us[i]]; if(g && g[nc]) return g[nc]; } return ""; }
-function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); return h ? '<div class="miss-hint"><b>💡 まちがいのヒント</b>　' + h + '</div>' : ""; }
+/* その場で作る問題（漢検・英単語・熟語・漢字の読みなど）のヒント（2026-12-23）
+   問題を作ったときに「問題文（そのまま）＋選択肢」で覚えておく。問題文には読み上げる単語なども入っているので、ほかの問題とまざらない。 */
+var GEN_MH = {}, GEN_MH_N = 0;
+function mhRegList(qHtml, choices, hints, rawChoices){
+  if(typeof GEN_MH !== "object" || !GEN_MH){ GEN_MH = {}; GEN_MH_N = 0; }
+  if(GEN_MH_N > 20000){ GEN_MH = {}; GEN_MH_N = 0; }
+  (choices||[]).forEach(function(c, i){ var h = hints && hints[i]; if(!h) return; if(rawChoices && rawChoices[i] !== undefined && rawChoices[i] !== c) return;   /* 作り直しで選択肢が変わったものには付けない */
+    try{ if(typeof RK !== "undefined" && RK.R) h = RK.R(h); }catch(e){}
+    GEN_MH[String(qHtml) + "\u0001" + mhNorm(c)] = h; GEN_MH_N++; });
+}
+function mhGen(qHtml, choiceHtml){ return (typeof GEN_MH === "object" && GEN_MH && GEN_MH[String(qHtml) + "\u0001" + mhNorm(choiceHtml)]) || ""; }
+/* 漢字の読みの単元：ほかの語の読みならその語を、そうでなければ字ごとの読みを示す */
+function mhReadingHint(it, r, unit){
+  var o = (unit.items||[]).find(function(x){ return x.r === r && x.w !== it.w; });
+  if(o) return "「" + r + "」は「" + o.w + "」の読みです。";
+  var info = (typeof KK !== "undefined" && KK.info) || {}, parts = [];
+  Array.from(it.w).forEach(function(k){ var f = info[k]; if(!f) return; var a = []; if(f[0]) a.push("音読み「" + f[0] + "」"); if(f[1]) a.push("訓読み「" + f[1] + "」"); if(a.length) parts.push("「" + k + "」は" + a.join("・")); });
+  return parts.length ? parts.join("、") + "です。「" + it.w + "」ではどの読み方を使うか、確かめましょう。" : "「" + it.w + "」の漢字一字ずつの読み方を確かめましょう。";
+}
+function missHint(qHtml, choiceHtml, extra){ var nq = mhNorm(qHtml), nc = mhNorm(choiceHtml); var m = MISS_HINTS[nq]; if(m && m[nc]) return m[nc]; var g = mhGen(qHtml, choiceHtml); if(g) return g; if(extra && extra[nc]) return extra[nc]; if(m && m["*"]) return m["*"];   /* "*"＝その問題のどの誤答にも同じヒント（国語の読みなど） */ var us = mhQ2U()[nq] || []; for(var i = 0; i < us.length; i++){ var g = MISS_HINTS_GLOSS[us[i]]; if(g && g[nc]) return g[nc]; } return ""; }
+function missHintHTML(qHtml, choiceHtml, extra){ var h = missHint(qHtml, choiceHtml, extra); return h ? '<div class="miss-hint"><b>💡 まちがいのヒント</b>　' + h + '</div>' : ""; }
 </script>
 <style id="ev-style">
 .ev-banner{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink,#2B2B2B);border-radius:16px;background:linear-gradient(135deg,#FFE3E3,#FFF4C9 55%,#E3F0FF);cursor:pointer;font-family:inherit;color:var(--ink,#2B2B2B);text-align:left;box-shadow:3px 3px 0 var(--ink,#2B2B2B)}

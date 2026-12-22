@@ -8424,9 +8424,10 @@ const DATA = {
     const others = pairs.filter((p,i)=>i!==idx).map(p=>p[1]);
     const wrongArr = shuffle(others).slice(0,3);
     const choices = shuffle([meaning, ...wrongArr]);
+    const mhl = choices.map(c=>{ if(c===meaning) return null; const pp = pairs.find(p=>p[1]===c); return pp ? `「${c}」は「${pp[0]}」の意味です。「${phrase}」の体の部分や物が、どんな様子をたとえているか考えよう。` : null; });
     return {
       q: `「${phrase}」の<ruby>意味<rt>いみ</rt></ruby>として<ruby>最<rt>もっと</rt></ruby>もふさわしいものはどれか。`,
-      choices, answer: choices.indexOf(meaning),
+      choices, answer: choices.indexOf(meaning), mhl,
       explain: `「${phrase}」は、${meaning}を<ruby>表<rt>あらわ</rt></ruby>す<ruby>慣用句<rt>かんようく</rt></ruby>です。`
     };
   }
@@ -17831,7 +17832,8 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const near = shuf(D.filter(x=>x[1]!==y && x[0]!==w && Math.abs(x[1].length - y.length) <= 1));
     const ds = []; for(const x of near){ if(!ds.includes(x[1])) ds.push(x[1]); if(ds.length>=7) break; }
     const other = D.find(x=>x[2]===k && x[0]!==w && x[1]!==y);
-    return { q:`次の言葉の読みを選ぼう。<div class="kk-w">${w}</div>`, choices:[y].concat(ds), answer:0,
+    const mhl = [null].concat(ds.map(d=>{ const o = D.find(x=>x[1]===d && x[0]!==w); return `「${d}」は「${o?o[0]:"別の言葉"}」の読みです。` + (yomiTxt(k) || "") + `「${w}」の読み方を、字ごとに確かめよう。`; }));
+    return { q:`次の言葉の読みを選ぼう。<div class="kk-w">${w}</div>`, choices:[y].concat(ds), answer:0, mhl,
       explain:R(`「${w}」は「${y}」と読みます。${m?`（意味：${m}）`:""}${yomiTxt(k)}` +
         (other ? `同じ「${k}」を使う言葉に「${other[0]}（${other[1]}）」もあります。` : "") + `一つの漢字に読み方がいくつかあることも多いので、形の似た字と取りちがえないように、言葉ごとに読み方を覚えよう。`) };
   });
@@ -17840,14 +17842,18 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const it = pick(KK.lv[L].W);
     const [w, y, k, f1, c1, f2, c2, f3, c3] = it, m = it[9];
     const cs = [c1, c2, c3];
-    return { q:`「${y}」を漢字で書くと、どれかな。`, choices:[w, f1, f2, f3].concat((E8_KKW[w]||[]).length===4 ? E8_KKW[w].map(x=>x[0]) : []), answer:0,
+    const add = (E8_KKW[w]||[]).length===4 ? E8_KKW[w] : [];
+    const wh = c => `「${c}」${kunHint(c)}は同じ音読みでも、別の意味の字です。「${y}」${m?`（${m}）`:""}に合うのは「${k}」${kunHint(k)}です。`;
+    const mhl = [null, wh(c1), wh(c2), wh(c3)].concat(add.map(x=>wh(x[1])));
+    return { q:`「${y}」を漢字で書くと、どれかな。`, choices:[w, f1, f2, f3].concat(add.map(x=>x[0])), answer:0, mhl,
       explain:R(`「${y}」は「${w}」と書きます。${m?`（意味：${m}）`:""}「${k}」${kunHint(k)}を使います。` +
         `選択肢の「${cs.map(c=>c+kunHint(c)).join("」「")}」も同じ音読みの字ですが、別の意味の字です。同じ音の字は、訓読みや意味を手がかりに区別しよう。`) };
   });
   /* 送りがな */
   const tOku = L => T(L, "送りがな", function(){
     const [w, y, k, d1, d2, d3] = pick(KK.lv[L].O);
-    return { q:`「${y}」を、漢字と送りがなで正しく書いたものはどれかな。`, choices:[w, d1, d2, d3], answer:0,
+    const oh = d => (d.length > w.length ? `「${d}」は送りがなが多すぎます。` : d.length < w.length ? `「${d}」は送りがなが足りません。` : `「${d}」は送りがなを付ける位置がちがいます。`) + `「${y}」を「〜ない」「〜ます」の形に変えて、形が変わるところから送りがなにしよう。`;
+    return { q:`「${y}」を、漢字と送りがなで正しく書いたものはどれかな。`, choices:[w, d1, d2, d3], answer:0, mhl:[null, oh(d1), oh(d2), oh(d3)],
       explain:R(`「${y}」は「${w}」と書きます。送りがなは「${w.slice(1)}」です。` +
         `送りがなは、「〜ない」「〜ます」などの形に変えたときに形が変わる部分を目安に付けます。「${y}」を変化させて、どこから形が変わるかを確かめると、まちがえにくくなります。`) };
   });
@@ -17858,7 +17864,9 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const pool = []; P.forEach(x=>{ if(x!==p){ pool.push([x[0],x[1],x[2]]); pool.push([x[3],x[4],x[5]]); } });
     const ds = shuf(pool).filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i && x[0]!==b[0] && x[0]!==a[0]).slice(0,7);
     const lab = x => `${x[0]}（${x[1]}）`;
-    return { q:`「${lab(a)}」と反対や対になる意味の言葉はどれかな。`, choices:[lab(b)].concat(ds.map(lab)), answer:0,
+    const mate = x => { const q = P.find(z=>z[0]===x[0]||z[3]===x[0]); return q ? (q[0]===x[0] ? q[3] : q[0]) : ""; };
+    const mhl = [null].concat(ds.map(x=>`「${x[0]}」は「${x[2]}」という意味で、` + (mate(x) ? `対になるのは「${mate(x)}」です。` : `「${a[0]}」とは組になりません。`) + `「${a[0]}」（${a[2]}）の反対の意味を考えよう。`));
+    return { q:`「${lab(a)}」と反対や対になる意味の言葉はどれかな。`, choices:[lab(b)].concat(ds.map(lab)), answer:0, mhl,
       explain:R(`「${a[0]}」は「${a[2]}」、「${b[0]}」は「${b[2]}」という意味なので、反対や対になる組み合わせです。` +
         `「${ds[0][0]}」は「${ds[0][2]}」という意味で、「${a[0]}」とは組になりません。漢字一字ずつの意味を比べると、対になっているかが分かりやすくなります。`) };
   });
@@ -17873,7 +17881,8 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
     const c = w[h], blank = w.slice(0,h) + "□" + w.slice(h+1);
     let ds = homoOf(c, L).filter(x=>!w.includes(x)).slice(0,7);
     if(ds.length < 7){ const lv = shuf(KK.lv[L].R.map(r=>r[2])).filter(x=>x!==c && !w.includes(x) && !ds.includes(x)); ds = ds.concat([...new Set(lv)].slice(0, 7-ds.length)); }
-    return { q:`四字熟語「${blank}」（${y}）の□に入る漢字はどれかな。<small>意味：${m}</small>`, choices:[c].concat(ds), answer:0,
+    const mhl = [null].concat(ds.map(x=>(yomiTxt(x) || `「${x}」は別の意味の字です。`) + `「${w.slice(0,h)}□${w.slice(h+1)}」の□は、意味「${m}」に合う字です。`));
+    return { q:`四字熟語「${blank}」（${y}）の□に入る漢字はどれかな。<small>意味：${m}</small>`, choices:[c].concat(ds), answer:0, mhl,
       explain:R(`□には「${c}」が入り、「${w}」となります。「${w}」は「${m}」という意味です。` +
         `「${ds.slice(0,3).join("」「")}」などは読み方が似ていたり同じだったりしますが、この四字熟語には使いません。四字熟語は、意味と字をセットで覚えよう。`) };
   });
@@ -17888,7 +17897,9 @@ const KK_KOSEI_TYPES = ["同じような意味の漢字を重ねたもの","反�
   const tKosei = L => T(L, "熟語の構成", function(){
     const [w, y, t, ex] = pick(KK_HAND.kosei[L]);
     const others = shuf([0,1,2,3,4].filter(i=>i!==t)).slice(0,3);
-    return { q:`熟語「${w}」（${y}）の組み立てとして正しいものはどれかな。`, choices:[KK_KOSEI_TYPES[t]].concat(others.map(i=>KK_KOSEI_TYPES[i])), answer:0,
+    const KTEST = ["二つの字が似た意味かどうか（例：森林）","二つの字が反対や対の意味かどうか（例：高低）","上の字を「〜な」「〜に」と読んで、下の字につながるかどうか（例：青空）","下から「〜を…する」「〜に…する」と読めるかどうか（例：読書）","上の字が「不・未・無・非」などかどうか（例：無力）"];
+    const mhl = [null].concat(others.map(i=>`「${KK_KOSEI_TYPES[i]}」かどうかは、${KTEST[i]}で確かめます。「${w}」の上と下の字の関係を、言葉にしてみよう。`));
+    return { q:`熟語「${w}」（${y}）の組み立てとして正しいものはどれかな。`, choices:[KK_KOSEI_TYPES[t]].concat(others.map(i=>KK_KOSEI_TYPES[i])), answer:0, mhl,
       explain:R(`「${w}」は「${KK_KOSEI_TYPES[t]}」です（${ex}）。${KOSEI_HINT[t]}` +
         (t===2 || t===3 ? `「上が下をくわしくする」と「下が上の目的・対象」はまちがえやすいので、「〜を…する」と下から読めるかどうかで区別しよう。` : `「上が下をくわしくする」型や「下が上の目的・対象」型と区別するには、上下の字の関係を言葉にして確かめよう。`)) };
   });
@@ -18144,13 +18155,28 @@ function egMisspell(word){
   make(s=>{ const i = 1+Math.floor(Math.random()*(s.length-1)); if(vowels.includes(s[i].toLowerCase())) return null; return s.slice(0,i)+s[i]+s.slice(i); });
   return egShuffle([...outs]).slice(0,3);
 }
+/* まちがい別ヒント用：つづりのちがいを言葉にする */
+function egSpellDiff(ok, ng){
+  const a = ok.toLowerCase(), b = ng.toLowerCase();
+  if(a.length === b.length){
+    const d = [...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);
+    if(d.length===2 && d[1]===d[0]+1 && a[d[0]]===b[d[1]] && a[d[1]]===b[d[0]]) return `「${ok.slice(d[0],d[0]+2)}」の{順番|じゅんばん}が{入|い}れかわって「${ng.slice(d[0],d[0]+2)}」になっています。`;
+    if(d.length===1) return `「${ok[d[0]]}」のところが「${ng[d[0]]}」になっています。`;
+  } else {
+    const L = a.length > b.length ? a : b, S = a.length > b.length ? b : a;
+    for(let i=0;i<L.length;i++){ if(L.slice(0,i)+L.slice(i+1) === S){ return a.length > b.length ? `「${ok[i]}」が1つぬけています。` : `「${ng[i]}」が1つ{多|おお}く{入|はい}っています。`; } }
+  }
+  return "{正|ただ}しいつづりと1{文字|もじ}ずつ{比|くら}べてみよう。";
+}
+const egJa = en => (EG_WORDS.find(w=>w.en===en)||{}).ja || "";
 /* ---------- テンプレート問題 ---------- */
 function egTplMeaning(id, filter, listen){
   return { id, isTemplate:true, cat: listen ? "{聞|き}いて{意味|いみ}をつかむ（ランダム）" : "{英語|えいご}を{読|よ}んで{意味|いみ}をつかむ（ランダム）", generate(){
     const pool = egPool(filter); let w, ws, g=0; do{ w = egPick(pool); ws = egSameCat(w,3,EG_WORDS); g++; }while(ws.length<3 && g<50);
     const r = egChoices(EG_R(w.ja), ws.map(x=>EG_R(x.ja)));
     const q = listen ? `${EGSAY(w.en)} を{押|お}して{英語|えいご}を{聞|き}こう。{聞|き}こえた{英語|えいご}の{意味|いみ}はどれかな。` : `<div class="en-big">${w.en} ${EGSAY(w.en)}</div>この{英語|えいご}の{意味|いみ}はどれかな。`;
-    return { q:EG_R(q), choices:r.choices, answer:0,
+    const mhl = [null].concat(ws.map(x=>`「${x.ja}」は ${x.en} です。${listen ? `もう{一度|いちど}{聞|き}いて、${x.en} との{音|おと}のちがいを{確|たし}かめよう。` : `${w.en} と ${x.en} のつづりを{比|くら}べよう。`}`));
+    return { q:EG_R(q), choices:r.choices, answer:0, mhl,
       explain:EG_R(`<b>${w.en}</b> は「${w.ja}」という{意味|いみ}です（${EG_CATS[w.cat].name}の{仲間|なかま}）。{同|おな}じ{仲間|なかま}の ${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} と{区別|くべつ}しましょう。${listen?"{聞|き}き{取|と}れなかったときは、もう{一度|いちど}🔊を{押|お}して、{口|くち}の{形|かたち}をまねして{言|い}ってみよう。":""}`) };
   }};
 }
@@ -18158,7 +18184,7 @@ function egTplSpell(id, filter){
   return { id, isTemplate:true, cat:"{正|ただ}しいつづり（ランダム）", generate(){
     const pool = egPool(filter); let w, mis, g=0; do{ w = egPick(pool); mis = egMisspell(w.en); g++; }while(mis.length<3 && g<60);
     const tip = EG_TIPS[w.en] ? EG_TIPS[w.en] : "{一文字|ひともじ}ずつ{指|ゆび}でなぞりながら{読|よ}むと、{入|い}れかわりやぬけに{気|き}づきやすいよ。";
-    return { q:EG_R(`「${w.ja}」を{英語|えいご}で{書|か}くと、{正|ただ}しいつづりはどれかな。 ${EGSAY(w.en)}`), choices:[w.en].concat(mis), answer:0,
+    return { q:EG_R(`「${w.ja}」を{英語|えいご}で{書|か}くと、{正|ただ}しいつづりはどれかな。 ${EGSAY(w.en)}`), choices:[w.en].concat(mis), answer:0, mhl:[null].concat(mis.map(x=>egSpellDiff(w.en, x))),
       explain:EG_R(`{正|ただ}しくは <b>${w.en}</b> です。ほかの{選択肢|せんたくし}は、{文字|もじ}の{順番|じゅんばん}が{入|い}れかわったり、{文字|もじ}がぬけたり{増|ふ}えたりしています。${tip}`) };
   }};
 }
@@ -18166,6 +18192,7 @@ function egTplListenSpell(id, filter){
   return { id, isTemplate:true, cat:"{聞|き}いて{英語|えいご}を{選|えら}ぶ（ランダム）", generate(){
     const pool = egPool(filter); let w, ws, g=0; do{ w = egPick(pool); ws = egSameCat(w,3,EG_WORDS); g++; }while(ws.length<3 && g<50);
     return { q:EG_R(`${EGSAY(w.en)} を{押|お}して{聞|き}こう。{聞|き}こえた{英語|えいご}はどれかな。`), choices:[w.en].concat(ws.map(x=>x.en)), answer:0,
+      mhl:[null].concat(ws.map(x=>`${x.en} は「${x.ja}」です。もう{一度|いちど}{聞|き}いて、{最初|さいしょ}の{音|おと}が「${x.en[0]}」かどうか{確|たし}かめよう。`)),
       explain:EG_R(`{聞|き}こえたのは <b>${w.en}</b>（${w.ja}）です。${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} と、{音|おと}のちがいを{確|たし}かめよう。{最初|さいしょ}の{音|おと}と{最後|さいご}の{音|おと}に{注目|ちゅうもく}すると{聞|き}き{分|わ}けやすいよ。`) };
   }};
 }
@@ -18175,6 +18202,7 @@ function egTplOdd(id, filter){
     const c = egPick(cats); const three = egShuffle(pool.filter(w=>w.cat===c)).slice(0,3);
     const others = pool.filter(w=>EG_CATS[w.cat].grp!==EG_CATS[c].grp); const o = egPick(others);
     return { q:EG_R(`{次|つぎ}の4つのうち、ほかの3つと{仲間|なかま}がちがうものはどれかな。`), choices:[o.en].concat(three.map(x=>x.en)), answer:0,
+      mhl:[null].concat(three.map(x=>`${x.en}（${x.ja}）は、ほかの2つと{同|おな}じ「${EG_CATS[c].name}」の{仲間|なかま}です。{残|のこ}りの{単語|たんご}の{意味|いみ}も{確|たし}かめよう。`)),
       explain:EG_R(`${three.map(x=>`${x.en}（${x.ja}）`).join("、")} は「${EG_CATS[c].name}」の{仲間|なかま}です。<b>${o.en}</b> は「${o.ja}」で、「${EG_CATS[o.cat].name}」の{仲間|なかま}です。{単語|たんご}は{仲間|なかま}ごとにまとめて{覚|おぼ}えると、{思|おも}い{出|だ}しやすくなります。`) };
   }};
 }
@@ -18186,7 +18214,9 @@ function egTplOrder(id){
     const ans = L[(i+1)%n]; const wrongs = egShuffle([L[(i+n-1)%n], L[(i+2)%n], L[(i+3)%n], L[(i+n-2)%n]].filter(x=>x!==ans && x!==L[i])).slice(0,3);
     const jaOf = en => (EG_WORDS.find(w=>w.en===en)||{}).ja||"";
     const q = useDay ? `<div class="en-big">Today is ${L[i]}. Tomorrow is ( ? ).</div>（ ? ）に{入|はい}る{英語|えいご}はどれかな。` : `<div class="en-big">${L[i]} → ( ? )</div>${L[i]} の{次|つぎ}の{月|つき}はどれかな。`;
-    return { q:EG_R(q), choices:[ans].concat(wrongs), answer:0,
+    const off = x => { const d = (L.indexOf(x) - i + n) % n; return d===0 ? "{同|おな}じ" : d < n/2 ? `${d}つ{後|あと}` : `${n-d}つ{前|まえ}`; };
+    const mhl = [null].concat(wrongs.map(x=>`${x}（${jaOf(x)}）は ${L[i]} の${off(x)}です。${L[i]} の{次|つぎ}を{考|かんが}えよう。`));
+    return { q:EG_R(q), choices:[ans].concat(wrongs), answer:0, mhl,
       explain:EG_R(`${L[i]}（${jaOf(L[i])}）の{次|つぎ}は <b>${ans}</b>（${jaOf(ans)}）です。${useDay?"Today is 〜.（{今日|きょう}は〜です）、Tomorrow is 〜.（{明日|あした}は〜です）の{形|かたち}も{覚|おぼ}えよう。":"{月|つき}の{名前|なまえ}は{必|かなら}ず{大文字|おおもじ}で{書|か}き{始|はじ}めます。"}`) };
   }};
 }
@@ -18205,6 +18235,7 @@ function egTplDef(id){
     const d = egPick(EG_DEFS); const w = EG_WORDS.find(x=>x.en===d[0]); const ws = egSameCat(w,3,EG_WORDS);
     const txt = d[1].indexOf("( ? )")>=0 ? d[1] : d[1];
     return { q:EG_R(`<div class="en-mid">${txt} ${EGSAY(d[1].replace("( ? )","blank"))}</div>この{英語|えいご}の{説明|せつめい}に{合|あ}うものはどれかな。`), choices:[w.en].concat(ws.map(x=>x.en)), answer:0,
+      mhl:[null].concat(ws.map(x=>`${x.en} は「${x.ja}」です。{説明|せつめい}の{中|なか}の{分|わ}かる{単語|たんご}と{合|あ}うか、もう{一度|いちど}{読|よ}んでみよう。`)),
       explain:EG_R(`<b>${w.en}</b>（${w.ja}）です。「${d[1]}」の{中|なか}の{分|わ}かる{単語|たんご}（${d[1].match(/[A-Za-z’]+/g).filter(t=>t.length>=4).slice(0,3).join("、")}）を{手|て}がかりにしよう。${ws.map(x=>`${x.en}（${x.ja}）`).join("、")} とはちがいます。`) };
   }};
 }
@@ -18217,7 +18248,8 @@ function egTplVO(id){
     const v = egPick(EG_VO); const clash = { read:["write","watch"], write:["read"], watch:["read","eat"], cook:["eat","buy"], eat:["cook","buy"], buy:["cook","eat","use"], use:["buy"], teach:["use"], swim:["run","live"], run:["swim","live"], live:["run","swim","visit"], visit:["live"] };
     const bad = new Set([v[0]].concat(clash[v[0]]||[]));
     const ws = egShuffle(EG_VO.map(x=>x[0]).filter(x=>!bad.has(x))).slice(0,3);
-    return { q:EG_R(`「${v[2]}」という{意味|いみ}になるように、（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-big">${v[1]}</div>`), choices:[v[0]].concat(ws), answer:0,
+    const voh = x => { const z = EG_VO.find(y=>y[0]===x); return z ? `${x} は「${z[1].replace("( ? )",x)}（${z[2]}）」のように{使|つか}う{言葉|ことば}です。「${v[2]}」に{合|あ}う{動作|どうさ}を{考|かんが}えよう。` : ""; };
+    return { q:EG_R(`「${v[2]}」という{意味|いみ}になるように、（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-big">${v[1]}</div>`), choices:[v[0]].concat(ws), answer:0, mhl:[null].concat(ws.map(voh)),
       explain:EG_R(`<b>${v[1].replace("( ? )",v[0])}</b> で「${v[2]}」です。{英語|えいご}では「{読|よ}む（read）＋{本|ほん}（a book）」のように、{動作|どうさ}の{言葉|ことば}が{先|さき}にきます。{日本語|にほんご}と{順番|じゅんばん}が{逆|ぎゃく}になることに{注意|ちゅうい}しよう。`) };
   }};
 }
@@ -18229,7 +18261,8 @@ function egTplOpp(id){
     const p = egPick(EG_OPP); const flip = Math.random()<0.5 && p[0]!=="tall" && p[0]!=="long"; const a = flip?p[1]:p[0], b = flip?p[0]:p[1];
     const ok = new Set(EG_OPP.filter(x=>x[0]===a||x[1]===a).map(x=>x[0]===a?x[1]:x[0]).concat([a]));
     const ws = egShuffle([...new Set(EG_OPP.flat())].filter(x=>!ok.has(x))).slice(0,3);
-    return { q:EG_R(`<div class="en-big">${a} ${EGSAY(a)}</div>{反対|はんたい}の{意味|いみ}の{英語|えいご}はどれかな。`), choices:[b].concat(ws), answer:0,
+    const oph = x => { const m = EG_OPP.filter(z=>z[0]===x||z[1]===x).map(z=>z[0]===x?z[1]:z[0]); return `${x} は「${EG_OPP_JA[x]}」という{意味|いみ}で、${m.length ? `{反対|はんたい}は ${m.join("・")} です。` : `${a} の{反対|はんたい}ではありません。`}`; };
+    return { q:EG_R(`<div class="en-big">${a} ${EGSAY(a)}</div>{反対|はんたい}の{意味|いみ}の{英語|えいご}はどれかな。`), choices:[b].concat(ws), answer:0, mhl:[null].concat(ws.map(oph)),
       explain:EG_R(`${a}（${EG_OPP_JA[a]}）の{反対|はんたい}は <b>${b}</b>（${EG_OPP_JA[b]}）です。short は「{短|みじか}い（long の{反対|はんたい}）」と「{背|せ}が{低|ひく}い（tall の{反対|はんたい}）」の2つの{意味|いみ}があるよ。{反対|はんたい}の{言葉|ことば}はセットで{覚|おぼ}えよう。`) };
   }};
 }
@@ -18239,10 +18272,13 @@ function egTplPh(id, mode, filter){
     const pool = EG_PHRASES.filter(filter); const p = egPick(pool); const others = egShuffle(EG_PHRASES.filter(x=>x!==p && x.ja!==p.ja)).slice(0,3);
     const form = x=>x.en2||x.en;
     if(mode==="mean") return { q:EG_R(`<div class="en-big">${p.en} ${EGSAY(p.en.replace("~","something"))}</div>この{表現|ひょうげん}の{意味|いみ}はどれかな。`), choices:[EG_R(p.ja)].concat(others.map(x=>EG_R(x.ja))), answer:0,
+      mhl:[null].concat(others.map(x=>`「${x.ja}」は ${x.en} です。${p.en} の{中|なか}の{単語|たんご}（${p.en.split(" ")[0]} など）を{手|て}がかりにしよう。`)),
       explain:EG_R(`<b>${p.en}</b> は「${p.ja}」です。{例|れい}：${p.ex.replace("___",form(p))}（${p.exj}）　{単語|たんご}1つずつの{意味|いみ}ではなく、まとまりで{覚|おぼ}えるのが{中学校|ちゅうがっこう}の{英語|えいご}のコツです。`) };
     if(mode==="rev") return { q:EG_R(`「${p.ja}」を{表|あらわ}す{英語|えいご}はどれかな。`), choices:[p.en].concat(others.map(x=>x.en)), answer:0,
+      mhl:[null].concat(others.map(x=>`${x.en} は「${x.ja}」という{意味|いみ}です。`)),
       explain:EG_R(`「${p.ja}」は <b>${p.en}</b> です。{例|れい}：${p.ex.replace("___",form(p))}（${p.exj}）　${others.slice(0,2).map(x=>`${x.en}は「${x.ja}」`).join("、")}です。`) };
     return { q:EG_R(`（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-mid">${p.ex.replace("___","( ? )")}</div><small>（{意味|いみ}：${p.exj}）</small>`), choices:[form(p)].concat(others.map(form)), answer:0,
+      mhl:[null].concat(others.map(x=>`${form(x)} は「${x.ja}」という{意味|いみ}で、{文|ぶん}の{意味|いみ}（${p.exj}）に{合|あ}いません。`)),
       explain:EG_R(`<b>${p.ex.replace("___",form(p))}</b>（${p.exj}）。${form(p)} は「${p.ja}」という{意味|いみ}です。{日本語|にほんご}の{意味|いみ}をヒントに、{文|ぶん}に{合|あ}う{表現|ひょうげん}を{選|えら}ぼう。`) };
   }};
 }
@@ -18457,7 +18493,9 @@ const EGNH = (function(){
     const q = DLG([[G,"What is your treasure?"],[p[0],`My treasure is ${t[0]}. It’s from ${g[0]}.`]]) +
       (mode==="what" ? `${p[0]} の{宝物|たからもの}は{何|なん}ですか。` : `${p[0]} の{宝物|たからもの}は、だれからもらったものですか。`);
     const ans = mode==="what" ? t : g, list = mode==="what" ? TREAS : GIVER;
-    return { q:R(q), choices:[R(ans[1])].concat(others(list,ans,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(list,ans,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」は{英語|えいご}で ${x[0]} です。{会話|かいわ}の ${mode==="what" ? "My treasure is" : "It’s from"} の{後|あと}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(ans[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`My treasure is ${t[0]}.（わたしの{宝物|たからもの}は${t[1]}です）、It’s from ${g[0]}.（${g[1]}からもらったものです）と{言|い}っています。` +
         `ここでの It’s from 〜. は「〜からもらった」という{意味|いみ}です。Unit 5 で{学|まな}ぶ It’s from Vietnam.（ベトナム{産|さん}です）のように、from の{後|あと}に{国|くに}の{名前|なまえ}が{来|く}ると「どこの{国|くに}から{来|き}たか」の{意味|いみ}になるので、from の{後|あと}の{言葉|ことば}をよく{見|み}て{区別|くべつ}しよう。`) };
   });
@@ -18471,7 +18509,9 @@ const EGNH = (function(){
   T.freq = () => tpl("u2","{会話|かいわ}の{読|よ}み{取|と}り（どのくらいするか）（ランダム）", function(){
     const p = pick(P), a = pick(ACT), f = pick(FREQ), d = pick(DAYS);
     const q = DLG([[G,`Do you ${a[0]} ${d[0]}?`],[p[0],`I ${f[0]} ${a[1]} ${d[0]}.`]]) + `${p[0]} は${d[1]}に、${a[2]}ことをどのくらいしますか。`;
-    return { q:R(q), choices:[R(f[1])].concat(others(FREQ,f,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(FREQ,f,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」なら ${x[0]} です。{会話|かいわ}の I と ${a[1].split(" ")[0]} の{間|あいだ}にある{言葉|ことば}を{見|み}よう。`));
+    return { q:R(q), choices:[R(f[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`I <b>${f[0]}</b> ${a[1]} ${d[0]}. と{言|い}っているので「${f[1]}」です。${FREQ_EX}`) };
   });
   T.freqEn = () => tpl("u2","どのくらいするかを{英語|えいご}で{言|い}う（ランダム）", function(){
@@ -18479,7 +18519,9 @@ const EGNH = (function(){
     const ja = { always:"いつも", usually:"たいてい", sometimes:"ときどき", never:"{一度|いちど}も〜ない" };
     const jaS = f[0]==="never" ? `わたしは${d[1]}に${a[2]}ことは{一度|いちど}もない。` : `わたしは${d[1]}に${ja[f[0]]}${a[2]}。`;
     const sent = x => `I ${x} ${a[1]} ${d[0]}.`;
-    return { q:R(`「${jaS}」を{英語|えいご}で{言|い}うと、どれかな。`), choices:[sent(f[0])].concat(others(FREQ,f,3,x=>x[0]).map(x=>sent(x[0]))), answer:0,
+    const os = others(FREQ,f,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`${x[0]} は「${ja[x[0]]}」という{意味|いみ}です。「${ja[f[0]]}」に{合|あ}う{言葉|ことば}を{選|えら}ぼう。`));
+    return { q:R(`「${jaS}」を{英語|えいご}で{言|い}うと、どれかな。`), choices:[sent(f[0])].concat(os.map(x=>sent(x[0]))), answer:0, mhl,
       explain:R(`「${ja[f[0]]}」は <b>${f[0]}</b> です。${FREQ_EX}`) };
   });
 
@@ -18492,7 +18534,9 @@ const EGNH = (function(){
     const q = DLG([[G,"How was your weekend?"],[p[0],`It was great. I went to ${w[0]}. ${w[2]}`]]) +
       (mode==="where" ? `${p[0]} は{週末|しゅうまつ}にどこへ{行|い}きましたか。` : `${p[0]} が{週末|しゅうまつ}にしたことはどれですか。`);
     const k = mode==="where" ? 1 : 3;
-    return { q:R(q), choices:[R(w[k])].concat(others(WKND,w,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(WKND,w,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら I went to ${x[0]}. と{言|い}うはずです。went to の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。{会話|かいわ}の{最後|さいご}の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(w[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`I went to ${w[0]}.（${w[1]}へ{行|い}った）、${w[2]}（${w[3]}）と{言|い}っています。went は go、saw は see、ate は eat、swam は swim、read は read（{形|かたち}は{同|おな}じで{読|よ}み{方|かた}が「レッド」に{変|か}わる）の「〜した」の{形|かたち}です。{過去|かこ}の{形|かたち}は、もとの{形|かたち}と{見|み}た{目|め}が{大|おお}きく{変|か}わるものがあるので、セットで{覚|おぼ}えよう。`) };
   });
 
@@ -18505,7 +18549,9 @@ const EGNH = (function(){
     const q = DLG([[G,"Where do you want to go?"],[p[0],`I want to go to ${t[0]}. ${t[2]} ${t[0]} is a nice country.`]]) +
       (mode==="where" ? `${p[0]} が{行|い}きたい{国|くに}はどこですか。` : `${p[0]} がその{国|くに}でしたいことはどれですか。`);
     const k = mode==="where" ? 1 : 3;
-    return { q:R(q), choices:[R(t[k])].concat(others(TRIP,t,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(TRIP,t,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら I want to go to ${x[0]}. と{言|い}うはずです。go to の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。I want to see / eat の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(t[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`I want to go to ${t[0]}.（${t[1]}に{行|い}きたい）、${t[2]}（${t[3]}）と{言|い}っています。I want to go to 〜. は「{行|い}きたい{場所|ばしょ}」、I want to see / eat 〜. は「そこでしたいこと」です。${t[0]} is a nice country.（すてきな{国|くに}です）は{感想|かんそう}なので、{答|こた}えの{手|て}がかりと{区別|くべつ}しよう。`) };
   });
 
@@ -18517,9 +18563,10 @@ const EGNH = (function(){
     const p = pick(P), it = pick(ITEM), m = pick(MADE), mode = Math.random()<0.6 ? "country" : "region";
     const q = DLG([[p[0],`This is my ${it[0]}.`],[G,"Nice! Where is it from?"],[p[0],`It’s from ${m[0]}. ${m[0]} is in ${m[2]}.`]]) +
       (mode==="country" ? `${p[0]} の${it[1]}は、どこの{国|くに}でつくられたものですか。` : `${p[0]} の${it[1]}がつくられた{国|くに}は、{世界|せかい}のどの{地域|ちいき}にありますか。`);
-    const ch = mode==="country" ? [R(m[1])].concat(others(MADE,m,3,x=>x[0]).map(x=>R(x[1])))
-      : [R(REG[m[2]])].concat(shuf(Object.keys(REG).filter(r=>r!==m[2])).slice(0,3).map(r=>R(REG[r])));
-    return { q:R(q), choices:ch, answer:0,
+    const oc = others(MADE,m,3,x=>x[0]), orr = shuf(Object.keys(REG).filter(r=>r!==m[2])).slice(0,3);
+    const ch = mode==="country" ? [R(m[1])].concat(oc.map(x=>R(x[1]))) : [R(REG[m[2]])].concat(orr.map(r=>R(REG[r])));
+    const mhl = [null].concat(mode==="country" ? oc.map(x=>`「${x[1]}」なら It’s from ${x[0]}. と{言|い}うはずです。from の{後|あと}を{見|み}よう。`) : orr.map(r=>`「${REG[r]}」は{英語|えいご}で ${r} です。is in の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:ch, answer:0, mhl,
       explain:R(`Where is it from?（それはどこの{国|くに}から{来|き}たの？）に、It’s from ${m[0]}.（${m[1]}から{来|き}ました＝${m[1]}でつくられました）、${m[0]} is in ${m[2]}.（${m[1]}は${REG[m[2]]}にあります）と{答|こた}えています。` +
         `「{国|くに}」は It’s from の{後|あと}、「{地域|ちいき}」は is in の{後|あと}に{来|き}ます。from と in のどちらの{後|あと}かを{見|み}て、{国|くに}の{名前|なまえ}と{地域|ちいき}の{名前|なまえ}を{区別|くべつ}しよう。`) };
   });
@@ -18528,7 +18575,7 @@ const EGNH = (function(){
     const c = pick(CREG), ja = EG_WORDS.find(w=>w.en===c[0]).ja;
     const wr = shuf(Object.keys(REG).filter(r=>r!==c[1] && !(c[1].includes("America") && r.includes("America")))).slice(0,3);
     return { q:R(`（ ? ）に{入|はい}る{英語|えいご}を{選|えら}ぼう。<div class="en-mid">${c[0]} is in ( ? ). ${EGSAY(c[0]+" is in "+c[1]+".")}</div><small>（${ja}は（ ? ）にあります。）</small>`),
-      choices:[c[1]].concat(wr), answer:0,
+      choices:[c[1]].concat(wr), answer:0, mhl:[null].concat(wr.map(r=>`${r} は「${REG[r]}」です。${ja}がどの{地域|ちいき}にあるか、{世界地図|せかいちず}で{確|たし}かめよう。`)),
       explain:R(`${c[0]}（${ja}）は ${c[1]}（${REG[c[1]]}）にあります。〈{国|くに}の{名前|なまえ}〉 is in 〈{地域|ちいき}〉. で「〜は…にあります」と{言|い}えます。{社会|しゃかい}の{学習|がくしゅう}で{使|つか}う{世界地図|せかいちず}で{位置|いち}を{確|たし}かめよう。{北|きた}アメリカと{南|みなみ}アメリカ、ヨーロッパとアフリカなど、{近|ちか}くにある{地域|ちいき}を{混|ま}ぜないように{注意|ちゅうい}しよう。`) };
   });
 
@@ -18540,7 +18587,9 @@ const EGNH = (function(){
   T.live = () => tpl("u6","{会話|かいわ}の{読|よ}み{取|と}り（{生|い}き{物|もの}のすむ{場所|ばしょ}）（ランダム）", function(){
     const p = pick(P), a = pick(LIVE), h = HAB.find(x=>x[0]===a[2]);
     const q = DLG([[p[0],`Let’s save the ${a[0]}!`],[G,`Where do ${a[0]} live?`],[p[0],`${cap(a[0])} live in ${a[2]}.`]]) + `${a[1]}は、どこにすんでいると{言|い}っていますか。`;
-    return { q:R(q), choices:[R(h[1])].concat(others(HAB,h,3,x=>x[0]).map(x=>R(x[1]))), answer:0,
+    const os = others(HAB,h,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>`「${x[1]}」なら live in ${x[0]} と{言|い}うはずです。live in の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:[R(h[1])].concat(os.map(x=>R(x[1]))), answer:0, mhl,
       explain:R(`Where do ${a[0]} live?（${a[1]}はどこにすんでいますか）に、${cap(a[0])} live in ${a[2]}.（${h[1]}にすんでいます）と{答|こた}えています。live in 〜 で「〜にすんでいる」です。Let’s save the ${a[0]}!（${a[1]}を{守|まも}ろう！）の save は「{守|まも}る・{救|すく}う」という{意味|いみ}で、すむ{場所|ばしょ}ではありません。`) };
   });
   const LIVE2 = [["sea turtles","ウミガメ","the sea"],["whales","クジラ","the sea"],["camels","ラクダ","the desert"],["polar bears","ホッキョクグマ","the Arctic"],["koalas","コアラ","the forest"]];
@@ -18548,7 +18597,7 @@ const EGNH = (function(){
   T.live2 = () => tpl("u6","{生|い}き{物|もの}とすむ{場所|ばしょ}（ランダム）", function(){
     const a = pick(LIVE2), s = h => `They live in ${h}.`;
     return { q:R(`Where do ${a[0]} live? ${EGSAY("Where do "+a[0]+" live?")} への{答|こた}えとして{正|ただ}しいものはどれかな。<small>（${a[0]}：${a[1]}）</small>`),
-      choices:[s(a[2])].concat(H2.filter(h=>h!==a[2]).map(s)), answer:0,
+      choices:[s(a[2])].concat(H2.filter(h=>h!==a[2]).map(s)), answer:0, mhl:[null].concat(H2.filter(h=>h!==a[2]).map(h=>`${h} は「${HAB.find(x=>x[0]===h)[1]}」です。${a[1]}がすむ{場所|ばしょ}を{考|かんが}えよう。`)),
       explain:R(`${a[1]}は ${a[2]}（${HAB.find(x=>x[0]===a[2])[1]}）にすんでいます。Where do 〜 live? には They live in 〜.（それらは〜にすんでいます）と{答|こた}えます。{生|い}き{物|もの}が{何匹|なんびき}もいることを{表|あらわ}すので、${a[0]} のように s が{付|つ}いた{形|かたち}を{使|つか}い、{答|こた}えでは They で{言|い}いかえます。{理科|りか}の「{生物|せいぶつ}と{環境|かんきょう}」の{学習|がくしゅう}とつなげて{考|かんが}えよう。`) };
   });
 
@@ -18561,7 +18610,9 @@ const EGNH = (function(){
     const q = DLG([[G,"What’s your best memory?"],[p[0],`My best memory is our ${m[0]}. ${m[2]} It was fun.`]]) +
       (mode==="what" ? `${p[0]} のいちばんの{思|おも}い{出|で}は{何|なん}ですか。` : `${p[0]} がその{行事|ぎょうじ}でしたことはどれですか。`);
     const k = mode==="what" ? 1 : 3;
-    return { q:R(q), choices:[R(m[k])].concat(others(MEM,m,3,x=>x[0]).map(x=>R(x[k]))), answer:0,
+    const os = others(MEM,m,3,x=>x[0]);
+    const mhl = [null].concat(os.map(x=>k===1 ? `「${x[1]}」なら our ${x[0]} と{言|い}うはずです。My best memory is の{後|あと}を{見|み}よう。` : `「${x[3]}」なら ${x[2]} と{言|い}うはずです。{行事|ぎょうじ}の{名前|なまえ}の{後|あと}の{文|ぶん}をもう{一度|いちど}{読|よ}もう。`));
+    return { q:R(q), choices:[R(m[k])].concat(os.map(x=>R(x[k]))), answer:0, mhl,
       explain:R(`My best memory is our ${m[0]}.（いちばんの{思|おも}い{出|で}は${m[1]}です）、${m[2]}（${m[3]}）と{言|い}っています。My best memory is 〜. で「いちばんの{思|おも}い{出|で}」、そのあとの went・saw・sang・ran・swam・was などの「〜した」の{形|かたち}で、{何|なに}をしたかを{伝|つた}えます。{行事|ぎょうじ}の{名前|なまえ}（${m[0]}）と、したことの{文|ぶん}を{分|わ}けて{読|よ}もう。`) };
   });
 
@@ -18573,8 +18624,10 @@ const EGNH = (function(){
     const p = pick(P), j = pick(JOBS), c = pick(CLUB), mode = Math.random()<0.5 ? "job" : "club";
     const q = DLG([[G,"What do you want to be?"],[p[0],`I want to be ${j[0]}. ${j[2]}`],[G,"What do you want to do in junior high school?"],[p[0],`I want to join ${c[0]}.`]]) +
       (mode==="job" ? `${p[0]} は{将来|しょうらい}、{何|なに}になりたいですか。` : `${p[0]} は{中学校|ちゅうがっこう}で{何|なに}をしたいですか。`);
-    const ch = mode==="job" ? [R(j[1])].concat(others(JOBS,j,3,x=>x[0]).map(x=>R(x[1]))) : [R(c[1]+"に{入|はい}る")].concat(others(CLUB,c,3,x=>x[0]).map(x=>R(x[1]+"に{入|はい}る")));
-    return { q:R(q), choices:ch, answer:0,
+    const oj = others(JOBS,j,3,x=>x[0]), oc = others(CLUB,c,3,x=>x[0]);
+    const ch = mode==="job" ? [R(j[1])].concat(oj.map(x=>R(x[1]))) : [R(c[1]+"に{入|はい}る")].concat(oc.map(x=>R(x[1]+"に{入|はい}る")));
+    const mhl = [null].concat(mode==="job" ? oj.map(x=>`「${x[1]}」なら I want to be ${x[0]}. と{言|い}うはずです。want to be の{後|あと}を{見|み}よう。`) : oc.map(x=>`「${x[1]}」なら I want to join ${x[0]}. と{言|い}うはずです。want to join の{後|あと}を{見|み}よう。`));
+    return { q:R(q), choices:ch, answer:0, mhl,
       explain:R(`I want to be ${j[0]}.（${j[1]}になりたい）、I want to join ${c[0]}.（${c[1]}に{入|はい}りたい）と{言|い}っています。want to be 〜 は「〜になりたい」、want to join 〜 は「（{部活動|ぶかつどう}など）に{入|はい}りたい」です。be と join のちがいに{注意|ちゅうい}して、どちらの{質問|しつもん}への{答|こた}えかを{確|たし}かめよう。`) };
   });
 
@@ -18896,6 +18949,7 @@ function recordWrongList(answers){
     const correctText = q.choices[q.answerIndex];
     const wrongChoiceText = q.choices[a.chosen];
     const meta = q._meta || {};
+    const genH = (typeof mhGen === "function") ? mhGen(q.q, wrongChoiceText) : "";
     if(existingIdx>=0){
       const item = list[existingIdx];
       item.missCount = (item.missCount||1) + 1;
@@ -18903,13 +18957,15 @@ function recordWrongList(answers){
       item.wrongChoices.push(wrongChoiceText);
       if(item.wrongChoices.length>5) item.wrongChoices = item.wrongChoices.slice(-5);
       item.lastMissedAt = Date.now();
+      if(genH){ item.mh = item.mh || {}; item.mh[mhNorm(wrongChoiceText)] = genH; }
     } else {
       list.push({
         qText: q.q, explain: q.explain, cat: q.cat,
         subjectId: meta.subjectId||null, unitId: meta.unitId||null, levelId: meta.levelId||null, unitName: meta.unitName||"",
         choices: q.choices.slice(), correctText,
         wrongChoices: [wrongChoiceText],
-        missCount: 1, addedAt: Date.now(), lastMissedAt: Date.now()
+        missCount: 1, addedAt: Date.now(), lastMissedAt: Date.now(),
+        mh: genH ? { [mhNorm(wrongChoiceText)]: genH } : undefined
       });
     }
   });
@@ -19440,7 +19496,9 @@ function e8Term(q, rawQ){
 
 function materializeQuestion(q){
   if(q.isTemplate && typeof q.generate === "function"){
-    const generated = tplSanitize(q.generate());
+    const raw = q.generate(); const rawCh = raw && Array.isArray(raw.choices) ? raw.choices.slice() : [];
+    const generated = tplSanitize(raw);
+    try{ if(raw && Array.isArray(raw.mhl)) mhRegList(generated.q, generated.choices, raw.mhl, rawCh); }catch(e){}
     return { cat: generated.cat || q.cat, q: generated.q, choices: generated.choices, answer: generated.answer, explain: generated.explain };
   }
   return q;
@@ -19515,9 +19573,11 @@ function pickReadingQuestions(unit, bagKeyPrefix, forcedWords){
 
     const choiceReadings = e8ReadingChoices(it, unit);
     const answerIndex = choiceReadings.indexOf(it.r);
+    const qText = `「${it.w}」の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。`;
+    try{ mhRegList(qText, choiceReadings, choiceReadings.map(r=>r===it.r ? null : mhReadingHint(it, r, unit))); }catch(e){}
     return {
       cat: unit.name,
-      q: `「${it.w}」の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれ。`,
+      q: qText,
       explain: generateReadingExplain(unit, it),
       choices: choiceReadings,
       answerIndex: answerIndex,
@@ -25817,7 +25877,7 @@ function renderReview(){
               <div class="review-body">
                 <div class="correct-ans">正しい答え：${item.correctText}</div>
                 ${showPattern ? `<div class="your-ans wrong">よく選んでしまう答え：${freq.value}（${freq.count}回）</div>` : ""}
-                ${freq ? missHintHTML(item.qText, freq.value) : ""}
+                ${freq ? missHintHTML(item.qText, freq.value, item.mh) : ""}
                 <div class="explain">${item.explain}</div>
                 <div class="meta" style="margin-top:6px;color:#888;font-size:13px;">これまでに${item.missCount||1}回まちがえています</div>
               </div>
@@ -27934,8 +27994,27 @@ function mhLoad(n){ n = n || 0; if(MH_STATE === "ok" || MH_STATE === "loading") 
 if(document.readyState === "complete") setTimeout(mhLoad, 800); else window.addEventListener("load", function(){ setTimeout(mhLoad, 800); });
 var _mhQ2U = null;
 function mhQ2U(){ if(_mhQ2U) return _mhQ2U; var r = {}; try{ ["rika","shakai","kokugo","katei","eigo"].forEach(function(s){ ((DATA[s]&&DATA[s].units)||[]).forEach(function(u){ if(!u || !MISS_HINTS_GLOSS[u.id]) return; var add = function(a){ (a||[]).forEach(function(q){ if(q && q.q){ var k = mhNorm(q.q); (r[k] || (r[k] = [])).indexOf(u.id) < 0 && r[k].push(u.id); } }); }; add(u.questions); add(u.hardQuestions); (u.levels||[]).forEach(function(l){ add(l.questions); add(l.hardQuestions); }); }); }); }catch(e){} _mhQ2U = r; return r; }
-function missHint(qHtml, choiceHtml){ var nq = mhNorm(qHtml), nc = mhNorm(choiceHtml); var m = MISS_HINTS[nq]; if(m && m[nc]) return m[nc]; if(m && m["*"]) return m["*"];   /* "*"＝その問題のどの誤答にも同じヒント（国語の読みなど） */ var us = mhQ2U()[nq] || []; for(var i = 0; i < us.length; i++){ var g = MISS_HINTS_GLOSS[us[i]]; if(g && g[nc]) return g[nc]; } return ""; }
-function missHintHTML(qHtml, choiceHtml){ var h = missHint(qHtml, choiceHtml); return h ? '<div class="miss-hint"><b>💡 まちがいのヒント</b>　' + h + '</div>' : ""; }
+/* その場で作る問題（漢検・英単語・熟語・漢字の読みなど）のヒント（2026-12-23）
+   問題を作ったときに「問題文（そのまま）＋選択肢」で覚えておく。問題文には読み上げる単語なども入っているので、ほかの問題とまざらない。 */
+var GEN_MH = {}, GEN_MH_N = 0;
+function mhRegList(qHtml, choices, hints, rawChoices){
+  if(typeof GEN_MH !== "object" || !GEN_MH){ GEN_MH = {}; GEN_MH_N = 0; }
+  if(GEN_MH_N > 20000){ GEN_MH = {}; GEN_MH_N = 0; }
+  (choices||[]).forEach(function(c, i){ var h = hints && hints[i]; if(!h) return; if(rawChoices && rawChoices[i] !== undefined && rawChoices[i] !== c) return;   /* 作り直しで選択肢が変わったものには付けない */
+    try{ if(typeof RK !== "undefined" && RK.R) h = RK.R(h); }catch(e){}
+    GEN_MH[String(qHtml) + "\u0001" + mhNorm(c)] = h; GEN_MH_N++; });
+}
+function mhGen(qHtml, choiceHtml){ return (typeof GEN_MH === "object" && GEN_MH && GEN_MH[String(qHtml) + "\u0001" + mhNorm(choiceHtml)]) || ""; }
+/* 漢字の読みの単元：ほかの語の読みならその語を、そうでなければ字ごとの読みを示す */
+function mhReadingHint(it, r, unit){
+  var o = (unit.items||[]).find(function(x){ return x.r === r && x.w !== it.w; });
+  if(o) return "「" + r + "」は「" + o.w + "」の読みです。";
+  var info = (typeof KK !== "undefined" && KK.info) || {}, parts = [];
+  Array.from(it.w).forEach(function(k){ var f = info[k]; if(!f) return; var a = []; if(f[0]) a.push("音読み「" + f[0] + "」"); if(f[1]) a.push("訓読み「" + f[1] + "」"); if(a.length) parts.push("「" + k + "」は" + a.join("・")); });
+  return parts.length ? parts.join("、") + "です。「" + it.w + "」ではどの読み方を使うか、確かめましょう。" : "「" + it.w + "」の漢字一字ずつの読み方を確かめましょう。";
+}
+function missHint(qHtml, choiceHtml, extra){ var nq = mhNorm(qHtml), nc = mhNorm(choiceHtml); var m = MISS_HINTS[nq]; if(m && m[nc]) return m[nc]; var g = mhGen(qHtml, choiceHtml); if(g) return g; if(extra && extra[nc]) return extra[nc]; if(m && m["*"]) return m["*"];   /* "*"＝その問題のどの誤答にも同じヒント（国語の読みなど） */ var us = mhQ2U()[nq] || []; for(var i = 0; i < us.length; i++){ var g = MISS_HINTS_GLOSS[us[i]]; if(g && g[nc]) return g[nc]; } return ""; }
+function missHintHTML(qHtml, choiceHtml, extra){ var h = missHint(qHtml, choiceHtml, extra); return h ? '<div class="miss-hint"><b>💡 まちがいのヒント</b>　' + h + '</div>' : ""; }
 </script>
 <style id="ev-style">
 .ev-banner{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink,#2B2B2B);border-radius:16px;background:linear-gradient(135deg,#FFE3E3,#FFF4C9 55%,#E3F0FF);cursor:pointer;font-family:inherit;color:var(--ink,#2B2B2B);text-align:left;box-shadow:3px 3px 0 var(--ink,#2B2B2B)}
