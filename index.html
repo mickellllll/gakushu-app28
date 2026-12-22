@@ -28237,7 +28237,7 @@ function evOtoHTML(){
     <div class="ev-line">1日1回、<b>星を使わずに</b>回せるよ（まわす前の1問は、いつもと同じ）。この3日間だけの限定カードが出るかも！</div>
     <div class="ev-oto-cards">${lims.map(c=>`<div class="ev-oto-c">${gcCardHTML(c, false, !gcLoad().got[c.id])}</div>`).join("")}</div>
     ${open ? (used ? `<div class="peer-note ok">きょうのお正月限定ガチャは回したよ。また明日ね！</div>` : `<button class="btn primary ev-get" onclick="goGachaLim()">🎍 ほしガチャの「期間限定」へ</button>`)
-           : `<div class="peer-note">${before ? "1月1日になったら回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。また来年！"}</div>`}
+           : `<div class="peer-note">${before ? "1月1日になったら回せるよ。お楽しみに！" : "お正月限定ガチャはおしまい。3日間ありがとう！"}</div>`}
   </div>`;
 }
 function evOtoStart(){
