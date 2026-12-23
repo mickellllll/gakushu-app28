@@ -26169,7 +26169,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが13こふえたよ！ 熟語の成り立ち しわけ・電気の利用 しわけ・分数の計算ドリル・比の計算ドリル・並べ方と組み合わせ方・体積をもとめよう・人物とできごと むすび・年表ならべかえ・三権分立 しわけ・月の見え方ラボ・てこの実験室・英単語つづり練習・英文ならべかえ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが14こふえたよ！ 熟語の成り立ち しわけ・電気の利用 しわけ・食品のグループ しわけ・分数の計算ドリル・比の計算ドリル・並べ方と組み合わせ方・体積をもとめよう・人物とできごと むすび・年表ならべかえ・三権分立 しわけ・月の見え方ラボ・てこの実験室・英単語つづり練習・英文ならべかえ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26316,12 +26316,13 @@ const TOKKUN = [
   { title:"てこの実験室", target:"6年 理科 てこのはたらき", desc:"実験用てこにおもりをつるして、手をはなして確かめよう。つり合いのきまりを見つける自由実験と、予想してつり合わせる3つのレベル", file:"tokkun/teko.html" },
   { title:"英単語つづり練習", target:"6年 外国語（英単語①②の言葉）", desc:"発音を聞いて、英単語を書いてみよう。見て書き写す→最初の文字のヒント→意味だけ（中学準備）の3レベル", file:"tokkun/spell.html" },
   { title:"英文ならべかえ", target:"6年 外国語（Unit 1〜8の表現）", desc:"日本語の意味を見て、単語カードを英語の順番にならべよう。できた英文は発音を聞いて書き写そう", file:"tokkun/narabe.html" },
+  { title:"食品のグループ しわけ", target:"5・6年 家庭科 食べて元気に・こんだてを工夫して", desc:"食品を、赤・黄・緑のグループや、6つの基礎食品群に分けよう", file:"tokkun/shokuhin.html" },
   { title:"四色マップチャレンジ", target:"算数の発展（四色問題）", desc:"となり合う国が同じ色にならないように地図をぬり分けよう。塗り絵や2色・3色チャレンジもある全14ステージ", file:"tokkun/yonshoku.html" }
 ];
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
   const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"],
-    "rika:teko":["tokkun/teko.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"],
+    "rika:teko":["tokkun/teko.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
   ["jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai","kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon",
@@ -26336,9 +26337,9 @@ function tokkunSuggestHTML(){
 }
 /* 特訓アプリを教科ごとにまとめる（target の「6年 ○○」から。どれにも当たらないものは「そのほか」） */
 function tokkunGroups(){
-  const G=[["国語","📖 国語"],["算数","🔢 算数"],["社会","🏯 社会"],["理科","🔬 理科"],["外国語","🔤 外国語"]];
+  const G=[["国語","📖 国語"],["算数","🔢 算数"],["社会","🏯 社会"],["理科","🔬 理科"],["外国語","🔤 外国語"],["家庭科","🍳 家庭科"]];
   /* 「外国語」を先に見る（「国語」の文字をふくむため）。1つのアプリは1つの教科にだけ入れる */
-  const subj=t=>t.target.indexOf("外国語")>=0?"外国語":(["国語","算数","社会","理科"].find(k=>t.target.indexOf(k)>=0)||"");
+  const subj=t=>t.target.indexOf("外国語")>=0?"外国語":(["国語","算数","社会","理科","家庭科"].find(k=>t.target.indexOf(k)>=0)||"");
   const out=G.map(([k,n])=>[n,TOKKUN.filter(t=>subj(t)===k)]);
   const rest=TOKKUN.filter(t=>!subj(t));
   if(rest.length)out.push(["🧩 そのほか",rest]);
