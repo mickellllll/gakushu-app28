@@ -172,6 +172,9 @@ var APP_VERSION = "2026.12.22";
   .hm-tokkun small{ font-size:11.5px; color:var(--ink-soft); } .hm-tokkun .a{ font-size:18px; color:#B85F0E; flex:none; }
   .tk-lead{ font-size:13px; color:var(--ink-soft); line-height:1.7; margin:4px 0 14px; }
   .tk-list{ display:flex; flex-direction:column; gap:12px; }
+  .tk-suggest{ border:2px dashed var(--accent,#1d5fd1); border-radius:14px; padding:8px 12px; margin:0 0 12px; background:var(--accent-soft,#eef4ff); }
+  .tk-suggest-t{ font-size:13px; font-weight:700; margin-bottom:4px; }
+  .tk-suggest-a{ display:inline-flex; align-items:center; gap:6px; margin:2px 8px 2px 0; padding:6px 12px; border-radius:999px; background:#fff; border:2px solid var(--accent,#1d5fd1); color:inherit; font-weight:700; text-decoration:none; font-size:14px; }
   body.lay-wide .tk-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }   /* 横長のときは2列（特訓アプリがふえたため・2026-12-24） */
   .tk-card{ display:flex; align-items:center; gap:12px; background:#fff; border:2.5px solid #E07A1F; border-radius:16px; padding:14px 16px; text-decoration:none; color:var(--ink); box-shadow:var(--shadow-sm); min-height:64px; }
   .tk-card:active{ transform:translateY(1px); }
@@ -26314,6 +26317,22 @@ const TOKKUN = [
   { title:"英文ならべかえ", target:"6年 外国語（Unit 1〜8の表現）", desc:"日本語の意味を見て、単語カードを英語の順番にならべよう。できた英文は発音を聞いて書き写そう", file:"tokkun/narabe.html" },
   { title:"四色マップチャレンジ", target:"算数の発展（四色問題）", desc:"となり合う国が同じ色にならないように地図をぬり分けよう。塗り絵や2色・3色チャレンジもある全14ステージ", file:"tokkun/yonshoku.html" }
 ];
+/* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
+const TOKKUN_LINK = (function(){
+  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"],
+    "rika:teko":["tokkun/teko.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"],
+    "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
+    "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
+  ["jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai","kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon",
+   "bakumatsu_ishin","meiji_kindaika","meiji_kenpou_kokkai","kokusaiteki_chii","showa_senso","showa_sengo"].forEach(u=>{ m["shakai:"+u] = ["tokkun/musubi.html","tokkun/nenpyo.html"]; });
+  return m;
+})();
+function tokkunSuggestHTML(){
+  if(state.isMockExam || state.isReviewQuiz || state.isTargetQuiz || !state.subjectId || !state.unitId) return "";
+  const files = TOKKUN_LINK[state.subjectId+":"+state.unitId]; if(!files) return "";
+  const apps = files.map(f=>TOKKUN.find(t=>t.file===f)).filter(Boolean); if(!apps.length) return "";
+  return `<div class="tk-suggest"><div class="tk-suggest-t">🎯 もっと練習したいときは（特訓ゾーン）</div>${apps.map(t=>`<a class="tk-suggest-a" href="${pEsc(t.file)}">${pEsc(t.title)} <span>→</span></a>`).join("")}</div>`;
+}
 function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); window.scrollTo(0,0); }
 function renderTokkun(){
   screenEl.innerHTML = `
@@ -26776,6 +26795,7 @@ function renderResult(){
 
       </div><div class="rs-m">
       ${state.isMockExam && state.matome ? matomeUnitBlock() : ""}
+      ${tokkunSuggestHTML()}
       <h2 class="section-title">観点別のせいとう率</h2>
       <div class="cat-list">
         ${catStats.map(c=>{
