@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比の計算ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 計算ノートのように。比は「同じ数をかけても、わっても等しい」
+   IDEA: 算数ノートの比。□：□ のわくに数字を入れる
+   COLOUR and TYPE: 白い紙・紺の帯・えんじ・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左に問題と答えのわく、右に数字ボタン。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.modes .wide{grid-column:1/-1;border-style:dashed}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .1em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.drill{max-width:1000px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.qbox{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:6px 0 10px}
+.expr{font-size:clamp(28px,4.2vw,40px);font-weight:700;margin:6px 0 12px;display:flex;align-items:center;gap:.2em;flex-wrap:wrap}
+.ans{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:clamp(26px,3.6vw,34px);font-weight:700}
+.box{min-width:2.8em;height:1.5em;border:3px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);cursor:pointer;padding:0 .2em}
+.box.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.stack{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.stack .bar{width:3em;height:3px;background:var(--ink);border-radius:2px}
+.hint{font-size:14px;color:var(--sub);margin-top:8px}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:19px;line-height:2;border-top:2px dashed var(--line);padding-top:8px}
+.way .lbl{font-size:14px;font-weight:700;color:var(--band);display:block;line-height:1.4}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts button{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:640px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:760px){.drill{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔢 比の計算ドリル</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>比の計算を、自分の手でやってみよう</h2>
+  <div class="lead">答えは、数字ボタン（またはキーボード）で入れます。わくが2つ以上あるときは、わくをタップしてえらぼう（Tab キーでもとなりのわくへ）。比は<b>いちばん簡単な整数の比</b>で答えます。1回のドリルは10問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>比のきまり</b><br>a：b の両方の数に、同じ数をかけても、同じ数でわっても、比は等しくなります。<br>a：b の比の値は、a÷b（＝<span class="fr"><span>a</span><span>b</span></span>）です。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="drill" id="drill" hidden>
+  <div class="qbox">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="expr" id="expr"></div>
+    <div class="ans" id="ans"></div>
+    <div class="hint" id="hint"></div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+  </div>
+  <div>
+    <div class="pad" id="pad">
+      <button>7</button><button>8</button><button>9</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>1</button><button>2</button><button>3</button>
+      <button data-x="next">つぎのわく</button><button>0</button><button data-x="bs">⌫</button>
+    </div>
+    <div class="acts">
+      <button id="clearBtn">消す</button>
+      <button class="main" id="checkBtn">答え合わせ</button>
+      <button class="main" id="nextBtn" hidden>つぎへ</button>
+    </div>
+    <div class="acts"><button id="menuBtn2">メニューへもどる</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="max-width:520px;margin:auto">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへもどる</button>
+  </div>
+</section>
+
+<script>
+const N=10;
+const MODES=[
+ {k:"kan",name:"レベル1　比を簡単にする",sub:"例：12：18　0.6：0.9　2/3：3/4"},
+ {k:"eq",name:"レベル2　等しい比",sub:"例：3：5＝12：x"},
+ {k:"val",name:"レベル3　比の値",sub:"例：4：6 の比の値"},
+ {k:"bun",name:"レベル4　比を使った問題",sub:"例：横が40cmのときの縦、全体を分ける"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜4がまざって出る",wide:true}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_hi_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const frH=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const S={mode:null,i:0,score:0,q:null,inp:[],cur:0,done:false,tries:0,log:[]};
+/* 互いに素な2数（簡単な比のもと） */
+function coprime(lo,hi){for(;;){const a=rnd(lo,hi),b=rnd(lo,hi);if(a!==b&&gcd(a,b)===1)return [a,b]}}
+
+/* 問題：fmt は "ratio"（□：□）・"num"（□）・"frac"（分数か整数） */
+function makeQ(kind){
+  if(kind==="kan"){
+    const t=pick(["int","int","dec","frac"]);
+    if(t==="int"){const [a,b]=coprime(1,9),k=rnd(2,9);
+      return {kind,fmt:"ratio",expr:`${a*k}：${b*k}`,q:"比を簡単にしましょう。",ans:[a,b],way:[`${a*k}と${b*k}を、どちらも${k}でわる`,`${a*k}：${b*k} ＝ ${a}：${b}`]};}
+    if(t==="dec"){ /* 0.6：0.9 のように、10倍してからさらにわる問題もふくむ */
+      let x,y,k;do{[x,y]=coprime(1,9);k=rnd(1,3)}while(x*k>9||y*k>9);
+      const A="0."+(x*k),B="0."+(y*k);
+      return {kind,fmt:"ratio",expr:`${A}：${B}`,q:"比を簡単にしましょう。",ans:[x,y],way:[`小数の比は、両方に10をかけて整数にする：${A}：${B} ＝ ${x*k}：${y*k}`].concat(k>1?[`${x*k}：${y*k} を ${k} でわって ${x}：${y}`]:[])};}
+    /* 分数の比：p/q：r/s → 分母の最小公倍数をかける */
+    let p,q2,r,s2;do{q2=rnd(2,6);s2=rnd(2,6);p=rnd(1,q2-1);r=rnd(1,s2-1)}while(gcd(p,q2)!==1||gcd(r,s2)!==1||q2===s2&&p===r);
+    const L=q2*s2/gcd(q2,s2),A=p*L/q2,B=r*L/s2,g=gcd(A,B);
+    return {kind,fmt:"ratio",exprH:`${frH(p,q2)}：${frH(r,s2)}`,expr:`${p}/${q2}：${r}/${s2}`,q:"比を簡単にしましょう。",ans:[A/g,B/g],
+      way:[`分母の${q2}と${s2}の最小公倍数${L}を、両方にかける`,`${frH(p,q2)}：${frH(r,s2)} ＝ ${A}：${B}`].concat(g>1?[`${A}：${B} を ${g} でわって ${A/g}：${B/g}`]:[])};
+  }
+  if(kind==="eq"){
+    const [a,b]=coprime(1,9),k=rnd(2,9),pos=rnd(0,3);
+    const v=[a,b,a*k,b*k],shown=v.map((x,i)=>i===pos?"x":x);
+    const expr=`${shown[0]}：${shown[1]} ＝ ${shown[2]}：${shown[3]}`;
+    const way=pos>=2?[`${a}に${k}をかけると${a*k}（または ${b}に${k}をかけると${b*k}）`,`だから x ＝ ${pos===2?a:b} × ${k} ＝ ${v[pos]}`]
+                    :[`${a*k}÷${k}＝${a}、${b*k}÷${k}＝${b}（両方を ${k} でわる）`,`だから x ＝ ${v[pos+2]} ÷ ${k} ＝ ${v[pos]}`];
+    return {kind,fmt:"num",expr,q:"x にあてはまる数を求めましょう。",ans:[v[pos]],way};
+  }
+  if(kind==="val"){
+    const a=rnd(1,12),b=rnd(2,12);if(a===b)return makeQ(kind);
+    const g=gcd(a,b);
+    return {kind,fmt:"frac",expr:`${a}：${b}`,q:"比の値を求めましょう（分数で答えるときは約分した形で）。",ans:[a/g,b/g],
+      way:[`比の値 ＝ ${a} ÷ ${b} ＝ ${frH(a,b)}`].concat(g>1?[`約分して ${b/g===1?a/g:frH(a/g,b/g)}`]:[])};
+  }
+  /* 文章題 */
+  const t=pick(["side","side","split","split"]);
+  if(t==="side"){
+    const [a,b]=coprime(2,9),k=rnd(2,12),known=pick([0,1]);
+    const names=pick([["縦","横","長方形の"],["姉のリボン","妹のリボン",""],["砂糖","小麦粉","クッキーを作るときの"]]);
+    const unit=names[0]==="砂糖"?"g":"cm";
+    const kv=[a*k,b*k][known], uk=1-known;
+    const q=`${names[2]}${names[0]}と${names[1]}の長さ（重さ）の比が ${a}：${b} です。${names[known]}が ${kv}${unit} のとき、${names[uk]}は何${unit}ですか。`.replace("の長さ（重さ）",unit==="g"?"の重さ":"の長さ");
+    return {kind,fmt:"num",q,expr:"",ans:[[a,b][uk]*k],unit,
+      way:[`${[a,b][known]}にあたるのが ${kv}${unit} なので、1にあたる量は ${kv}÷${[a,b][known]}＝${k}（${unit}）`,`${names[uk]}は ${[a,b][uk]}にあたるので ${k}×${[a,b][uk]}＝${[a,b][uk]*k}（${unit}）`]};
+  }
+  const [a,b]=coprime(1,9),k=rnd(2,15)*pick([10,20,50,100]),tot=(a+b)*k;
+  const who=pick([["兄","弟","円のおこづかいを"],["赤","白","まいの色紙を"],["Aさん","Bさん","mのリボンを"]]);
+  const unit=who[2].startsWith("円")?"円":who[2].startsWith("まい")?"まい":"m";
+  const T=unit==="m"&&tot>200?null:tot;
+  if(T===null)return makeQ(kind);
+  return {kind,fmt:"num",q:`${tot}${who[2]}、${who[0]}と${who[1]}で ${a}：${b} に分けます。${who[0]}の分はいくつですか（単位：${unit}）。`,expr:"",ans:[a*k],unit,
+    way:[`全体は ${a}＋${b}＝${a+b} にあたる`,`1にあたる量は ${tot}÷${a+b}＝${k}`,`${who[0]}は ${a}にあたるので ${k}×${a}＝${a*k}（${unit}）`]};
+}
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>{const b=best[m.k];return `<button data-k="${m.k}" class="${m.wide?'wide':''}">${m.name}<small>${m.sub}</small>${b!=null?`<span class="best">さいこう ${b} / ${N}問（1回目で正解）</span>`:''}</button>`}).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","drill","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.log=[];show("drill");next()}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.cur=0;
+  const kind=S.mode.k==="mix"?pick(["kan","eq","val","bun"]):S.mode.k;
+  let q;do{q=makeQ(kind)}while(S.log.some(l=>l.q.q+l.q.expr===q.q+q.expr));
+  S.q=q;S.inp=q.fmt==="num"?[""]:["",""];
+  $("qno").textContent=`${S.i}問目`;$("qt").textContent=q.q;
+  $("expr").innerHTML=q.exprH||q.expr||"";$("expr").hidden=!q.expr;
+  $("hint").textContent=q.fmt==="frac"?"整数になるときは、分子のわくだけに入れよう。":q.fmt==="ratio"?"左のわく：右のわく の順に入れよう。":"";
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  draw();
+}
+function boxH(i){return `<span class="box ${!S.done&&S.cur===i?'cur':''}" data-i="${i}">${S.inp[i]}</span>`}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  const f=S.q.fmt;
+  $("ans").innerHTML=f==="ratio"?`＝ ${boxH(0)} ： ${boxH(1)}`:f==="frac"?`${boxH2()}`:`${S.q.expr?"x ＝ ":"答え "}${boxH(0)} ${S.q.unit||""}`;
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;
+  $("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done);$("clearBtn").disabled=S.done;
+}
+function boxH2(){return `比の値 ＝ <span class="stack">${boxH(0)}<span class="bar"></span>${boxH(1)}</span>`}
+$("ans").onclick=e=>{const b=e.target.closest(".box");if(b&&!S.done){S.cur=+b.dataset.i;draw()}};
+function put(ch){
+  if(S.done)return;const n=S.inp.length;
+  if(ch==="next"){S.cur=(S.cur+1)%n;draw();return}
+  if(ch==="bs"){S.inp[S.cur]=S.inp[S.cur].slice(0,-1);draw();return}
+  if(S.inp[S.cur].length>=5)return;
+  if(S.inp[S.cur]===""&&ch==="0")return;
+  S.inp[S.cur]+=ch;draw();
+}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{
+  if($("drill").hidden)return;
+  if(/^[0-9]$/.test(e.key)){put(e.key);e.preventDefault()}
+  else if(e.key==="Backspace"){put("bs");e.preventDefault()}
+  else if(e.key==="Tab"||e.key===":"||e.key==="ArrowRight"){if(!S.done){S.cur=(S.cur+1)%S.inp.length;draw()}e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():$("checkBtn").click()}
+});
+$("clearBtn").onclick=()=>{S.inp=S.inp.map(()=>"");S.cur=0;$("msg").textContent="";$("msg").className="";draw()};
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+function ansText(q){return q.fmt==="ratio"?`${q.ans[0]}：${q.ans[1]}`:q.fmt==="frac"?(q.ans[1]===1?`${q.ans[0]}`:frH(q.ans[0],q.ans[1])):`${q.ans[0]}${q.unit||""}`}
+$("checkBtn").onclick=()=>{
+  const q=S.q,v=S.inp.map(x=>x===""?null:+x);let ok=false;
+  if(q.fmt==="ratio"){
+    if(v[0]===null||v[1]===null){say("左と右の両方のわくに入れよう。","warn");return}
+    if(v[0]*q.ans[1]===v[1]*q.ans[0]&&gcd(v[0],v[1])!==1){say(`等しい比になっています。でも、まだ<b>簡単に</b>できます（${gcd(v[0],v[1])}でわれます）。`,"warn");return}
+    ok=v[0]===q.ans[0]&&v[1]===q.ans[1];
+  }else if(q.fmt==="frac"){
+    if(v[0]===null){say("答えを入れてから、答え合わせをしよう。","warn");return}
+    const d=v[1]===null?1:v[1];
+    if(d===0){say("分母に0は入れられません。","warn");return}
+    if(v[0]*q.ans[1]===d*q.ans[0]){
+      if(gcd(v[0],d)!==1){say("値は合っています。<b>約分</b>した形にしよう。","warn");return}
+      if(d===1&&v[1]!==null){say("値は合っています。分母が1のときは、<b>整数</b>で書こう（分子のわくだけ）。","warn");return}
+      ok=true;
+    }
+  }else{
+    if(v[0]===null){say("答えを入れてから、答え合わせをしよう。","warn");return}
+    ok=v[0]===q.ans[0];
+  }
+  S.tries++;
+  if(ok){const first=S.tries===1;if(first)S.score++;S.done=true;say(`⭕ 正解！ ${ansText(q)}${first?"":"（2回目）"}`,"ok");S.log.push({q,first});}
+  else if(S.tries>=2){S.done=true;say(`❌ ちがいます。正しい答えは ${ansText(q)} です。とちゅうの考え方を確かめよう。`,"ng");S.log.push({q,first:false});}
+  else say("❌ ちがいます。もう一度考えてみよう。"+(q.kind==="val"?"比の値は「前の数÷後ろの数」です。":q.kind==="bun"?"まず「1にあたる量」を求めよう。":"両方の数に、同じ数をかけたり、わったりしよう。"),"ng");
+  if(S.done){$("way").innerHTML=`<span class="lbl">考え方</span>${q.way.join("<br>")}`;$("way").hidden=false}
+  draw();
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！ つぎのレベルにもチャレンジしよう。":S.score>=7?"よくできています。まちがえた問題の考え方を見直しておこう。":"比は「両方に同じ数をかけても、わっても等しい」がきまりです。考え方を見ながら、もう一度チャレンジしよう。";
+  $("rList").innerHTML=S.log.map((l,i)=>`<div>${l.first?"⭕":"❌"} ${i+1}．${l.q.exprH||l.q.expr||l.q.q}　→ ${ansText(l.q)}</div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
