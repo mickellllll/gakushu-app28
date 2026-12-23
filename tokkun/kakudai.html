@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拡大図と縮図をかこう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 方眼ノートのように。対応する辺の長さの比が、すべて等しくなるようにかく
+   IDEA: 方眼紙のもとの図形と、頂点をうってかく拡大図・縮図
+   COLOUR and TYPE: 白い紙・紺の帯・もとの図形は青・かく図形はえんじ・合格の緑／BIZ UDPゴシック
+   LAYOUT: 左に方眼、右に説明と操作。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1180px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 120px);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:4px 0 8px}
+.next{font-size:17px;margin:6px 0}
+.next b{color:var(--red);font-size:20px}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+/* 縮尺の計算 */
+.calc{max-width:900px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.ans{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin-top:10px;flex-wrap:wrap}
+.box{min-width:5em;height:1.6em;border:3px solid var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 .35em;background:var(--bg)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.way{margin-top:10px;font-size:18px;line-height:1.9;border-top:2px dashed var(--line);padding-top:8px}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work,.calc{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 拡大図と縮図をかこう</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>方眼を使って、拡大図と縮図をかこう</h2>
+  <div class="lead">左の<b>もとの図形</b>をもとに、右の方眼に拡大図や縮図をかきます。頂点 A' は、はじめからうってあります。<b>B' → C' → …</b>の順に、方眼の点（線が交わるところ）をタップして頂点をうとう。1回のチャレンジは6問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>拡大図・縮図のきまり</b><br>対応する<b>辺の長さの比</b>がすべて等しく、対応する<b>角の大きさ</b>がそれぞれ等しい。2倍の拡大図では、どの辺の長さも2倍。2分の1の縮図では、どの辺の長さも半分になります。<br>縮尺＝実際の長さをちぢめた割合（例：1：25000 は、地図上の1cmが実際の25000cm）。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="grid"></svg></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="next" id="nextV"></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="undoBtn">↩ 1つもどす</button><button class="main" id="checkBtn">答え合わせ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+    <div class="acts"><button id="showBtn">答えを見る</button><button id="menuBtn2">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="calc" id="calc" hidden>
+  <div class="side">
+    <div class="qno" id="cqno"></div>
+    <div class="qt" id="cqt"></div>
+    <div class="ans"><span id="clbl">実際の長さ</span><span class="box" id="cbox"></span><span id="cunit">m</span></div>
+    <p id="cmsg" style="font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)"></p>
+    <div class="way" id="cway" hidden></div>
+  </div>
+  <div>
+    <div class="pad" id="cpad"><button>7</button><button>8</button><button>9</button><button>4</button><button>5</button><button>6</button><button>1</button><button>2</button><button>3</button><button>.</button><button>0</button><button data-x="bs">⌫</button></div>
+    <div class="acts"><button class="main" id="ccheck">答え合わせ</button><button class="main" id="cnext" hidden>つぎへ</button></div>
+    <div class="acts"><button id="menuBtn3">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const N=6;
+const MODES=[
+ {k:"x2",name:"レベル1　2倍の拡大図",sub:"辺の長さをすべて2倍にしてかく"},
+ {k:"h2",name:"レベル2　2分の1の縮図",sub:"辺の長さをすべて半分にしてかく"},
+ {k:"sc",name:"レベル3　縮尺の計算",sub:"縮図の長さから実際の長さを、実際の長さから縮図の長さを求める"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1・2がまざって出る"}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_kakudai_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const S={mode:null,i:0,score:0,q:null,pts:[],done:false,tries:0};
+const NAMES=["A","B","C","D"];
+/* もとの図形（方眼の目もりで。A を (0,0) にする）。2分の1の縮図用は、辺がすべて偶数になる形 */
+const SHAPES_X2=[[[0,0],[3,0],[0,2]],[[0,0],[4,0],[1,3]],[[0,0],[3,0],[3,2],[0,2]],[[0,0],[4,0],[3,2],[1,2]],[[0,0],[2,0],[3,2],[0,3]],[[0,0],[4,0],[2,3]],[[0,0],[3,1],[1,3]]];
+const SHAPES_H2=[[[0,0],[6,0],[0,4]],[[0,0],[8,0],[2,6]],[[0,0],[6,0],[6,4],[0,4]],[[0,0],[8,0],[6,4],[2,4]],[[0,0],[4,0],[6,4],[0,6]],[[0,0],[6,2],[2,6]],[[0,0],[8,0],[4,6]]];
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問（1回目で正解）</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","work","calc","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.used=[];if(m.k==="sc"){show("calc");nextCalc()}else{show("work");next()}}
+/* ---------- 作図 ---------- */
+const CS=34,PAD=24,COLS=22,ROWS=12;   /* 左に もとの図形（0〜8列）、右に かくところ（10〜21列） */
+function next(){
+  S.i++;S.done=false;S.tries=0;
+  const kind=S.mode.k==="mix"?pick(["x2","h2"]):S.mode.k;
+  const list=kind==="x2"?SHAPES_X2:SHAPES_H2;
+  let sh;do{sh=pick(list)}while(S.used.includes(sh)&&S.used.length<list.length);S.used.push(sh);
+  /* 左右反転・上下反転でバリエーション */
+  const fx=Math.random()<.5,fy=Math.random()<.5;
+  let src=sh.map(([x,y])=>[fx?-x:x,fy?-y:y]);
+  const minx=Math.min(...src.map(p=>p[0])),miny=Math.min(...src.map(p=>p[1]));
+  const k=kind==="x2"?2:.5;
+  const W=Math.max(...src.map(p=>p[0]))-minx,H=Math.max(...src.map(p=>p[1]))-miny;
+  const so=[1+(8-W)/2|0, 1+(ROWS-2-H)/2|0];
+  const tW=W*k,tH=H*k,to=[10+((11-tW)/2|0),1+((ROWS-2-tH)/2|0)];
+  const orig=src.map(([x,y])=>[so[0]+x-minx,so[1]+(y-miny)]);
+  const ans=src.map(([x,y])=>[to[0]+(x-minx)*k,to[1]+(y-miny)*k]);
+  S.q={kind,orig,ans,k};S.pts=[ans[0]];
+  $("qno").textContent=`${S.i}問目`;
+  $("qt").textContent=kind==="x2"?`もとの図形の2倍の拡大図を、右の方眼にかこう。`:`もとの図形の2分の1の縮図を、右の方眼にかこう。`;
+  $("msg").textContent="";$("msg").className="";$("showBtn").hidden=false;
+  draw();
+}
+const P=([x,y])=>[PAD+x*CS,PAD+(ROWS-y)*CS];
+function polyStr(arr){return arr.map(p=>P(p).join(",")).join(" ")}
+function draw(showAns){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  const q=S.q,W=PAD*2+(COLS-1)*CS,H=PAD*2+ROWS*CS;let g="";
+  for(let x=0;x<COLS;x++)g+=`<line x1="${PAD+x*CS}" y1="${PAD}" x2="${PAD+x*CS}" y2="${PAD+ROWS*CS}" stroke="var(--line)"/>`;
+  for(let y=0;y<=ROWS;y++)g+=`<line x1="${PAD}" y1="${PAD+y*CS}" x2="${PAD+(COLS-1)*CS}" y2="${PAD+y*CS}" stroke="var(--line)"/>`;
+  g+=`<line x1="${PAD+9*CS}" y1="${PAD}" x2="${PAD+9*CS}" y2="${PAD+ROWS*CS}" stroke="var(--sub)" stroke-width="3" stroke-dasharray="6 6"/>`;
+  g+=`<text x="${PAD+4.5*CS}" y="${PAD-6}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">もとの図形</text><text x="${PAD+15.5*CS}" y="${PAD-6}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">${q.kind==="x2"?"2倍の拡大図":"2分の1の縮図"}</text>`;
+  g+=`<polygon points="${polyStr(q.orig)}" fill="color-mix(in srgb,var(--blue) 18%,transparent)" stroke="var(--blue)" stroke-width="3"/>`;
+  q.orig.forEach((p,i)=>{const [x,y]=P(p);g+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--blue)"/><text x="${x+8}" y="${y-8}" font-size="16" font-weight="700" fill="var(--blue)">${NAMES[i]}</text>`});
+  const pts=showAns?q.ans:S.pts;
+  if(pts.length>1)g+=`<${pts.length===q.ans.length?"polygon":"polyline"} points="${polyStr(pts)}" fill="${pts.length===q.ans.length?"color-mix(in srgb,var(--red) 14%,transparent)":"none"}" stroke="var(--red)" stroke-width="3"/>`;
+  pts.forEach((p,i)=>{const [x,y]=P(p);g+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--red)"/><text x="${x+9}" y="${y-9}" font-size="17" font-weight="700" fill="var(--red)">${NAMES[i]}'</text>`});
+  /* タップ用の点（右の方眼だけ） */
+  if(!S.done)for(let x=10;x<COLS;x++)for(let y=0;y<=ROWS;y++){const [cx,cy]=P([x,y]);g+=`<circle cx="${cx}" cy="${cy}" r="14" fill="transparent" data-x="${x}" data-y="${y}" style="cursor:pointer"/>`}
+  $("grid").setAttribute("viewBox",`0 0 ${W} ${H}`);$("grid").innerHTML=g;
+  $("nextV").innerHTML=S.done?"":S.pts.length<q.ans.length?`つぎは 頂点 <b>${NAMES[S.pts.length]}'</b> をうとう`:"全部うてたら「答え合わせ」";
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;$("undoBtn").disabled=S.done||S.pts.length<=1;
+  $("checkBtn").disabled=S.pts.length<q.ans.length;
+}
+$("grid").onclick=e=>{const c=e.target.closest("[data-x]");if(!c||S.done||S.pts.length>=S.q.ans.length)return;const p=[+c.dataset.x,+c.dataset.y];if(S.pts.some(q=>q[0]===p[0]&&q[1]===p[1]))return;S.pts.push(p);$("msg").textContent="";$("msg").className="";draw()};
+$("undoBtn").onclick=()=>{if(S.pts.length>1){S.pts.pop();draw()}};
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  const q=S.q;const wrong=q.ans.map((p,i)=>S.pts[i][0]!==p[0]||S.pts[i][1]!==p[1]);
+  S.tries++;
+  if(!wrong.some(Boolean)){const first=S.tries===1;if(first)S.score++;S.done=true;$("showBtn").hidden=true;say(`⭕ 正解！${first?"":"（2回目以上）"} どの辺も${q.kind==="x2"?"2倍":"半分"}になっているね。`,"ok");draw();return}
+  const i=wrong.indexOf(true);const a=q.orig[i-1],b=q.orig[i];const dx=b[0]-a[0],dy=b[1]-a[1];
+  const mv=(d,k)=>{const h=d[0]?`${d[0]>0?"右":"左"}へ${Math.abs(d[0])*k}ます`:"",v=d[1]?`${d[1]>0?"上":"下"}へ${Math.abs(d[1])*k}ます`:"";return [h,v].filter(Boolean).join("・")||"動かない"};
+  say(`❌ 頂点 ${NAMES[i]}' の位置がちがいます。<br><span style="font-weight:400">もとの図形で ${NAMES[i-1]} から ${NAMES[i]} へは、${mv([dx,dy],1)}。${q.kind==="x2"?"2倍":"半分"}にすると、${NAMES[i-1]}' から ${mv([dx,dy],q.k)} です。</span>`,"ng");
+  S.pts=S.pts.slice(0,i);draw();
+};
+$("showBtn").onclick=()=>{S.done=true;S.tries=9;S.pts=S.q.ans.slice();$("showBtn").hidden=true;say("答えを出しました（点には入りません）。辺の長さが何ますになっているか、数えて確かめよう。","ng");draw()};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+/* ---------- 縮尺の計算 ---------- */
+const CS2={};
+function makeCalc(){
+  const t=pick(["real","real","map","ratio"]);
+  if(t==="real"){const sc=pick([1000,2000,5000,10000,25000,50000]),cm=rnd(2,12);const real_cm=cm*sc;const unit=real_cm>=100000?"km":"m";const v=unit==="km"?real_cm/100000:real_cm/100;
+    return {q:`縮尺 1：${sc} の地図で、${cm}cm の長さは、実際には何${unit}ですか。`,ans:v,unit,lbl:"実際の長さ",way:[`実際の長さ ＝ ${cm} × ${sc} ＝ ${real_cm}（cm）`,unit==="km"?`${real_cm}cm ＝ ${v}km（1km＝100000cm）`:`${real_cm}cm ＝ ${v}m（1m＝100cm）`]};}
+  if(t==="map"){const sc=pick([1000,2000,5000,10000,20000]),cm=rnd(2,10);const real_m=cm*sc/100;
+    return {q:`実際の長さが ${real_m}m のきょりは、縮尺 1：${sc} の地図では何cmになりますか。`,ans:cm,unit:"cm",lbl:"地図上の長さ",way:[`${real_m}m ＝ ${real_m*100}cm`,`地図上の長さ ＝ ${real_m*100} ÷ ${sc} ＝ ${cm}（cm）`]};}
+  const sc=pick([100,200,500,1000]),cm=rnd(2,9),real_m=cm*sc/100;
+  return {q:`実際の長さが ${real_m}m のものを、${cm}cm に縮めてかいた縮図があります。この縮図の縮尺は 1：□ です。□にあてはまる数は何ですか。`,ans:sc,unit:"",lbl:"1：",way:[`${real_m}m ＝ ${real_m*100}cm`,`${real_m*100} ÷ ${cm} ＝ ${sc} なので、縮尺は 1：${sc}`]};
+}
+function nextCalc(){
+  S.i++;S.done=false;S.tries=0;S.inp="";S.c=makeCalc();
+  $("cqno").textContent=`${S.i}問目`;$("cqt").textContent=S.c.q;$("clbl").textContent=S.c.lbl;$("cunit").textContent=S.c.unit;
+  $("cmsg").textContent="";$("cmsg").style.background="var(--bg)";$("cmsg").style.color="";$("cway").hidden=true;drawCalc();
+}
+function drawCalc(){$("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;$("cbox").textContent=S.inp;$("ccheck").hidden=S.done;$("cnext").hidden=!S.done;$("cpad").querySelectorAll("button").forEach(b=>b.disabled=S.done)}
+function cput(ch){if(S.done)return;if(ch==="bs")S.inp=S.inp.slice(0,-1);else if(ch==="."){if(!S.inp.includes(".")&&S.inp)S.inp+="."}else if(S.inp.length<9){S.inp=S.inp==="0"?ch:S.inp+ch}drawCalc()}
+$("cpad").onclick=e=>{const b=e.target.closest("button");if(b)cput(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{if($("calc").hidden)return;if(/^[0-9.]$/.test(e.key)){cput(e.key);e.preventDefault()}else if(e.key==="Backspace"){cput("bs");e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();S.done?$("cnext").click():$("ccheck").click()}});
+function csay(t,ok){$("cmsg").innerHTML=t;$("cmsg").style.background=ok===true?"color-mix(in srgb,var(--ok) 14%,transparent)":ok===false?"color-mix(in srgb,var(--red) 11%,transparent)":"var(--yel)";$("cmsg").style.color=ok===true?"var(--ok)":ok===false?"var(--red)":"var(--ink)"}
+$("ccheck").onclick=()=>{
+  if(!S.inp||S.inp.endsWith(".")){csay("答えを入れてから、答え合わせをしよう。");return}
+  const v=parseFloat(S.inp),ok=Math.abs(v-S.c.ans)<1e-9;S.tries++;
+  if(ok){const first=S.tries===1;if(first)S.score++;S.done=true;csay(`⭕ 正解！${first?"":"（2回目）"}`,true)}
+  else if(S.tries>=2){S.done=true;csay(`❌ 正しい答えは ${S.c.lbl==="1："?"1："+S.c.ans:S.c.ans+S.c.unit} です。`,false)}
+  else csay("❌ ちがいます。cm・m・km の単位をそろえて、もう一度計算してみよう。",false);
+  if(S.done){$("cway").innerHTML=S.c.way.join("<br>");$("cway").hidden=false}
+  drawCalc();
+};
+$("cnext").onclick=()=>{if(S.i>=N)finish();else nextCalc()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！":S.score>=4?"よくできています。辺の長さを1ますずつ数えて確かめよう。":"拡大図・縮図は、どの辺の長さも同じ倍率になるようにかこう。頂点から頂点へ、よこに何ます・たてに何ますかを数えよう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=$("menuBtn3").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
