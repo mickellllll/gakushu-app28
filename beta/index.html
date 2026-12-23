@@ -26169,7 +26169,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが18こふえて、全部で21こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが19こふえて、全部で22こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26308,6 +26308,7 @@ const TOKKUN = [
   { title:"比の計算ドリル", target:"6年 算数 比", desc:"比を簡単にする・等しい比・比の値・比を使った問題の4レベル。答えを入力して、まちがえると考え方が見られる", file:"tokkun/hi.html" },
   { title:"並べ方と組み合わせ方", target:"6年 算数 並べ方と組み合わせ方", desc:"並べ方を1つずつ作って、樹形図で全部見つけよう。組み合わせ方は対戦表で調べる。落ちや重なりがあると教えてくれる", file:"tokkun/baai.html" },
   { title:"データの調べ方ラボ", target:"6年 算数 データの調べ方", desc:"ドットプロットを見て、平均値・中央値・最頻値・範囲を求めよう。度数分布表をうめるレベルも", file:"tokkun/data.html" },
+  { title:"円の面積をもとめよう", target:"6年 算数 円の面積", desc:"円・半円・四分円の面積や、ドーナツ形などの組み合わせた図形の面積を求めよう。面積から半径を求めるレベルも", file:"tokkun/en.html" },
   { title:"体積をもとめよう", target:"6年 算数 角柱と円柱の体積", desc:"見取図を見て、底面積×高さで体積を計算しよう。四角柱・三角柱・円柱から、台形やL字の底面、高さを求める問題まで4レベル", file:"tokkun/taiseki.html" },
   { title:"歴史人物さがし", target:"6年 社会 歴史（42人の人物）", desc:"ヒントを読んで、その人物の名前を文字の盤面からなぞって見つけよう", file:"tokkun/jinbutsu.html" },
   { title:"人物とできごと むすび", target:"6年 社会 歴史（44人の人物）", desc:"人物と、その人がしたことを線で結ぼう。時代ごとにえらべる", file:"tokkun/musubi.html" },
@@ -26325,7 +26326,7 @@ const TOKKUN = [
 ];
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
-  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
+  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
     "rika:teko":["tokkun/teko.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "rika:mizuyoeki":["tokkun/suiyoeki.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
