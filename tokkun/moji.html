@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字と式チャレンジ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: x は「まだわからない数」の入れ物。ことばの式から、文字の式へ
+   COLOUR and TYPE: 白い紙・深緑の帯・x はオレンジ・正解の緑／BIZ UDPゴシック
+   LAYOUT: 左に問題、右に答えのボタンやテンキー。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a17);--ink:light-dark(#16231f,#e6f0ec);--sub:light-dark(#53645e,#9db3ab);
+--band:light-dark(#1f5c4a,#17463a);--x:light-dark(#c65a00,#ffad5c);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--ng:light-dark(#b8325a,#ff7fa3);--card:light-dark(#f1f7f4,#16251f);--line:light-dark(#c7dbd2,#2b453b);--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--x);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.x{color:var(--x);font-style:italic;font-weight:700;font-family:"Times New Roman",serif;font-size:1.15em}
+.work{max-width:1100px;margin:auto;padding:clamp(14px,2.4vw,26px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:6px 0 10px;line-height:1.7}
+.eq{font-size:clamp(28px,4.4vw,40px);font-weight:700;text-align:center;margin:14px 0;letter-spacing:.04em}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;font-weight:700;margin-top:10px}
+.box{min-width:4.6em;height:1.6em;border:3px solid var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 .35em;background:var(--bg)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.choices{display:grid;gap:10px}
+.choices button{min-height:58px;font-size:22px;text-align:left;padding:8px 16px}
+.choices button.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}
+.choices button.ng{background:color-mix(in srgb,var(--ng) 14%,transparent);border-color:var(--ng);color:var(--ng)}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--ng) 11%,transparent);color:var(--ng)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:18px;line-height:1.9;border-top:2px dashed var(--line);padding-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+table.tb{border-collapse:collapse;margin:10px auto;font-size:21px;font-weight:700}
+table.tb td,table.tb th{border:2px solid var(--line);padding:6px 14px;text-align:center;min-width:2.6em}
+table.tb th{background:var(--card)}
+table.tb td.q{background:var(--yel);color:var(--x)}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔤 文字と式チャレンジ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>文字を使った式に、なれよう</h2>
+  <div class="lead">わからない数や、いろいろに変わる数を <span class="x">x</span> や <span class="x">y</span> などの文字で表すと、ことばの式を1つの式にまとめられます。1回のチャレンジは8問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b><span class="x">x</span> にあてはまる数の求め方</b><br><span class="x">x</span>＋5＝12 なら、<span class="x">x</span>＝12－5。　<span class="x">x</span>×4＝28 なら、<span class="x">x</span>＝28÷4。<br>たし算はひき算で、かけ算はわり算で、もとにもどして考えよう。求めた数を式に入れて、たしかめよう。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="work" hidden>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div id="qbody"></div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+  </div>
+  <div>
+    <div id="inNum">
+      <div class="ans"><span class="x" id="vname">x</span>＝<span class="box" id="box"></span></div>
+      <div class="pad" id="pad" style="margin-top:12px"><button>7</button><button>8</button><button>9</button><button>4</button><button>5</button><button>6</button><button>1</button><button>2</button><button>3</button><button>.</button><button>0</button><button data-x="bs">⌫</button></div>
+    </div>
+    <div class="choices" id="choices" hidden></div>
+    <div class="acts"><button class="main" id="checkBtn">答え合わせ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+    <div class="acts"><button id="menuBtn2">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const N=8;
+const MODES=[
+ {k:"solve",name:"レベル1　xにあてはまる数",sub:"x＋5＝12、x×4＝28 などの x を求める"},
+ {k:"shiki",name:"レベル2　場面を式に",sub:"買い物や図形の場面を、x を使った式で表す"},
+ {k:"table",name:"レベル3　xとyの関係",sub:"y＝x×4＋2 などの式で、表のあいているところを求める"},
+ {k:"ba",name:"チャレンジ　場面からxを求める",sub:"場面を式に表してから、x を求める"}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_moji_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const X='<span class="x">x</span>',Y='<span class="x">y</span>';
+const S={mode:null,i:0,score:0,q:null,inp:"",done:false,tries:0,sel:null};
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問（1回目で正解）</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.seen=new Set();show("work");next()}
+
+/* ---- レベル1 ---- */
+function mkSolve(){
+  const t=pick(["+","-","*","/","*+","*-"]);let x,a,b,eq,way;
+  if(t==="+"){x=rnd(3,60);a=rnd(2,40);b=x+a;eq=`${X}＋${a}＝${b}`;way=[`${X}＝${b}－${a}`,`${X}＝${x}`]}
+  else if(t==="-"){x=rnd(15,90);a=rnd(2,x-3);b=x-a;eq=`${X}－${a}＝${b}`;way=[`${X}＝${b}＋${a}`,`${X}＝${x}`]}
+  else if(t==="*"){x=rnd(2,15);a=rnd(2,9);b=x*a;eq=pick([`${X}×${a}＝${b}`,`${a}×${X}＝${b}`]);way=[`${X}＝${b}÷${a}`,`${X}＝${x}`]}
+  else if(t==="/"){x=0;a=rnd(2,9);b=rnd(2,12);x=a*b;eq=`${X}÷${a}＝${b}`;way=[`${X}＝${b}×${a}`,`${X}＝${x}`]}
+  else if(t==="*+"){x=rnd(2,12);a=rnd(2,9);const c=rnd(2,30);b=x*a+c;eq=`${X}×${a}＋${c}＝${b}`;way=[`${X}×${a}＝${b}－${c}＝${b-c}`,`${X}＝${b-c}÷${a}＝${x}`]}
+  else {x=rnd(3,12);a=rnd(2,9);const c=rnd(1,x*a-1);b=x*a-c;eq=`${X}×${a}－${c}＝${b}`;way=[`${X}×${a}＝${b}＋${c}＝${b+c}`,`${X}＝${b+c}÷${a}＝${x}`]}
+  return {type:"num",v:"x",qt:`${X} にあてはまる数を求めよう。`,body:`<div class="eq">${eq}</div>`,ans:x,way,key:eq};
+}
+/* ---- 場面 ---- */
+const SCENES=[
+ ()=>{const n=rnd(3,8),c=pick([80,100,120,150,200]);return {s:`1本 ${X} 円のえんぴつを ${n} 本と、${c} 円のノートを1さつ買ったときの代金`,ok:`${X}×${n}＋${c}`,ng:[`${X}＋${n}＋${c}`,`${X}×${c}＋${n}`,`(${X}＋${c})×${n}`],x:pick([50,60,70,80,90]),f:x=>x*n+c,unit:"円",what:"えんぴつ1本のねだん"}},
+ ()=>{const n=rnd(3,6),c=1000;return {s:`${c} 円を出して、1こ ${X} 円のパンを ${n} こ買ったときのおつり`,ok:`${c}－${X}×${n}`,ng:[`${c}－${X}＋${n}`,`${X}×${n}－${c}`,`(${c}－${X})×${n}`],x:pick([60,70,80,90]),f:x=>c-x*n,unit:"円",what:"パン1このねだん"}},
+ ()=>{const n=rnd(4,9);return {s:`1辺が ${X} cmの正${["","","","三角形","方形","五角形","六角形","七角形","八角形","九角形"][n]}のまわりの長さ`,ok:`${X}×${n}`,ng:[`${X}＋${n}`,`${X}÷${n}`,`${X}×${X}`],x:rnd(3,15),f:x=>x*n,unit:"cm",what:"1辺の長さ"}},
+ ()=>{const h=rnd(4,12);return {s:`底辺が ${X} cm、高さが ${h} cmの三角形の面積`,ok:`${X}×${h}÷2`,ng:[`${X}×${h}`,`${X}＋${h}÷2`,`(${X}＋${h})×2`],x:pick([4,6,8,10,12,14]),f:x=>x*h/2,unit:"cm²",what:"底辺の長さ"}},
+ ()=>{const n=rnd(3,8),c=rnd(2,9)*10;return {s:`1こ ${X} gのおもりを ${n} こ、${c} gの入れ物に入れたときの全体の重さ`,ok:`${X}×${n}＋${c}`,ng:[`${X}＋${n}×${c}`,`${X}×${c}＋${n}`,`${X}＋${n}＋${c}`],x:rnd(2,9)*5,f:x=>x*n+c,unit:"g",what:"おもり1この重さ"}},
+ ()=>{const n=rnd(3,8);return {s:`${X} まいの色紙を、${n} 人で同じ数ずつ分けたときの1人分のまい数`,ok:`${X}÷${n}`,ng:[`${X}×${n}`,`${n}÷${X}`,`${X}－${n}`],x:n*rnd(3,12),f:x=>x/n,unit:"まい",what:"はじめの色紙のまい数"}},
+ ()=>{const c=rnd(5,30);return {s:`${X} 人いたクラスに、${c} 人が入ってきたときの全体の人数`,ok:`${X}＋${c}`,ng:[`${X}×${c}`,`${X}－${c}`,`${c}－${X}`],x:rnd(8,40),f:x=>x+c,unit:"人",what:"はじめの人数"}},
+ ()=>{const w=rnd(3,9);return {s:`たて ${X} cm、横 ${w} cmの長方形のまわりの長さ`,ok:`(${X}＋${w})×2`,ng:[`${X}×${w}`,`${X}＋${w}×2`,`${X}×${w}×2`],x:rnd(4,15),f:x=>(x+w)*2,unit:"cm",what:"たての長さ"}}
+];
+function scene(){let sc;do{sc=pick(SCENES)()}while(!sc||S.seen.has(sc.s));S.seen.add(sc.s);return sc}
+function strip(h){return h.replace(/<[^>]+>/g,"")}
+function mkShiki(){const sc=scene();const opts=shuffle([sc.ok,...sc.ng]);
+  return {type:"ch",qt:"次の場面を、"+X+" を使った式に表そう。",body:`<p style="font-size:20px;margin:6px 0">${sc.s}を表す式は、どれですか。</p>`,opts,ans:sc.ok,way:[`ことばの式にすると考えやすいよ。正しい式は　${sc.ok}`]};}
+function mkBa(){const sc=scene();const v=sc.f(sc.x);
+  return {type:"num",v:"x",qt:`${X} にあてはまる数を求めよう。`,body:`<p style="font-size:20px;margin:6px 0">${sc.s}は、${v} ${sc.unit}でした。</p><p style="margin:4px 0">式に表すと　<b style="font-size:22px">${sc.ok}＝${v}</b></p><p class="note" style="margin:0">${X} は ${sc.what}です。</p>`,ans:sc.x,way:[`${sc.ok}＝${v}`,`${X}＝${sc.x}　（たしかめ：${X} に ${sc.x} を入れると ${v} になる）`]};}
+/* ---- 表 ---- */
+function mkTable(){
+  const a=rnd(2,9),b=pick([0,rnd(1,12)]),ys=b?`${X}×${a}＋${b}`:`${X}×${a}`;
+  const xs=[1,2,3,4,5].map(i=>i+0);const big=rnd(8,15);const cols=[...xs,big];
+  const askY=Math.random()<.6;
+  const qi=askY?rnd(2,5):5;
+  const yv=x=>x*a+b;
+  let cells=cols.map((x,i)=>({x,y:yv(x)}));
+  let row1=cells.map((c,i)=>`<td${!askY&&i===qi?' class="q">？':'>'+c.x}</td>`).join("");
+  let row2=cells.map((c,i)=>`<td${askY&&i===qi?' class="q">？':'>'+c.y}</td>`).join("");
+  const ans=askY?cells[qi].y:cells[qi].x;
+  return {type:"num",v:askY?"y":"x",qt:`${Y}＝${ys} のとき、表の「？」にあてはまる数を求めよう。`,
+   body:`<table class="tb"><tr><th>${X}</th>${row1}</tr><tr><th>${Y}</th>${row2}</tr></table>`,ans,
+   way:askY?[`${Y}＝${cells[qi].x}×${a}${b?"＋"+b:""}＝${ans}`]:[`${cells[qi].x}×${a}${b?"＋"+b:""}＝${cells[qi].y} だから　${X}＝${ans}`,b?`（${cells[qi].y}－${b}）÷${a}＝${ans}`:`${cells[qi].y}÷${a}＝${ans}`]};
+}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.inp="";S.sel=null;
+  const k=S.mode.k;let q;
+  for(let t=0;t<30;t++){q=k==="solve"?mkSolve():k==="shiki"?mkShiki():k==="table"?mkTable():mkBa();const key=q.key||strip(q.body);if(!S.seen.has("K"+key)){S.seen.add("K"+key);break}}
+  S.q=q;
+  $("qno").textContent=`${S.i}問目`;$("qt").innerHTML=q.qt;$("qbody").innerHTML=q.body;
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  $("inNum").hidden=q.type!=="num";$("choices").hidden=q.type!=="ch";$("checkBtn").hidden=q.type==="ch";
+  if(q.type==="num")$("vname").textContent=q.v;
+  if(q.type==="ch")$("choices").innerHTML=q.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("");
+  draw();
+}
+function draw(){$("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;$("box").textContent=S.inp;
+  if(S.q.type==="num")$("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;$("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done)}
+function put(ch){if(S.done||S.q.type!=="num")return;if(ch==="bs")S.inp=S.inp.slice(0,-1);else if(ch==="."){if(!S.inp.includes(".")&&S.inp)S.inp+="."}else if(S.inp.length<7)S.inp=S.inp==="0"?ch:S.inp+ch;draw()}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{if($("work").hidden)return;if(/^[0-9.]$/.test(e.key)){put(e.key);e.preventDefault()}else if(e.key==="Backspace"){put("bs");e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():(S.q.type==="num"&&$("checkBtn").click())}});
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+function finishQ(ok){S.done=true;$("way").innerHTML=S.q.way.join("<br>");$("way").hidden=false;draw()}
+$("checkBtn").onclick=()=>{
+  if(!S.inp||S.inp.endsWith(".")){say("答えを入れてから、答え合わせをしよう。","warn");return}
+  const v=parseFloat(S.inp);S.tries++;
+  if(Math.abs(v-S.q.ans)<1e-9){const f=S.tries===1;if(f)S.score++;say(`⭕ 正解！${f?"":"（2回目）"}`,"ok");finishQ()}
+  else if(S.tries>=2){say(`❌ 正しい答えは ${S.q.ans} です。`,"ng");finishQ()}
+  else say("❌ ちがいます。もとにもどす計算（たし算↔ひき算、かけ算↔わり算）で、もう一度考えよう。","ng");
+};
+$("choices").onclick=e=>{const b=e.target.closest("button");if(!b||S.done||b.disabled)return;const o=S.q.opts[+b.dataset.i];S.tries++;
+  if(o===S.q.ans){const f=S.tries===1;if(f)S.score++;b.classList.add("ok");say(`⭕ 正解！${f?"":"（2回目）"}`,"ok");$("choices").querySelectorAll("button").forEach(x=>x.disabled=true);finishQ()}
+  else{b.classList.add("ng");b.disabled=true;if(S.tries>=2){$("choices").querySelectorAll("button").forEach(x=>{x.disabled=true;if(S.q.opts[+x.dataset.i]===S.q.ans)x.classList.add("ok")});say("❌ 正しい式に色をつけました。","ng");finishQ()}else say("❌ ちがいます。どの数とどの数をかけるのか、ことばの式で考えよう。","ng")}};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！":S.score>=5?"よくできています。求めた x を式に入れて、たしかめるくせをつけよう。":"x の式は、ことばの式に直すと考えやすくなります。もう一度ちょうせんしよう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
