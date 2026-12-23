@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分数の計算ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 計算ノートのように。答えは自分で書き、約分まで確かめる
+   IDEA: 算数ノートの分数。数字ボタンで分子・分母・整数を入れる
+   COLOUR and TYPE: 白い紙・紺の帯・えんじ・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 上に式、まん中に答えのわく、下に数字ボタン。タップでもキーボードでも入力できる */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.modes .wide{grid-column:1/-1;border-style:dashed}
+.note{font-size:14px;color:var(--sub)}
+/* 分数の表示 */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.mx{display:inline-flex;align-items:center;vertical-align:middle}
+/* ドリル */
+.drill{max-width:980px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.qbox{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px}
+.qno{font-weight:700;color:var(--band)}
+.expr{font-size:clamp(28px,4.4vw,42px);font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:.2em;margin:8px 0 14px;min-height:2.6em}
+.ans{display:flex;align-items:center;gap:12px;font-size:clamp(26px,4vw,38px);font-weight:700}
+.ansfr{display:inline-flex;align-items:center;gap:8px}
+.box{width:2.6em;height:1.5em;border:3px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);cursor:pointer;font-size:.9em}
+.box.int{width:2em}
+.box.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.stack{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stack .bar{width:3.1em;height:3px;background:var(--ink);border-radius:2px}
+.hint{font-size:14px;color:var(--sub);margin-top:10px}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:20px;line-height:2.1;border-top:2px dashed var(--line);padding-top:8px}
+.way .lbl{font-size:14px;font-weight:700;color:var(--band);display:block;line-height:1.4}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.pad .wide{grid-column:span 3}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts button{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:640px;font-size:19px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:760px){.drill{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧮 分数の計算ドリル</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>分数のかけ算・わり算を、自分の手で計算しよう</h2>
+  <div class="lead">答えは、数字ボタン（またはキーボード）で<b>分子・分母</b>を入れます。帯分数で答えたいときは、<b>整数</b>のわくにも入れよう。答えは<b>これ以上約分できない形</b>で書きます（仮分数でも帯分数でもOK）。答えが整数になるときは、整数のわくだけに入れます。1回のドリルは10問です。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="drill" id="drill" hidden>
+  <div class="qbox">
+    <div class="qno" id="qno"></div>
+    <div class="expr" id="expr"></div>
+    <div class="ans"><span>＝</span>
+      <span class="ansfr"><span class="box int" id="b-i" data-k="i"></span><span class="stack"><span class="box" id="b-n" data-k="n"></span><span class="bar"></span><span class="box" id="b-d" data-k="d"></span></span></span>
+    </div>
+    <div class="hint" id="hint">わくをタップしてえらび、数字を入れよう（キーボードの Tab でもとなりのわくへ）。</div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+  </div>
+  <div>
+    <div class="pad" id="pad">
+      <button>7</button><button>8</button><button>9</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>1</button><button>2</button><button>3</button>
+      <button data-x="next">つぎのわく</button><button>0</button><button data-x="bs">⌫</button>
+    </div>
+    <div class="acts">
+      <button id="clearBtn">わくを消す</button>
+      <button class="main" id="checkBtn">答え合わせ</button>
+      <button class="main" id="nextBtn" hidden>つぎへ</button>
+    </div>
+    <div class="acts"><button id="menuBtn2">メニューへもどる</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="max-width:520px;margin:auto">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへもどる</button>
+  </div>
+</section>
+
+<script>
+const N=10;
+const MODES=[
+ {k:"int",name:"レベル1　分数×整数・分数÷整数",sub:"例：2/7×3　　4/5÷6"},
+ {k:"mul",name:"レベル2　分数×分数",sub:"例：3/4×2/9（とちゅうで約分）"},
+ {k:"div",name:"レベル3　分数÷分数",sub:"例：5/6÷10/9（わる数の逆数をかける）"},
+ {k:"adv",name:"レベル4　帯分数・3つの数",sub:"例：1と1/3×3/8　　2/3×3/4÷5/6"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜4がまざって出る",wide:true}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_bunsu_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickArr=a=>a[Math.floor(Math.random()*a.length)];
+/* 分数 {n,d}（約分した形） */
+const F=(n,d)=>{const g=gcd(n,d);return {n:n/g,d:d/g}};
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d);
+const inv=a=>({n:a.d,d:a.n});
+const S={mode:null,i:0,score:0,q:null,inp:{i:"",n:"",d:""},cur:"n",done:false,tries:0,log:[]};
+
+/* 表示用 */
+const frH=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const numH=t=>t.int!==undefined?`${t.int}`:t.w?`<span class="mx">${t.w}${frH(t.n,t.d)}</span>`:frH(t.n,t.d);
+const valH=f=>f.d===1?`${f.n}`:frH(f.n,f.d);
+const mixedH=f=>f.d===1?`${f.n}`:(f.n>f.d?`<span class="mx">${Math.floor(f.n/f.d)}${frH(f.n%f.d,f.d)}</span>`:frH(f.n,f.d));
+const tval=t=>t.int!==undefined?{n:t.int,d:1}:{n:(t.w||0)*t.d+t.n,d:t.d};
+
+/* 真分数（約分済み）を作る */
+function proper(dmin,dmax){   /* 約分できない真分数の中から、どれも同じ確率でえらぶ（分母2の 1/2 ばかり出ないように） */
+  const all=[];for(let d=dmin;d<=dmax;d++)for(let n=1;n<d;n++)if(gcd(n,d)===1)all.push({n,d});
+  return pickArr(all);
+}
+/* 問題を作る：terms＝[数, 記号, 数, …]。答えは分母が大きくなりすぎないもの */
+function makeQ(kind){
+  for(let t=0;t<300;t++){
+    let terms;
+    if(kind==="int"){
+      const a=proper(2,9),k=rnd(2,9),op=pickArr(["×","÷"]);
+      terms=[a,op,{int:k}];
+      if(op==="×"&&Math.random()<.6&&gcd(a.d,k)===1){ /* 約分のある問題をふやす */ const kk=a.d*rnd(1,2);if(kk<=12)terms[2]={int:kk};}
+    }else if(kind==="mul"){
+      const a=proper(2,9),b=proper(2,10);terms=[a,"×",b];
+      if(gcd(a.n,b.d)===1&&gcd(b.n,a.d)===1&&Math.random()<.7)continue;   /* とちゅうで約分できる問題を多めに */
+    }else if(kind==="div"){
+      const a=proper(2,9),b=proper(2,10);terms=[a,"÷",b];
+      if(gcd(a.n,b.n)===1&&gcd(a.d,b.d)===1&&Math.random()<.7)continue;
+    }else if(kind==="adv"){
+      if(Math.random()<.5){ /* 帯分数をふくむ */
+        const a=proper(2,5),w=rnd(1,3),b=proper(2,9),op=pickArr(["×","÷"]);
+        const A={w,n:a.n,d:a.d};
+        terms=Math.random()<.5?[A,op,b]:[b,op,A];
+      }else{ /* 3つの数 */
+        const a=proper(2,8),b=proper(2,8),c=proper(2,8);
+        terms=[a,pickArr(["×","÷"]),b,pickArr(["×","÷"]),c];
+      }
+    }
+    /* 計算 */
+    let v=tval(terms[0]);
+    for(let j=1;j<terms.length;j+=2){const x=tval(terms[j+1]);v=terms[j]==="×"?mul(v,x):mul(v,inv(x));}
+    if(v.d>60||v.n>120)continue;
+    if(v.n===1&&v.d===1)continue;   /* 答えがちょうど1になる問題は出さない */
+    if(terms.length===3&&terms[0].n===terms[2].n&&terms[0].d===terms[2].d)continue;   /* 同じ分数どうしは出さない */
+    if(kind!=="int"&&v.d===1&&Math.random()<.6)continue;
+    return {kind,terms,ans:v};
+  }
+  return {kind:"mul",terms:[{n:3,d:4},"×",{n:2,d:9}],ans:{n:1,d:6}};
+}
+/* とちゅうの式（教科書の書き方：わり算は逆数のかけ算にし、1本の分数の線にまとめて約分） */
+function wayH(q){
+  const ts=q.terms, L=[];
+  const hasW=ts.some(t=>t.w), hasI=ts.some(t=>t.int!==undefined);
+  let cur=ts.map(t=>t.w?{n:t.w*t.d+t.n,d:t.d,fromW:true}:t.int!==undefined?{n:t.int,d:1,fromI:true}:{n:t.n,d:t.d});
+  const show=(arr,ops)=>arr.map((f,j)=>(j?` ${ops[j-1]} `:"")+(f.d===1&&f.fromI?`${f.n}`:frH(f.n,f.d))).join("");
+  const ops=[];for(let j=1;j<ts.length;j+=2)ops.push(ts[j]);
+  const fr=[];for(let j=0;j<ts.length;j+=2)fr.push(cur[j]);
+  let line=`<span class="lbl">とちゅうの式</span>`;
+  if(hasW) line+=`${show(fr,ops)}　<span class="note">← 帯分数を仮分数にする</span><br>`;
+  /* わり算を逆数のかけ算に */
+  if(ops.includes("÷")){
+    const f2=fr.map((f,j)=>j&&ops[j-1]==="÷"?{n:f.d,d:f.n}:f);
+    line+=`＝ ${show(f2.map(f=>({...f,fromI:false})),ops.map(()=>"×"))}　<span class="note">← わる数の逆数をかける</span><br>`;
+    fr.splice(0,fr.length,...f2);
+  }
+  const nums=fr.map(f=>f.n),dens=fr.map(f=>f.d).filter(x=>x!==1);   /* 整数（分母1）は分母に書かない */
+  if(!dens.length)dens.push(1);
+  line+=`＝ ${frH(nums.join("×"),dens.join("×"))}　<span class="note">← 分子どうし・分母どうしをかける</span><br>`;
+  const pn=nums.reduce((a,b)=>a*b,1),pd=dens.reduce((a,b)=>a*b,1);
+  const g=gcd(pn,pd);
+  if(g>1) line+=`＝ ${valH(q.ans)}　<span class="note">← ${g}で約分</span>`;
+  else line+=`＝ ${valH(q.ans)}`;
+  if(q.ans.d!==1&&q.ans.n>q.ans.d) line+=`（${mixedH(q.ans)}）`;
+  return line;
+}
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>{const b=best[m.k];return `<button data-k="${m.k}" class="${m.wide?'wide':''}">${m.name}<small>${m.sub}</small>${b!=null?`<span class="best">さいこう ${b} / ${N}問（1回目で正解）</span>`:''}</button>`}).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","drill","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.log=[];show("drill");next()}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.inp={i:"",n:"",d:""};S.cur="n";
+  const kind=S.mode.k==="mix"?pickArr(["int","mul","div","adv"]):S.mode.k;
+  let q;do{q=makeQ(kind)}while(S.log.some(l=>l.key===JSON.stringify(q.terms)));
+  S.q=q;
+  $("qno").textContent=`${S.i}問目`;
+  $("expr").innerHTML=q.terms.map(t=>typeof t==="string"?`<span>${t}</span>`:numH(t)).join("");
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  for(const k of ["i","n","d"]){const b=$("b-"+k);b.textContent=S.inp[k];b.classList.toggle("cur",!S.done&&S.cur===k)}
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;
+  $("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done);$("clearBtn").disabled=S.done;
+}
+document.querySelectorAll(".box").forEach(b=>b.onclick=()=>{if(!S.done){S.cur=b.dataset.k;draw()}});
+const ORDER=["i","n","d"];
+function put(ch){
+  if(S.done)return;
+  if(ch==="next"){S.cur=ORDER[(ORDER.indexOf(S.cur)+1)%3];draw();return}
+  if(ch==="bs"){S.inp[S.cur]=S.inp[S.cur].slice(0,-1);draw();return}
+  if(S.inp[S.cur].length>=3)return;
+  if(S.inp[S.cur]===""&&ch==="0")return;
+  S.inp[S.cur]+=ch;draw();
+}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{
+  if($("drill").hidden)return;
+  if(/^[0-9]$/.test(e.key)){put(e.key);e.preventDefault()}
+  else if(e.key==="Backspace"){put("bs");e.preventDefault()}
+  else if(e.key==="Tab"||e.key==="ArrowRight"||e.key==="ArrowDown"){if(!S.done){S.cur=ORDER[(ORDER.indexOf(S.cur)+(e.shiftKey?2:1))%3];draw()}e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():$("checkBtn").click()}
+});
+$("clearBtn").onclick=()=>{S.inp={i:"",n:"",d:""};S.cur="n";$("msg").textContent="";$("msg").className="";draw()};
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  const I=S.inp.i===""?0:+S.inp.i, n=S.inp.n===""?null:+S.inp.n, d=S.inp.d===""?null:+S.inp.d;
+  const a=S.q.ans;
+  if(n===null&&d===null&&S.inp.i===""){say("答えを入れてから、答え合わせをしよう。","warn");return}
+  if((n===null)!==(d===null)){say("分子と分母の両方を入れよう。（整数のときは、整数のわくだけに入れます）","warn");return}
+  if(d===0){say("分母に0は入れられません。","warn");return}
+  /* 入れた値 */
+  const v=n===null?{n:I,d:1}:{n:I*d+n,d};
+  const same=v.n*a.d===a.n*v.d;
+  if(same){
+    if(n!==null&&gcd(n,d)!==1){say("値は合っています。でも、まだ<b>約分</b>できます。これ以上約分できない形にしよう。","warn");return}
+    if(n!==null&&S.inp.i!==""&&n>=d){say("値は合っています。帯分数で書くときは、分数の部分を<b>真分数</b>（分子が分母より小さい）にしよう。","warn");return}
+    if(n!==null&&d===1){say("値は合っています。分母が1のときは、<b>整数</b>で書こう（整数のわくだけに入れる）。","warn");return}
+    S.tries++;const first=S.tries===1;if(first)S.score++;
+    S.done=true;say(`⭕ 正解！${first?"":"（2回目以上）"}`,"ok");
+    S.log.push({key:JSON.stringify(S.q.terms),q:S.q,first});
+  }else{
+    S.tries++;
+    say(S.tries>=2?"❌ ちがいます。下のとちゅうの式を見て、どこでまちがえたか確かめよう。":"❌ ちがいます。もう一度計算してみよう。わり算は、わる数の<b>逆数</b>をかけるんだったね。","ng");
+    if(S.tries>=2){$("way").innerHTML=wayH(S.q);$("way").hidden=false;S.done=true;S.log.push({key:JSON.stringify(S.q.terms),q:S.q,first:false});}
+  }
+  if(S.done&&$("way").hidden){$("way").innerHTML=wayH(S.q);$("way").hidden=false}
+  draw();
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！ つぎのレベルにもチャレンジしよう。":S.score>=7?"よくできています。まちがえた問題のとちゅうの式を見直しておこう。":"わり算は逆数のかけ算に、帯分数は仮分数に直してから計算しよう。とちゅうで約分すると、まちがいがへります。";
+  $("rList").innerHTML=S.log.map((l,i)=>`<div>${l.first?"⭕":"❌"} ${i+1}．${l.q.terms.map(t=>typeof t==="string"?` ${t} `:numH(t)).join("")} ＝ ${mixedH(l.q.ans)}</div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
