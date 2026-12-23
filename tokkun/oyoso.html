@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>およその面積と体積</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: きっちりした形でないものも、知っている形とみれば、だいたいの大きさがわかる
+   COLOUR and TYPE: 白い紙・こげ茶の帯・池や葉は水色と緑・みたてた形はオレンジの点線／BIZ UDPゴシック
+   LAYOUT: 左に図、右に問題とテンキー。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#231c15,#f0e9e1);--sub:light-dark(#62574b,#b3a596);
+--band:light-dark(#6b4423,#4f321a);--blue:light-dark(#1d5fd1,#6fa8ff);--fill:light-dark(#9fd3ef,#2b5f7a);--fs:light-dark(#2a7fb0,#7cc7ef);
+--full:light-dark(#3b9b62,#3fae70);--part:light-dark(#f1c84b,#a98a26);--or:light-dark(#d2620b,#ffa24d);
+--ok:light-dark(#0d7a4f,#4fd39a);--ng:light-dark(#b8325a,#ff7fa3);--card:light-dark(#f8f4ef,#221c16);--line:light-dark(#dccfc1,#3d3228);--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1160px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 130px)}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:4px 0 8px;line-height:1.7}
+.ans{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:700;margin-top:6px}
+.box{min-width:4.6em;height:1.6em;border:3px solid var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 .35em;background:var(--bg)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pad button{min-height:54px;font-size:23px}
+#msg{font-weight:700;min-height:2.4em;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--ng) 11%,transparent);color:var(--ng)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:18px;line-height:1.9;border-top:2px dashed var(--line);padding-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts button{flex:1}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:4px}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍃 およその面積と体積</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>だいたいの大きさを、求めてみよう</h2>
+  <div class="lead">池や葉のように、きっちりした形でないものも、<b>方眼のます目を数えたり</b>、<b>知っている形とみたり</b>すると、およその面積や体積を求められます。1回のチャレンジは6問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>方眼で数えるときのきまり</b><br>全部が入っているます … 1こを 1cm²<br>一部が入っているます … 1こを 0.5cm²（半分とみる）<br>およその面積 ＝ 全部入っているますの数 ＋ 一部入っているますの数 × 0.5</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="fig"></svg><div class="legend" id="legend" hidden><span><i style="background:var(--full)"></i>全部入っているます</span><span><i style="background:var(--part)"></i>一部入っているます</span></div></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="ans"><span>およそ</span><span class="box" id="box"></span><span id="unit"></span></div>
+    <div class="pad" id="pad"><button>7</button><button>8</button><button>9</button><button>4</button><button>5</button><button>6</button><button>1</button><button>2</button><button>3</button><button>.</button><button>0</button><button data-x="bs">⌫</button></div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+    <div class="acts"><button class="main" id="checkBtn">答え合わせ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+    <div class="acts"><button id="menuBtn2">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const N=6;
+const MODES=[
+ {k:"grid",name:"レベル1　方眼で数える",sub:"全部入っているますは1、一部入っているますは0.5として数える"},
+ {k:"shape",name:"レベル2　知っている形とみる",sub:"池や公園を、三角形・台形・円などとみて面積を求める"},
+ {k:"vol",name:"レベル3　およその体積",sub:"かばんや水そう、カップを直方体や円柱とみて体積を求める"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜3がまざって出る"}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_oyoso_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const r2=v=>Math.round(v*100)/100;
+const fmt=v=>String(r2(v));
+const S={mode:null,i:0,score:0,q:null,inp:"",done:false,tries:0};
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問（1回目で正解）</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.usedS=[];S.usedV=[];show("work");next()}
+
+/* ---------- レベル1：方眼 ---------- */
+const GC=12,GR=9,CELL=44,GP=20;
+function blob(){
+  /* ① ます目のかたまりを作る ② そのまわりを約半ます広げた線をかく → 一部入っているますが、はっきり見える */
+  const cx=GC/2+(Math.random()-.5)*.8,cy=GR/2+(Math.random()-.5)*.6,R=rnd(20,27)/10,ax=1+Math.random()*.3;
+  const hs=[2,3].map(k=>[k,(Math.random()-.5)*.45,Math.random()*6.28]);
+  const core=[];for(let y=0;y<GR;y++)for(let x=0;x<GC;x++){const dx=(x+.5-cx)/ax,dy=y+.5-cy,t=Math.atan2(dy,dx);if(Math.hypot(dx,dy)<R*(1+hs.reduce((s,[k,a,p])=>s+a*Math.sin(k*t+p),0)))core.push([x,y])}
+  const off=Math.random()*6.28,o2=Math.random()*6.28;
+  const rad=t=>.5+.14*Math.sin(3*t+off)+.08*Math.sin(5*t+o2);
+  const dist=(px,py)=>{let m=1e9;for(const [x,y] of core){const dx=Math.max(x-px,0,px-x-1),dy=Math.max(y-py,0,py-y-1);const d=Math.hypot(dx,dy);if(d<m)m=d}return m};
+  const pts=[];for(let i=0;i<160;i++){const t=i/160*Math.PI*2,c=Math.cos(t),sn=Math.sin(t);let lo=0,hi=8;
+    for(let k=0;k<24;k++){const m=(lo+hi)/2;const px=cx+c*m,py=cy+sn*m;if(dist(px,py)<rad(t))lo=m;else hi=m}pts.push([cx+c*lo,cy+sn*lo])}
+  const inside=(x,y)=>{let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))r=!r}return r};
+  return {inside,pts,core};
+}
+function mkGrid(){
+  for(let t=0;t<800;t++){
+    const b=blob();if(b.pts.some(([x,y])=>x<.3||x>GC-.3||y<.3||y>GR-.3))continue;
+    const cells=[];let bad=false,full=0,part=0;const M=14;
+    for(let cy=0;cy<GR&&!bad;cy++)for(let cx=0;cx<GC;cx++){let n=0;for(let i=0;i<M;i++)for(let j=0;j<M;j++)if(b.inside(cx+(i+.5)/M,cy+(j+.5)/M))n++;
+      const f=n/(M*M);if(f===0)continue;if(f<.07||(f>.9&&f<1)){bad=true;break}
+      /* 全部入っているかは、ふちの点でも確かめる */
+      if(f===1){let edge=true;for(let k=0;k<=20;k++){const u=k/20;if(!b.inside(cx+u,cy)||!b.inside(cx+u,cy+1)||!b.inside(cx,cy+u)||!b.inside(cx+1,cy+u)){edge=false;break}}if(!edge){bad=true;break}full++;cells.push([cx,cy,1])}
+      else{part++;cells.push([cx,cy,.5])}}
+    if(bad||full<6)continue;
+    const thing=pick(["池","葉","島","水たまり"]);
+    return {kind:"grid",unit:"cm²",qt:`方眼の1ますは 1cm² です。この${thing}のおよその面積は何cm²ですか。`,ans:full+part*.5,b,cells,full,part,thing,
+      way:[`全部入っているます … ${full}こ → ${full}cm²`,`一部入っているます … ${part}こ → ${part}×0.5＝${fmt(part*.5)}（cm²）`,`${full}＋${fmt(part*.5)}＝${fmt(full+part*.5)}　およそ ${fmt(full+part*.5)}cm²`]};
+  }
+}
+function drawGrid(showCells){
+  const q=S.q,W=GP*2+GC*CELL,H=GP*2+GR*CELL;let g="";
+  if(showCells)q.cells.forEach(([x,y,v])=>g+=`<rect x="${GP+x*CELL}" y="${GP+y*CELL}" width="${CELL}" height="${CELL}" fill="${v===1?"var(--full)":"var(--part)"}" opacity=".55"/>`);
+  g+=`<polygon points="${q.b.pts.map(([x,y])=>`${GP+x*CELL},${GP+y*CELL}`).join(" ")}" fill="${showCells?"none":"var(--fill)"}" stroke="var(--fs)" stroke-width="3" opacity="${showCells?1:.85}"/>`;
+  for(let x=0;x<=GC;x++)g+=`<line x1="${GP+x*CELL}" y1="${GP}" x2="${GP+x*CELL}" y2="${GP+GR*CELL}" stroke="var(--sub)" stroke-width="1.2" opacity=".7"/>`;
+  for(let y=0;y<=GR;y++)g+=`<line x1="${GP}" y1="${GP+y*CELL}" x2="${GP+GC*CELL}" y2="${GP+y*CELL}" stroke="var(--sub)" stroke-width="1.2" opacity=".7"/>`;
+  $("fig").setAttribute("viewBox",`0 0 ${W} ${H}`);$("fig").innerHTML=g;$("legend").hidden=!showCells;
+}
+/* ---------- レベル2：知っている形とみる ---------- */
+function wobble(poly,amp,closed=true){ /* 辺をこまかく分けて、ゆらす */
+  const out=[];const n=poly.length;
+  for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const k=Math.max(4,Math.round(L/12));
+    const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;const ph=Math.random()*6,ph2=Math.random()*6;
+    for(let j=0;j<k;j++){const t=j/k,w=Math.sin(t*Math.PI)*(Math.sin(t*9+ph)*.6+Math.sin(t*4+ph2)*.4)*amp;out.push([a[0]+(b[0]-a[0])*t+nx*w,a[1]+(b[1]-a[1])*t+ny*w])}}
+  return out;
+}
+const SHAPES={
+ tri:()=>{const b=pick([40,50,60,70,80,90]),h=pick([30,40,50,60]);return {name:"三角形",place:pick(["花だん","公園","畑"]),dims:{b,h},area:b*h/2,
+   draw:(sc)=>{const P=[[0,h],[b,h],[b*pick([.3,.4,.6]),0]];return {P,lab:[[`${b}m`,b/2,h,0,24],[`${h}m`,P[2][0],h/2,10,0]],hl:[[P[2][0],0,P[2][0],h]]}},
+   way:a=>[`三角形とみると　${b}×${h}÷2＝${fmt(a)}`,`およそ ${fmt(a)}m²`]}},
+ para:()=>{const b=pick([40,50,60,70,80]),h=pick([20,30,40]);const s=pick([10,15,20]);return {name:"平行四辺形",place:pick(["畑","駐車場","田んぼ"]),dims:{b,h},area:b*h,
+   draw:()=>{const P=[[0,h],[b,h],[b+s,0],[s,0]];return {P,lab:[[`${b}m`,b/2,h,0,24],[`${h}m`,s,h/2,30,0]],hl:[[s,0,s,h]]}},
+   way:a=>[`平行四辺形とみると　${b}×${h}＝${fmt(a)}`,`およそ ${fmt(a)}m²`]}},
+ trap:()=>{const lo=pick([60,70,80,90]),up=lo-pick([20,30,40]),h=pick([30,40,50]);return {name:"台形",place:pick(["公園","田んぼ","池"]),dims:{lo,up,h},area:(up+lo)*h/2,
+   draw:()=>{const o=(lo-up)*pick([.3,.5,.7]);const P=[[0,h],[lo,h],[o+up,0],[o,0]];return {P,lab:[[`${up}m`,o+up/2,0,0,-12],[`${lo}m`,lo/2,h,0,24],[`${h}m`,o,h/2,30,0]],hl:[[o,0,o,h]]}},
+   way:a=>[`台形とみると　(${up}＋${lo})×${h}÷2＝${fmt(a)}`,`およそ ${fmt(a)}m²`]}},
+ rect:()=>{const w=pick([40,50,60,70,80,90]),h=pick([20,30,40,50]);return {name:"長方形",place:pick(["運動場","駐車場","広場"]),dims:{w,h},area:w*h,
+   draw:()=>({P:[[0,h],[w,h],[w,0],[0,0]],lab:[[`${w}m`,w/2,h,0,24],[`${h}m`,w,h/2,24,0]],hl:[]}),
+   way:a=>[`長方形とみると　${w}×${h}＝${fmt(a)}`,`およそ ${fmt(a)}m²`]}},
+ circ:()=>{const r=pick([10,20,30]);return {name:"円",place:pick(["池","花だん","広場"]),dims:{r},area:r*r*3.14,
+   draw:()=>{const P=[];for(let i=0;i<24;i++){const t=i/24*Math.PI*2;P.push([r+Math.cos(t)*r,r+Math.sin(t)*r])}return {P,lab:[[`半径${r}m`,r*1.5,r,0,-10]],hl:[[r,r,2*r,r]],dot:[r,r]}},
+   way:a=>[`円とみると　${r}×${r}×3.14＝${fmt(a)}`,`およそ ${fmt(a)}m²`]}}
+};
+function mkShape(){
+  let k;do{k=pick(Object.keys(SHAPES))}while(S.usedS.slice(-2).includes(k));S.usedS.push(k);
+  const s=SHAPES[k]();const d=s.draw();
+  return {kind:"shape",unit:"m²",qt:`この${s.place}を、点線の<b style="color:var(--or)">${s.name}</b>とみると、およその面積は何m²ですか。`,ans:s.area,s,d,way:s.way(s.area)};
+}
+function drawShape(){
+  const {d,s}=S.q;const xs=d.P.map(p=>p[0]),ys=d.P.map(p=>p[1]);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const span=Math.max(maxx-minx,(maxy-miny)*1.4);const sc=440/span;const W=560,H=Math.round((maxy-miny)*sc+130);
+  const ox=(W-(maxx-minx)*sc)/2-minx*sc,oy=60-miny*sc;const T=([x,y])=>[ox+x*sc,oy+y*sc];
+  const amp=Math.min(16,span*sc*.035);
+  if(!S.q.wob){if(d.dot){const c=T(d.dot),R=d.P.map(T).reduce((m,p)=>Math.max(m,Math.abs(p[0]-c[0])),0),f1=Math.random()*6,f2=Math.random()*6;S.q.wob=[];for(let i=0;i<96;i++){const t=i/96*Math.PI*2,rr=R*(1+.07*Math.sin(3*t+f1)+.04*Math.sin(5*t+f2));S.q.wob.push([c[0]+Math.cos(t)*rr,c[1]+Math.sin(t)*rr])}}else S.q.wob=wobble(d.P.map(T),amp)}
+  let g=`<polygon points="${S.q.wob.map(p=>p.join(",")).join(" ")}" fill="var(--fill)" stroke="var(--fs)" stroke-width="3"/>`;
+  g+=`<polygon points="${d.P.map(T).map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--or)" stroke-width="3" stroke-dasharray="9 7"/>`;
+  d.hl.forEach(([x1,y1,x2,y2])=>{const a=T([x1,y1]),b=T([x2,y2]);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>`});
+  if(d.dot){const c=T(d.dot);g+=`<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="var(--ink)"/>`}
+  d.lab.forEach(([t,x,y,dx,dy])=>{const p=T([x,y]);g+=`<text x="${p[0]+dx}" y="${p[1]+dy}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text>`});
+  $("fig").setAttribute("viewBox",`0 0 ${W} ${H}`);$("fig").innerHTML=g;$("legend").hidden=true;
+}
+/* ---------- レベル3：およその体積 ---------- */
+const VOLS=[
+ ()=>{const a=pick([30,40]),b=pick([10,12,15]),c=pick([20,25,30]);return {t:"box",obj:"ランドセル",shape:"直方体",unit:"cm³",dims:[a,b,c],ans:a*b*c,qt:`ランドセルを、横${a}cm・おく行き${b}cm・高さ${c}cmの直方体とみると、およその体積は何cm³ですか。`,way:[`${a}×${b}×${c}＝${a*b*c}`,`およそ ${a*b*c}cm³`]}},
+ ()=>{const a=pick([30,40,50,60]),b=pick([20,25,30]),c=pick([20,25,30,40]);return {t:"box",obj:"水そう",shape:"直方体",unit:"cm³",dims:[a,b,c],ans:a*b*c,qt:`水そうの内側を、横${a}cm・おく行き${b}cm・深さ${c}cmの直方体とみると、およその容積は何cm³ですか。`,way:[`${a}×${b}×${c}＝${a*b*c}`,`およそ ${a*b*c}cm³`]}},
+ ()=>{const a=pick([10,12,15,20]),b=pick([5,6,8]),c=pick([2,3,4]);return {t:"box",obj:"筆箱",shape:"直方体",unit:"cm³",dims:[a,b,c],ans:a*b*c,qt:`筆箱を、横${a}cm・おく行き${b}cm・高さ${c}cmの直方体とみると、およその体積は何cm³ですか。`,way:[`${a}×${b}×${c}＝${a*b*c}`,`およそ ${a*b*c}cm³`]}},
+ ()=>{const r=pick([3,4,5]),h=pick([8,10,12]);const v=r*r*3.14*h;return {t:"cyl",obj:"コップ",shape:"円柱",unit:"cm³",dims:[r,h],ans:v,qt:`コップの内側を、底面の半径${r}cm・深さ${h}cmの円柱とみると、およその容積は何cm³ですか。`,way:[`底面積 ${r}×${r}×3.14＝${fmt(r*r*3.14)}`,`${fmt(r*r*3.14)}×${h}＝${fmt(v)}`,`およそ ${fmt(v)}cm³`]}},
+ ()=>{const r=pick([10,20]),h=pick([30,40,50]);const v=r*r*3.14*h;return {t:"cyl",obj:"バケツ",shape:"円柱",unit:"cm³",dims:[r,h],ans:v,qt:`バケツの内側を、底面の半径${r}cm・深さ${h}cmの円柱とみると、およその容積は何cm³ですか。`,way:[`底面積 ${r}×${r}×3.14＝${fmt(r*r*3.14)}`,`${fmt(r*r*3.14)}×${h}＝${fmt(v)}`,`およそ ${fmt(v)}cm³`]}},
+ ()=>{const a=pick([20,30]),b=pick([15,20]),c=pick([6,8,10]);return {t:"box",obj:"お弁当箱",shape:"直方体",unit:"cm³",dims:[a,b,c].map(x=>x/2),ans:a*b*c/8,qt:`お弁当箱の内側を、横${a/2}cm・おく行き${b/2}cm・深さ${c/2}cmの直方体とみると、およその容積は何cm³ですか。`,way:[`${a/2}×${b/2}×${c/2}＝${fmt(a*b*c/8)}`,`およそ ${fmt(a*b*c/8)}cm³`]}}
+];
+function mkVol(){let f;do{f=pick(VOLS)}while(S.usedV.slice(-3).includes(f));S.usedV.push(f);const v=f();
+  return {kind:"vol",...v};}
+function drawVol(){
+  const q=S.q;let g="";const W=520,H=360;
+  if(q.t==="box"){const [a,b,c]=q.dims;const s=Math.min(300/(a+b*.5),240/(c+b*.5));const w=a*s,d=b*s*.5,h=c*s;const x0=(W-w-d)/2,y0=(H+h+d)/2+18;
+    const F=[[x0,y0],[x0+w,y0],[x0+w,y0-h],[x0,y0-h]];const off=[d,-d];const B=F.map(([x,y])=>[x+off[0],y+off[1]]);
+    g+=`<polygon points="${[F[3],F[2],B[2],B[3]].map(p=>p.join(",")).join(" ")}" fill="color-mix(in srgb,var(--or) 22%,transparent)" stroke="var(--or)" stroke-width="3"/>`;
+    g+=`<polygon points="${[F[1],B[1],B[2],F[2]].map(p=>p.join(",")).join(" ")}" fill="color-mix(in srgb,var(--or) 32%,transparent)" stroke="var(--or)" stroke-width="3"/>`;
+    g+=`<polygon points="${F.map(p=>p.join(",")).join(" ")}" fill="color-mix(in srgb,var(--or) 12%,transparent)" stroke="var(--or)" stroke-width="3"/>`;
+    g+=`<line x1="${F[0][0]}" y1="${F[0][1]}" x2="${B[0][0]}" y2="${B[0][1]}" stroke="var(--or)" stroke-width="2" stroke-dasharray="6 5"/><line x1="${B[0][0]}" y1="${B[0][1]}" x2="${B[1][0]}" y2="${B[1][1]}" stroke="var(--or)" stroke-width="2" stroke-dasharray="6 5"/><line x1="${B[0][0]}" y1="${B[0][1]}" x2="${B[3][0]}" y2="${B[3][1]}" stroke="var(--or)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    const L=(t,x,y)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text>`;
+    g+=L(`${a}cm`,x0+w/2,y0+28)+L(`${b}cm`,x0+w+d/2+34,y0-d/2+20)+L(`${c}cm`,x0-34,y0-h/2+8);
+  }else{const [r,h]=q.dims;const m=Math.max(r*2,h);const s=230/m;const rw=r*s,ry=rw*.28,hh=h*s;const cx=W/2,yb=(H+hh)/2+10,yt=yb-hh;
+    g+=`<path d="M${cx-rw},${yt} L${cx-rw},${yb} A${rw},${ry} 0 0 0 ${cx+rw},${yb} L${cx+rw},${yt}" fill="color-mix(in srgb,var(--or) 22%,transparent)" stroke="var(--or)" stroke-width="3"/>`;
+    g+=`<path d="M${cx-rw},${yb} A${rw},${ry} 0 0 1 ${cx+rw},${yb}" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    g+=`<ellipse cx="${cx}" cy="${yt}" rx="${rw}" ry="${ry}" fill="color-mix(in srgb,var(--or) 12%,transparent)" stroke="var(--or)" stroke-width="3"/><circle cx="${cx}" cy="${yt}" r="4" fill="var(--ink)"/><line x1="${cx}" y1="${yt}" x2="${cx+rw}" y2="${yt}" stroke="var(--ink)" stroke-width="2"/>`;
+    const L=(t,x,y)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text>`;
+    g+=L(`${r}cm`,cx+rw/2,yt-ry-10)+L(`${h}cm`,cx+rw+34,yt+hh/2+8);
+  }
+  g+=`<text x="16" y="30" font-size="18" font-weight="700" fill="var(--sub)">${q.obj} → ${q.shape}とみる</text>`;
+  $("fig").setAttribute("viewBox",`0 0 ${W} ${H}`);$("fig").innerHTML=g;$("legend").hidden=true;
+}
+/* ---------- 進行 ---------- */
+function next(){
+  S.i++;S.done=false;S.tries=0;S.inp="";
+  const k=S.mode.k==="mix"?["grid","shape","vol","grid","shape","vol"][S.i-1]:S.mode.k;
+  S.q=k==="grid"?mkGrid():k==="shape"?mkShape():mkVol();
+  $("qno").textContent=`${S.i}問目`;$("qt").innerHTML=S.q.qt;$("unit").textContent=S.q.unit;
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  render();draw();
+}
+function render(){const k=S.q.kind;if(k==="grid")drawGrid(S.done);else if(k==="shape")drawShape();else drawVol()}
+function draw(){$("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;$("box").textContent=S.inp;$("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;$("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done)}
+function put(ch){if(S.done)return;if(ch==="bs")S.inp=S.inp.slice(0,-1);else if(ch==="."){if(!S.inp.includes(".")&&S.inp)S.inp+="."}else if(S.inp.length<8)S.inp=S.inp==="0"?ch:S.inp+ch;draw()}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{if($("work").hidden)return;if(/^[0-9.]$/.test(e.key)){put(e.key);e.preventDefault()}else if(e.key==="Backspace"){put("bs");e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():$("checkBtn").click()}});
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  if(!S.inp||S.inp.endsWith(".")){say("答えを入れてから、答え合わせをしよう。","warn");return}
+  const v=parseFloat(S.inp);S.tries++;const q=S.q;
+  if(Math.abs(v-r2(q.ans))<1e-9){const f=S.tries===1;if(f)S.score++;say(`⭕ 正解！${f?"":"（2回目）"}`,"ok");end()}
+  else if(S.tries>=2){say(`❌ 答えは およそ ${fmt(q.ans)}${q.unit} です。`,"ng");end()}
+  else say(q.kind==="grid"?"❌ ちがいます。全部入っているますと、一部入っているますを分けて、もう一度数えよう。":q.kind==="shape"?`❌ ちがいます。${q.s.name}の面積の公式を思い出そう。`:`❌ ちがいます。${q.shape}の体積の公式を思い出そう。`,"ng");
+};
+function end(){S.done=true;$("way").innerHTML=S.q.way.join("<br>");$("way").hidden=false;render();draw()}
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！":S.score>=4?"よくできています。どんな形とみればよいかを考えるのがポイントです。":"方眼は「全部」と「一部」に分けて数え、形とみるときは面積・体積の公式を使おう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
