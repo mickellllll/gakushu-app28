@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>敬語 しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。だれの動作かを考えて、敬語の種類を見分ける
+   IDEA: 国語ノートの敬語の表（尊敬語・謙譲語・丁寧語）
+   COLOUR and TYPE: 白い紙・紺の帯／箱ごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上に熟語のカード、下に分類の箱。箱をタップして分ける */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:light-dark(#2563eb,#6fa0ff);--c2:light-dark(#0f8a5f,#4fd39a);--c3:light-dark(#7c3aed,#b28cff);--c4:light-dark(#d9480f,#ff9a5c);--c5:light-dark(#a16207,#f5c451);--c6:light-dark(#be185d,#ff8ac0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(26px,3.8vw,36px);letter-spacing:.02em;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job u{text-decoration:none;border-bottom:4px solid var(--red);padding:0 2px}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.k1{border-color:var(--c1)}.bin.k2{border-color:var(--c4)}.bin.k3{border-color:var(--c2)}.bin.c1{border-color:var(--c1)}.bin.c2{border-color:var(--c2)}.bin.c3{border-color:var(--c3)}.bin.c4{border-color:var(--c4)}.bin.c5{border-color:var(--c5)}.bin.c6{border-color:var(--c6)}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🙇 敬語 しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>敬語の種類を、見分けよう</h2>
+  <div class="lead">上に出る言葉（レベル2では、文の<b>線を引いたところ</b>）が、<b>尊敬語・謙譲語・丁寧語</b>のどれかを考えて、下の箱をタップします。「<b>だれの動作か</b>」を考えるのがポイントです。1回のチャレンジは12問です。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ k1:{n:"{尊敬語|そんけいご}",s:"{相手|あいて}や{話題|わだい}の{人|ひと}の{動作|どうさ}を{高|たか}める"},
+ k2:{n:"{謙譲語|けんじょうご}",s:"{自分|じぶん}や{身内|みうち}の{動作|どうさ}をへりくだる"},
+ k3:{n:"{丁寧語|ていねいご}",s:"{相手|あいて}にていねいに{言|い}う（です・ます）"}
+};
+/* レベル1：言葉 */
+const JOBS=[
+["k1","いらっしゃる","「{行|い}く・{来|く}る・いる」の{尊敬語|そんけいご}です。{相手|あいて}の{動作|どうさ}を{高|たか}めます。"],
+["k1","おっしゃる","「{言|い}う」の{尊敬語|そんけいご}です。{謙譲語|けんじょうご}は「{申|もう}す・{申|もう}し{上|あ}げる」です。"],
+["k1","{召|め}し{上|あ}がる","「{食|た}べる・{飲|の}む」の{尊敬語|そんけいご}です。{謙譲語|けんじょうご}は「いただく」です。"],
+["k1","ご{覧|らん}になる","「{見|み}る」の{尊敬語|そんけいご}です。{謙譲語|けんじょうご}は「{拝見|はいけん}する」です。"],
+["k1","なさる","「する」の{尊敬語|そんけいご}です。{謙譲語|けんじょうご}は「いたす」です。"],
+["k1","くださる","「くれる」の{尊敬語|そんけいご}です。{相手|あいて}が{自分|じぶん}に{何|なに}かをしてくれるときに{使|つか}います。"],
+["k1","お{書|か}きになる","「お（ご）〜になる」の{形|かたち}は{尊敬語|そんけいご}です。「お〜する」（{謙譲語|けんじょうご}）とまちがえないように。"],
+["k2","{参|まい}る","「{行|い}く・{来|く}る」の{謙譲語|けんじょうご}です。{自分|じぶん}の{動作|どうさ}をへりくだります。"],
+["k2","{申|もう}す","「{言|い}う」の{謙譲語|けんじょうご}です。{尊敬語|そんけいご}は「おっしゃる」です。"],
+["k2","いただく","「{食|た}べる・{飲|の}む・もらう」の{謙譲語|けんじょうご}です。{相手|あいて}の{動作|どうさ}には「{召|め}し{上|あ}がる」を{使|つか}います。"],
+["k2","{拝見|はいけん}する","「{見|み}る」の{謙譲語|けんじょうご}です。{尊敬語|そんけいご}は「ご{覧|らん}になる」です。"],
+["k2","うかがう","「{行|い}く・たずねる・{聞|き}く」の{謙譲語|けんじょうご}です。"],
+["k2","さしあげる","「あげる」の{謙譲語|けんじょうご}です。{自分|じぶん}が{相手|あいて}に{何|なに}かをするときに{使|つか}います。"],
+["k2","いたす","「する」の{謙譲語|けんじょうご}です。{尊敬語|そんけいご}は「なさる」です。"],
+["k2","お{持|も}ちする","「お（ご）〜する」の{形|かたち}は{謙譲語|けんじょうご}です。{自分|じぶん}が{相手|あいて}のためにする{動作|どうさ}です。"],
+["k3","{行|い}きます","「ます」をつけて、{相手|あいて}にていねいに{言|い}う{丁寧語|ていねいご}です。"],
+["k3","ございます","「ある」のていねいな{言|い}い{方|かた}で、{丁寧語|ていねいご}です。"],
+["k3","{学校|がっこう}です","「です」をつけて、ていねいに{言|い}う{丁寧語|ていねいご}です。"],
+["k3","{食|た}べます","「ます」をつけた{丁寧語|ていねいご}です。{尊敬語|そんけいご}は「{召|め}し{上|あ}がる」、{謙譲語|けんじょうご}は「いただく」です。"]
+].map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+/* レベル2：文（線を引いたところ） */
+const JOBS2=[
+["k1","{校長先生|こうちょうせんせい}が<u>いらっしゃる</u>。","{動作|どうさ}をするのは{校長先生|こうちょうせんせい}なので、{尊敬語|そんけいご}です。"],
+["k1","{先生|せんせい}が<u>お{話|はな}しになる</u>。","{先生|せんせい}の{動作|どうさ}を「お〜になる」の{形|かたち}で{高|たか}めているので、{尊敬語|そんけいご}です。"],
+["k1","お{客様|きゃくさま}が{料理|りょうり}を<u>{召|め}し{上|あ}がる</u>。","{食|た}べるのはお{客様|きゃくさま}なので、{尊敬語|そんけいご}です。"],
+["k1","{先生|せんせい}が<u>くださった</u>{本|ほん}を{読|よ}む。","くれたのは{先生|せんせい}なので、{尊敬語|そんけいご}です。"],
+["k1","{社長|しゃちょう}がそのように<u>おっしゃった</u>。","{言|い}ったのは{社長|しゃちょう}なので、{尊敬語|そんけいご}です。"],
+["k2","わたしが{先生|せんせい}の{作品|さくひん}を<u>{拝見|はいけん}する</u>。","{見|み}るのは「わたし」なので、{自分|じぶん}の{動作|どうさ}をへりくだる{謙譲語|けんじょうご}です。"],
+["k2","{母|はは}が{明日|あした}そちらへ<u>うかがい</u>ます。","{行|い}くのは{身内|みうち}の{母|はは}なので、{謙譲語|けんじょうご}です。{外|そと}の{人|ひと}に{話|はな}すとき、{身内|みうち}の{動作|どうさ}は{謙譲語|けんじょうご}にします。"],
+["k2","わたしが{荷物|にもつ}を<u>お{持|も}ちする</u>。","{持|も}つのは「わたし」で、「お〜する」の{形|かたち}なので{謙譲語|けんじょうご}です。"],
+["k2","{校長先生|こうちょうせんせい}に{花|はな}を<u>さしあげる</u>。","あげるのは{自分|じぶん}たちなので、{謙譲語|けんじょうご}です。"],
+["k2","わたしは{田中|たなか}と<u>{申|もう}し</u>ます。","{言|い}うのは「わたし」なので、{謙譲語|けんじょうご}です。"],
+["k3","これはわたしの{本|ほん}<u>です</u>。","「です」をつけて、{聞|き}き{手|て}にていねいに{言|い}っているので、{丁寧語|ていねいご}です。"],
+["k3","{駅|えき}はあちら<u>でございます</u>。","「でございます」は「だ・です」をさらにていねいにした{丁寧語|ていねいご}です。"],
+["k3","{毎朝|まいあさ}六{時|じ}に<u>{起|お}きます</u>。","「ます」をつけて、ていねいに{言|い}っている{丁寧語|ていねいご}です。"],
+["k3","{今日|きょう}はいい{天気|てんき}<u>です</u>ね。","「です」をつけた{丁寧語|ていねいご}です。"]
+].map((x,i)=>({id:100+i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"w",name:"レベル1　言葉で考えよう",sub:"いらっしゃる・申す・ございます など",bins:["k1","k2","k3"]},
+ {k:"s",name:"レベル2　文で考えよう",sub:"線を引いたところは、だれの動作かな？",bins:["k1","k2","k3"]}
+];
+const N=12;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_keigo_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[]};
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  const pool=(m.k==="s"?JOBS2:JOBS).filter(j=>m.bins.includes(j.b));
+  /* 箱ごとにかたよらないよう、どの箱からも出す */
+  let l=[];
+  /* どの箱からも同じくらい出す */
+  const per=Math.floor(N/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});
+  l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,N-l.length));
+  S.list=shuffle(l);show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("job").innerHTML=`<div>${S.q.t}<small style="letter-spacing:0">${S.mode.k==="s"?"線を引いたところは、どの敬語かな？":"どの敬語かな？"}</small></div>`;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${b} b-${b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span><small>${R(BINS[b].s)}</small><span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span></button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({q:S.q,ok,pick});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 敬語の種類を正しく見分けられています。":S.score>=8?"よくできています。まちがえたものは「だれの動作か」を考え直してみよう。":"相手の動作を高める＝尊敬語、自分の動作をへりくだる＝謙譲語、です・ますでていねいに言う＝丁寧語、と覚えよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.q.t}　→ <b>${R(BINS[l.q.b].n)}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
