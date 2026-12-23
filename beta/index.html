@@ -26168,7 +26168,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが11こふえたよ！ 分数の計算ドリル・比の計算ドリル・並べ方と組み合わせ方・体積をもとめよう・人物とできごと むすび・年表ならべかえ・三権分立 しわけ・月の見え方ラボ・てこの実験室・英単語つづり練習・英文ならべかえ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが12こふえたよ！ 熟語の成り立ち しわけ・分数の計算ドリル・比の計算ドリル・並べ方と組み合わせ方・体積をもとめよう・人物とできごと むすび・年表ならべかえ・三権分立 しわけ・月の見え方ラボ・てこの実験室・英単語つづり練習・英文ならべかえ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26300,6 +26300,7 @@ function renderHome(){
    教科のテスト（自主学習サイクル）とは別枠。ここでの記録は、きろく・先生への送信には含めない。
    アプリを増やすときは、tokkun/ にHTMLを置いて、下の配列に1行足すだけ。 */
 const TOKKUN = [
+  { title:"熟語の成り立ち しわけ", target:"6年 国語 熟語の構成", desc:"二字熟語が、似た意味・反対の意味・上が下を修飾・下が「〜を」「〜に」のどれかを見分けよう。中学へのステップのレベルも", file:"tokkun/jukugo.html" },
   { title:"比例・反比例", target:"6年 算数 比例と反比例", desc:"問題文から、決まった数・式・表・点・グラフの順に完成させよう", file:"tokkun/hirei.html" },
   { title:"分数の計算ドリル", target:"6年 算数 分数のかけ算・わり算", desc:"答えを自分で入力して、約分まで確かめよう。分数×整数から帯分数・3つの数まで4レベル。まちがえるととちゅうの式が見られる", file:"tokkun/bunsu.html" },
   { title:"比の計算ドリル", target:"6年 算数 比", desc:"比を簡単にする・等しい比・比の値・比を使った問題の4レベル。答えを入力して、まちがえると考え方が見られる", file:"tokkun/hi.html" },
@@ -26317,7 +26318,7 @@ const TOKKUN = [
 ];
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
-  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"],
+  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"],
     "rika:teko":["tokkun/teko.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };

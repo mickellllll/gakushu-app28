@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>熟語の成り立ち しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。漢字の意味を考えて、熟語の組み立てを見分ける
+   IDEA: 国語ノートの熟語の分類表（箱に分けて入れる）
+   COLOUR and TYPE: 白い紙・紺の帯／箱ごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上に熟語のカード、下に分類の箱。箱をタップして分ける */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:light-dark(#2563eb,#6fa0ff);--c2:light-dark(#0f8a5f,#4fd39a);--c3:light-dark(#7c3aed,#b28cff);--c4:light-dark(#d9480f,#ff9a5c);--c5:light-dark(#a16207,#f5c451);--c6:light-dark(#be185d,#ff8ac0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(40px,7vw,60px);letter-spacing:.1em;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.c1{border-color:var(--c1)}.bin.c2{border-color:var(--c2)}.bin.c3{border-color:var(--c3)}.bin.c4{border-color:var(--c4)}.bin.c5{border-color:var(--c5)}.bin.c6{border-color:var(--c6)}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🈴 熟語の成り立ち しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>熟語の組み立てを、見分けよう</h2>
+  <div class="lead">上に出る<b>二字の熟語</b>が、どんな組み立てかを考えて、下の箱をタップします。<b>それぞれの漢字の意味</b>を考えて、訓読みにしたり「〜を」「〜に」をおぎなったりして読むと見分けやすいよ。1回のチャレンジは12問です。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ c1:{n:"{似|に}た{意味|いみ}の{漢字|かんじ}",s:"{例|れい}：{岩石|がんせき}（{岩|いわ}＝{石|いし}）"},
+ c2:{n:"{反対|はんたい}の{意味|いみ}の{漢字|かんじ}",s:"{例|れい}：{強弱|きょうじゃく}（{強|つよ}い⇔{弱|よわ}い）"},
+ c3:{n:"{上|うえ}が{下|した}を{修飾|しゅうしょく}",s:"{例|れい}：{青空|あおぞら}（{青|あお}い{空|そら}）"},
+ c4:{n:"{下|した}が「〜を」「〜に」",s:"{例|れい}：{登山|とざん}（{山|やま}に{登|のぼ}る）"},
+ c5:{n:"{主語|しゅご}と{述語|じゅつご}",s:"{例|れい}：{日没|にちぼつ}（{日|ひ}が{沈|しず}む）"},
+ c6:{n:"{打|う}ち{消|け}しの{漢字|かんじ}が{上|うえ}に",s:"{例|れい}：{不安|ふあん}（{不|ふ}＋{安|あん}）"}
+};
+/* [組み立て, 熟語（ふりがな）, 説明] */
+const JOBS=[
+["c1","{森林|しんりん}","「{森|もり}」と「{林|はやし}」は、どちらも{木|き}がたくさん{生|は}えているところで、{似|に}た{意味|いみ}です。"],
+["c1","{豊富|ほうふ}","「{豊|ゆた}か」と「{富|と}む」は、どちらも{多|おお}くあるという{似|に}た{意味|いみ}です。"],
+["c1","{増加|ぞうか}","「{増|ふ}える」と「{加|くわ}わる」は、どちらも{多|おお}くなるという{似|に}た{意味|いみ}です。"],
+["c1","{救助|きゅうじょ}","「{救|すく}う」と「{助|たす}ける」は、{似|に}た{意味|いみ}です。"],
+["c1","{道路|どうろ}","「{道|みち}」と「{路|みち}」は、{同|おな}じような{意味|いみ}です。"],
+["c1","{身体|しんたい}","「{身|み}」と「{体|からだ}」は、{似|に}た{意味|いみ}です。"],
+["c1","{永久|えいきゅう}","「{永|なが}い」と「{久|ひさ}しい」は、どちらも{長|なが}く{続|つづ}くという{似|に}た{意味|いみ}です。"],
+["c2","{左右|さゆう}","「{左|ひだり}」と「{右|みぎ}」は、{反対|はんたい}の{意味|いみ}です。"],
+["c2","{売買|ばいばい}","「{売|う}る」と「{買|か}う」は、{反対|はんたい}の{意味|いみ}です。"],
+["c2","{往復|おうふく}","「{往|おう}」は{行|い}く、「{復|ふく}」はもどるという{意味|いみ}で、{反対|はんたい}の{意味|いみ}の{漢字|かんじ}です。"],
+["c2","{勝敗|しょうはい}","「{勝|か}つ」と「{敗|やぶ}れる」は、{反対|はんたい}の{意味|いみ}です。"],
+["c2","{明暗|めいあん}","「{明|あか}るい」と「{暗|くら}い」は、{反対|はんたい}の{意味|いみ}です。"],
+["c2","{損得|そんとく}","「{損|そん}」と「{得|とく}」は、{反対|はんたい}の{意味|いみ}です。"],
+["c2","{前後|ぜんご}","「{前|まえ}」と「{後|うし}ろ」は、{反対|はんたい}の{意味|いみ}です。"],
+["c3","{深海|しんかい}","「{深|ふか}い{海|うみ}」と、{上|うえ}の{漢字|かんじ}が{下|した}の{漢字|かんじ}をくわしくしています（{修飾|しゅうしょく}）。"],
+["c3","{急増|きゅうぞう}","「{急|きゅう}に{増|ふ}える」と、{上|うえ}の{漢字|かんじ}が{下|した}の{漢字|かんじ}をくわしくしています。"],
+["c3","{美声|びせい}","「{美|うつく}しい{声|こえ}」と、{上|うえ}が{下|した}を{修飾|しゅうしょく}しています。"],
+["c3","{国旗|こっき}","「{国|くに}の{旗|はた}」と、{上|うえ}が{下|した}を{修飾|しゅうしょく}しています。"],
+["c3","{白紙|はくし}","「{白|しろ}い{紙|かみ}」と、{上|うえ}が{下|した}を{修飾|しゅうしょく}しています。"],
+["c3","{校門|こうもん}","「{学校|がっこう}の{門|もん}」と、{上|うえ}が{下|した}を{修飾|しゅうしょく}しています。"],
+["c3","{速読|そくどく}","「{速|はや}く{読|よ}む」と、{上|うえ}が{下|した}を{修飾|しゅうしょく}しています。「{読書|どくしょ}（{書|しょ}を{読|よ}む）」とのちがいに{注意|ちゅうい}。"],
+["c4","{読書|どくしょ}","「{書|しょ}（{本|ほん}）を{読|よ}む」と、{下|した}の{漢字|かんじ}が「〜を」にあたります。"],
+["c4","{消火|しょうか}","「{火|ひ}を{消|け}す」と、{下|した}の{漢字|かんじ}が「〜を」にあたります。"],
+["c4","{乗車|じょうしゃ}","「{車|くるま}に{乗|の}る」と、{下|した}の{漢字|かんじ}が「〜に」にあたります。"],
+["c4","{帰国|きこく}","「{国|くに}に{帰|かえ}る」と、{下|した}の{漢字|かんじ}が「〜に」にあたります。"],
+["c4","{作文|さくぶん}","「{文|ぶん}を{作|つく}る」と、{下|した}の{漢字|かんじ}が「〜を」にあたります。"],
+["c4","{開店|かいてん}","「{店|みせ}を{開|ひら}く」と、{下|した}の{漢字|かんじ}が「〜を」にあたります。"],
+["c4","{決心|けっしん}","「{心|こころ}を{決|き}める」と、{下|した}の{漢字|かんじ}が「〜を」にあたります。"],
+["c5","{雷鳴|らいめい}","「{雷|かみなり}が{鳴|な}る」と、「{何|なに}が・どうする」の{関係|かんけい}です。"],
+["c5","{地震|じしん}","「{地|ち}が{震|ふる}える」と、「{何|なに}が・どうする」の{関係|かんけい}です。"],
+["c5","{国営|こくえい}","「{国|くに}が{営|いとな}む」と、「{何|なに}が・どうする」の{関係|かんけい}です。"],
+["c5","{頭痛|ずつう}","「{頭|あたま}が{痛|いた}い」と、「{何|なに}が・どんなだ」の{関係|かんけい}です。"],
+["c5","{人造|じんぞう}","「{人|ひと}が{造|つく}る」と、「だれが・どうする」の{関係|かんけい}です。"],
+["c6","{無料|むりょう}","「{無|む}」が{上|うえ}について、「{料金|りょうきん}がない」という{打|う}ち{消|け}しの{意味|いみ}になります。"],
+["c6","{未来|みらい}","「{未|み}（まだ〜ない）」が{上|うえ}について、「まだ{来|こ}ない（ときのこと）」という{意味|いみ}になります。"],
+["c6","{非常|ひじょう}","「{非|ひ}」が{上|うえ}について、「ふつう（{常|つね}）ではない」という{意味|いみ}になります。"],
+["c6","{不足|ふそく}","「{不|ふ}」が{上|うえ}について、「{足|た}りない」という{打|う}ち{消|け}しの{意味|いみ}になります。"],
+["c6","{無限|むげん}","「{無|む}」が{上|うえ}について、「{限|かぎ}りがない」という{意味|いみ}になります。"]
+].map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"4",name:"レベル1　4つの組み立て",sub:"似た意味・反対の意味・上が下を修飾・下が「〜を」「〜に」",bins:["c1","c2","c3","c4"]},
+ {k:"6",name:"レベル2　中学へのステップ",sub:"主語と述語・打ち消しの漢字が上に　もふえる",bins:["c1","c2","c3","c4","c5","c6"]}
+];
+const N=12;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_jukugo_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[]};
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  const pool=JOBS.filter(j=>m.bins.includes(j.b));
+  /* 箱ごとにかたよらないよう、どの箱からも出す */
+  let l=[];
+  /* どの箱からも同じくらい出す */
+  const per=Math.floor(N/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});
+  l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,N-l.length));
+  S.list=shuffle(l);show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("job").innerHTML=`<div>${S.q.t}<small style="letter-spacing:0">どんな組み立てかな？</small></div>`;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${b} b-${b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span><small>${R(BINS[b].s)}</small><span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span></button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({q:S.q,ok,pick});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 漢字の意味から、熟語の組み立てを見分けられています。":S.score>=8?"よくできています。まちがえた熟語は、訓読みにして読み直してみよう。":"それぞれの漢字を訓読みにしたり、「〜を」「〜に」をおぎなったりして読んでみよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.q.t}　→ <b>${R(BINS[l.q.b].n)}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
