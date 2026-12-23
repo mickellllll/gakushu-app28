@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電気の利用 しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。電気が何に変わっているかを考える
+   IDEA: 理科ノートの分類表（光・音・熱・運動）
+   COLOUR and TYPE: 白い紙・紺の帯／箱ごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上に熟語のカード、下に分類の箱。箱をタップして分ける */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:light-dark(#2563eb,#6fa0ff);--c2:light-dark(#0f8a5f,#4fd39a);--c3:light-dark(#7c3aed,#b28cff);--c4:light-dark(#d9480f,#ff9a5c);--c5:light-dark(#a16207,#f5c451);--c6:light-dark(#be185d,#ff8ac0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(24px,3.4vw,32px);letter-spacing:0;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.c1{border-color:var(--c1)}.bin.c2{border-color:var(--c2)}.bin.c3{border-color:var(--c3)}.bin.c4{border-color:var(--c4)}.bin.c5{border-color:var(--c5)}.bin.c6{border-color:var(--c6)}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>💡 電気の利用 しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>電気を、何に変えて使っているかな</h2>
+  <div class="lead">上に出る<b>道具</b>が、電気を<b>光・音・熱・運動</b>のどれに変えて使っているかを考えて、下の箱をタップします。レベル2では、電気を<b>つくる</b>道具と<b>ためる</b>道具の箱もふえます。1回のチャレンジは12問です。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ c1:{n:"{光|ひかり}に{変|か}える",s:"{明|あか}るくする"},
+ c2:{n:"{音|おと}に{変|か}える",s:"{音|おと}を{出|だ}す"},
+ c3:{n:"{熱|ねつ}に{変|か}える",s:"あたためる"},
+ c4:{n:"{運動|うんどう}に{変|か}える",s:"{物|もの}を{動|うご}かす"},
+ c5:{n:"{電気|でんき}をつくる",s:"{発電|はつでん}する"},
+ c6:{n:"{電気|でんき}をためる",s:"{蓄電|ちくでん}する"}
+};
+/* [箱, 道具, 説明] */
+const JOBS=[
+["c1","{電灯|でんとう}（けい{光灯|こうとう}）","{電灯|でんとう}は、{電気|でんき}を{光|ひかり}に{変|か}えて、{部屋|へや}を{明|あか}るくしています。"],
+["c1","{発光|はっこう}ダイオード（LED）","{発光|はっこう}ダイオードは、{電気|でんき}を{光|ひかり}に{変|か}えます。{豆電球|まめでんきゅう}より{少|すく}ない{電気|でんき}で{長|なが}く{光|ひか}ります。"],
+["c1","{豆電球|まめでんきゅう}","{豆電球|まめでんきゅう}は、{電気|でんき}を{光|ひかり}に{変|か}えます（このとき{熱|ねつ}も{出|で}ます）。"],
+["c1","{信号機|しんごうき}","{信号機|しんごうき}は、{電気|でんき}を{光|ひかり}に{変|か}えて、{色|いろ}で{合図|あいず}を{送|おく}っています。"],
+["c1","{懐中電灯|かいちゅうでんとう}","{懐中電灯|かいちゅうでんとう}は、{電気|でんき}を{光|ひかり}に{変|か}えて、{暗|くら}いところを{照|て}らします。"],
+["c2","ブザー","ブザーは、{電気|でんき}を{音|おと}に{変|か}えます。"],
+["c2","スピーカー","スピーカーは、{電気|でんき}を{音|おと}に{変|か}えて、{声|こえ}や{音楽|おんがく}を{出|だ}します。"],
+["c2","{電子|でんし}オルゴール","{電子|でんし}オルゴールは、{電気|でんき}を{音|おと}に{変|か}えて、メロディーを{流|なが}します。"],
+["c2","インターホン（よび{出|だ}しの{音|おと}）","インターホンのよび{出|だ}し{音|おん}は、{電気|でんき}を{音|おと}に{変|か}えたものです。"],
+["c2","{防災|ぼうさい}スピーカー（{町|まち}の{放送|ほうそう}）","{町|まち}の{放送|ほうそう}は、{電気|でんき}を{音|おと}に{変|か}えて、{遠|とお}くまで{知|し}らせます。"],
+["c3","{電気|でんき}ストーブ","{電気|でんき}ストーブは、{電気|でんき}を{熱|ねつ}に{変|か}えて、{部屋|へや}をあたためます。"],
+["c3","アイロン","アイロンは、{電気|でんき}を{熱|ねつ}に{変|か}えて、{衣服|いふく}のしわをのばします。"],
+["c3","トースター","トースターは、{電気|でんき}を{熱|ねつ}に{変|か}えて、パンを{焼|や}きます。"],
+["c3","{電気|でんき}ポット（{湯|ゆ}わかし）","{電気|でんき}ポットは、{電気|でんき}を{熱|ねつ}に{変|か}えて、{水|みず}をあたためます。"],
+["c3","{電熱線|でんねつせん}（{発泡|はっぽう}ポリスチレンを{切|き}る）","{電熱線|でんねつせん}は、{電気|でんき}を{通|とお}すと{熱|ねつ}を{出|だ}します。{細|ほそ}い{電熱線|でんねつせん}より{太|ふと}い{電熱線|でんねつせん}のほうが、{発熱|はつねつ}が{大|おお}きくなります。"],
+["c4","{扇風機|せんぷうき}","{扇風機|せんぷうき}は、モーターで{電気|でんき}を{運動|うんどう}に{変|か}えて、はねを{回|まわ}しています。"],
+["c4","{洗濯機|せんたくき}","{洗濯機|せんたくき}は、モーターで{電気|でんき}を{運動|うんどう}に{変|か}えて、{中|なか}を{回|まわ}しています。"],
+["c4","{電車|でんしゃ}","{電車|でんしゃ}は、モーターで{電気|でんき}を{運動|うんどう}に{変|か}えて{走|はし}ります。"],
+["c4","モーターカー（{模型|もけい}の{車|くるま}）","モーターは、{電気|でんき}を{運動|うんどう}に{変|か}えて、{車|くるま}を{動|うご}かします。"],
+["c4","{電動|でんどう}えんぴつけずり","{電動|でんどう}えんぴつけずりは、モーターで{電気|でんき}を{運動|うんどう}に{変|か}えて、{刃|は}を{回|まわ}しています。"],
+["c5","{手回|てまわ}し{発電機|はつでんき}","{手回|てまわ}し{発電機|はつでんき}は、ハンドルを{回|まわ}す{運動|うんどう}から{電気|でんき}をつくります。{速|はや}く{回|まわ}すほど、{多|おお}くの{電気|でんき}がつくられます。"],
+["c5","{光電池|こうでんち}","{光電池|こうでんち}は、{光|ひかり}を{当|あ}てると{電気|でんき}をつくります。{光|ひかり}が{強|つよ}いほど、{多|おお}くの{電気|でんき}がつくられます。"],
+["c5","{風力発電|ふうりょくはつでん}の{風車|ふうしゃ}","{風力発電|ふうりょくはつでん}は、{風|かぜ}の{力|ちから}で{風車|ふうしゃ}を{回|まわ}して{電気|でんき}をつくります。"],
+["c5","{太陽光発電|たいようこうはつでん}のパネル","{太陽光発電|たいようこうはつでん}は、{光電池|こうでんち}を{使|つか}って、{太陽|たいよう}の{光|ひかり}から{電気|でんき}をつくります。"],
+["c6","コンデンサー","コンデンサーは、{電気|でんき}をためることができます。ためた{電気|でんき}で、{豆電球|まめでんきゅう}や{発光|はっこう}ダイオードを{光|ひか}らせることができます。"],
+["c6","{充電式|じゅうでんしき}の{電池|でんち}（{充電池|じゅうでんち}）","{充電式|じゅうでんしき}の{電池|でんち}は、{電気|でんき}をためて、くり{返|かえ}し{使|つか}うことができます。"],
+["c6","スマートフォンの{電池|でんち}（バッテリー）","スマートフォンなどのバッテリーは、{充電|じゅうでん}して{電気|でんき}をためています。"]
+].map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"4",name:"レベル1　光・音・熱・運動",sub:"電気を何に変えているか",bins:["c1","c2","c3","c4"]},
+ {k:"6",name:"レベル2　つくる・ためるも",sub:"電気をつくる道具・ためる道具の箱がふえる",bins:["c1","c2","c3","c4","c5","c6"]}
+];
+const N=12;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_denki_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[]};
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  const pool=JOBS.filter(j=>m.bins.includes(j.b));
+  /* 箱ごとにかたよらないよう、どの箱からも出す */
+  let l=[];
+  /* どの箱からも同じくらい出す */
+  const per=Math.floor(N/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});
+  l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,N-l.length));
+  S.list=shuffle(l);show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("job").innerHTML=`<div>${S.q.t}<small style="letter-spacing:0">電気を、どう使っているかな？</small></div>`;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${b} b-${b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span><small>${R(BINS[b].s)}</small><span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span></button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({q:S.q,ok,pick});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 身のまわりの道具が、電気をどう使っているかがわかっています。":S.score>=8?"よくできています。まちがえた道具を、もう一度確かめよう。":"その道具を使うと、光る？ 音が出る？ あたたかくなる？ 動く？ と考えてみよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.q.t}　→ <b>${R(BINS[l.q.b].n)}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
