@@ -90,7 +90,7 @@ const STATUS_PRESET = ["考え中","準備中","できたよ！","今回は見�
 const HIDE = ["ID","問題キー","問題データ","先生メモ","先生からの返事","じょうたい","順番（先生）"];
 let PASS = null;          // メモリの中だけ
 const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
-const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false };
+const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false, view:"list", ana:null, anaLoading:false, anaErr:"" };
 const NGS = { list:null, loading:false, imgs:{}, imgBusy:{} };   // みんなの年賀状（タブを開いたときに読みこむ・1月3日まで）   // まとめテストの記録（タブを開いたときに読みこむ）
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
@@ -115,7 +115,7 @@ function errText(e){
 function touch(){ S.lastAct = Date.now(); }
 setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
 document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
-function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
+function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ana = null; VTS.view = "list"; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
 
 async function login(){
   const el = document.getElementById("pw"); const v = el ? el.value : "";
@@ -315,7 +315,69 @@ function vtRetakeByNo(){
   if(!n){ S.err = "出席番号を入れてください。"; render(); return; }
   vtRetake(n, f, true);
 }
+/* ---------- まとめテストの分析（2026-12-24）：学級全体の①②③の比較。答えは持たない（問題のジャンルだけ） ---------- */
+const VT_META = {"X01":["国語","漢字（書き）","X",0],"X02":["国語","漢字（書き・送りがな）","X",0],"X03":["国語","三字以上の熟語の構成","X",0],"X04":["国語","複合語","X",0],"X05":["国語","三字以上の熟語の構成","X",1],"A01":["国語","漢字（書き）","A",0],"A03":["国語","慣用句","A",0],"A05":["国語","四字熟語","A",0],"B01":["国語","漢字（書き）","B",0],"B03":["国語","慣用句","B",0],"B05":["国語","四字熟語","B",0],"C01":["国語","漢字（書き）","C",0],"C04":["国語","文と文とのつながり","C",0],"C05":["国語","ことわざ","C",0],"X06":["算数","円の面積","X",0],"X07":["算数","比","X",0],"X08":["算数","比例と反比例","X",0],"X09":["算数","角柱と円柱の体積","X",0],"X10":["算数","比例と反比例・比","X",1],"A08":["算数","比","A",0],"A09":["算数","比例と反比例","A",0],"A10":["算数","角柱と円柱の体積","A",0],"B08":["算数","比","B",0],"B09":["算数","比例と反比例","B",0],"B10":["算数","角柱と円柱の体積","B",0],"C06":["算数","文字と式","C",0],"C08":["算数","分数のわり算","C",0],"C09":["算数","並べ方と組み合わせ方","C",0],"X11":["理科","水よう液の性質","X",0],"X12":["理科","てこのはたらき","X",0],"X13":["理科","月と太陽","X",0],"X14":["理科","土地のつくりと変化","X",0],"X15":["理科","てこのはたらき","X",1],"A11":["理科","水よう液の性質","A",0],"A13":["理科","月と太陽","A",0],"B11":["理科","土地のつくりと変化","B",0],"B13":["理科","月と太陽","B",0],"C12":["理科","体のつくりとはたらき","C",0],"C14":["理科","私たちの生活と電気","C",0],"X16":["社会","縄文・弥生・古墳時代","X",0],"X17":["社会","奈良時代","X",0],"X18":["社会","鎌倉時代","X",0],"X19":["社会","江戸時代（幕藩体制）","X",0],"X20":["社会","幕末から明治維新へ","X",1],"A17":["社会","平安時代","A",0],"A20":["社会","明治の国づくり","A",0],"B17":["社会","室町時代","B",0],"B20":["社会","明治の国づくり","B",0],"C16":["社会","くらしと政治","C",0],"C19":["社会","昭和（戦争の時代）","C",0]};   // 問題ID → [教科, ジャンル, X＝3回共通, 難問]
+async function vtLoadAna(){
+  VTS.anaLoading = true; VTS.anaErr = ""; render();
+  const r = await api("vtana"); VTS.anaLoading = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } VTS.anaErr = errText(r.error); render(); return; }
+  if(!r.items || !Array.isArray(r.kids)){ VTS.anaErr = "受け取りスクリプトが、まだ新しい版になっていないようです（分析のデータを読めませんでした）。コード.gs を貼りかえて、新バージョンで再デプロイしてください。"; render(); return; }
+  VTS.ana = r; render();
+}
+function vtAnaHTML(){
+  if(VTS.anaLoading && !VTS.ana) return `<div class="card empty">分析のデータを読みこんでいます…</div>`;
+  if(VTS.anaErr) return `<div class="card empty">${esc(VTS.anaErr)}<br><button class="btn" style="margin-top:10px" onclick="vtLoadAna()">もう一度読みこむ</button></div>`;
+  if(!VTS.ana) return `<div class="card empty"><button class="btn" onclick="vtLoadAna()">分析のデータを読みこむ</button></div>`;
+  const A = VTS.ana, F = [["A","①"],["B","②"],["C","③"]];
+  const has = F.filter(([f])=>A.kids.some(k=>k.f && k.f[f]));
+  if(!has.length) return `<div class="card empty">まとめテストの結果がまだありません。</div>`;
+  const pct = (f,id)=>{ const c = A.items[f] && A.items[f][id]; return c && c[0] ? Math.round(c[1]/c[0]*100) : null; };
+  const avg = (f,k)=>{ const v = A.kids.map(x=>x.f && x.f[f] ? Number(x.f[f][k]) : NaN).filter(v=>!isNaN(v)); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10 : null; };
+  const nOf = f=>A.kids.filter(x=>x.f && x.f[f]).length;
+  const cell = v=>v===null ? `<td class="note">−</td>` : `<td>${v}</td>`;
+  const pcell = v=>v===null ? `<td class="note">−</td>` : `<td style="font-weight:700;color:${v<50?'#C0392B':v<70?'#B9770E':'var(--ok)'}">${v}%</td>`;
+  const dcell = v=>v===null ? `<td class="note">−</td>` : `<td style="font-weight:700;color:${v<0?'#C0392B':v>0?'var(--ok)':'inherit'}">${v>0?'+':''}${v}</td>`;
+  const last = has[has.length-1][0], first = has[0][0];
+  const cmp = has.length>=2 ? [has[has.length-2][0], last] : null;
+  // 1) 学級平均
+  const rowsAvg = [["合計（/30）","score"],["共通問題（/20）","common"],["国語","ko"],["算数","sa"],["理科","ri"],["社会","sh"]];
+  let h = `<div class="card"><div style="font-weight:700;margin-bottom:6px">1. 学級平均</div>
+    <div class="note" style="margin-bottom:8px">受けた人数：${has.map(([f,n])=>n+" "+nOf(f)+"人").join("／")}。回によって入れかえ問題がちがうので、<b>回どうしをくらべるときは「共通問題」</b>を見てください（合計・教科別は入れかえ問題をふくみます）。</div>
+    <div style="overflow-x:auto"><table class="act"><tr><th></th>${F.map(([f,n])=>`<th>${n}</th>`).join("")}${cmp?`<th>${F.find(x=>x[0]===cmp[0])[1]}→${F.find(x=>x[0]===cmp[1])[1]}</th>`:""}</tr>
+    ${rowsAvg.map(([lab,k])=>`<tr><td>${lab}</td>${F.map(([f])=>cell(avg(f,k))).join("")}${cmp?(k==="common"?dcell(avg(cmp[0],k)!==null&&avg(cmp[1],k)!==null?Math.round((avg(cmp[1],k)-avg(cmp[0],k))*10)/10:null):`<td class="note">（くらべない）</td>`):""}</tr>`).join("")}
+    </table></div></div>`;
+  // 2) 共通問題
+  const X = Object.keys(VT_META).filter(id=>VT_META[id][2]==="X");
+  h += `<div class="card"><div style="font-weight:700;margin-bottom:6px">2. 共通問題（3回とも同じ問題）の正答率</div>
+    <div class="note" style="margin-bottom:8px">赤は50%未満、黄は70%未満です。「変化」は${cmp?`${F.find(x=>x[0]===cmp[0])[1]}から${F.find(x=>x[0]===cmp[1])[1]}`:"2回目が終わってから"}の差（ポイント）です。答えは3回目が終わるまで児童に見せないので、ここにも問題文・答えは出していません。</div>
+    <div style="overflow-x:auto"><table class="act"><tr><th>問題</th><th>教科</th><th>ジャンル</th>${F.map(([f,n])=>`<th>${n}</th>`).join("")}<th>変化</th></tr>
+    ${X.map(id=>{ const m = VT_META[id]; const d = cmp && pct(cmp[0],id)!==null && pct(cmp[1],id)!==null ? pct(cmp[1],id)-pct(cmp[0],id) : null;
+      return `<tr><td>${id}${m[3]?' <small class="note">難問</small>':''}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>${F.map(([f])=>pcell(pct(f,id))).join("")}${dcell(d)}</tr>`; }).join("")}
+    </table></div></div>`;
+  // 3) 指導のめやす
+  const weak = X.map(id=>({ id, p:pct(last,id), d: cmp && pct(cmp[0],id)!==null && pct(last,id)!==null ? pct(last,id)-pct(cmp[0],id) : null })).filter(o=>o.p!==null && (o.p<60 || (o.d!==null && o.d<=-10))).sort((a,b)=>a.p-b.p);
+  const only = Object.keys(VT_META).filter(id=>VT_META[id][2]===last).map(id=>({ id, p:pct(last,id) })).filter(o=>o.p!==null && o.p<50).sort((a,b)=>a.p-b.p);
+  const bySub = {}; weak.concat(only).forEach(o=>{ const s = VT_META[o.id][0]; (bySub[s]=bySub[s]||[]).push(o); });
+  h += `<div class="card"><div style="font-weight:700;margin-bottom:6px">3. もう一度おさえたいところ（${F.find(x=>x[0]===last)[1]}の結果から）</div>
+    <div class="note" style="margin-bottom:8px">共通問題で正答率が60%未満、または前の回より10ポイント以上下がった問題（30人ほどの学級では、数ポイントの上下は誤差の範囲です）と、その回だけの問題で50%未満の問題です。アプリの単元テストで、同じジャンルを復習させるときのめやすにしてください。</div>
+    ${Object.keys(bySub).length ? Object.keys(bySub).map(s=>`<div style="margin:6px 0"><b>${esc(s)}</b>：${bySub[s].map(o=>`${esc(VT_META[o.id][1])}（${o.id}・${o.p}%${o.d!==null&&o.d!==undefined&&o.d<0?`・${o.d}`:''}）`).join("、")}</div>`).join("") : `<div class="note">あてはまる問題はありません。</div>`}
+    </div>`;
+  // 4) 児童ごと
+  const kids = A.kids.filter(k=>k.f).sort((a,b)=>a.no-b.no);
+  h += `<div class="card"><div style="font-weight:700;margin-bottom:6px">4. 児童ごとの共通問題の点（/20）</div>
+    <div class="note" style="margin-bottom:8px">「伸び」は${cmp?`${F.find(x=>x[0]===cmp[0])[1]}→${F.find(x=>x[0]===cmp[1])[1]}`:"2回目が終わってから出ます"}。2点以上下がった子に色がつきます。まだ受けていない回は「−」です。</div>
+    <div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th>${F.map(([f,n])=>`<th>${n}</th>`).join("")}<th>伸び</th><th>合計（最新）</th></tr>
+    ${kids.map(k=>{ const c = f=>k.f[f] ? Number(k.f[f].common) : null; const d = cmp && c(cmp[0])!==null && c(cmp[1])!==null ? c(cmp[1])-c(cmp[0]) : null;
+      const lf = [...F].reverse().find(([f])=>k.f[f]);
+      return `<tr class="${d!==null&&d<=-2?'warn':''}"><td>${esc(k.no)}</td><td>${esc(k.name)}</td>${F.map(([f])=>cell(c(f))).join("")}${dcell(d)}<td>${lf?esc(k.f[lf[0]].score)+'<small class="note">（'+lf[1]+'）</small>':''}</td></tr>`; }).join("")}
+    </table></div></div>`;
+  return h;
+}
 function vtHTML(){
+  const sw = `<div class="bar" style="margin-bottom:10px"><div class="seg"><button class="${VTS.view==='list'?'on':''}" onclick="VTS.view='list';render()">📋 記録の一覧</button><button class="${VTS.view==='ana'?'on':''}" onclick="VTS.view='ana';if(!VTS.ana&&!VTS.anaLoading)vtLoadAna();else render()">📈 分析（①②③の比較）</button></div>${VTS.view==='ana'&&VTS.ana?`<span class="sp"></span><button class="btn" ${VTS.anaLoading?"disabled":""} onclick="vtLoadAna()">🔄 読みこみ直す</button>`:""}</div>`;
+  return sw + (VTS.view==='ana' ? vtAnaHTML() : vtListHTML());
+}
+function vtListHTML(){
   if(VTS.loading && !VTS.list) return `<div class="card empty">まとめテストの記録を読みこんでいます…</div>`;
   if(!VTS.list) return `<div class="card empty"><button class="btn" onclick="vtLoadList()">まとめテストの記録を読みこむ</button></div>`;
   const forms = [["all","すべて"],["A","①2学期まとめ"],["B","②3学期はじめ"],["C","③6年まとめ"]];
