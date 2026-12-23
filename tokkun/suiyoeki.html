@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水よう液の実験室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 実験ノートのように。調べ方を選んで、結果から水よう液をなかま分けする
+   IDEA: 理科室の試験管立てと、リトマス紙・蒸発皿
+   COLOUR and TYPE: 白い紙・紺の帯・リトマスの赤と青・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左に水よう液と調べ方、右に結果の表 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);--lr:#e0485a;--lb:#3b6fe0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.lab{max-width:1180px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.box{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.box h3{margin:0 0 8px;font-size:17px}
+.tubes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tube{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:6px 4px;border-color:var(--line);color:var(--ink);font-size:14px;line-height:1.3}
+.tube svg{width:28px;height:52px}
+.tube.sel{border-color:var(--red);background:var(--yel)}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.tests button{min-height:56px;font-size:15.5px}
+.res{min-height:120px;margin-top:10px;border-radius:12px;background:var(--bg);border:2px dashed var(--line);padding:10px 12px;font-size:16.5px;display:flex;align-items:center;gap:12px}
+.res svg{flex:none}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{border:1.5px solid var(--line);padding:6px 4px;text-align:center}
+table.t th{background:var(--card);font-size:13.5px}
+table.t td.n{text-align:left;font-weight:700;white-space:nowrap}
+table.t td.q{color:var(--sub)}
+.k{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.k.san{background:var(--lr)}.k.chu{background:#2f9e44}.k.al{background:var(--lb)}
+.ask{grid-column:1/-1;font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:0}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.choices.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices button{min-height:60px;color:var(--ink);border-color:var(--line)}
+.choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.choices button.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+#msg{font-weight:700;min-height:2.4em;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:860px){.lab{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.tubes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 水よう液の実験室</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>水よう液を、調べてなかま分けしよう</h2>
+  <div class="lead">6年の3学期に学ぶ「水よう液の性質」の実験を、画面の上で試せます。水よう液をえらんで、<b>リトマス紙</b>につけたり、<b>蒸発</b>させたり、<b>におい</b>を調べたりして、結果を表にまとめよう。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>リトマス紙の色の変わり方</b><br>酸性：<b>青色</b>のリトマス紙が<b>赤色</b>に変わる　　アルカリ性：<b>赤色</b>のリトマス紙が<b>青色</b>に変わる<br>中性：どちらのリトマス紙も色が変わらない</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。実際の実験では、保護めがねをかけ、においは手であおいでかぐなど、先生の指示を守って安全に行います。</p>
+</section>
+
+<section class="lab" id="lab" hidden>
+  <p class="ask" id="ask"></p>
+  <div>
+    <div class="box"><h3>① 水よう液をえらぶ</h3><div class="tubes" id="tubes"></div>
+      <h3 style="margin-top:12px">② 調べ方をえらぶ</h3><div class="tests" id="tests"></div>
+      <div class="res" id="res"><span class="note">水よう液と調べ方をえらぶと、ここに結果が出ます。</span></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+  </div>
+  <div class="box"><h3>実験の結果の表（調べたところだけうまる）</h3><div id="table"></div></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="justify-content:center"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_suiyoeki_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+/* 水よう液：性質（san 酸性・chu 中性・al アルカリ性）、蒸発させたとき、におい、とけているもの */
+const SOL=[
+ {k:"enpan",n:"{塩酸|えんさん}",p:"san",ev:"{何|なに}も{残|のこ}らない",sm:"つんとしたにおいがする",gas:true,solute:"{塩化水素|えんかすいそ}（{気体|きたい}）"},
+ {k:"tansan",n:"{炭酸水|たんさんすい}",p:"san",ev:"{何|なに}も{残|のこ}らない",sm:"においはない",gas:true,solute:"{二酸化炭素|にさんかたんそ}（{気体|きたい}）"},
+ {k:"shokuen",n:"{食塩水|しょくえんすい}",p:"chu",ev:"{白|しろ}いつぶ（{食塩|しょくえん}）が{残|のこ}る",sm:"においはない",gas:false,solute:"{食塩|しょくえん}（{固体|こたい}）"},
+ {k:"sato",n:"{砂糖水|さとうみず}",p:"chu",ev:"こげて{黒|くろ}っぽいものが{残|のこ}る",sm:"においはない",gas:false,solute:"{砂糖|さとう}（{固体|こたい}）"},
+ {k:"sekkai",n:"{石灰水|せっかいすい}",p:"al",ev:"{白|しろ}い{固体|こたい}が{残|のこ}る",sm:"においはない",gas:false,solute:"{消石灰|しょうせっかい}（{固体|こたい}）"},
+ {k:"anmonia",n:"アンモニア{水|すい}",p:"al",ev:"{何|なに}も{残|のこ}らない",sm:"つんとしたにおいがする",gas:true,solute:"アンモニア（{気体|きたい}）"},
+ {k:"juso",n:"{重|じゅう}そう{水|すい}",p:"al",ev:"{白|しろ}い{固体|こたい}が{残|のこ}る",sm:"においはない",gas:false,solute:"{重|じゅう}そう（{固体|こたい}）"}
+];
+const PN={san:"{酸性|さんせい}",chu:"{中性|ちゅうせい}",al:"アルカリ{性|せい}"};
+const TESTS=[{k:"blue",n:"{青色|あおいろ}リトマス{紙|し}につける"},{k:"red",n:"{赤色|あかいろ}リトマス{紙|し}につける"},{k:"ev",n:"{蒸発|じょうはつ}させる"},{k:"sm",n:"においを{調|しら}べる（{手|て}であおぐ）"}];
+const MODES=[{k:"free",name:"自由に実験しよう",sub:"7つの水よう液を、4つの方法で調べる"},{k:"quiz",name:"チャレンジ　8問",sub:"実験して、なかま分けや水よう液の名前を答える"}];
+const N=8;
+const S={mode:null,sel:null,done:{},i:0,score:0,q:null,answered:false};
+
+function tubeSVG(s){return `<svg viewBox="0 0 28 52"><path d="M6 2h16v38a8 8 0 0 1-16 0z" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M8 20h12v20a6 6 0 0 1-12 0z" fill="${s.k==="tansan"?"#cfe9ff":"#e6f2ff"}"/>${s.k==="tansan"?'<circle cx="12" cy="34" r="1.5" fill="#fff"/><circle cx="16" cy="28" r="1.2" fill="#fff"/>':""}</svg>`}
+function litmus(before,after){const c=x=>x==="red"?"var(--lr)":"var(--lb)";return `<svg width="70" height="90" viewBox="0 0 70 90"><rect x="8" y="4" width="20" height="80" rx="3" fill="${c(before)}"/><rect x="42" y="4" width="20" height="40" rx="3" fill="${c(before)}"/><rect x="42" y="44" width="20" height="40" rx="3" fill="${c(after)}"/><text x="18" y="88" font-size="9" text-anchor="middle" fill="var(--sub)">前</text><text x="52" y="88" font-size="9" text-anchor="middle" fill="var(--sub)">後</text></svg>`}
+function testResult(s,t){
+  if(t==="blue"){const ch=s.p==="san";return {html:`${litmus("blue",ch?"red":"blue")}<div>青色リトマス紙が<b>${ch?"赤色に変わった":"変わらなかった"}</b></div>`,cell:ch?"赤に変化":"変化なし"};}
+  if(t==="red"){const ch=s.p==="al";return {html:`${litmus("red",ch?"blue":"red")}<div>赤色リトマス紙が<b>${ch?"青色に変わった":"変わらなかった"}</b></div>`,cell:ch?"青に変化":"変化なし"};}
+  if(t==="ev")return {html:`<svg width="90" height="60" viewBox="0 0 90 60"><path d="M5 20 Q45 60 85 20" fill="none" stroke="var(--ink)" stroke-width="3"/>${s.gas?"":`<ellipse cx="45" cy="34" rx="18" ry="4" fill="${s.k==="sato"?"#3b2a1a":"#fff"}" stroke="var(--sub)"/>`}</svg><div>蒸発させると、<b>${R(s.ev)}</b>。${s.gas?"<br><small>とけていたのは気体なので、水といっしょに出ていった。</small>":""}</div>`,cell:R(s.ev)};
+  return {html:`<div style="font-size:34px">${s.sm.indexOf("つん")>=0?"💨":"😐"}</div><div><b>${R(s.sm)}</b></div>`,cell:R(s.sm)};
+}
+function drawTable(){
+  let h=`<table class="t"><tr><th>水よう液</th><th>青色<br>リトマス紙</th><th>赤色<br>リトマス紙</th><th>蒸発させると</th><th>におい</th><th>性質</th></tr>`;
+  SOL.forEach(s=>{const d=S.done[s.k]||{};const both=d.blue&&d.red;
+    h+=`<tr><td class="n">${R(s.n)}</td>${["blue","red","ev","sm"].map(t=>d[t]?`<td>${d[t]}</td>`:`<td class="q">？</td>`).join("")}<td>${both?`<span class="k ${s.p}">${R(PN[s.p])}</span>`:`<span class="note">−</span>`}</td></tr>`;});
+  $("table").innerHTML=h+`</table><p class="note">青と赤の両方のリトマス紙で調べると、性質が出ます。</p>`;
+}
+function drawLab(){
+  $("tubes").innerHTML=SOL.filter(s=>!S.q||!S.q.only||S.q.only.includes(s.k)).map(s=>`<button class="tube ${S.sel===s.k?'sel':''}" data-k="${s.k}">${tubeSVG(s)}<span>${S.q&&S.q.hide?(S.q.hide[s.k]||R(s.n)):R(s.n)}</span></button>`).join("");
+  $("tests").innerHTML=TESTS.map(t=>`<button data-t="${t.k}" ${S.sel?"":"disabled"}>${R(t.n)}</button>`).join("");
+  if(!S.q||!S.q.hide)drawTable();
+}
+$("tubes").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sel=b.dataset.k;$("res").innerHTML=`<span class="note">${S.q&&S.q.hide?S.q.hide[S.sel]:R(SOL.find(s=>s.k===S.sel).n)}をえらびました。調べ方をえらぼう。</span>`;drawLab()};
+$("tests").onclick=e=>{const b=e.target.closest("button");if(!b||!S.sel)return;const s=SOL.find(x=>x.k===S.sel),t=b.dataset.t,r=testResult(s,t);
+  $("res").innerHTML=r.html;(S.done[s.k]=S.done[s.k]||{})[t]=r.cell;if(S.q&&S.q.hide){(S.q.log=S.q.log||[]).push(t);drawMystery();}drawLab()};
+
+/* ---------- チャレンジ ---------- */
+function makeQs(){
+  const qs=[];
+  /* なかま分け（3択）×4 */
+  shuffle(SOL).slice(0,4).forEach(s=>qs.push({type:"kind",s}));
+  /* なぞの水よう液（A〜C）×2：実験して名前を当てる */
+  for(let i=0;i<2;i++){
+    /* 4つの調べ方の結果（性質・蒸発・におい）で、答えの水よう液がほかの2つと見分けられる組み合わせだけを出す */
+    const sig=s=>s.p+"|"+s.ev+"|"+s.sm;
+    let set,target,t=0;
+    do{set=shuffle(SOL).slice(0,3);target=set[Math.floor(Math.random()*3)];t++}while(set.some(x=>x!==target&&sig(x)===sig(target))&&t<200);
+    qs.push({type:"mystery",set,target});
+  }
+  /* 知識（4択）×2 */
+  qs.push(...shuffle(FACTS).slice(0,2).map(f=>({type:"fact",f})));
+  return shuffle(qs).slice(0,N);
+}
+const FACTS=[
+ {q:"青色リトマス紙を赤色に変える水よう液の性質はどれですか。",c:["酸性","中性","アルカリ性","どの性質でも変わる"],ex:"酸性の水よう液は、青色リトマス紙を赤色に変えます。"},
+ {q:"赤色リトマス紙を青色に変える水よう液の性質はどれですか。",c:["アルカリ性","酸性","中性","どの性質でも変わる"],ex:"アルカリ性の水よう液は、赤色リトマス紙を青色に変えます。"},
+ {q:"蒸発させても何も残らない水よう液に、とけているものは何ですか。",c:["気体","固体","水だけで何もとけていない","金属"],ex:"塩酸・炭酸水・アンモニア水のように、気体がとけている水よう液は、蒸発させると何も残りません。"},
+ {q:"炭酸水にとけている気体は何ですか。",c:["二酸化炭素","酸素","ちっ素","水素"],ex:"炭酸水には二酸化炭素がとけています。石灰水に入れると白くにごることで確かめられます。"},
+ {q:"塩酸にアルミニウムを入れると、どうなりますか。",c:["あわを出してとける","変化しない","赤色に変わる","かたまって大きくなる"],ex:"塩酸にアルミニウムや鉄を入れると、あわ（気体）を出してとけます。水よう液には、金属を変化させるものがあります。"},
+ {q:"実験で水よう液のにおいを調べるときの正しい方法はどれですか。",c:["手であおいでかぐ","鼻を近づけて強くすいこむ","なめて調べる","試験管を顔のすぐ前でふる"],ex:"においを調べるときは、直接かがずに手であおいでかぎます。なめるのは絶対にいけません。"}
+];
+function startQuiz(){S.i=0;S.score=0;S.qs=makeQs();nextQ()}
+function nextQ(){
+  S.i++;S.answered=false;S.q=S.qs[S.i-1];S.sel=null;S.done={};const q=S.q;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  $("res").innerHTML=`<span class="note">水よう液と調べ方をえらぶと、ここに結果が出ます。</span>`;
+  if(q.type==="kind"){
+    q.only=[q.s.k];q.hide=null;
+    $("ask").innerHTML=`${S.i}問目　${R(q.s.n)}は、酸性・中性・アルカリ性のどれですか。（実験して確かめてから答えてもよい）`;
+    $("choices").className="choices";
+    q.opts=["san","chu","al"];$("choices").innerHTML=q.opts.map((p,i)=>`<button data-i="${i}">${R(PN[p])}</button>`).join("");
+  }else if(q.type==="mystery"){
+    q.only=q.set.map(s=>s.k);q.hide={};q.set.forEach((s,i)=>q.hide[s.k]="ABC"[i]);
+    const tl=q.target;
+    $("ask").innerHTML=`${S.i}問目　A・B・Cは、${q.set.map(s=>R(s.n)).join("・")}のどれかです。実験して、<b>${q.hide[tl.k]}</b>が何かを答えよう。`;
+    $("choices").className="choices";
+    q.opts=q.set.map(s=>s.k);$("choices").innerHTML=q.opts.map((k,i)=>`<button data-i="${i}">${R(SOL.find(s=>s.k===k).n)}</button>`).join("");
+    drawMystery();
+  }else{
+    q.only=[];q.hide=null;
+    $("ask").textContent=`${S.i}問目　${q.f.q}`;
+    q.opts=shuffle(q.f.c.map((c,i)=>({c,ok:i===0})));
+    $("choices").className="choices c4";$("choices").innerHTML=q.opts.map((o,i)=>`<button data-i="${i}">${o.c}</button>`).join("");
+  }
+  drawLab();
+}
+function drawMystery(){
+  const q=S.q;let h=`<table class="t"><tr><th></th><th>青色<br>リトマス紙</th><th>赤色<br>リトマス紙</th><th>蒸発させると</th><th>におい</th></tr>`;
+  q.set.forEach(s=>{const d=S.done[s.k]||{};h+=`<tr><td class="n">${q.hide[s.k]}</td>${["blue","red","ev","sm"].map(t=>d[t]?`<td>${d[t]}</td>`:`<td class="q">？</td>`).join("")}</tr>`});
+  $("table").innerHTML=h+`</table><p class="note">どの調べ方を使えば見分けられるかを考えよう。</p>`;
+}
+$("choices").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered||S.mode.k!=="quiz")return;S.answered=true;
+  const q=S.q,i=+b.dataset.i;let ok,ex;
+  if(q.type==="kind"){ok=q.opts[i]===q.s.p;ex=`${R(q.s.n)}は${R(PN[q.s.p])}です。${q.s.p==="san"?"青色リトマス紙が赤色に変わります。":q.s.p==="al"?"赤色リトマス紙が青色に変わります。":"どちらのリトマス紙も色が変わりません。"}`;}
+  else if(q.type==="mystery"){ok=q.opts[i]===q.target.k;const t=q.target;ex=`${q.hide[t.k]}は${R(t.n)}です（${R(PN[t.p])}・蒸発させると${R(t.ev)}・${R(t.sm)}）。`;
+    q.hide=null;drawLab();}
+  else{ok=q.opts[i].ok;ex=q.f.ex;}
+  if(ok)S.score++;
+  [...$("choices").children].forEach((x,j)=>{const good=q.type==="fact"?q.opts[j].ok:q.type==="kind"?q.opts[j]===q.s.p:q.opts[j]===q.target.k;if(good)x.classList.add("ok");else if(j===i)x.classList.add("ng")});
+  $("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。")+`<span class="ex">${ex}</span>`;
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;$("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else nextQ()};
+function finish(){
+  if(best.quiz==null||S.score>best.quiz){best.quiz=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent="チャレンジ　8問";$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 実験の結果から、水よう液を見分けられています。":S.score>=5?"よくできています。まちがえた水よう液は「自由に実験しよう」で確かめよう。":"まず、リトマス紙の色の変わり方（酸性は青→赤、アルカリ性は赤→青）から覚えよう。";
+  $("prog").textContent="";show("result");
+}
+function drawMenu(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${m.k==="quiz"&&best.quiz!=null?`<span class="best">さいこう ${best.quiz} / ${N}問</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","lab","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;show("lab");
+  if(m.k==="free"){S.q=null;S.sel=null;S.done={};$("ask").textContent="水よう液と調べ方をえらんで、表をうめよう。";$("choices").innerHTML="";$("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;$("prog").textContent="自由に実験しよう";$("res").innerHTML=`<span class="note">水よう液と調べ方をえらぶと、ここに結果が出ます。</span>`;drawLab();}
+  else startQuiz();}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawMenu()};
+drawMenu();
+</script>
+</body>
+</html>
