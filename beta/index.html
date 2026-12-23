@@ -26169,7 +26169,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが17こふえて、全部で20こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが18こふえて、全部で21こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26312,6 +26312,7 @@ const TOKKUN = [
   { title:"歴史人物さがし", target:"6年 社会 歴史（42人の人物）", desc:"ヒントを読んで、その人物の名前を文字の盤面からなぞって見つけよう", file:"tokkun/jinbutsu.html" },
   { title:"人物とできごと むすび", target:"6年 社会 歴史（44人の人物）", desc:"人物と、その人がしたことを線で結ぼう。時代ごとにえらべる", file:"tokkun/musubi.html" },
   { title:"年表ならべかえ", target:"6年 社会 歴史（できごとの順番・時代の名前）", desc:"できごとのカードを、古い順にタップして年表にならべよう。答え合わせで年と時代が出る", file:"tokkun/nenpyo.html" },
+  { title:"文化と時代 しわけ", target:"6年 社会 歴史（時代ごとの文化）", desc:"文化財・作品・できごとが、どの時代のものかを分けよう。縄文〜平安と、鎌倉〜明治の2レベル", file:"tokkun/bunka.html" },
   { title:"三権分立 しわけ", target:"6年 社会 くらしと政治", desc:"国の政治の仕事が、国会・内閣・裁判所のどこの役わりかを分けよう。国民（選挙・国民審査・世論）を入れたレベルも", file:"tokkun/sanken.html" },
   { title:"電気の利用 しわけ", target:"6年 理科 私たちの生活と電気", desc:"身のまわりの道具が、電気を光・音・熱・運動のどれに変えているかを分けよう。電気をつくる・ためる道具のレベルも", file:"tokkun/denki.html" },
   { title:"月の見え方ラボ", target:"6年 理科 月と太陽", desc:"上から見た図で月を動かして、地球から見た形と夕方に見える方位を確かめよう。位置→形・形→位置のチャレンジ8問つき", file:"tokkun/tsuki.html" },
@@ -26329,7 +26330,7 @@ const TOKKUN_LINK = (function(){
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
   ["jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai","kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon",
-   "bakumatsu_ishin","meiji_kindaika","meiji_kenpou_kokkai","kokusaiteki_chii","showa_senso","showa_sengo"].forEach(u=>{ m["shakai:"+u] = ["tokkun/musubi.html","tokkun/nenpyo.html"]; });
+   "bakumatsu_ishin","meiji_kindaika","meiji_kenpou_kokkai","kokusaiteki_chii","showa_senso","showa_sengo"].forEach(u=>{ m["shakai:"+u] = ["tokkun/musubi.html","tokkun/bunka.html","tokkun/nenpyo.html"]; });
   return m;
 })();
 function tokkunSuggestHTML(){

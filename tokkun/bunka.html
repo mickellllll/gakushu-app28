@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文化と時代 しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。文化財や作品が、どの時代のものかを考える
+   IDEA: 社会科の年表の時代の帯（箱に分けて入れる）
+   COLOUR and TYPE: 白い紙・紺の帯／箱ごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上に熟語のカード、下に分類の箱。箱をタップして分ける */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:light-dark(#2563eb,#6fa0ff);--c2:light-dark(#0f8a5f,#4fd39a);--c3:light-dark(#7c3aed,#b28cff);--c4:light-dark(#d9480f,#ff9a5c);--c5:light-dark(#a16207,#f5c451);--c6:light-dark(#be185d,#ff8ac0)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(24px,3.4vw,32px);letter-spacing:0;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.e1,.bin.e7{border-color:var(--c1)}.bin.e2,.bin.e8{border-color:var(--c2)}.bin.e3,.bin.e9{border-color:var(--c3)}.bin.e4,.bin.e10{border-color:var(--c4)}.bin.e5,.bin.e11{border-color:var(--c5)}.bin.e6{border-color:var(--c6)}.bin.c1{border-color:var(--c1)}.bin.c2{border-color:var(--c2)}.bin.c3{border-color:var(--c3)}.bin.c4{border-color:var(--c4)}.bin.c5{border-color:var(--c5)}.bin.c6{border-color:var(--c6)}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏯 文化と時代 しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>文化や作品は、どの時代のものかな</h2>
+  <div class="lead">上に出る<b>文化財・作品・できごと</b>が、どの時代のものかを考えて、下の箱をタップします。レベル1は縄文時代〜平安時代、レベル2は鎌倉時代〜明治時代です。1回のチャレンジは12問です。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ e1:{n:"{縄文|じょうもん}{時代|じだい}",s:""}, e2:{n:"{弥生|やよい}{時代|じだい}",s:""}, e3:{n:"{古墳|こふん}{時代|じだい}",s:""},
+ e4:{n:"{飛鳥|あすか}{時代|じだい}",s:""}, e5:{n:"{奈良|なら}{時代|じだい}",s:""}, e6:{n:"{平安|へいあん}{時代|じだい}",s:""},
+ e7:{n:"{鎌倉|かまくら}{時代|じだい}",s:""}, e8:{n:"{室町|むろまち}{時代|じだい}",s:""}, e9:{n:"{安土桃山|あづちももやま}{時代|じだい}",s:""},
+ e10:{n:"{江戸|えど}{時代|じだい}",s:""}, e11:{n:"{明治|めいじ}{時代|じだい}",s:""}
+};
+const JOBS=[
+["e1","{縄文土器|じょうもんどき}","{縄|なわ}を{転|ころ}がしたもようのある{土器|どき}で、{縄文時代|じょうもんじだい}につくられました。"],
+["e1","{土偶|どぐう}","{縄文時代|じょうもんじだい}につくられた、{人|ひと}の{形|かたち}をした{土|つち}の{人形|にんぎょう}です。"],
+["e1","{貝塚|かいづか}","{縄文時代|じょうもんじだい}の{人々|ひとびと}が{食|た}べた{貝|かい}がらなどがすてられた{場所|ばしょ}です。"],
+["e1","{三内丸山遺跡|さんないまるやまいせき}","{青森県|あおもりけん}にある、{縄文時代|じょうもんじだい}の{大|おお}きなむらのあとです。"],
+["e2","{弥生土器|やよいどき}","うすくてかたい{土器|どき}で、{弥生時代|やよいじだい}につくられました。"],
+["e2","{高床倉庫|たかゆかそうこ}","{米作|こめづく}りが{広|ひろ}まった{弥生時代|やよいじだい}に、{米|こめ}をたくわえた{倉庫|そうこ}です。"],
+["e2","{銅鐸|どうたく}","{弥生時代|やよいじだい}に、{祭|まつ}りに{使|つか}われたと{考|かんが}えられている{青銅器|せいどうき}です。"],
+["e2","{吉野|よしの}ヶ{里|り}{遺跡|いせき}","{佐賀県|さがけん}にある、{弥生時代|やよいじだい}のむらのあとで、ほりやさくで{囲|かこ}まれています。"],
+["e3","{大仙|だいせん}{古墳|こふん}","{大阪府|おおさかふ}にある、{日本|にほん}でいちばん{大|おお}きな{前方後円墳|ぜんぽうこうえんふん}です。{古墳時代|こふんじだい}につくられました。"],
+["e3","はにわ","{古墳|こふん}のまわりに{並|なら}べられた{土|つち}の{焼|や}き{物|もの}です。"],
+["e3","{渡来人|とらいじん}が{技術|ぎじゅつ}を{伝|つた}える","{古墳時代|こふんじだい}には、{中国|ちゅうごく}や{朝鮮半島|ちょうせんはんとう}からわたってきた{人々|ひとびと}が、{進|すす}んだ{技術|ぎじゅつ}を{伝|つた}えました。"],
+["e4","{法隆寺|ほうりゅうじ}","{聖徳太子|しょうとくたいし}が{建|た}てた{寺|てら}で、{現存|げんそん}する{世界最古|せかいさいこ}の{木造建築|もくぞうけんちく}といわれます（{飛鳥時代|あすかじだい}）。"],
+["e4","{十七条|じゅうしちじょう}の{憲法|けんぽう}","{飛鳥時代|あすかじだい}に{聖徳太子|しょうとくたいし}が{定|さだ}めた、{役人|やくにん}の{心構|こころがま}えです。"],
+["e4","{冠位十二階|かんいじゅうにかい}","{飛鳥時代|あすかじだい}に、{家柄|いえがら}ではなく{能力|のうりょく}で{役人|やくにん}を{取|と}り{立|た}てるために{定|さだ}められました。"],
+["e5","{東大寺|とうだいじ}の{大仏|だいぶつ}","{聖武天皇|しょうむてんのう}の{命令|めいれい}でつくられ、752{年|ねん}に{完成|かんせい}しました（{奈良時代|ならじだい}）。"],
+["e5","{正倉院|しょうそういん}","{聖武天皇|しょうむてんのう}の{持|も}ち{物|もの}などが{納|おさ}められた{倉|くら}です（{奈良時代|ならじだい}）。"],
+["e5","{平城京|へいじょうきょう}","710{年|ねん}にうつされた{都|みやこ}で、ここから{奈良時代|ならじだい}が{始|はじ}まりました。"],
+["e5","{古事記|こじき}・{日本書紀|にほんしょき}","{奈良時代|ならじだい}にまとめられた、{国|くに}の{成|な}り{立|た}ちを{記|しる}した{歴史書|れきししょ}です。"],
+["e6","{平等院鳳凰堂|びょうどういんほうおうどう}","{藤原頼通|ふじわらのよりみち}が{建|た}てた{建物|たてもの}で、{平安時代|へいあんじだい}の{貴族|きぞく}の{文化|ぶんか}を{伝|つた}えています。"],
+["e6","{寝殿造|しんでんづくり}","{平安時代|へいあんじだい}の{貴族|きぞく}のやしきのつくりです。"],
+["e6","「{源氏物語|げんじものがたり}」","{平安時代|へいあんじだい}に{紫式部|むらさきしきぶ}が、かな{文字|もじ}で{書|か}いた{物語|ものがたり}です。"],
+["e6","かな{文字|もじ}","{漢字|かんじ}をもとにして、{平安時代|へいあんじだい}につくられました。"],
+["e7","{金剛力士像|こんごうりきしぞう}（{東大寺南大門|とうだいじなんだいもん}）","{鎌倉時代|かまくらじだい}に、{運慶|うんけい}らがつくった{力強|ちからづよ}い{像|ぞう}です。"],
+["e7","{御成敗式目|ごせいばいしきもく}","{鎌倉幕府|かまくらばくふ}が{定|さだ}めた、{武士|ぶし}のためのきまりです。"],
+["e7","{元|げん}との{戦|たたか}い（{元寇|げんこう}）","{鎌倉時代|かまくらじだい}に、{元|げん}の{大軍|たいぐん}が2{度|ど}せめてきました。"],
+["e8","{金閣|きんかく}","{室町時代|むろまちじだい}に、{足利義満|あしかがよしみつ}が{京都|きょうと}の{北山|きたやま}に{建|た}てました。"],
+["e8","{銀閣|ぎんかく}","{室町時代|むろまちじだい}に、{足利義政|あしかがよしまさ}が{京都|きょうと}の{東山|ひがしやま}に{建|た}てました。"],
+["e8","{書院造|しょいんづくり}","たたみやふすま、とこの{間|ま}がある{部屋|へや}のつくりで、{室町時代|むろまちじだい}に{広|ひろ}まりました。今の{和室|わしつ}のもとです。"],
+["e8","{能|のう}・{狂言|きょうげん}","{室町時代|むろまちじだい}に、{観阿弥|かんあみ}・{世阿弥|ぜあみ}によって{大成|たいせい}されました。"],
+["e8","すみ{絵|え}（{水墨画|すいぼくが}）","{室町時代|むろまちじだい}に、{雪舟|せっしゅう}が{大成|たいせい}しました。"],
+["e9","{安土城|あづちじょう}","{織田信長|おだのぶなが}が{築|きず}いた{城|しろ}です。"],
+["e9","{大阪城|おおさかじょう}","{豊臣秀吉|とよとみひでよし}が{築|きず}いた{城|しろ}です。"],
+["e9","{茶|ちゃ}の{湯|ゆ}（{千利休|せんのりきゅう}）","{千利休|せんのりきゅう}が、{安土桃山時代|あづちももやまじだい}に{茶|ちゃ}の{湯|ゆ}の{作法|さほう}を{完成|かんせい}させました。"],
+["e9","{検地|けんち}・{刀狩|かたながり}","{豊臣秀吉|とよとみひでよし}が{行|おこな}い、{武士|ぶし}と{百姓|ひゃくしょう}の{身分|みぶん}を{区別|くべつ}しました。"],
+["e10","{浮世絵|うきよえ}","{江戸時代|えどじだい}に、{歌川広重|うたがわひろしげ}や{葛飾北斎|かつしかほくさい}らがえがき、{多|おお}くの{人々|ひとびと}に{楽|たの}しまれました。"],
+["e10","{歌舞伎|かぶき}・{人形浄瑠璃|にんぎょうじょうるり}","{江戸時代|えどじだい}に{町人|ちょうにん}の{楽|たの}しみとして{広|ひろ}まりました。"],
+["e10","{寺子屋|てらこや}","{江戸時代|えどじだい}に、{子|こ}どもたちが{読|よ}み{書|か}きやそろばんを{習|なら}ったところです。"],
+["e10","「{解体新書|かいたいしんしょ}」","{江戸時代|えどじだい}に{杉田玄白|すぎたげんぱく}らが{出版|しゅっぱん}した、{医学|いがく}の{本|ほん}です。"],
+["e10","{日光東照宮|にっこうとうしょうぐう}","{徳川家康|とくがわいえやす}をまつる{神社|じんじゃ}で、{江戸時代|えどじだい}に{建|た}てられました。"],
+["e11","{富岡製糸場|とみおかせいしじょう}","{明治時代|めいじじだい}に、{国|くに}が{群馬県|ぐんまけん}につくった{官営|かんえい}の{工場|こうじょう}です（{殖産興業|しょくさんこうぎょう}）。"],
+["e11","{学制|がくせい}（{全国|ぜんこく}に{小学校|しょうがっこう}）","{明治時代|めいじじだい}に{学制|がくせい}が{出|だ}され、{全国|ぜんこく}に{小学校|しょうがっこう}がつくられました。"],
+["e11","{新橋|しんばし}・{横浜|よこはま}{間|かん}の{鉄道|てつどう}","{明治時代|めいじじだい}の1872{年|ねん}に、{日本|にほん}で{初|はじ}めての{鉄道|てつどう}が{開通|かいつう}しました。"],
+["e11","{鹿鳴館|ろくめいかん}","{明治時代|めいじじだい}に、{外国|がいこく}の{人|ひと}をもてなすために{建|た}てられた{洋風|ようふう}の{建物|たてもの}です。"]
+].map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"a",name:"レベル1　縄文〜平安",sub:"縄文・弥生・古墳・飛鳥・奈良・平安",bins:["e1","e2","e3","e4","e5","e6"]},
+ {k:"b",name:"レベル2　鎌倉〜明治",sub:"鎌倉・室町・安土桃山・江戸・明治",bins:["e7","e8","e9","e10","e11"]}
+];
+const N=12;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_bunka_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[]};
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  const pool=JOBS.filter(j=>m.bins.includes(j.b));
+  /* 箱ごとにかたよらないよう、どの箱からも出す */
+  let l=[];
+  /* どの箱からも同じくらい出す */
+  const per=Math.floor(N/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});
+  l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,N-l.length));
+  S.list=shuffle(l);show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("job").innerHTML=`<div>${S.q.t}<small style="letter-spacing:0">どの時代のものかな？</small></div>`;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${b} b-${b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span>${BINS[b].s?`<small>${R(BINS[b].s)}</small>`:""}<span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span></button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({q:S.q,ok,pick});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 時代ごとの文化が、しっかりわかっています。":S.score>=8?"よくできています。まちがえたものを、教科書の年表で確かめよう。":"その時代の中心の人物と結びつけて覚えよう（例：法隆寺→聖徳太子→飛鳥時代）。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.q.t}　→ <b>${R(BINS[l.q.b].n)}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
