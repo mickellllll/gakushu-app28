@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地層の観察ラボ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: がけの前に立って、しま模様から昔のできごとを読みとる
+   COLOUR and TYPE: 白い紙・土色の帯・層ごとに土の色と模様／BIZ UDPゴシック
+   LAYOUT: 左にがけの断面、右に問題。層をタップして答える。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15120e);--ink:light-dark(#241c12,#f1e9dd);--sub:light-dark(#655845,#b6a68f);
+--band:light-dark(#7a5a2e,#5b4120);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--ng:light-dark(#b8325a,#ff7fa3);--card:light-dark(#f8f3ea,#211b13);--line:light-dark(#dccdb5,#3e3324);--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ng);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.modes button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1160px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 120px);user-select:none;-webkit-user-select:none}
+svg .ly{cursor:pointer}
+svg .ly:hover rect.hit{stroke:var(--blue);stroke-width:4}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(19px,2.3vw,22px);font-weight:700;margin:4px 0 10px;line-height:1.7}
+.choices{display:grid;gap:10px}
+.choices button{min-height:54px;font-size:19px;text-align:left}
+.choices button.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}
+.choices button.ng{background:color-mix(in srgb,var(--ng) 14%,transparent);border-color:var(--ng);color:var(--ng)}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--ng) 11%,transparent);color:var(--ng)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+.tap{font-size:15px;color:var(--sub);margin:0 0 6px}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛰️ 地層の観察ラボ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>がけのしま<ruby>模様<rt>もよう</rt></ruby>から、<ruby>昔<rt>むかし</rt></ruby>のようすを読みとろう</h2>
+  <div class="lead">がけに見える<b><ruby>地層<rt>ちそう</rt></ruby></b>の図を見て、<ruby>問題<rt>もんだい</rt></ruby>に答えます。<ruby>層<rt>そう</rt></ruby>をタップしたり、<ruby>答<rt>こた</rt></ruby>えをえらんだりしよう。1回のチャレンジは6問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b><ruby>地層<rt>ちそう</rt></ruby>を読むときのポイント</b><br>・ふつう、<b><ruby>下<rt>した</rt></ruby>の<ruby>層<rt>そう</rt></ruby>ほど<ruby>古<rt>ふる</rt></ruby>い</b>（<ruby>先<rt>さき</rt></ruby>に<ruby>積<rt>つ</rt></ruby>もった）。<br>・つぶの<ruby>大<rt>おお</rt></ruby>きさは、れき＞<ruby>砂<rt>すな</rt></ruby>＞どろ。れきや<ruby>砂<rt>すな</rt></ruby>のつぶは、<ruby>水<rt>みず</rt></ruby>に<ruby>流<rt>なが</rt></ruby>されて<ruby>角<rt>かど</rt></ruby>がとれ、<ruby>丸<rt>まる</rt></ruby>みがある。<br>・<ruby>火山灰<rt>かざんばい</rt></ruby>の<ruby>層<rt>そう</rt></ruby>があれば、<ruby>火山<rt>かざん</rt></ruby>のふん<ruby>火<rt>か</rt></ruby>があったことがわかる。<ruby>火山灰<rt>かざんばい</rt></ruby>のつぶは<ruby>角<rt>かど</rt></ruby>ばっている。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="fig"></svg></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <p class="tap" id="tap">← 図の<ruby>層<rt>そう</rt></ruby>をタップして<ruby>答<rt>こた</rt></ruby>えよう</p>
+    <div class="choices" id="choices" hidden></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="menuBtn2">メニューへ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const N=6;
+const MODES=[
+ {k:"read",name:"レベル1　地層を読みとる",sub:"古い層・つぶの大きさ・火山のふん火"},
+ {k:"fossil",name:"レベル2　化石と岩石",sub:"化石からわかること、層が固まってできる岩石"},
+ {k:"two",name:"レベル3　2つのがけをくらべる",sub:"同じ火山灰の層を手がかりに、層のつながりを考える"}
+];
+const TYPES={
+ reki:{n:"れき",f:"#c9a77c",rock:"れき{岩|がん}"},
+ suna:{n:"{砂|すな}",f:"#e9cf8f",rock:"{砂岩|さがん}"},
+ doro:{n:"どろ",f:"#a98b72",rock:"でい{岩|がん}"},
+ kazan:{n:"{火山灰|かざんばい}",f:"#d6d0c8"}
+};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_chiso_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,q:null,done:false,used:[]};
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.used=[];show("work");next()}
+/* 層の列（上から下の順）。4種類を1つずつ */
+function column(){return shuffle(["reki","suna","doro","kazan"]).map(t=>({t,h:rnd(70,110)}))}
+const NAME=t=>R(TYPES[t].n);
+/* ---- 問題づくり ---- */
+function qRead(){
+  const col=column();const kinds=shuffle(["old","new","big","small","kazan","next"]).filter(k=>!S.used.includes(k));const k=kinds[0]||pick(["old","big","kazan","next"]);S.used.push(k);
+  const idx=t=>col.findIndex(l=>l.t===t);let ans,qt,ex;
+  if(k==="old"){ans=col.length-1;qt="いちばん{古|ふる}い（いちばん{先|さき}に{積|つ}もった）{層|そう}はどれですか。";ex="{地層|ちそう}は{下|した}から{順|じゅん}に{積|つ}み{重|かさ}なるので、ふつう、いちばん{下|した}の{層|そう}がいちばん{古|ふる}い{層|そう}です。"}
+  else if(k==="new"){ans=0;qt="いちばん{新|あたら}しい（いちばんあとに{積|つ}もった）{層|そう}はどれですか。";ex="ふつう、いちばん{上|うえ}の{層|そう}がいちばん{新|あたら}しい{層|そう}です。"}
+  else if(k==="big"){ans=idx("reki");qt="{層|そう}をつくるつぶが、いちばん{大|おお}きい{層|そう}はどれですか。";ex="つぶの{大|おお}きさは、れき＞{砂|すな}＞どろ です。れきは{大|おお}きさが2mm{以上|いじょう}のつぶです。"}
+  else if(k==="small"){ans=idx("doro");qt="{層|そう}をつくるつぶが、いちばん{小|ちい}さい{層|そう}はどれですか。（{火山灰|かざんばい}の{層|そう}はのぞく）";ex="れき・{砂|すな}・どろのうち、つぶがいちばん{小|ちい}さいのはどろです。"}
+  else if(k==="kazan"){ans=idx("kazan");qt="この{地層|ちそう}ができる{間|あいだ}に、{近|ちか}くで{火山|かざん}のふん{火|か}があったことがわかる{層|そう}はどれですか。";ex="{火山灰|かざんばい}の{層|そう}は、{火山|かざん}がふん{火|か}したときにふき{出|だ}された{火山灰|かざんばい}が{積|つ}もってできた{層|そう}です。"}
+  else {const j=rnd(1,col.length-1);ans=j-1;qt=`${NAME(col[j].t)}の{層|そう}が{積|つ}もったすぐあとに{積|つ}もったのは、どの{層|そう}ですか。`;ex=`ふつう、{上|うえ}の{層|そう}ほど{新|あたら}しいので、${NAME(col[j].t)}の{層|そう}のすぐ{上|うえ}の{層|そう}が、つぎに{積|つ}もった{層|そう}です。`}
+  return {type:"tap",cols:[col],ans:[0,ans],qt:R(qt),ex:R(ex)};
+}
+function qFossil(){
+  const kinds=shuffle(["kai","ha","rock","rock2","maru","kado"]).filter(k=>!S.used.includes(k));const k=kinds[0]||pick(["kai","rock","maru"]);S.used.push(k);
+  const col=column();let qt,opts,ans,ex,hl=-1;
+  if(k==="kai"){const ft=pick(["suna","doro"]),i=col.findIndex(l=>l.t===ft);col[i].fos="kai";hl=i;qt="この{層|そう}から、アサリなどの{貝|かい}の{化石|かせき}が{見|み}つかりました。この{層|そう}は、どのようなところに{積|つ}もったと{考|かんが}えられますか。";opts=["{浅|あさ}い{海|うみ}の{底|そこ}","{高|たか}い{山|やま}の{上|うえ}","{火山|かざん}の{火口|かこう}","{川原|かわら}の{砂|すな}はま"];ans=0;ex="アサリは{浅|あさ}い{海|うみ}にすむ{貝|かい}なので、この{層|そう}は{浅|あさ}い{海|うみ}の{底|そこ}に{積|つ}もったと{考|かんが}えられます。{地層|ちそう}は、{大|おお}きな{力|ちから}でおし{上|あ}げられて{陸上|りくじょう}に{現|あらわ}れることがあります。"}
+  else if(k==="ha"){const ft=pick(["suna","doro"]),i=col.findIndex(l=>l.t===ft);col[i].fos="ha";hl=i;qt="この{層|そう}から、{木|き}の{葉|は}の{化石|かせき}が{見|み}つかりました。このことからわかることとして、もっとも{適切|てきせつ}なものはどれですか。";opts=["その{層|そう}ができたころ、{近|ちか}くに{植物|しょくぶつ}が{生|は}えていた","その{層|そう}は、{火山|かざん}のふん{火|か}でできた","その{層|そう}は、いちばん{新|あたら}しい{層|そう}である","その{層|そう}は、{深|ふか}い{海|うみ}の{底|そこ}で{積|つ}もった"];ans=0;ex="{化石|かせき}は、{大昔|おおむかし}の{生物|せいぶつ}の{体|からだ}や{生活|せいかつ}のあとが{地層|ちそう}に{残|のこ}ったものです。{木|き}の{葉|は}の{化石|かせき}から、そのころ{近|ちか}くに{植物|しょくぶつ}があったことがわかります。"}
+  else if(k==="rock"||k==="rock2"){const t=pick(["reki","suna","doro"].filter(x=>!S.used.includes("r"+x)));S.used.push("r"+t);hl=col.findIndex(l=>l.t===t);qt=`${NAME(t)}の{層|そう}が、{長|なが}い{年月|ねんげつ}をかけて{固|かた}まると、{何|なん}という{岩石|がんせき}になりますか。`;opts=["れき{岩|がん}","{砂岩|さがん}","でい{岩|がん}"];ans=opts.indexOf(TYPES[t].rock);ex="れきの{層|そう}→れき{岩|がん}、{砂|すな}の{層|そう}→{砂岩|さがん}、どろの{層|そう}→でい{岩|がん} です。"}
+  else if(k==="maru"){hl=col.findIndex(l=>l.t==="reki");qt="れきの{層|そう}のつぶは{角|かど}がとれて{丸|まる}みがあります。このことから、この{層|そう}は{主|おも}にどのようなはたらきでできたと{考|かんが}えられますか。";opts=["{流|なが}れる{水|みず}のはたらき","{火山|かざん}のはたらき","{風|かぜ}で{木|き}がたおれるはたらき","{生物|せいぶつ}がほるはたらき"];ans=0;ex="{川|かわ}などの{流|なが}れる{水|みず}に{運|はこ}ばれる{間|あいだ}に、つぶがぶつかり{合|あ}って{角|かど}がとれ、{丸|まる}みをもちます。"}
+  else {hl=col.findIndex(l=>l.t==="kazan");qt="{火山灰|かざんばい}の{層|そう}のつぶを、そう{眼|がん}{実体|じったい}けんび{鏡|きょう}などで{観察|かんさつ}すると、どのように{見|み}えますか。";opts=["{角|かど}ばったつぶが{多|おお}く、ガラスのようにすき{通|とお}ったつぶもある","{丸|まる}みのあるつぶばかりで、{大|おお}きさがそろっている","{貝|かい}がらのかけらばかりが{見|み}える","つぶが{見|み}えないほど、すべてとけている"];ans=0;ex="{火山灰|かざんばい}のつぶは、{水|みず}に{流|なが}されていないので{角|かど}ばっています。{流|なが}れる{水|みず}のはたらきでできた{層|そう}のつぶ（{丸|まる}みがある）と{区別|くべつ}しよう。"}
+  const o=shuffle(opts.map((t,i)=>({t:R(t),ok:i===ans})));
+  return {type:"ch",cols:[col],hl,qt:R(qt),opts:o,ex:R(ex)};
+}
+function qTwo(){
+  /* A・Bは同じ順で積もった。火山灰の上と下に同じ種類の層があるので、火山灰を目印にしないと決められない */
+  const [X,Y,Z]=shuffle(["reki","suna","doro"]);const seq=[X,"kazan",X,Y,Z];
+  const A=seq.map(t=>({t,h:rnd(62,92)}));
+  const B=seq.map(t=>({t,h:rnd(50,100)})).slice(0,pick([4,5]));
+  const ki=t=>B.findIndex(l=>l.t===t);const kb=ki("kazan");
+  const kinds=shuffle(["same","above","below","old"]).filter(k=>!S.used.includes(k));const k=kinds[0]||pick(["same","above"]);S.used.push(k);
+  const ka=A.findIndex(l=>l.t==="kazan");let ans,qt,ex;
+  if(k==="same"){ans=ki("kazan");qt="{地点|ちてん}Aと{地点|ちてん}Bのがけで、{同|おな}じ{特|とく}ちょうの{火山灰|かざんばい}の{層|そう}が{見|み}つかりました。Aの{火山灰|かざんばい}の{層|そう}と{同|おな}じころに{積|つ}もった{層|そう}を、Bの{中|なか}からえらびましょう。";ex="{同|おな}じ{特|とく}ちょうの{火山灰|かざんばい}の{層|そう}は、{同|おな}じふん{火|か}で{同|おな}じころに{積|つ}もったと{考|かんが}えられます。{地層|ちそう}は{横|よこ}にも{奥|おく}にも{広|ひろ}がっています。"}
+  else if(k==="above"){ans=kb-1;qt="{同|おな}じ{特|とく}ちょうの{火山灰|かざんばい}の{層|そう}を{手|て}がかりにします。Aで{火山灰|かざんばい}のすぐ{上|うえ}にある{層|そう}と、つながっていると{考|かんが}えられるBの{層|そう}はどれですか。";ex="{同|おな}じ{種類|しゅるい}の{層|そう}が2つあるときは、{火山灰|かざんばい}の{層|そう}を{目印|めじるし}にします。{火山灰|かざんばい}のすぐ{上|うえ}の{層|そう}どうしがつながっていると{考|かんが}えられます。{層|そう}の{厚|あつ}さや{高|たか}さは{場所|ばしょ}によってちがうことがあります。"}
+  else if(k==="below"){ans=kb+1;qt="{同|おな}じ{特|とく}ちょうの{火山灰|かざんばい}の{層|そう}を{手|て}がかりにします。Aで{火山灰|かざんばい}のすぐ{下|した}にある{層|そう}と、つながっていると{考|かんが}えられるBの{層|そう}はどれですか。";ex="{同|おな}じ{種類|しゅるい}の{層|そう}が2つあるときは、{火山灰|かざんばい}の{層|そう}を{目印|めじるし}にします。{火山灰|かざんばい}のすぐ{下|した}の{層|そう}どうしがつながっていると{考|かんが}えられます。"}
+  else {ans=B.length-1;qt="Bのがけで、いちばん{古|ふる}い{層|そう}はどれですか。";ex="ふつう、いちばん{下|した}の{層|そう}がいちばん{古|ふる}い{層|そう}です。"}
+  return {type:"tap",cols:[A,B],only:1,ans:[1,ans],qt:R(qt),ex:R(ex),boff:rnd(-30,70)};
+}
+/* ---- 図 ---- */
+function defs(){return `<defs>
+<pattern id="p-reki" width="34" height="30" patternUnits="userSpaceOnUse"><rect width="34" height="30" fill="${TYPES.reki.f}"/><ellipse cx="9" cy="9" rx="7" ry="5.5" fill="#9b7b52" stroke="#6e5434"/><ellipse cx="26" cy="20" rx="6" ry="5" fill="#a88760" stroke="#6e5434"/><ellipse cx="25" cy="5" rx="3.5" ry="3" fill="#8d6e48"/><ellipse cx="8" cy="24" rx="4" ry="3" fill="#8d6e48"/></pattern>
+<pattern id="p-suna" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${TYPES.suna.f}"/><circle cx="3" cy="3" r="1.4" fill="#a4813d"/><circle cx="10" cy="7" r="1.3" fill="#a4813d"/><circle cx="5" cy="11" r="1.2" fill="#a4813d"/></pattern>
+<pattern id="p-doro" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="${TYPES.doro.f}"/><line x1="2" y1="4" x2="18" y2="4" stroke="#7d6450" stroke-width="1.2"/><line x1="22" y1="8" x2="38" y2="8" stroke="#7d6450" stroke-width="1.2"/></pattern>
+<pattern id="p-kazan" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="${TYPES.kazan.f}"/><path d="M3 4l4-2 1 4z M14 10l5 1-3 4z M5 13l3-1 0 3z" fill="#7d7a8a"/><path d="M16 3l3 1-2 2z" fill="#ffffff" stroke="#9a96a8" stroke-width=".6"/></pattern>
+</defs>`}
+function drawCol(col,x,y0,w,ci,label){
+  let g="",y=y0;
+  col.forEach((l,i)=>{const h=l.h;const interactive=S.q.type==="tap"&&(S.q.only==null||S.q.only===ci)&&!S.done;
+    let cls="";if(S.done&&S.q.type==="tap"){if(S.q.ans[0]===ci&&S.q.ans[1]===i)cls="ok";else if(S.pickd&&S.pickd[0]===ci&&S.pickd[1]===i)cls="ng"}
+    if(S.q.type==="ch"&&S.q.hl===i)cls="hl";
+    g+=`<g class="${interactive?"ly":""}" data-c="${ci}" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#p-${l.t})"/>`;
+    g+=`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="${cls==="ok"?"var(--ok)":cls==="ng"?"var(--ng)":cls==="hl"?"var(--blue)":"#5a4630"}" stroke-width="${cls?6:1.5}"/>`;
+    if(l.fos==="kai")g+=`<g transform="translate(${x+w*.62},${y+h/2})"><path d="M-14 6 Q0 -16 14 6 Z" fill="#f4efe6" stroke="#6b5a45" stroke-width="2"/><path d="M-7 4 L0 -8 M0 5 L0 -9 M7 4 L0 -8" stroke="#6b5a45" stroke-width="1.4"/></g>`;
+    if(l.fos==="ha")g+=`<g transform="translate(${x+w*.62},${y+h/2}) rotate(-25)"><path d="M-18 0 Q0 -12 18 0 Q0 12 -18 0 Z" fill="#7c8f52" stroke="#4e5c31" stroke-width="2"/><line x1="-18" y1="0" x2="18" y2="0" stroke="#4e5c31" stroke-width="1.4"/></g>`;
+    g+=`<text x="${x+w+10}" y="${y+h/2+7}" font-size="20" font-weight="700" fill="var(--ink)">${TYPES[l.t].n.replace(/\{([^|]+)\|[^}]+\}/g,"$1")}の層</text></g>`;
+    y+=h;});
+  if(label)g+=`<text x="${x+w/2}" y="${y0-14}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--band)">${label}</text>`;
+  return {g,bottom:y};
+}
+function render(){
+  const q=S.q;let g=defs();
+  if(q.cols.length===1){const r=drawCol(q.cols[0],40,50,260,0,"がけの{地層|ちそう}".replace(/\{([^|]+)\|[^}]+\}/g,"$1"));g+=`<path d="M30 50 L40 44 L300 44 L310 50" fill="none" stroke="#6b8f3a" stroke-width="6"/>`+r.g;$("fig").setAttribute("viewBox",`0 0 470 ${r.bottom+30}`)}
+  else{const a=drawCol(q.cols[0],30,60,170,0,"地点A"),b=drawCol(q.cols[1],330,60+Math.max(0,q.boff),170,1,"地点B");g+=a.g+b.g;$("fig").setAttribute("viewBox",`0 0 640 ${Math.max(a.bottom,b.bottom)+30}`)}
+  $("fig").innerHTML=g;
+}
+$("fig").onclick=e=>{const l=e.target.closest(".ly");if(!l||S.done||S.q.type!=="tap")return;const c=+l.dataset.c,i=+l.dataset.i;S.pickd=[c,i];const ok=c===S.q.ans[0]&&i===S.q.ans[1];judge(ok)};
+function judge(ok){S.done=true;if(ok)S.score++;$("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。"+(S.q.type==="tap"?"緑のわくの層が正解です。":""))+`<span class="ex">${S.q.ex}</span>`;$("nextBtn").hidden=false;render();$("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`}
+$("choices").onclick=e=>{const b=e.target.closest("button");if(!b||S.done)return;const o=S.q.opts[+b.dataset.i];$("choices").querySelectorAll("button").forEach((x,i)=>{x.disabled=true;if(S.q.opts[i].ok)x.classList.add("ok")});if(!o.ok)b.classList.add("ng");judge(o.ok)};
+function next(){
+  S.i++;S.done=false;S.pickd=null;
+  const k=S.mode.k;S.q=k==="read"?qRead():k==="fossil"?qFossil():qTwo();
+  $("qno").textContent=`${S.i}問目`;$("qt").innerHTML=S.q.qt;$("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  $("tap").hidden=S.q.type!=="tap";$("choices").hidden=S.q.type!=="ch";
+  if(S.q.type==="ch")$("choices").innerHTML=S.q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("");
+  render();$("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+}
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 地層から昔のようすを読みとる力がついています。":S.score>=4?"よくできています。まちがえたところを、もう一度確かめよう。":"「下の層ほど古い」「つぶはれき＞砂＞どろ」「火山灰はふん火のしるし」を思い出そう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
