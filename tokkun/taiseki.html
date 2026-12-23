@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>体積をもとめよう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 算数ノートのように。どの立体も「底面積×高さ」
+   IDEA: 教科書の見取図。底面に色をぬって「底面」と書く
+   COLOUR and TYPE: 白い紙・紺の帯・底面は水色・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左に見取図と問題、右に数字ボタン。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);--base:light-dark(#cfe8ff,#1d3d5e);--side:light-dark(#eef5fb,#18293a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.modes .wide{grid-column:1/-1;border-style:dashed}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.drill{max-width:1040px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.qbox{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:4px 0 8px}
+svg{display:block;width:100%;max-height:300px;background:var(--bg);border-radius:12px}
+.ans{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:clamp(24px,3.4vw,32px);font-weight:700;margin-top:12px}
+.box{min-width:5.5em;height:1.6em;border:3px solid var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 .35em;background:var(--bg)}
+.box .c{display:inline-block;width:2px;height:1em;background:var(--blue);margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:18px;line-height:1.9;border-top:2px dashed var(--line);padding-top:8px}
+.way .lbl{font-size:14px;font-weight:700;color:var(--band);display:block}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts button{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:640px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:760px){.drill{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧊 体積をもとめよう</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>角柱と円柱の体積を、計算してみよう</h2>
+  <div class="lead">見取図の<b>水色の面が底面</b>です。底面積を先に求めてから、高さをかけよう。答えは数字ボタン（またはキーボード）で入れます。円周率は <b>3.14</b> を使います。1回のドリルは10問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>角柱・円柱の体積</b><br>角柱の体積 ＝ 底面積 × 高さ　　円柱の体積 ＝ 底面積 × 高さ<br><span class="note">円柱の底面積＝半径×半径×3.14　　三角形の面積＝底辺×高さ÷2　　台形の面積＝（上底＋下底）×高さ÷2</span></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。図の長さは、わかりやすくするために、実際の割合とは少しちがうことがあります。</p>
+</section>
+
+<section class="drill" id="drill" hidden>
+  <div class="qbox">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <svg id="fig" viewBox="0 0 520 300"></svg>
+    <div class="ans"><span id="ansLbl">体積</span><span class="box" id="box"></span><span id="unit">cm³</span></div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+  </div>
+  <div>
+    <div class="pad" id="pad">
+      <button>7</button><button>8</button><button>9</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>1</button><button>2</button><button>3</button>
+      <button>.</button><button>0</button><button data-x="bs">⌫</button>
+    </div>
+    <div class="acts">
+      <button id="clearBtn">消す</button>
+      <button class="main" id="checkBtn">答え合わせ</button>
+      <button class="main" id="nextBtn" hidden>つぎへ</button>
+    </div>
+    <div class="acts"><button id="menuBtn2">メニューへもどる</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="max-width:520px;margin:auto">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへもどる</button>
+  </div>
+</section>
+
+<script>
+const N=10;
+const MODES=[
+ {k:"s",name:"レベル1　底面積がわかっている",sub:"底面積×高さ を計算する"},
+ {k:"k",name:"レベル2　四角柱・三角柱",sub:"底面の長方形・三角形の面積から求める"},
+ {k:"c",name:"レベル3　円柱",sub:"半径×半径×3.14 で底面積を求める（直径に注意）"},
+ {k:"a",name:"レベル4　いろいろな角柱・高さを求める",sub:"台形・L字形の底面、体積から高さを求める"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜4がまざって出る",wide:true}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_taiseki_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* 小数の表示（3.14 をかけたときの誤差をなくすため、100倍の整数で計算してから表示） */
+const fmt100=v=>{const s=String(v);if(v%100===0)return String(v/100);const w=Math.floor(v/100),f=String(v%100).padStart(2,"0").replace(/0$/,"");return w+"."+f};
+const S={mode:null,i:0,score:0,q:null,inp:"",done:false,tries:0,log:[]};
+
+/* ---------- 見取図（前の面＝底面、右上へ奥行き＝高さ） ---------- */
+const DX=0.62,DY=-0.42;   /* 奥行き1cmあたりのずれ（右上） */
+function prismSVG(poly,h,labels,opts){
+  /* poly：底面の頂点（cm、反時計回り・y上向き）。見えない線は点線 */
+  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+  const W=Math.max(...xs)-Math.min(...xs),H=Math.max(...ys)-Math.min(...ys);
+  const sc=Math.min(300/(W+h*DX),220/(H+h*-DY),34);
+  const ox=40-Math.min(...xs)*sc+ (440-(W+h*DX)*sc)/2, oy=260+Math.min(...ys)*sc-(220-(H-h*DY)*sc)/2;
+  const P=p=>[ox+p[0]*sc,oy-p[1]*sc], Q=p=>[ox+(p[0]+h*DX)*sc,oy-(p[1]-h*DY)*sc];
+  const n=poly.length;let g="";
+  /* 各辺の外向きの法線と、奥行きの向きの内積で、側面が見えるかを決める（L字はくぼみが右上に開く形だけ使う） */
+  const vis=[];for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const nx=b[1]-a[1],ny=-(b[0]-a[0]);vis.push(nx*DX+ny*(-DY)>1e-9)}
+  const line=(p,q,dash)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="2" ${dash?'stroke-dasharray="6 5" opacity=".7"':''}/>`;
+  /* 見える側面をうすくぬる */
+  for(let i=0;i<n;i++)if(vis[i]){const a=poly[i],b=poly[(i+1)%n];const pts=[P(a),P(b),Q(b),Q(a)].map(p=>p.join(",")).join(" ");g+=`<polygon points="${pts}" fill="var(--side)"/>`;}
+  /* うしろの面と、奥へのびる辺 */
+  for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];g+=line(Q(a),Q(b),!vis[i]);}
+  for(let i=0;i<n;i++){const prev=(i-1+n)%n;g+=line(P(poly[i]),Q(poly[i]),!(vis[i]||vis[prev]));}
+  /* 底面（前の面） */
+  g+=`<polygon points="${poly.map(p=>P(p).join(",")).join(" ")}" fill="var(--base)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const cx=poly.reduce((s,p)=>s+p[0],0)/n,cy=poly.reduce((s,p)=>s+p[1],0)/n;
+  if(!opts||!opts.noBaseLbl){const c=P(opts&&opts.lblAt||[cx,cy]);g+=`<text x="${c[0]}" y="${c[1]+6}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--band)">底面</text>`;}
+  /* 長さの書き込み：{at:[cm座標], t:"5cm", dx,dy} */
+  (labels||[]).forEach(l=>{let c=l.depth?(()=>{const a=P(l.at),b=Q(l.at);return [(a[0]+b[0])/2,(a[1]+b[1])/2]})():P(l.at);
+    g+=`<text x="${c[0]+(l.dx||0)}" y="${c[1]+(l.dy||0)}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--red)">${l.t}</text>`;});
+  if(opts&&opts.right){const [x,y]=P(opts.right);g+=`<polyline points="${x+12},${y} ${x+12},${y-12} ${x},${y-12}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;}
+  return g;
+}
+function cylSVG(r,h,lbl){
+  const sc=Math.min(150/(2*r),200/h,30), R=r*sc, ry=R*0.32, H=h*sc, cx=230, top=150-H/2, bot=150+H/2;
+  let g=`<path d="M${cx-R} ${top} L${cx-R} ${bot} A${R} ${ry} 0 0 0 ${cx+R} ${bot} L${cx+R} ${top}" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/>`;
+  g+=`<path d="M${cx-R} ${bot} A${R} ${ry} 0 0 1 ${cx+R} ${bot}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>`;
+  g+=`<ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${ry}" fill="var(--base)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  g+=`<text x="${lbl.S||lbl.d?cx:cx-R*0.45}" y="${lbl.d?top+ry*0.8:top+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--band)">底面</text>`;
+  if(lbl.S){g=g.replace('>底面<','>底面積 '+lbl.S+'cm²<');}
+  else if(lbl.d){g+=`<line x1="${cx-R}" y1="${top}" x2="${cx+R}" y2="${top}" stroke="var(--red)" stroke-width="2"/><text x="${cx+R*0.35}" y="${top-ry-8}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--red)">直径 ${lbl.d}cm</text>`;}
+  else{g+=`<circle cx="${cx}" cy="${top}" r="3" fill="var(--ink)"/><line x1="${cx}" y1="${top}" x2="${cx+R}" y2="${top}" stroke="var(--red)" stroke-width="2"/><text x="${cx+R/2}" y="${top-ry-8}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--red)">半径 ${lbl.r}cm</text>`;}
+  g+=`<line x1="${cx+R+18}" y1="${top}" x2="${cx+R+18}" y2="${bot}" stroke="var(--red)" stroke-width="1.5"/><text x="${cx+R+26}" y="${(top+bot)/2+6}" font-size="17" font-weight="700" fill="var(--red)">${lbl.h}</text>`;
+  return g;
+}
+
+/* ---------- 問題を作る（答えは100倍の整数 a100 で持つ） ---------- */
+function makeQ(kind){
+  if(kind==="s"){
+    const Sb=rnd(4,40),h=rnd(2,12);
+    const shape=pick(["k","t","c"]);
+    let fig;
+    if(shape==="c") fig=cylSVG(2.5,4,{S:Sb,h:`${h}cm`});
+    else fig=prismSVG(shape==="k"?[[0,0],[5,0],[5,3.5],[0,3.5]]:[[0,0],[5,0],[1.5,3.5]],4,[{at:shape==="k"?[5,1.75]:[3.25,1.75],t:"",dx:0},{at:shape==="k"?[5,3.5]:[1.5,3.5],t:`${h}cm`,depth:true,dx:18,dy:0}],{lblAt:shape==="k"?[2.5,2.1]:[2.2,1.4]}).replace(">底面<",`>底面積 ${Sb}cm²<`);
+    return {kind,fig,q:`底面積が ${Sb}cm²、高さが ${h}cm の${shape==="c"?"円柱":shape==="k"?"四角柱":"三角柱"}の体積は何cm³ですか。`,a100:Sb*h*100,
+      way:[`体積 ＝ 底面積 × 高さ`,`＝ ${Sb} × ${h}`,`＝ ${Sb*h}（cm³）`]};
+  }
+  if(kind==="k"){
+    if(Math.random()<.5){ /* 四角柱（直方体） */
+      const a=rnd(2,9),b=rnd(2,8),h=rnd(2,10);
+      const fig=prismSVG([[0,0],[a,0],[a,b],[0,b]],h,[{at:[a/2,0],t:`${a}cm`,dy:22},{at:[0,b/2],t:`${b}cm`,dx:-26,dy:6},{at:[a,0],t:`${h}cm`,depth:true,dx:24,dy:10}]);
+      return {kind,fig,q:"この四角柱の体積は何cm³ですか。",a100:a*b*h*100,way:[`底面積 ＝ ${a} × ${b} ＝ ${a*b}（cm²）`,`体積 ＝ 底面積 × 高さ ＝ ${a*b} × ${h} ＝ ${a*b*h}（cm³）`]};
+    }
+    let a,b;do{a=rnd(2,10);b=rnd(2,9)}while((a*b)%2);
+    const h=rnd(2,10);
+    const fig=prismSVG([[0,0],[a,0],[0,b]],h,[{at:[a/2,0],t:`${a}cm`,dy:22},{at:[0,b/2],t:`${b}cm`,dx:-26,dy:6},{at:[a,0],t:`${h}cm`,depth:true,dx:24,dy:10}],{right:[0,0],lblAt:[a/3.2,b/3.2]});
+    return {kind,fig,q:"底面が直角三角形の三角柱です。体積は何cm³ですか。",a100:a*b/2*h*100,way:[`底面積 ＝ ${a} × ${b} ÷ 2 ＝ ${a*b/2}（cm²）`,`体積 ＝ 底面積 × 高さ ＝ ${a*b/2} × ${h} ＝ ${a*b/2*h}（cm³）`]};
+  }
+  if(kind==="c"){
+    const r=rnd(1,6),h=rnd(2,10),useD=Math.random()<.4;
+    const fig=cylSVG(r,h,useD?{d:2*r,h:`${h}cm`}:{r,h:`${h}cm`});
+    const b100=314*r*r, v100=b100*h;
+    return {kind,fig,q:`この円柱の体積は何cm³ですか。円周率は3.14とします。`,a100:v100,
+      way:(useD?[`半径 ＝ 直径 ÷ 2 ＝ ${2*r} ÷ 2 ＝ ${r}（cm）`]:[]).concat([`底面積 ＝ ${r} × ${r} × 3.14 ＝ ${fmt100(b100)}（cm²）`,`体積 ＝ 底面積 × 高さ ＝ ${fmt100(b100)} × ${h} ＝ ${fmt100(v100)}（cm³）`])};
+  }
+  /* レベル4 */
+  const t=pick(["dai","L","hgt"]);
+  if(t==="dai"){
+    let u,l,hh;do{u=rnd(2,6);l=rnd(u+2,10);hh=rnd(2,6)}while(((u+l)*hh)%2);
+    const d=rnd(2,8),off=(l-u)/2;
+    const fig=prismSVG([[0,0],[l,0],[off+u,hh],[off,hh]],d,[{at:[l/2,0],t:`${l}cm`,dy:22},{at:[off+u/2,hh],t:`${u}cm`,dy:-10},{at:[l,0],t:`${d}cm`,depth:true,dx:24,dy:10}],{});
+    const B=(u+l)*hh/2;
+    return {kind,fig,q:`底面が台形の四角柱です（台形の上底${u}cm・下底${l}cm・高さ${hh}cm）。体積は何cm³ですか。`,a100:B*d*100,
+      way:[`底面積 ＝ （${u} ＋ ${l}）× ${hh} ÷ 2 ＝ ${B}（cm²）`,`体積 ＝ 底面積 × 高さ ＝ ${B} × ${d} ＝ ${B*d}（cm³）`]};
+  }
+  if(t==="L"){
+    /* L字形（くぼみは右上） */
+    const W=rnd(5,9),H=rnd(5,8),w2=rnd(2,W-2),h2=rnd(2,H-2),d=rnd(2,7);
+    const poly=[[0,0],[W,0],[W,H-h2],[W-w2,H-h2],[W-w2,H],[0,H]];
+    const fig=prismSVG(poly,d,[{at:[W/2,0],t:`${W}cm`,dy:22},{at:[0,H/2],t:`${H}cm`,dx:-26,dy:6},{at:[(W-w2)/2,H],t:`${W-w2}cm`,dy:-10},{at:[W,(H-h2)/2],t:`${H-h2}cm`,dx:30,dy:6},{at:[W,0],t:`${d}cm`,depth:true,dx:26,dy:14}],{lblAt:[(W-w2)/2,(H-h2)/2]});
+    const B=W*(H-h2)+(W-w2)*h2;
+    return {kind,fig,q:"底面がL字の形をした角柱です。体積は何cm³ですか。",a100:B*d*100,
+      way:[`底面を2つの長方形に分ける：${W} × ${H-h2} ＋ ${W-w2} × ${h2} ＝ ${W*(H-h2)} ＋ ${(W-w2)*h2} ＝ ${B}（cm²）`,`体積 ＝ 底面積 × 高さ ＝ ${B} × ${d} ＝ ${B*d}（cm³）`]};
+  }
+  /* 体積から高さ */
+  const a=rnd(2,8),b=rnd(2,7),h=rnd(2,10),V=a*b*h;
+  const fig=prismSVG([[0,0],[a,0],[a,b],[0,b]],h,[{at:[a/2,0],t:`${a}cm`,dy:22},{at:[0,b/2],t:`${b}cm`,dx:-26,dy:6},{at:[a,0],t:`□cm`,depth:true,dx:24,dy:10}]);
+  return {kind,fig,q:`体積が ${V}cm³ の四角柱です。高さ（□）は何cmですか。`,a100:h*100,unit:"cm",lbl:"高さ",
+    way:[`底面積 ＝ ${a} × ${b} ＝ ${a*b}（cm²）`,`高さ ＝ 体積 ÷ 底面積 ＝ ${V} ÷ ${a*b} ＝ ${h}（cm）`]};
+}
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>{const b=best[m.k];return `<button data-k="${m.k}" class="${m.wide?'wide':''}">${m.name}<small>${m.sub}</small>${b!=null?`<span class="best">さいこう ${b} / ${N}問（1回目で正解）</span>`:''}</button>`}).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","drill","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;S.log=[];show("drill");next()}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.inp="";
+  const kind=S.mode.k==="mix"?pick(["s","k","c","a"]):S.mode.k;
+  let q;do{q=makeQ(kind)}while(S.log.some(l=>l.q.q===q.q&&l.q.a100===q.a100));
+  S.q=q;
+  $("qno").textContent=`${S.i}問目`;$("qt").textContent=q.q;$("fig").innerHTML=q.fig;
+  $("ansLbl").textContent=q.lbl||"体積";$("unit").textContent=q.unit||"cm³";
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  $("box").innerHTML=S.inp+(S.done?"":'<span class="c"></span>');
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;
+  $("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done);$("clearBtn").disabled=S.done;
+}
+function put(ch){
+  if(S.done)return;
+  if(ch==="bs")S.inp=S.inp.slice(0,-1);
+  else if(ch==="."){if(!S.inp.includes(".")&&S.inp.length<8)S.inp+=(S.inp?"":"0")+"."}
+  else if(S.inp.length<8){if(S.inp==="0")S.inp=ch;else S.inp+=ch}
+  draw();
+}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+document.addEventListener("keydown",e=>{
+  if($("drill").hidden)return;
+  if(/^[0-9.]$/.test(e.key)){put(e.key);e.preventDefault()}
+  else if(e.key==="Backspace"){put("bs");e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():$("checkBtn").click()}
+});
+$("clearBtn").onclick=()=>{S.inp="";$("msg").textContent="";$("msg").className="";draw()};
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+function showWay(){$("way").innerHTML=`<span class="lbl">とちゅうの式</span>${S.q.way.join("<br>")}`;$("way").hidden=false}
+$("checkBtn").onclick=()=>{
+  if(!S.inp||S.inp==="0."){say("答えを入れてから、答え合わせをしよう。","warn");return}
+  const v=Math.round(parseFloat(S.inp)*100), a=S.q.a100;
+  if(v===a){S.tries++;const first=S.tries===1;if(first)S.score++;S.done=true;say(`⭕ 正解！ ${fmt100(a)}${S.q.unit||"cm³"}${first?"":"（2回目）"}`,"ok");showWay();S.log.push({q:S.q,first});}
+  else{
+    S.tries++;
+    let hint="";
+    if(S.q.kind==="c"&&/直径/.test(S.q.fig)&&v===a*4)hint="直径をそのまま使っていませんか？ 底面積は<b>半径</b>×半径×3.14 です。";
+    else if(S.q.kind==="k"&&/直角三角形/.test(S.q.q)&&v===a*2)hint="三角形の面積は、底辺×高さ<b>÷2</b> です。";
+    else if(S.q.kind==="c")hint="底面積（半径×半径×3.14）を先に求めて、高さをかけよう。";
+    else hint="底面積を先に求めて、高さをかけよう。";
+    if(S.tries>=2){say(`❌ ちがいます。正しい答えは ${fmt100(a)}${S.q.unit||"cm³"} です。とちゅうの式を確かめよう。`,"ng");showWay();S.done=true;S.log.push({q:S.q,first:false});}
+    else say(`❌ ちがいます。もう一度計算してみよう。${hint}`,"ng");
+  }
+  draw();
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！ つぎのレベルにもチャレンジしよう。":S.score>=7?"よくできています。まちがえた問題のとちゅうの式を見直しておこう。":"どの立体も「底面積×高さ」です。まず底面（水色の面）の面積を求めよう。";
+  $("rList").innerHTML=S.log.map((l,i)=>`<div>${l.first?"⭕":"❌"} ${i+1}．${l.q.q}　→ ${fmt100(l.q.a100)}${l.q.unit||"cm³"}</div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
