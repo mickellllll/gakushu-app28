@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月の見え方ラボ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜空の観察ノート。太陽と月の位置で、形の見え方が決まる
+   IDEA: 上から見た宇宙の図（左に太陽）と、地球から見た夕方の空を並べる
+   COLOUR and TYPE: 夜の紺・月の黄・太陽のオレンジ／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左に上から見た図（月をタップ・ドラッグ）、右に地球から見た月。860px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);--sky:#0d1b33;--moon:#ffe27a;--dark:#2b3a55;--sun:#ff9f1c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:920px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+/* ラボ */
+.lab{max-width:1180px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.ask{font-size:clamp(18px,2.3vw,22px);font-weight:700;margin:0 0 10px;min-height:1.6em}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,22px);align-items:start}
+.panel{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--sky);color:#fff}
+.panel .cap{background:var(--card);color:var(--ink);font-weight:700;font-size:15px;padding:6px 12px}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.info{margin-top:10px;border-radius:12px;background:var(--card);padding:10px 14px;font-size:16.5px}
+.info b{font-size:20px}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.choices.txt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices button{min-height:64px;font-weight:700;color:var(--ink);border-color:var(--line);background:var(--bg);padding:6px}
+.choices button svg{width:72px;margin:auto}
+.choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.choices button.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.choices button .k{display:block;font-size:14px;color:var(--sub)}
+#msg{font-weight:700;min-height:2.4em;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:860px){.two{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.txt{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌙 月の見え方ラボ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>月の形が変わって見えるのは、なぜだろう</h2>
+  <div class="lead">左の図は、宇宙を<b>上から見た図</b>です。月をタップ（またはドラッグ）して動かすと、右に<b>地球から見た月の形</b>と、<b>夕方（午後6時ごろ）</b>に見える方位が出ます。太陽と月の位置の関係を確かめよう。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>月の形の見え方のきまり</b><br>月は、自分では光を出さず、<ruby>太陽<rt>たいよう</rt></ruby>の光を<ruby>反射<rt>はんしゃ</rt></ruby>して光っています。月の<b>光っている側に太陽</b>があります。月の形が日によって変わって見えるのは、<b>月と太陽の位置の関係が変わる</b>からです。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。図は、わかりやすくするために、大きさやきょりを実際とはかえてかいています。</p>
+</section>
+
+<section class="lab" id="lab" hidden>
+  <p class="ask" id="ask"></p>
+  <div class="two">
+    <div class="panel"><div class="cap">上から見た図（左に太陽）</div><svg id="topv" viewBox="0 0 520 440"></svg></div>
+    <div>
+      <div class="panel" id="viewPanel"><div class="cap" id="viewCap">地球から見た月</div><svg id="view" viewBox="0 0 400 260"></svg></div>
+      <div class="info" id="info"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+  <p id="msg"></p>
+  <div class="acts">
+    <button id="menuBtn2">メニューへ</button>
+    <span class="sp"></span>
+    <button class="main" id="nextBtn" hidden>つぎへ</button>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const N=8;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_tsuki_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const MODES=[
+ {k:"free",name:"自由に動かしてみよう",sub:"月を動かして、形と見える方位の変わり方を確かめる"},
+ {k:"quiz",name:"チャレンジ　8問",sub:"位置→形、形→位置、夕方の空の問題がまざって出る"}
+];
+/* t：月の位置（新月＝0°、地球のまわりを図の上から見て反時計回り。90°で右半分の半月、180°で満月） */
+const S={mode:null,t:60,i:0,score:0,q:null,answered:false,log:[]};
+const POS=["ア","イ","ウ","エ","オ","カ","キ","ク"];   /* 8つの位置（0°,45°,…） */
+
+/* 月の形の名前（教科書の言い方）。8つの位置に合わせる */
+function phaseName(t){
+  t=((t%360)+360)%360;
+  if(t<22.5||t>=337.5)return "新月";
+  if(t<67.5)return "三日月";
+  if(t<112.5)return "半月（右側が光る）";
+  if(t<157.5)return "満月の少し前の月";
+  if(t<202.5)return "満月";
+  if(t<247.5)return "満月の少しあとの月";
+  if(t<292.5)return "半月（左側が光る）";
+  return "明け方に見える細い月";
+}
+/* 夕方（午後6時ごろ）に見える方位。太陽は西にしずむので、月は太陽から t° だけ東よりの方向に見える */
+function eveningDir(t){
+  t=((t%360)+360)%360;
+  if(t<20||t>340)return "太陽と同じ方向にあるので、見えません（新月）";
+  if(t>200)return "夕方には、まだのぼっていません（夜中〜明け方に見えます）";
+  /* 教科書の扱いにそろえる：三日月＝西の空（低いところ）、半月（右側が光る）＝南の空、満月＝東の空 */
+  const d=t<67.5?"西の空の低いところ":t<112.5?"南の空":t<157.5?"南東の空":"東の空";
+  return `夕方、<b>${d}</b>に見えます`;
+}
+/* 地球から見た月の形（SVG）。右側が光るのは t＜180°、左側が光るのは t＞180° */
+function moonSVG(t,r,cx,cy,extra){
+  t=((t%360)+360)%360;
+  const e=t<=180?t:360-t;                    /* 太陽と月のはなれぐあい（0〜180°） */
+  const k=Math.cos(e*Math.PI/180);           /* 1：新月 0：半月 −1：満月 */
+  const rx=Math.abs(k)*r;
+  const right=t<180;
+  let lit;
+  if(e<2) lit="";
+  else if(e>178) lit=`<circle cx="0" cy="0" r="${r}" fill="var(--moon)"/>`;
+  else{
+    const sweepT=k>0?0:1;                       /* 三日月がわ（k>0）は明暗の境目が光る側にふくらむ */
+    lit=`<path d="M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${rx} ${r} 0 0 ${sweepT} 0 ${-r}Z" fill="var(--moon)"/>`;
+  }
+  return `<g transform="translate(${cx} ${cy})${right?"":" scale(-1 1)"}" ${extra||""}><circle cx="0" cy="0" r="${r}" fill="var(--dark)" stroke="#53658a" stroke-width="1"/>${lit}</g>`;
+}
+/* 上から見た図 */
+const EX=300,EY=220,OR=140;   /* 地球の中心と、月の通り道の半径 */
+const posXY=t=>{const a=(180+t)*Math.PI/180;return [EX+OR*Math.cos(a),EY-OR*Math.sin(a)]};
+function drawTop(labels){
+  let g=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="var(--sun)"/><stop offset="1" stop-color="#ff7b00"/></radialGradient></defs>`;
+  g+=`<circle cx="20" cy="${EY}" r="58" fill="url(#sg)"/><text x="22" y="${EY+88}" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd27a">太陽</text>`;
+  for(let i=-3;i<=3;i++)g+=`<line x1="90" y1="${EY+i*42}" x2="120" y2="${EY+i*42}" stroke="#ffd27a" stroke-width="3" marker-end="url(#ar)" opacity=".75"/>`;
+  g+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd27a"/></marker></defs>`;
+  g+=`<text x="105" y="${EY-150}" text-anchor="middle" font-size="12" fill="#ffd27a">太陽の光</text>`;
+  g+=`<circle cx="${EX}" cy="${EY}" r="${OR}" fill="none" stroke="#5d7099" stroke-dasharray="5 6"/>`;
+  /* 地球（太陽側が昼） */
+  g+=`<g><circle cx="${EX}" cy="${EY}" r="26" fill="#1f3b6e"/><path d="M${EX} ${EY-26}A26 26 0 0 0 ${EX} ${EY+26}Z" fill="#4fa3ff"/><text x="${EX}" y="${EY+46}" text-anchor="middle" font-size="14" font-weight="700" fill="#cfe3ff">地球</text></g>`;
+  g+=`<path d="M${EX+36} ${EY-14} A40 40 0 0 0 ${EX+18} ${EY-34}" fill="none" stroke="#9fb7e0" stroke-width="2" marker-end="url(#ar2)"/><defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fb7e0"/></marker></defs>`;
+  /* 月の位置（8つの目印） */
+  for(let i=0;i<8;i++){const [x,y]=posXY(i*45);
+    g+=`<circle cx="${x}" cy="${y}" r="5" fill="#5d7099"/>`;
+    if(labels){const a=(180+i*45)*Math.PI/180;let lx=EX+(OR+38)*Math.cos(a),ly=EY-(OR+38)*Math.sin(a)+6;if(i===0){lx=EX-OR;ly=EY+36}   /* アは太陽の光の矢印と重ならないよう、点の下に */g+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${POS[i]}</text>`;}}
+  /* 月（太陽側の半分が光る） */
+  if(S.t!==null){const [mx,my]=posXY(S.t);
+    g+=`<g id="moonTop" style="cursor:grab"><circle cx="${mx}" cy="${my}" r="30" fill="transparent"/><circle cx="${mx}" cy="${my}" r="18" fill="var(--dark)" stroke="#8da2c9"/><path d="M${mx} ${my-18}A18 18 0 0 0 ${mx} ${my+18}Z" fill="var(--moon)"/></g>`;
+    if(S.mode.k==="free")g+=`<line x1="${EX}" y1="${EY}" x2="${mx}" y2="${my}" stroke="#ffe27a" stroke-width="1.5" stroke-dasharray="3 4" opacity=".7"/>`;}
+  $("topv").innerHTML=g;
+}
+function drawView(t){
+  let g="";
+  for(let i=0;i<40;i++){const x=(i*97)%400,y=(i*53)%200;g+=`<circle cx="${x}" cy="${y}" r="${i%5?0.9:1.6}" fill="#fff" opacity=".6"/>`;}
+  g+=moonSVG(t,80,200,125);
+  $("view").innerHTML=g;
+}
+/* 上から見た図を、タップ・ドラッグで動かす（自由モード、または位置をえらぶ問題） */
+let dragging=false;
+function angleFrom(e){const pt=$("topv").createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform($("topv").getScreenCTM().inverse());
+  let a=Math.atan2(-(p.y-EY),p.x-EX)*180/Math.PI;return ((a-180)%360+360)%360;}
+$("topv").addEventListener("pointerdown",e=>{if(S.mode.k!=="free")return;dragging=true;$("topv").setPointerCapture(e.pointerId);setT(angleFrom(e))});
+$("topv").addEventListener("pointermove",e=>{if(dragging)setT(angleFrom(e))});
+$("topv").addEventListener("pointerup",()=>{dragging=false;if(S.mode.k==="free"){S.t=Math.round(S.t/45)*45%360;freeDraw()}});
+function setT(a){S.t=a;freeDraw()}
+function freeDraw(){
+  drawTop(true);drawView(S.t);
+  $("info").innerHTML=`この位置の月：<b>${phaseName(S.t)}</b><br>${eveningDir(S.t)}<br><span class="note">月の光っている側（右・左）に、太陽があります。</span>`;
+}
+
+/* ---------- 問題 ---------- */
+const FACTS=[
+ {q:"月が光って見えるのは、なぜですか。",c:["太陽の光を反射しているから","月が自分で光を出しているから","地球の光を反射しているから","夜の空気が光っているから"],ex:"月は自分では光を出しません。太陽の光を反射して光って見えます。"},
+ {q:"月の光っている側には、何がありますか。",c:["太陽","地球","北極星","何もない"],ex:"月は太陽の光を反射して光っているので、光っている側に太陽があります。"},
+ {q:"夕方（午後6時ごろ）、西の空の低いところに見える月の形はどれですか。",c:["三日月","半月（右側が光る）","満月","半月（左側が光る）"],ex:"三日月は太陽に近い方向にあるので、夕方、太陽がしずんだ西の空の低いところに見えます。"},
+ {q:"夕方（午後6時ごろ）、南の空に見える月の形はどれですか。",c:["半月（右側が光る）","三日月","満月","半月（左側が光る）"],ex:"太陽（西）と月の方向が90°はなれているとき、夕方、南の空に右側が光る半月が見えます。"},
+ {q:"夕方（午後6時ごろ）、東の空に見える月の形はどれですか。",c:["満月","三日月","半月（右側が光る）","新月"],ex:"満月は、地球をはさんで太陽の反対側にあるので、太陽が西にしずむころ、東の空からのぼってきます。"},
+ {q:"新月が見えないのは、なぜですか。",c:["月が太陽と同じ方向にあり、地球に光っていない側を向けているから","月が地球のかげにすっかりかくれているから","新月の日は、月が空に出ていないから","新月は小さすぎて見えないから"],ex:"新月のとき、月は地球と太陽の間にあり、光っている側が太陽のほう（地球と反対）を向いています。"},
+ {q:"毎日同じ時刻（夕方）に月を観察すると、日がたつにつれて、月の形と位置はどう変わりますか。",c:["三日月→半月→満月と形が変わり、位置は西から東へ移る","満月→半月→三日月と形が変わり、位置は東から西へ移る","形は変わらず、位置だけが西から東へ移る","三日月→半月→満月と形が変わり、位置は東から西へ移る"],ex:"夕方に見える月は、日がたつと、三日月（西）→半月（南）→満月（東）のように、形が変わりながら東へ移っていきます。"},
+ {q:"満月のとき、太陽・地球・月はどのように並んでいますか。",c:["太陽・地球・月の順に、一直線に近く並ぶ","太陽・月・地球の順に、一直線に近く並ぶ","太陽と月が、地球から見て直角の方向にある","地球と月が、太陽から見て直角の方向にある"],ex:"満月は、地球をはさんで太陽の反対側に月があるときに見えます。太陽・月・地球の順に並ぶのは新月のときです。"}
+];
+function makeQs(){
+  const qs=[];
+  /* 位置→形（4問の候補から2〜3問）、形→位置（2問）、知識（3〜4問） */
+  const ps=shuffle([1,2,3,4,5,6,7]);
+  qs.push({type:"p2s",t:ps[0]*45},{type:"p2s",t:ps[1]*45},{type:"p2s",t:ps[2]*45});
+  qs.push({type:"s2p",t:ps[3]*45},{type:"s2p",t:ps[4]*45});
+  shuffle(FACTS).slice(0,3).forEach(f=>qs.push({type:"fact",f}));
+  return shuffle(qs).slice(0,N);
+}
+function startQuiz(){S.i=0;S.score=0;S.qs=makeQs();nextQ()}
+function nextQ(){
+  S.i++;S.answered=false;S.q=S.qs[S.i-1];const q=S.q;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  $("viewPanel").hidden=false;$("info").hidden=true;
+  if(q.type==="p2s"){
+    S.t=q.t;drawTop(false);$("viewCap").textContent="地球から見た月（答えると出ます）";$("view").innerHTML="";
+    $("ask").textContent=`${S.i}問目　図の位置に月があるとき、地球から見ると、月はどんな形に見えますか。`;
+    const others=shuffle([0,1,2,3,4,5,6,7].filter(i=>i*45!==q.t&&i!==0)).slice(0,3).map(i=>i*45);
+    q.opts=shuffle([q.t].concat(others));
+    $("choices").className="choices";
+    $("choices").innerHTML=q.opts.map((t,i)=>`<button data-i="${i}"><svg viewBox="0 0 80 80">${moonSVG(t,32,40,40)}</svg></button>`).join("");
+  }else if(q.type==="s2p"){
+    S.t=null;drawTop(true);$("viewCap").textContent="地球から見た月";drawView(q.t);
+    $("ask").textContent=`${S.i}問目　地球から見ると、右のような形に見えました。月は、上の図のア〜クのどの位置にありますか。`;
+    q.opts=[0,1,2,3,4,5,6,7].map(i=>i*45);
+    $("choices").className="choices";
+    $("choices").innerHTML=q.opts.map((t,i)=>`<button data-i="${i}">${POS[i]}</button>`).join("");
+  }else{
+    S.t=null;drawTop(false);$("viewPanel").hidden=true;
+    $("ask").textContent=`${S.i}問目　${q.f.q}`;
+    q.opts=shuffle(q.f.c.map((c,i)=>({c,ok:i===0})));
+    $("choices").className="choices txt";
+    $("choices").innerHTML=q.opts.map((o,i)=>`<button data-i="${i}">${o.c}</button>`).join("");
+  }
+}
+$("choices").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered||S.mode.k!=="quiz")return;
+  const q=S.q,i=+b.dataset.i;let ok,ex;
+  if(q.type==="p2s"){ok=q.opts[i]===q.t;ex=`この位置の月は「${phaseName(q.t)}」に見えます。月の光っている側に太陽があります。`;
+    $("viewCap").textContent="地球から見た月";drawView(q.t);}
+  else if(q.type==="s2p"){ok=q.opts[i]===q.t;ex=`正しい位置は「${POS[q.t/45]}」です（${phaseName(q.t)}）。光っている側に太陽があることから考えよう。`;
+    S.t=q.t;drawTop(true);}
+  else{ok=q.opts[i].ok;ex=q.f.ex;}
+  S.answered=true;if(ok)S.score++;
+  [...$("choices").children].forEach((x,j)=>{const good=q.type==="fact"?q.opts[j].ok:q.opts[j]===q.t;if(good)x.classList.add("ok");else if(j===i)x.classList.add("ng")});
+  $("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。")+`<span class="ex">${ex}</span>`;
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+  $("nextBtn").hidden=false;
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else nextQ()};
+function finish(){
+  if(best.quiz==null||S.score>best.quiz){best.quiz=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent="チャレンジ　8問";$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 太陽と月の位置の関係が、しっかりわかっています。":S.score>=5?"よくできています。まちがえたところは「自由に動かしてみよう」で確かめよう。":"「自由に動かしてみよう」で、月の光っている側に太陽があることを確かめてから、もう一度チャレンジしよう。";
+  $("prog").textContent="";show("result");
+}
+
+function drawMenu(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${m.k==="quiz"&&best.quiz!=null?`<span class="best">さいこう ${best.quiz} / ${N}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","lab","result"].forEach(x=>{const el=document.querySelector(`section#${x}`);el.hidden=x!==id});window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;show("lab");
+  if(m.k==="free"){S.t=45;$("ask").textContent="月をタップ・ドラッグして、地球のまわりを動かしてみよう。";$("choices").innerHTML="";$("info").hidden=false;$("viewPanel").hidden=false;$("viewCap").textContent="地球から見た月";$("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;$("prog").textContent="自由に動かしてみよう";freeDraw();}
+  else startQuiz();
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawMenu()};
+drawMenu();
+</script>
+</body>
+</html>
