@@ -171,6 +171,7 @@ var APP_VERSION = "2026.12.22";
   .hm-tokkun b{ font-size:17px; color:#B85F0E; font-family:'M PLUS Rounded 1c', sans-serif; } .hm-tokkun .tk-l1, .hm-tokkun .tk-l2{ display:inline-block; }
   .hm-tokkun small{ font-size:11.5px; color:var(--ink-soft); } .hm-tokkun .a{ font-size:18px; color:#B85F0E; flex:none; }
   .tk-lead{ font-size:13px; color:var(--ink-soft); line-height:1.7; margin:4px 0 14px; }
+  .tk-group{ font-size:17px; margin:14px 0 8px; }
   .tk-list{ display:flex; flex-direction:column; gap:12px; }
   .tk-suggest{ border:2px dashed var(--accent,#1d5fd1); border-radius:14px; padding:8px 12px; margin:0 0 12px; background:var(--accent-soft,#eef4ff); }
   .tk-suggest-t{ font-size:13px; font-weight:700; margin-bottom:4px; }
@@ -26331,13 +26332,23 @@ function tokkunSuggestHTML(){
   const apps = files.map(f=>TOKKUN.find(t=>t.file===f)).filter(Boolean); if(!apps.length) return "";
   return `<div class="tk-suggest"><div class="tk-suggest-t">🎯 もっと練習したいときは（特訓ゾーン）</div>${apps.map(t=>`<a class="tk-suggest-a" href="${pEsc(t.file)}">${pEsc(t.title)} <span>→</span></a>`).join("")}</div>`;
 }
+/* 特訓アプリを教科ごとにまとめる（target の「6年 ○○」から。どれにも当たらないものは「そのほか」） */
+function tokkunGroups(){
+  const G=[["国語","📖 国語"],["算数","🔢 算数"],["社会","🏯 社会"],["理科","🔬 理科"],["外国語","🔤 外国語"]];
+  /* 「外国語」を先に見る（「国語」の文字をふくむため）。1つのアプリは1つの教科にだけ入れる */
+  const subj=t=>t.target.indexOf("外国語")>=0?"外国語":(["国語","算数","社会","理科"].find(k=>t.target.indexOf(k)>=0)||"");
+  const out=G.map(([k,n])=>[n,TOKKUN.filter(t=>subj(t)===k)]);
+  const rest=TOKKUN.filter(t=>!subj(t));
+  if(rest.length)out.push(["🧩 そのほか",rest]);
+  return out.filter(x=>x[1].length);
+}
 function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); window.scrollTo(0,0); }
 function renderTokkun(){
   screenEl.innerHTML = `
     <h1 class="page-title">個別単元特訓ゾーン</h1>
     <div class="tk-lead">教科のテストとは別に、つまずきやすい単元をじっくり練習するところだよ。<br>ここでの記録は、まなびチェックの記録や先生への送信には入らないよ。</div>
-    <div class="tk-list">
-      ${TOKKUN.map(t=>`
+    ${tokkunGroups().map(([g,list])=>`<h2 class="tk-group">${g}</h2><div class="tk-list">
+      ${list.map(t=>`
         <a class="tk-card" href="${pEsc(t.file)}">
           <div class="tk-body">
             <div class="tk-title">${pEsc(t.title)}</div>
@@ -26346,7 +26357,7 @@ function renderTokkun(){
           </div>
           <div class="tk-arrow">→</div>
         </a>`).join("")}
-    </div>
+    </div>`).join("")}
     <div class="btn-row" style="margin-top:18px"><button class="btn ghost" onclick="goHome()">◀ トップにもどる</button></div>
   `;
 }
