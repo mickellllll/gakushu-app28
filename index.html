@@ -9044,9 +9044,10 @@ const DATA = {
     const correct = `${rn}/${rd}`;
     const wrongPool = [`${num}/${den}`, `${rn+1}/${rd}`, `${rn}/${rd+1}`, `${rd}/${rn}`];
     const {choices,answer} = makeChoicesFromWrongPool(correct, wrongPool, v=>v);
+    const HM = {[`${num}/${den}`]:"約分していません。分子と分母を最大公約数でわりましょう。", [`${rn+1}/${rd}`]:"分子どうしのかけ算を確かめましょう。", [`${rn}/${rd+1}`]:"分母どうしのかけ算を確かめましょう。", [`${rd}/${rn}`]:"分子と分母が反対です。"};
     return {
       q: `${a}/${b} × ${c}/${d} を<ruby>計算<rt>けいさん</rt></ruby>しましょう。`,
-      choices, answer,
+      choices, answer, mhl: choices.map((c,i)=>i===answer?null:(HM[c]||null)),
       explain: `<ruby>分子<rt>ぶんし</rt></ruby>どうし・<ruby>分母<rt>ぶんぼ</rt></ruby>どうしをかけると、（${a}×${c}）/（${b}×${d}）＝${num}/${den}です。${g>1?`<ruby>約分<rt>やくぶん</rt></ruby>すると<ruby>最大公約数<rt>さいだいこうやくすう</rt></ruby>${g}でわって${correct}になります。`:`これ以上<ruby>約分<rt>やくぶん</rt></ruby>できないので${correct}のままです。`}`
     };
   }
@@ -10240,9 +10241,10 @@ const DATA = {
       Math.round(Math.max(1,r-1)*Math.max(1,r-1)*3.14*100)/100
     ];
     const {choices,answer} = makeChoicesFromWrongPool(area, wrongPool, v=>`${v}cm²`);
+    const HM = {}; HM[`${wrongPool[0]}cm²`]="半径×2×3.14は円周の長さです。面積は半径×半径×3.14です。"; HM[`${wrongPool[1]}cm²`]="円周率（3.14）をかけ忘れています。"; HM[`${wrongPool[2]}cm²`]=`半径は${r}cmです。もう一度確かめましょう。`; HM[`${wrongPool[3]}cm²`]=`半径は${r}cmです。もう一度確かめましょう。`;
     return {
       q: `<ruby>半径<rt>はんけい</rt></ruby>${r}cmの<ruby>円<rt>えん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>を<ruby>求<rt>もと</rt></ruby>めましょう。（<ruby>円周率<rt>えんしゅうりつ</rt></ruby>3.14）`,
-      choices, answer,
+      choices, answer, mhl: choices.map((c,i)=>i===answer?null:(HM[c]||null)),
       explain: `<ruby>円<rt>えん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は「<ruby>半径<rt>はんけい</rt></ruby>×<ruby>半径<rt>はんけい</rt></ruby>×<ruby>円周率<rt>えんしゅうりつ</rt></ruby>」で<ruby>求<rt>もと</rt></ruby>められるので、${r}×${r}×3.14＝${area}(cm²)です。`
     };
   }
@@ -12080,9 +12082,10 @@ const DATA = {
     const avg = Math.round(sum/3*10)/10;
     const wrongPool = [Math.round((sum/3+1)*10)/10, Math.round((sum/3-1)*10)/10, sum];
     const {choices,answer} = makeChoicesFromWrongPool(avg, wrongPool, v=>`${v}点`);
+    const HM = {}; HM[`${wrongPool[0]}点`]=`合計${sum}÷3を、もう一度計算しましょう。`; HM[`${wrongPool[1]}点`]=`合計${sum}÷3を、もう一度計算しましょう。`; HM[`${sum}点`]="合計のままです。平均は、合計を回数（3）でわります。";
     return {
       q: `3<ruby>回<rt>かい</rt></ruby>のテストで${a}<ruby>点<rt>てん</rt></ruby>、${b}<ruby>点<rt>てん</rt></ruby>、${c}<ruby>点<rt>てん</rt></ruby>をとりました。<ruby>平均<rt>へいきん</rt></ruby>は<ruby>何点<rt>なんてん</rt></ruby>ですか。${sum%3?'（わりきれないときは、<ruby>小数<rt>しょうすう</rt></ruby>第2<ruby>位<rt>い</rt></ruby>を<ruby>四捨五入<rt>ししゃごにゅう</rt></ruby>して<ruby>小数<rt>しょうすう</rt></ruby>第1<ruby>位<rt>い</rt></ruby>までで<ruby>答<rt>こた</rt></ruby>えましょう）':''}`,
-      choices, answer,
+      choices, answer, mhl: choices.map((c,i)=>i===answer?null:(HM[c]||null)),
       explain: `<ruby>平均<rt>へいきん</rt></ruby>は「<ruby>合計<rt>ごうけい</rt></ruby>÷<ruby>回数<rt>かいすう</rt></ruby>」で<ruby>求<rt>もと</rt></ruby>められます。(${a}＋${b}＋${c})÷3＝${sum}÷3＝${avg}(<ruby>点<rt>てん</rt></ruby>)です。`
     };
   }
@@ -14720,11 +14723,22 @@ KANJI_UNITS.forEach(ku=>{
   const fm = (n,d)=>{ const g=gcd(n,d); n/=g; d/=g; if(d===1) return String(n); if(n>d){ const w=Math.floor(n/d), r=n-w*d; return r===0?String(w):`${w}と${r}/${d}`; } return `${n}/${d}`; };
   const pick = arr => arr[randInt(0,arr.length-1)];
   const validQ = g => g && g.choices && g.choices.length===4 && new Set(g.choices).size===4 && g.answer>=0 && g.answer<4 && !/NaN|undefined|Infinity/.test(JSON.stringify(g));
-  const mk = (id,cat,fn)=>({ id, isTemplate:true, cat, generate(){ let g; for(let i=0;i<40;i++){ g=fn(); if(validQ(g)) return g; } return g; } });
+  const mk = (id,cat,fn)=>({ id, isTemplate:true, cat, generate(){ let g; for(let i=0;i<40;i++){ _WH = []; g=fn(); if(validQ(g)) return g; } return g; } });
   // 正解と誤答候補から4択を作る（誤答候補が足りない場合は近い値で補う）
+  /* まちがい別ヒント（2026-12-24）：誤答を W(値, ヒント) で書くと、out が mhl（選択肢ごとのヒント）を返す */
+  let _WH = [];
+  const W = (v,h)=>{ _WH.push([v,h]); return v; };
+  const MW = W;   /* 生成器の中に W という名前の変数があるときに使う */
   const out = (correct, wrongs, fmt)=>{
     fmt = fmt || String;
     const r = makeChoicesFromWrongPool(correct, wrongs, fmt);
+    try{
+      const map = {}, ct = String(fmt(correct));
+      const keys = v => { const ks = [v]; if(Array.isArray(v) && v.length===2){ ks.push(fm(v[0],v[1]), `${v[0]}：${v[1]}`); } return ks; };
+      _WH.forEach(([v,h])=>{ keys(v).forEach(k=>{ try{ const t = String(fmt(k)); if(!(t in map)) map[t] = h; }catch(e){} }); });
+      r.mhl = r.choices.map(c=> c===ct ? null : (map[c] || null));
+    }catch(e){}
+    _WH = [];
     return r;
   };
   const nearInts = (v)=>[v+1,v-1,v+2,v-2,v*2,v+10,v-10].filter(x=>x>0);
@@ -14737,52 +14751,52 @@ KANJI_UNITS.forEach(ku=>{
     const a=pick([30,40,50,60,80,120,150]);
     const items=pick(['えんぴつ','ノート','あめ','シール']);
     const c=`y＝${a}×x`;
-    const r=out(c,[`y＝${a}＋x`,`y＝x÷${a}`,`y＝${a}－x`],v=>v);
+    const r=out(c,[W(`y＝${a}＋x`,`代金はたし算ではなく、1こ${a}円×こ数で求めます。`),W(`y＝x÷${a}`,`わる順番が反対で、しかもわり算です。代金は${a}×xです。`),W(`y＝${a}－x`,`代金はひき算ではなく、1こ${a}円×こ数で求めます。`)],v=>v);
     return {q:`1こ${a}円の${items}を x こ買ったときの${rb('代金','だいきん')}を y 円として、x と y の関係を${rb('式','しき')}に表しましょう。`,...r,
       explain:`1こ${a}円のものを x こ買うので、${rb('代金','だいきん')}は「${a}×x」円です。だから y＝${a}×x となります。`};
   }));
   add('moji','hop','q',mk('x_moji_h2','文字と式（ランダム）',()=>{
     const a=randInt(2,9), b=randInt(1,9), x=randInt(2,9), y=a*x+b;
-    const r=out(y,[a+x+b,a*(x+b),y+a,y-b,a*x-b],String);
+    const r=out(y,[W(a+x+b,`かけ算をしないで、ぜんぶたしています。${a}×${x}を先に計算します。`),W(a*(x+b),`たし算を先にしています。かけ算（${a}×${x}）を先に計算します。`),W(y+a,`y＝${a}×${x}＋${b}を、もう一度計算しましょう。`),W(y-b,`${b}をひいています。式は＋${b}です。`),W(a*x-b,`${b}をひいています。式は＋${b}です。`)],String);
     return {q:`y＝${a}×x＋${b} の x に ${x} を あてはめたとき、y の${rb('値','あたい')}はいくつですか。`,...r,
       explain:`x に ${x} をあてはめると、y＝${a}×${x}＋${b}＝${a*x}＋${b}＝${y} です。かけ算を先に計算します。`};
   }));
   add('moji','step','q',mk('x_moji_s1','文字と式（ランダム）',()=>{
     const a=randInt(2,8), x=randInt(2,9), b=randInt(1,12), c=a*x-b;
     if(c<=0) return T_moji_s1_retry();
-    const r=out(x,[x+1,x-1,x+2,c+b,c-b>0?c-b:x+3],String);
+    const r=out(x,[W(x+1,`${a}×xに、この数をあてはめて確かめましょう。`),W(x-1,`${a}×xに、この数をあてはめて確かめましょう。`),W(x+2,`${a}×xに、この数をあてはめて確かめましょう。`),W(c+b,`${a}×xの答えです。xを求めるには、さらに${a}でわります。`),W(c-b>0?c-b:x+3,`${b}をひいています。まず${c}＋${b}で${a}×xを求めます。`)],String);
     return {q:`${a}×x－${b}＝${c} になるときの x の${rb('値','あたい')}を もとめましょう。`,...r,
       explain:`${a}×x＝${c}＋${b}＝${c+b} だから、x＝${c+b}÷${a}＝${x} です。`};
   }));
-  function T_moji_s1_retry(){ const a=3,x=5,b=4,c=11; const r=out(x,[4,6,7,15],String);
+  function T_moji_s1_retry(){ const a=3,x=5,b=4,c=11; const r=out(x,[W(4,`3×xに、この数をあてはめて確かめましょう。`),W(6,`3×xに、この数をあてはめて確かめましょう。`),W(7,`3×xに、この数をあてはめて確かめましょう。`),W(15,`3×xの答えです。さらに3でわります。`)],String);
     return {q:`${a}×x－${b}＝${c} になるときの x の${rb('値','あたい')}を もとめましょう。`,...r,explain:`${a}×x＝${c}＋${b}＝15 だから、x＝15÷3＝5 です。`}; }
   add('moji','step','q',mk('x_moji_s2','文字と式（ランダム）',()=>{
     const a=randInt(3,12), k=randInt(2,9), y=a*k;
-    const r=out(k,[k+1,k-1,y-a,y+a,a+y],String);
+    const r=out(k,[W(k+1,`x＝${y}÷${a}を計算しましょう。`),W(k-1,`x＝${y}÷${a}を計算しましょう。`),W(y-a,`ひき算になっています。面積＝たて×よこなので、x＝${y}÷${a}です。`),W(y+a,`たし算になっています。x＝${y}÷${a}です。`),W(a+y,`たし算になっています。x＝${y}÷${a}です。`)],String);
     return {q:`たて x cm、よこ ${a} cm の${rb('長方形','ちょうほうけい')}の${rb('面積','めんせき')}を y cm² とします。y＝${y} のとき、x は何 cm ですか。`,...r,
       explain:`${rb('面積','めんせき')}は y＝x×${a} と表せます。${y}＝x×${a} なので、x＝${y}÷${a}＝${k}（cm）です。`};
   }));
   add('moji','jump','q',mk('x_moji_j1','文字と式（ランダム）',()=>{
     const a=randInt(2,6), x=a*randInt(2,9), b=randInt(1,9), c=x/a+b;
-    const r=out(x,[x+a,x-a>0?x-a:x+2*a,c*a+b,c-b,c*a].filter(v=>v!==x),String);
+    const r=out(x,[W(x+a,`x÷${a}に、この数をあてはめて確かめましょう。`),W(x-a>0?x-a:x+2*a,`x÷${a}に、この数をあてはめて確かめましょう。`),W(c*a+b,`${b}をひいてから${a}をかけます。順番が反対です。`),W(c-b,`x÷${a}の答えです。さらに${a}をかけます。`),W(c*a,`${b}をひくのを忘れています。（${c}－${b}）×${a}です。`)].filter(v=>v!==x),String);
     return {q:`x÷${a}＋${b}＝${c} になるときの x の${rb('値','あたい')}を もとめましょう。`,...r,
       explain:`x÷${a}＝${c}－${b}＝${c-b} だから、x＝${c-b}×${a}＝${x} です。たし算の${b}を先にひきます。`};
   }));
   add('moji','jump','q',mk('x_moji_j2','文字と式（ランダム）',()=>{
     const n=randInt(3,8), k=randInt(2,9), y=n*k;
-    const r=out(k,[k+1,k-1,y-n,y+n,n+y],String);
+    const r=out(k,[W(k+1,`x＝${y}÷${n}を計算しましょう。`),W(k-1,`x＝${y}÷${n}を計算しましょう。`),W(y-n,`ひき算になっています。まわりの長さ＝1辺×${n}なので、x＝${y}÷${n}です。`),W(y+n,`たし算になっています。x＝${y}÷${n}です。`),W(n+y,`たし算になっています。x＝${y}÷${n}です。`)],String);
     return {q:`1辺が x cm の${rb('正','せい')}${n}${rb('角形','かくけい')}の まわりの長さを y cm とします。y＝${y} のとき、x は何 cm ですか。`,...r,
       explain:`${rb('正','せい')}${n}${rb('角形','かくけい')}は ${n} つの辺の長さがすべて同じなので、y＝${n}×x です。x＝${y}÷${n}＝${k}（cm）です。`};
   }));
   add('moji','jump','h',mk('x_moji_jh1','文字と式（発展）',()=>{
     const b=randInt(2,5), x=randInt(2,9), a=randInt(1,6), c=(x+a)*b;
-    const r=out(x,[c/b,c/b+a,c-a-b>0?c-a-b:x+4,x+1,x-1>0?x-1:x+5],String);
+    const r=out(x,[W(c/b,`（x＋${a}）の答えです。さらに${a}をひきます。`),W(c/b+a,`${a}はたすのではなく、ひきます。${c}÷${b}－${a}です。`),W(c-a-b>0?c-a-b:x+4,`${b}はひくのではなく、わります。${c}÷${b}－${a}です。`),W(x+1,`（x＋${a}）×${b}に、この数をあてはめて確かめましょう。`),W(x-1>0?x-1:x+5,`（x＋${a}）×${b}に、この数をあてはめて確かめましょう。`)],String);
     return {q:`（x＋${a}）×${b}＝${c} になるときの x の${rb('値','あたい')}を もとめましょう。`,...r,
       explain:`かっこの中を 1 つのまとまりと考えます。x＋${a}＝${c}÷${b}＝${c/b} だから、x＝${c/b}－${a}＝${x} です。`};
   }));
   add('moji','jump','h',mk('x_moji_jh2','文字と式（発展）',()=>{
     const a=randInt(2,6), b=randInt(1,9), x=randInt(3,12), y=a*x+b;
-    const r=out(x,[(y-b)/a+1,y/a,y-a-b>0?y-a-b:x+4,y-b,x+2].filter(v=>v!==x),String);
+    const r=out(x,[W((y-b)/a+1,`（${y}－${b}）÷${a}を計算しましょう。`),W(y/a,`${b}をひくのを忘れています。（${y}－${b}）÷${a}です。`),W(y-a-b>0?y-a-b:x+4,`${a}はひくのではなく、わります。（${y}－${b}）÷${a}です。`),W(y-b,`${a}×xの答えです。さらに${a}でわります。`),W(x+2,`（${y}－${b}）÷${a}を計算しましょう。`)].filter(v=>v!==x),String);
     return {q:`y＝${a}×x＋${b} で、y＝${y} のとき、x の${rb('値','あたい')}はいくつですか。`,...r,
       explain:`${y}＝${a}×x＋${b} だから、${a}×x＝${y}－${b}＝${y-b}。x＝${y-b}÷${a}＝${x} です。`};
   }));
@@ -14792,7 +14806,7 @@ KANJI_UNITS.forEach(ku=>{
   add('bunsuu_kake','hop','q',mk('x_bk_h1','分数のかけ算（ランダム）',()=>{
     const a=randInt(2,9), d=pick([3,4,5,6,7,8]), n=randInt(1,d-1); const nn=a*n;
     const c=fk(nn,d);
-    const r=out(c,[fk(a*d,n),fk(a+n,d),fk(n,d*a),`${nn}/${d*a}`,fk(nn,d+1)],v=>v);
+    const r=out(c,[W(fk(a*d,n),`分子と分母が入れかわっています。整数は分子にかけます。`),W(fk(a+n,d),`たし算になっています。整数は分子にかけます。`),W(fk(n,d*a),`整数を分母にかけています。分子にかけます。`),W(`${nn}/${d*a}`,`分母にも整数をかけています。整数は分子だけにかけます。`),W(fk(nn,d+1),`分母に1をたしています。整数は分子にかけ、分母はそのままです。`)],v=>v);
     return {q:`${a} × ${n}/${d} を${rb('計算','けいさん')}しましょう。（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}し、${rb('仮分数','かぶんすう')}は${rb('帯分数','たいぶんすう')}で）`,...r,
       explain:`${rb('整数','せいすう')}は${rb('分子','ぶんし')}にかけます。${a}×${n}/${d}＝${nn}/${d}。${c===`${nn}/${d}`?'':`${rb('約分','やくぶん')}や${rb('帯分数','たいぶんすう')}に直して ${c} です。`}`};
   }));
@@ -14802,48 +14816,48 @@ KANJI_UNITS.forEach(ku=>{
     const frac=bigger?`${d+randInt(1,4)}/${d}`:`${n}/${d}`;
     const ans=bigger?'大きくなる':'小さくなる';
     const choices=['大きくなる','小さくなる','かわらない','わからない'];
-    return {q:`${a} × ${frac} の${rb('積','せき')}は、${a} より どうなりますか。`,choices,answer:choices.indexOf(ans),
+    return {q:`${a} × ${frac} の${rb('積','せき')}は、${a} より どうなりますか。`,choices,answer:choices.indexOf(ans),mhl:choices.map(c=>c===ans?null:(c==='かわらない'?`1以外の数をかけると、積はもとの数からかわります。${frac}は1と同じですか。`:(c==='わからない'?`かける数${frac}が1より大きいか小さいかで判断できます。`:(bigger?`${frac}は1より大きい数です。1より大きい数をかけると、積はもとの数より大きくなります。`:`${frac}は1より小さい数です。1より小さい数をかけると、積はもとの数より小さくなります。`)))),
       explain:`1より${bigger?'大きい':'小さい'}数をかけると、${rb('積','せき')}はもとの数より${bigger?'大きく':'小さく'}なります。${frac} は 1 より${bigger?'大きい':'小さい'}ので「${ans}」です。`};
   }));
   add('bunsuu_kake','step','q',mk('x_bk_s1','分数のかけ算（ランダム）',()=>{
     const a=randInt(1,4), b=randInt(a+1,6), c=randInt(1,4), d=randInt(c+1,6), e=randInt(1,4), f=randInt(e+1,6);
     const n=a*c*e, dd=b*d*f; const ans=fk(n,dd);
-    const r=out(ans,[`${n}/${dd}`,fk(a*c+e,b*d*f),fk(n+1,dd),fk(n,dd+2),fk(a+c+e,b+d+f)],v=>v);
+    const r=out(ans,[W(`${n}/${dd}`,`約分していません。分子と分母を同じ数でわりましょう。`),W(fk(a*c+e,b*d*f),`3つ目の分数がたし算になっています。3つともかけます。`),W(fk(n+1,dd),`約分を確かめましょう。`),W(fk(n,dd+2),`約分を確かめましょう。`),W(fk(a+c+e,b+d+f),`たし算になっています。分数のかけ算は、分子どうし・分母どうしをかけます。`)],v=>v);
     return {q:`${a}/${b} × ${c}/${d} × ${e}/${f} を${rb('計算','けいさん')}しましょう。（${rb('約分','やくぶん')}して${rb('答','こた')}えましょう）`,...r,
       explain:`${rb('分子','ぶんし')}どうし、${rb('分母','ぶんぼ')}どうしをかけると ${n}/${dd}。${rb('約分','やくぶん')}して ${ans} です。${rb('途中','とちゅう')}で${rb('約分','やくぶん')}すると${rb('計算','けいさん')}が楽になります。`};
   }));
   add('bunsuu_kake','step','q',mk('x_bk_s2','分数のかけ算（ランダム）',()=>{
     const a=randInt(1,5), b=randInt(a+1,8), c=randInt(2,9), d=randInt(2,5);
     const ans=fk(a*c,b*d); const nn=a*c, dd=b*d;
-    const r=out(ans,[fk(a*d,b*c),fk(a+c,b+d),fk(a*c+1,dd),fk(a*b,c*d),`${nn}/${dd}`],v=>v);
+    const r=out(ans,[W(fk(a*d,b*c),`わり算（逆数をかける）になっています。重さ＝1mの重さ×長さです。`),W(fk(a+c,b+d),`たし算になっています。分数のかけ算は、分子どうし・分母どうしをかけます。`),W(fk(a*c+1,dd),`かけ算を確かめましょう。`),W(fk(a*b,c*d),`かけ方がちがいます。分数のかけ算は、分子どうし・分母どうしをかけます。`),W(`${nn}/${dd}`,`約分していません。分子と分母を同じ数でわりましょう。`)],v=>v);
     return {q:`1 m の重さが ${a}/${b} kg の ぼうが あります。この ぼう ${c}/${d} m の重さは何 kg ですか。`,...r,
       explain:`（1 m の重さ）×（長さ）で もとめます。${a}/${b} × ${c}/${d}＝${nn}/${dd}。${rb('約分','やくぶん')}して ${ans}（kg）です。`};
   }));
   add('bunsuu_kake','jump','q',mk('x_bk_j1','分数のかけ算（ランダム）',()=>{
     const w=randInt(1,3), p=randInt(1,4), q=randInt(p+1,5), s=randInt(1,5), t=randInt(s+1,7);
     const imp=w*q+p; const ans=fk(imp*s,q*t);
-    const r=out(ans,[fk((w*s*1)+p*s,q*t),fk(imp*t,q*s),fk(w*s+p,q*t),fk(imp*s+1,q*t),fk(imp+s,q+t)],v=>v);
+    const r=out(ans,[W(fk((w*s*1)+p*s,q*t),`帯分数を仮分数に直しましょう。${w}と${p}/${q}＝(${w}×${q}＋${p})/${q}です。`),W(fk(imp*t,q*s),`かける分数の分子と分母が反対です。`),W(fk(w*s+p,q*t),`帯分数を仮分数に直すとき、整数×分母をしましょう。`),W(fk(imp*s+1,q*t),`かけ算を確かめましょう。`),W(fk(imp+s,q+t),`たし算になっています。帯分数を仮分数に直してから、分子どうし・分母どうしをかけます。`)],v=>v);
     return {q:`${w}と${p}/${q} × ${s}/${t} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`${rb('帯分数','たいぶんすう')}は${rb('仮分数','かぶんすう')}になおします。${w}と${p}/${q}＝${imp}/${q}。${imp}/${q}×${s}/${t}＝${imp*s}/${q*t}${ans!==`${imp*s}/${q*t}`?`＝${ans}`:''} です。`};
   }));
   add('bunsuu_kake','jump','q',mk('x_bk_j2','分数のかけ算（ランダム）',()=>{
     const a=randInt(1,4), b=randInt(a+1,7), q=pick([5,6,7,8,9]), p=randInt(1,q-2), r2=q-p;
     const ans=fk(a,b);
-    const r=out(ans,[fk(a*q,b),fk(a*(p+r2),b*q*q),fk(a*p*r2,b*q*q),fk(a+1,b),fk(a,b+1)],v=>v);
+    const r=out(ans,[W(fk(a*q,b),`${a}/${b}×（${p}/${q}＋${r2}/${q}）とまとめて計算します。`),W(fk(a*(p+r2),b*q*q),`分母を2回かけています。（${p}/${q}＋${r2}/${q}）を先にたしてから${a}/${b}をかけます。`),W(fk(a*p*r2,b*q*q),`${p}と${r2}をかけています。たしてからかけます。`),W(fk(a+1,b),`${a}/${b}×（${p}/${q}＋${r2}/${q}）とまとめて計算します。`),W(fk(a,b+1),`${a}/${b}×（${p}/${q}＋${r2}/${q}）とまとめて計算します。`)],v=>v);
     return {q:`くふうして${rb('計算','けいさん')}しましょう。　${a}/${b}×${p}/${q} ＋ ${a}/${b}×${r2}/${q}`,...r,
       explain:`共通の ${a}/${b} でくくります。${a}/${b}×（${p}/${q}＋${r2}/${q}）＝${a}/${b}×${q}/${q}＝${a}/${b}×1＝${ans} です。`};
   }));
   add('bunsuu_kake','jump','h',mk('x_bk_jh1','分数のかけ算（発展）',()=>{
     const w=randInt(1,4), p=randInt(1,3), q=randInt(p+1,5), m=randInt(2,9);
     const imp=w*q+p; const ans=fk(imp*m,q);
-    const r=out(ans,[fk(w*m+p,q),fk(imp*m,q*m),fk(imp+m,q),fk(imp*m+1,q),fk(imp,q*m)],v=>v);
+    const r=out(ans,[W(fk(w*m+p,q),`帯分数の整数部分だけに${m}をかけています。仮分数に直してからかけます。`),W(fk(imp*m,q*m),`分母にも${m}をかけています。整数は分子だけにかけます。`),W(fk(imp+m,q),`たし算になっています。仮分数に直してから、分子に${m}をかけます。`),W(fk(imp*m+1,q),`かけ算を確かめましょう。`),W(fk(imp,q*m),`分母に${m}をかけています。整数は分子にかけます。`)],v=>v);
     return {q:`${w}と${p}/${q} × ${m} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`${w}と${p}/${q}＝${imp}/${q}。${imp}/${q}×${m}＝${imp*m}/${q}＝${ans} です。${rb('整数','せいすう')}は${rb('分子','ぶんし')}にかけます。`};
   }));
   add('bunsuu_kake','jump','h',mk('x_bk_jh2','分数のかけ算（発展）',()=>{
     const a=randInt(1,4), b=randInt(a+1,7), q=pick([4,5,6,7,8]), p=randInt(1,q-1), r2=2*q-p;
     const ans=fk(2*a,b);
-    const r=out(ans,[fk(a,b),fk(a*q,b),fk(2*a,b*q),fk(a*(p+r2),b*q*2),fk(2*a+1,b)],v=>v);
+    const r=out(ans,[W(fk(a,b),`${a}/${b}×（${p}/${q}＋${r2}/${q}）を計算しましょう。`),W(fk(a*q,b),`${a}/${b}×（${p}/${q}＋${r2}/${q}）を計算しましょう。`),W(fk(2*a,b*q),`${a}/${b}×（${p}/${q}＋${r2}/${q}）を計算しましょう。`),W(fk(a*(p+r2),b*q*2),`分母を2回かけています。（）の中を先にたしましょう。`),W(fk(2*a+1,b),`${a}/${b}×（${p}/${q}＋${r2}/${q}）を計算しましょう。`)],v=>v);
     return {q:`くふうして${rb('計算','けいさん')}しましょう。　${a}/${b}×${p}/${q} ＋ ${a}/${b}×${r2}/${q}`,...r,
       explain:`${a}/${b}×（${p}/${q}＋${r2}/${q}）＝${a}/${b}×${2*q}/${q}＝${a}/${b}×2＝${ans} です。`};
   }));
@@ -14852,42 +14866,42 @@ KANJI_UNITS.forEach(ku=>{
   add('bunsuu_wari','hop','q',mk('x_bw_h1','分数のわり算（ランダム）',()=>{
     const a=randInt(2,9), n=randInt(1,4), d=randInt(n+1,7);
     const ans=fk(a*d,n);
-    const r=out(ans,[fk(a*n,d),fk(n,a*d),fk(a+d,n),fk(a*d+1,n)],v=>v);
+    const r=out(ans,[W(fk(a*n,d),`かけ算になっています。分数でわるときは、わる数の分子と分母を入れかえた数（逆数）をかけます。`),W(fk(n,a*d),`わる数の逆数をかけます。${a}×${d}/${n}です。`),W(fk(a+d,n),`たし算になっています。分数でわるときは、わる数の分子と分母を入れかえた数（逆数）をかけます。`),W(fk(a*d+1,n),`かけ算を確かめましょう（${a}×${d}/${n}）。`)],v=>v);
     return {q:`${a} ÷ ${n}/${d} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`わる数の${rb('逆数','ぎゃくすう')}をかけます。${a}÷${n}/${d}＝${a}×${d}/${n}＝${a*d}/${n}＝${ans} です。`};
   }));
   add('bunsuu_wari','hop','q',mk('x_bw_h2','分数のわり算（ランダム）',()=>{
     const n=randInt(1,6), d=randInt(n+1,9), a=randInt(2,6);
     const ans=fk(n,d*a);
-    const r=out(ans,[fk(n*a,d),fk(n,d+a),fk(n+a,d),fk(d,n*a)],v=>v);
+    const r=out(ans,[W(fk(n*a,d),`分子に${a}をかけています。わるときは、分母に${a}をかけます。`),W(fk(n,d+a),`分母に${a}をたしています。分母に${a}をかけます。`),W(fk(n+a,d),`分子に${a}をたしています。分母に${a}をかけます。`),W(fk(d,n*a),`分子と分母が入れかわっています。`)],v=>v);
     return {q:`${n}/${d} ÷ ${a} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`${rb('整数','せいすう')}でわるときは、${rb('分母','ぶんぼ')}に${rb('整数','せいすう')}をかけます。${n}/${d}÷${a}＝${n}/${d*a}${ans!==`${n}/${d*a}`?`＝${ans}`:''} です。`};
   }));
   add('bunsuu_wari','step','q',mk('x_bw_s1','分数のわり算（ランダム）',()=>{
     const a=randInt(1,6), b=randInt(a+1,9), c=randInt(1,6), d=randInt(c+1,9);
     const ans=fk(a*d,b*c);
-    const r=out(ans,[fk(a*c,b*d),fk(b*c,a*d),fk(a*d+1,b*c),fk(a+d,b+c)],v=>v);
+    const r=out(ans,[W(fk(a*c,b*d),`逆数にしないでかけています。分数でわるときは、わる数の分子と分母を入れかえた数（逆数）をかけます。`),W(fk(b*c,a*d),`わられる数を逆数にしています。逆数にするのは、わる数です。`),W(fk(a*d+1,b*c),`かけ算を確かめましょう。`),W(fk(a+d,b+c),`たし算になっています。分数でわるときは、わる数の分子と分母を入れかえた数（逆数）をかけます。`)],v=>v);
     return {q:`${a}/${b} ÷ ${c}/${d} を${rb('計算','けいさん')}しましょう。（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}しましょう）`,...r,
       explain:`わる数の${rb('逆数','ぎゃくすう')}をかけて、${a}/${b}×${d}/${c}＝${a*d}/${b*c}＝${ans} です。`};
   }));
   add('bunsuu_wari','step','q',mk('x_bw_s2','分数のわり算（ランダム）',()=>{
     const a=randInt(1,5), b=randInt(a+1,9), c=randInt(1,4), d=randInt(c+1,7);
     const ans=fk(a*d,b*c);
-    const r=out(ans,[fk(a*c,b*d),fk(b*c,a*d),fk(a*d+1,b*c)],v=>v);
+    const r=out(ans,[W(fk(a*c,b*d),`かけ算になっています。1mの重さ＝重さ÷長さです。`),W(fk(b*c,a*d),`わる数とわられる数が反対です。重さ÷長さです。`),W(fk(a*d+1,b*c),`わり算を確かめましょう。`)],v=>v);
     return {q:`${c}/${d} m の ぼうの重さが ${a}/${b} kg です。この ぼう 1 m の重さは何 kg ですか。`,...r,
       explain:`（重さ）÷（長さ）で 1 m あたりの重さを もとめます。${a}/${b}÷${c}/${d}＝${a}/${b}×${d}/${c}＝${a*d}/${b*c}＝${ans}（kg）です。`};
   }));
   add('bunsuu_wari','jump','q',mk('x_bw_j1','分数のわり算（ランダム）',()=>{
     const w=randInt(1,3), p=randInt(1,3), q=randInt(p+1,5), c=randInt(1,4), d=randInt(c+1,6);
     const imp=w*q+p; const ans=fk(imp*d,q*c);
-    const r=out(ans,[fk(imp*c,q*d),fk(w*d+p,q*c),fk(imp*d+1,q*c),fk(q*c,imp*d)],v=>v);
+    const r=out(ans,[W(fk(imp*c,q*d),`逆数にしないでかけています。分数でわるときは、わる数の分子と分母を入れかえた数（逆数）をかけます。`),W(fk(w*d+p,q*c),`帯分数を仮分数に直すとき、整数×分母をしましょう。`),W(fk(imp*d+1,q*c),`計算を確かめましょう。`),W(fk(q*c,imp*d),`答えの分子と分母が反対です。`)],v=>v);
     return {q:`${w}と${p}/${q} ÷ ${c}/${d} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`${rb('帯分数','たいぶんすう')}を${rb('仮分数','かぶんすう')}になおして ${imp}/${q}。${imp}/${q}×${d}/${c}＝${imp*d}/${q*c}＝${ans} です。`};
   }));
   add('bunsuu_wari','jump','q',mk('x_bw_j2','分数のわり算（ランダム）',()=>{
     const a=randInt(1,4), b=randInt(a+1,6), c=randInt(1,4), d=randInt(c+1,6), e=randInt(1,4), f=randInt(e+1,6);
     const ans=fk(a*d*e,b*c*f);
-    const r=out(ans,[fk(a*c*e,b*d*f),fk(a*d*f,b*c*e),fk(a*d*e+1,b*c*f),fk(a*c*f,b*d*e)],v=>v);
+    const r=out(ans,[W(fk(a*c*e,b*d*f),`わり算のところも、そのままかけています。わる数は逆数にします。`),W(fk(a*d*f,b*c*e),`かける数まで逆数にしています。逆数にするのは、わる数だけです。`),W(fk(a*d*e+1,b*c*f),`計算を確かめましょう。`),W(fk(a*c*f,b*d*e),`逆数にする分数がちがいます。逆数にするのは、わる数だけです。`)],v=>v);
     return {q:`${a}/${b} ÷ ${c}/${d} × ${e}/${f} を${rb('計算','けいさん')}しましょう。`,...r,
       explain:`わり算は${rb('逆数','ぎゃくすう')}のかけ算に直して、まとめて計算します。${a}/${b}×${d}/${c}×${e}/${f}＝${a*d*e}/${b*c*f}＝${ans} です。`};
   }));
@@ -14896,14 +14910,14 @@ KANJI_UNITS.forEach(ku=>{
     const ans=fk(c*b*0+ (c*b), a*d);
     // □×a/b＝c/d → □＝c/d÷a/b＝c*b/(d*a)
     const val=fk(c*b,d*a);
-    const r=out(val,[fk(c*a,d*b),fk(d*a,c*b),fk(c*b+1,d*a),fk(a*d,b*c)],v=>v);
+    const r=out(val,[W(fk(c*a,d*b),`かけ算になっています。□＝${c}/${d}÷${a}/${b}です。`),W(fk(d*a,c*b),`□＝${c}/${d}÷${a}/${b}です。わる数（${a}/${b}）を逆数にします。`),W(fk(c*b+1,d*a),`計算を確かめましょう。`),W(fk(a*d,b*c),`逆数にする分数が反対です。□＝${c}/${d}×${b}/${a}です。`)],v=>v);
     return {q:`□ × ${a}/${b} ＝ ${c}/${d} のとき、□ にあてはまる${rb('数','かず')}を もとめましょう。`,...r,
       explain:`□＝${c}/${d}÷${a}/${b}＝${c}/${d}×${b}/${a}＝${c*b}/${d*a}＝${val} です。かけ算の□は、わり算でもとめます。`};
   }));
   add('bunsuu_wari','jump','h',mk('x_bw_jh2','分数のわり算（発展）',()=>{
     const kb=randInt(3,6), km=randInt(1,kb-1), h1=randInt(1,3), h2=randInt(h1+1,5);
     const ans=fk(km*h2,kb*h1);
-    const r=out(ans,[fk(km*h1,kb*h2),fk(km+h2,kb),fk(km*h2+1,kb*h1)],v=>v);
+    const r=out(ans,[W(fk(km*h1,kb*h2),`かけ算になっています。時速＝道のり÷時間です。`),W(fk(km+h2,kb),`たし算になっています。時速＝道のり÷時間です。`),W(fk(km*h2+1,kb*h1),`計算を確かめましょう（道のり÷時間）。`)],v=>v);
     return {q:`${km}/${kb} km を ${h1}/${h2} ${rb('時間','じかん')}で ${rb('進','すす')}む${rb('自転車','じてんしゃ')}の ${rb('時速','じそく')}は ${rb('何','なん')} km ですか。`,...r,
       explain:`${rb('速','はや')}さ＝${rb('道','みち')}のり÷${rb('時間','じかん')}です。${km}/${kb}÷${h1}/${h2}＝${km}/${kb}×${h2}/${h1}＝${km*h2}/${kb*h1}＝${ans}（km）です。`};
   }));
@@ -14912,37 +14926,37 @@ KANJI_UNITS.forEach(ku=>{
   add('hi','hop','q',mk('x_hi_h1','比（ランダム）',()=>{
     const g=randInt(2,9), a=randInt(1,6), b=randInt(a+1,9);
     if(gcd(a,b)!==1) return T_hi_retry();
-    const r=out(`${a}：${b}`,[`${a*g}：${b}`,`${b}：${a}`,`${a}：${b*g}`,`${a+1}：${b}`],v=>v);
+    const r=out(`${a}：${b}`,[W(`${a*g}：${b}`,`前の数しかわっていません。両方を同じ数でわります。`),W(`${b}：${a}`,`前と後ろが入れかわっています。`),W(`${a}：${b*g}`,`後ろの数を${g}倍しています。両方を同じ数でわります。`),W(`${a+1}：${b}`,`両方を最大公約数でわりましょう。`)],v=>v);
     return {q:`${a*g}：${b*g} を いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}に なおしましょう。`,...r,
       explain:`${rb('比','ひ')}の${rb('両方','りょうほう')}を、${rb('同','おな')}じ数 ${g} でわっても${rb('比','ひ')}は${rb('変','か')}わりません。${a*g}÷${g}：${b*g}÷${g}＝${a}：${b} です。`};
   }));
-  function T_hi_retry(){ const r=out('2：3',['6：3','3：2','2：9','3：3'],v=>v);
+  function T_hi_retry(){ const r=out('2：3',[W('6：3',`前の数しかわっていません。両方を同じ数でわります。`),W('3：2',`前と後ろが入れかわっています。`),W('2：9',`後ろの数しかわっていません。両方を同じ数でわります。`),W('3：3',`両方を最大公約数3でわりましょう。`)],v=>v);
     return {q:`6：9 を いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}に なおしましょう。`,...r,explain:`両方を 3 でわって 2：3 です。`}; }
   add('hi','hop','q',mk('x_hi_h2','比（ランダム）',()=>{
     const a=randInt(2,5), b=randInt(a+1,8), k=randInt(2,7), x=a*k, y=b*k;
-    const r=out(x,[x+1,x-1>0?x-1:x+3,y-b,y/a*b!==x?Math.round(y/a*b):x+4,a*b].filter(v=>v!==x&&v>0),String);
+    const r=out(x,[W(x+1,`□×${b}＝${a}×${y}になる数をさがしましょう。`),W(x-1>0?x-1:x+3,`□×${b}＝${a}×${y}になる数をさがしましょう。`),W(y-b,`ひき算になっています。${y}は${b}の何倍かを考えます。`),W(y/a*b!==x?Math.round(y/a*b):x+4,`${y}÷${a}×${b}になっています。□＝${y}÷${b}×${a}です。`),W(a*b,`かけ算を確かめましょう。${y}は${b}の何倍かを考えます。`)].filter(v=>v!==x&&v>0),String);
     return {q:`${a}：${b} ＝ □：${y} のとき、□ にあてはまる${rb('数','かず')}はいくつですか。`,...r,
       explain:`${b} が ${y} になったので ${y}÷${b}＝${k}（倍）。${a} も ${k} 倍して □＝${a}×${k}＝${x} です。`};
   }));
   add('hi','step','q',mk('x_hi_s1','比（ランダム）',()=>{
     const a=randInt(2,5), b=randInt(a+1,7); if(gcd(a,b)!==1) return T_hi_retry2();
     const t=(a+b)*randInt(3,9), big=Math.max(a,b)*(t/(a+b));
-    const r=out(big,[t/2,Math.min(a,b)*(t/(a+b)),t-big+2,big+5,big-3].filter(v=>v!==big&&v>0),String);
+    const r=out(big,[W(t/2,`半分にしています。${a}：${b}の比に分けます。`),W(Math.min(a,b)*(t/(a+b)),`少ないほうの枚数です。`),W(t-big+2,`${t}÷（${a}＋${b}）×多いほうの比で求めます。`),W(big+5,`${t}÷（${a}＋${b}）×多いほうの比で求めます。`),W(big-3,`${t}÷（${a}＋${b}）×多いほうの比で求めます。`)].filter(v=>v!==big&&v>0),String);
     return {q:`${t}${rb('枚','まい')}の${rb('色紙','いろがみ')}を ${a}：${b} の${rb('比','ひ')}に ${rb('分','わ')}けます。${rb('多','おお')}いほうは何枚ですか。`,...r,
       explain:`${a}＋${b}＝${a+b}。${t}÷${a+b}＝${t/(a+b)}（1 あたりの${rb('枚数','まいすう')}）。${rb('多','おお')}いほうは ${b}×${t/(a+b)}＝${big}（枚）です。`};
   }));
-  function T_hi_retry2(){ const r=out(20,[10,12,25,15],String);
+  function T_hi_retry2(){ const r=out(20,[W(10,`半分にしています。4：5の比に分けます。`),W(12,`36÷9×4で、少ないほうの枚数です。`),W(25,`36÷9×5を計算しましょう。`),W(15,`36÷9×5を計算しましょう。`)],String);
     return {q:`36${rb('枚','まい')}の${rb('色紙','いろがみ')}を 4：5 の${rb('比','ひ')}に ${rb('分','わ')}けます。${rb('多','おお')}いほうは何枚ですか。`,...r,explain:`4＋5＝9。36÷9＝4。多いほうは 5×4＝20（枚）です。`}; }
   add('hi','step','q',mk('x_hi_s2','比（ランダム）',()=>{
     const a=randInt(2,9), b=randInt(2,9); if(a===b) return T_hi_retry();
     const ans=fk(a,b);
-    const r=out(ans,[fk(b,a),fk(a+1,b),fk(a,b+1),`${a}：${b}`],v=>v);
+    const r=out(ans,[W(fk(b,a),`分子と分母が反対です。比の値は、前の数÷後ろの数です。`),W(fk(a+1,b),`比の値は、前の数÷後ろの数（${a}÷${b}）です。`),W(fk(a,b+1),`比の値は、前の数÷後ろの数（${a}÷${b}）です。`),W(`${a}：${b}`,`比のままです。比の値は、前の数÷後ろの数です。`)],v=>v);
     return {q:`${a}：${b} の${rb('比','ひ')}の${rb('値','あたい')}を ${rb('分数','ぶんすう')}で ${rb('答','こた')}えましょう。`,...r,
       explain:`${rb('比','ひ')}の${rb('値','あたい')}は「${rb('前','まえ')}の数÷${rb('後','うし')}ろの数」です。${a}÷${b}＝${a}/${b}${ans!==`${a}/${b}`?`＝${ans}`:''} です。`};
   }));
   add('hi','jump','q',mk('x_hi_j1','比（ランダム）',()=>{
     const pa=randInt(1,4), pb=randInt(1,4), pc=randInt(1,4), s=pa+pb+pc, k=randInt(3,9), t=s*k, ans=pb*k;
-    const r=out(ans,[pa*k,pc*k,t/3,ans+k,ans-1].filter(v=>v!==ans&&v>0),String);
+    const r=out(ans,[W(pa*k,`Aの分です。Bは比の${pb}にあたります。`),W(pc*k,`Cの分です。Bは比の${pb}にあたります。`),W(t/3,`3等分しています。${t}÷（${pa}＋${pb}＋${pc}）×${pb}です。`),W(ans+k,`${t}÷（${pa}＋${pb}＋${pc}）×${pb}を計算しましょう。`),W(ans-1,`${t}÷（${pa}＋${pb}＋${pc}）×${pb}を計算しましょう。`)].filter(v=>v!==ans&&v>0),String);
     return {q:`${t}${rb('円','えん')}を A、B、C の 3 人で ${pa}：${pb}：${pc} の${rb('比','ひ')}に ${rb('分','わ')}けます。B の${rb('分','ぶん')}は何円ですか。`,...r,
       explain:`${pa}＋${pb}＋${pc}＝${s}。${t}÷${s}＝${k}（円）が 1 あたり。B は ${pb}×${k}＝${ans}（円）です。`};
   }));
@@ -14950,12 +14964,12 @@ KANJI_UNITS.forEach(ku=>{
     const opt=pick([0,1]);
     if(opt===0){
       const p=pick([[0.2,0.6,'1：3'],[0.4,0.6,'2：3'],[0.6,0.9,'2：3'],[0.5,1.5,'1：3'],[0.8,1.2,'2：3'],[1.2,1.8,'2：3']]);
-      const r=out(p[2],['3：2','1：2','4：9','2：5'].filter(v=>v!==p[2]),v=>v);
+      const r=out(p[2],[W('3：2',`小数の比は、10倍などして整数にしてから最大公約数でわります。`),W('1：2',`小数の比は、10倍などして整数にしてから最大公約数でわります。`),W('4：9',`小数の比は、10倍などして整数にしてから最大公約数でわります。`),W('2：5',`小数の比は、10倍などして整数にしてから最大公約数でわります。`)].filter(v=>v!==p[2]),v=>v);
       return {q:`${p[0]}：${p[1]} を いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}に なおしましょう。`,...r,
         explain:`10 倍して ${p[0]*10}：${p[1]*10}。さらに ${rb('最大公約数','さいだいこうやくすう')}でわって ${p[2]} です。`};
     }
     const p=pick([['1/2','1/3','3：2'],['1/2','1/4','2：1'],['2/3','1/3','2：1'],['1/3','1/4','4：3'],['1/2','1/5','5：2']]);
-    const r=out(p[2],['2：3','1：2','3：4','5：3','1：3'].filter(v=>v!==p[2]),v=>v);
+    const r=out(p[2],[W('2：3',`分数の比は、分母の最小公倍数をかけて整数にしてから簡単にします。`),W('1：2',`分数の比は、分母の最小公倍数をかけて整数にしてから簡単にします。`),W('3：4',`分数の比は、分母の最小公倍数をかけて整数にしてから簡単にします。`),W('5：3',`分数の比は、分母の最小公倍数をかけて整数にしてから簡単にします。`),W('1：3',`分数の比は、分母の最小公倍数をかけて整数にしてから簡単にします。`)].filter(v=>v!==p[2]),v=>v);
     return {q:`${p[0]}：${p[1]} を いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}に なおしましょう。`,...r,
       explain:`${rb('分母','ぶんぼ')}の${rb('最小公倍数','さいしょうこうばいすう')}をかけて${rb('整数','せいすう')}にします。${p[0]}：${p[1]} ＝ ${p[2]} です。`};
   }));
@@ -14964,13 +14978,13 @@ KANJI_UNITS.forEach(ku=>{
     // A:B = a:b , B:C = c:d  → A:B:C = a*c : b*c : b*d
     const A=a*c,B=b*c,C=b*d; const g=gcd(gcd(A,B),C);
     const ans=`${A/g}：${B/g}：${C/g}`;
-    const r=out(ans,[`${a}：${b}：${d}`,`${a}：${b*c}：${d}`,`${A}：${B}：${d}`,`${a*d}：${b*d}：${b*c}`,`${A/g+1}：${B/g}：${C/g}`].filter(v=>v!==ans),v=>v);
+    const r=out(ans,[W(`${a}：${b}：${d}`,`Bの数をそろえていません。両方のBが同じ数になるように、それぞれの比に同じ数をかけます。`),W(`${a}：${b*c}：${d}`,`Bだけそろえて、AとCをそのままにしています。`),W(`${A}：${B}：${d}`,`Cにも同じ数をかけます。`),W(`${a*d}：${b*d}：${b*c}`,`かける数が反対です。Bが同じ数になるようにかけましょう。`),W(`${A/g+1}：${B/g}：${C/g}`,`最後に簡単にするところを確かめましょう。`)].filter(v=>v!==ans),v=>v);
     return {q:`A：B ＝ ${a}：${b}、B：C ＝ ${c}：${d} のとき、A：B：C を いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}で ${rb('表','あらわ')}しましょう。`,...r,
       explain:(()=>{ const L=b*c/gcd(b,c), A2=a*L/b, C2=d*L/c; const raw=`${A2}：${L}：${C2}`; return `B をそろえます。B が ${b} と ${c} なので、その${rb('最小公倍数','さいしょうこうばいすう')} ${L} にそろえる（A：B は ${L/b} 倍、B：C は ${L/c} 倍）。A：B：C＝${raw}${raw!==ans?` → ${ans}`:''} です。`; })()};
   }));
   add('hi','jump','h',mk('x_hi_jh2','比（発展）',()=>{
     const a=randInt(2,5), b=randInt(a+1,8), k=randInt(2,9), diff=(b-a)*k, tot=(a+b)*k, big=b*k;
-    const r=out(big,[a*k,diff,tot,big+k,big-k].filter(v=>v!==big&&v>0),String);
+    const r=out(big,[W(a*k,`あきさんの金額です。`),W(diff,`比の差にあたる金額のままです。差（${b}－${a}）が${diff}円にあたります。`),W(tot,`2人の合計の金額です。`),W(big+k,`${diff}÷（${b}－${a}）×${b}を計算しましょう。`),W(big-k,`${diff}÷（${b}－${a}）×${b}を計算しましょう。`)].filter(v=>v!==big&&v>0),String);
     return {q:`あきさんと ゆうさんの${rb('持','も')}っている${rb('金額','きんがく')}の${rb('比','ひ')}は ${a}：${b} で、ゆうさんのほうが ${diff}${rb('円','えん')} ${rb('多','おお')}いです。ゆうさんの${rb('金額','きんがく')}は何円ですか。`,...r,
       explain:`${rb('比','ひ')}の${rb('差','さ')}は ${b}－${a}＝${b-a} で、それが ${diff}円。1 あたり ${diff}÷${b-a}＝${k}（円）。ゆうさんは ${b}×${k}＝${big}（円）です。`};
   }));
@@ -14978,49 +14992,49 @@ KANJI_UNITS.forEach(ku=>{
   /* ---------- 円の面積 ---------- */
   add('en','hop','q',mk('x_en_h1','円の面積（ランダム）',()=>{
     const r0=randInt(2,12); const ans=num(3.14*r0*r0);
-    const r=out(ans,[num(3.14*r0*2),num(3.14*r0),num(3.14*r0*r0*2),num(r0*r0)],v=>v);
+    const r=out(ans,[W(num(3.14*r0*2),`半径×2×3.14は円周の長さです。面積は半径×半径×3.14です。`),W(num(3.14*r0),`半径×3.14になっています。面積は半径×半径×3.14です。`),W(num(3.14*r0*r0*2),`2倍しています。面積は半径×半径×3.14です。`),W(num(r0*r0),`円周率（3.14）をかけ忘れています。`)],v=>v);
     return {q:`${rb('半径','はんけい')} ${r0} cm の${rb('円','えん')}の${rb('面積','めんせき')}は ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円','えん')}の${rb('面積','めんせき')}＝${rb('半径','はんけい')}×${rb('半径','はんけい')}×3.14 です。${r0}×${r0}×3.14＝${ans}（cm²）です。`};
   }));
   add('en','hop','q',mk('x_en_h2','円の面積（ランダム）',()=>{
     const d=randInt(2,20); const ans=num(3.14*d);
-    const r=out(ans,[num(3.14*d/2),num(3.14*d*d),num(3.14*d*2),num(3.14*d*d/4)],v=>v);
+    const r=out(ans,[W(num(3.14*d/2),`半径×3.14になっています。円周は直径×3.14です。`),W(num(3.14*d*d),`直径×直径×3.14になっています。円周は直径×3.14です。`),W(num(3.14*d*2),`直径を2倍しています。円周は直径×3.14です。`),W(num(3.14*d*d/4),`面積の計算（半径×半径×3.14）です。円周は直径×3.14です。`)],v=>v);
     return {q:`${rb('直径','ちょっけい')} ${d} cm の${rb('円','えん')}の${rb('円周','えんしゅう')}の${rb('長','なが')}さは ${rb('何','なん')} cm ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円周','えんしゅう')}＝${rb('直径','ちょっけい')}×3.14 です。${d}×3.14＝${ans}（cm）です。`};
   }));
   add('en','step','q',mk('x_en_s1','円の面積（ランダム）',()=>{
     const d=2*randInt(2,10), r0=d/2; const ans=num(3.14*r0*r0);
-    const r=out(ans,[num(3.14*d*d),num(3.14*d),num(3.14*r0),num(3.14*d*r0)],v=>v);
+    const r=out(ans,[W(num(3.14*d*d),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*d),`直径×3.14は円周の長さです。面積は半径×半径×3.14です。`),W(num(3.14*r0),`半径×3.14になっています。面積は半径×半径×3.14です。`),W(num(3.14*d*r0),`半径×直径になっています。半径×半径×3.14です。`)],v=>v);
     return {q:`${rb('直径','ちょっけい')} ${d} cm の${rb('円','えん')}の${rb('面積','めんせき')}を もとめましょう。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`まず${rb('半径','はんけい')}を出します。${d}÷2＝${r0}（cm）。${r0}×${r0}×3.14＝${ans}（cm²）です。${rb('直径','ちょっけい')}をそのまま使わないように。`};
   }));
   add('en','step','q',mk('x_en_s2','円の面積（ランダム）',()=>{
     const r0=randInt(2,10); const ans=num(3.14*r0*r0/2);
-    const r=out(ans,[num(3.14*r0*r0),num(3.14*r0),num(3.14*r0*2/2+2*r0),num(3.14*r0*r0/4)],v=>v);
+    const r=out(ans,[W(num(3.14*r0*r0),`円全体の面積です。半円なので2でわります。`),W(num(3.14*r0),`半径×3.14になっています。面積は半径×半径×3.14÷2です。`),W(num(3.14*r0*2/2+2*r0),`まわりの長さを求めています。面積は半径×半径×3.14÷2です。`),W(num(3.14*r0*r0/4),`4でわっています。半円は2でわります。`)],v=>v);
     return {q:`${rb('半径','はんけい')} ${r0} cm の${rb('半円','はんえん')}の${rb('面積','めんせき')}は ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円','えん')}の${rb('面積','めんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}。${rb('半円','はんえん')}はその ${rb('半分','はんぶん')}なので ${ans}（cm²）です。`};
   }));
   add('en','jump','q',mk('x_en_j1','円の面積（ランダム）',()=>{
     const R=randInt(5,12), s=randInt(2,R-2); const ans=num(3.14*(R*R-s*s));
-    const r=out(ans,[num(3.14*(R-s)*(R-s)),num(3.14*R*R),num(3.14*(R*R+s*s)),num(3.14*(R-s))],v=>v);
+    const r=out(ans,[W(num(3.14*(R-s)*(R-s)),`半径の差で円をかいています。大きい円の面積から小さい円の面積をひきます。`),W(num(3.14*R*R),`大きい円の面積のままです。小さい円の面積をひきます。`),W(num(3.14*(R*R+s*s)),`2つの円の面積をたしています。ひきます。`),W(num(3.14*(R-s)),`（${R}－${s}）×3.14になっています。面積どうしをひきます。`)],v=>v);
     return {q:`${rb('半径','はんけい')} ${R} cm の${rb('円','えん')}から、${rb('同','おな')}じ${rb('中心','ちゅうしん')}の${rb('半径','はんけい')} ${s} cm の${rb('円','えん')}を くりぬきました。のこった部分の${rb('面積','めんせき')}は ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`大きい${rb('円','えん')}－${rb('小','ちい')}さい${rb('円','えん')}で もとめます。（${R}×${R}－${s}×${s}）×3.14＝${R*R-s*s}×3.14＝${ans}（cm²）です。${rb('半径','はんけい')}のひき算ではありません。`};
   }));
   add('en','jump','q',mk('x_en_j2','円の面積（ランダム）',()=>{
     const d=randInt(3,15); const L=num(3.14*d);
-    const r=out(d,[d*2,Math.round(d/2),d+1,d-1>0?d-1:d+3].filter(v=>v!==d),String);
+    const r=out(d,[W(d*2,`2倍しています。直径＝円周÷3.14です。`),W(Math.round(d/2),`それは半径です。直径＝円周÷3.14です。`),W(d+1,`${L}÷3.14を計算しましょう。`),W(d-1>0?d-1:d+3,`${L}÷3.14を計算しましょう。`)].filter(v=>v!==d),String);
     return {q:`${rb('円周','えんしゅう')}の${rb('長','なが')}さが ${L} cm の${rb('円','えん')}の${rb('直径','ちょっけい')}は ${rb('何','なん')} cm ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円周','えんしゅう')}＝${rb('直径','ちょっけい')}×3.14 なので、${rb('直径','ちょっけい')}＝${L}÷3.14＝${d}（cm）です。`};
   }));
   add('en','jump','h',mk('x_en_jh1','円の面積（発展）',()=>{
     const r0=randInt(2,10); const ans=num(3.14*r0+2*r0);
-    const r=out(ans,[num(3.14*r0*2+2*r0),num(3.14*r0),num(3.14*r0*r0/2),num(3.14*r0+r0)],v=>v);
+    const r=out(ans,[W(num(3.14*r0*2+2*r0),`円周全体に直径をたしています。半円なので、円周の半分に直径をたします。`),W(num(3.14*r0),`曲線の部分だけです。まっすぐな直径もたします。`),W(num(3.14*r0*r0/2),`面積を求めています。まわりの長さは、円周の半分＋直径です。`),W(num(3.14*r0+r0),`半径だけをたしています。たすのは直径（${r0}×2）です。`)],v=>v);
     return {q:`${rb('半径','はんけい')} ${r0} cm の${rb('半円','はんえん')}の まわりの${rb('長','なが')}さは ${rb('何','なん')} cm ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`まわりの長さは、${rb('曲','ま')}がった部分（${rb('円周','えんしゅう')}の${rb('半分','はんぶん')}）と${rb('直径','ちょっけい')}の合計です。${r0*2}×3.14÷2＝${num(3.14*r0)}、${rb('直径','ちょっけい')}は ${2*r0}。合計 ${ans}（cm）です。${rb('直径','ちょっけい')}をたし忘れないこと。`};
   }));
   add('en','jump','h',mk('x_en_jh2','円の面積（発展）',()=>{
     const r0=2*randInt(1,5); const ans=num(3.14*r0*r0/4);
-    const r=out(ans,[num(3.14*r0*r0),num(3.14*r0*r0/2),num(3.14*r0/4),num(3.14*r0*r0/8)],v=>v);
+    const r=out(ans,[W(num(3.14*r0*r0),`円全体の面積です。四分円なので4でわります。`),W(num(3.14*r0*r0/2),`半円の面積です。四分円なので4でわります。`),W(num(3.14*r0/4),`半径を1回しかかけていません。半径×半径×3.14÷4です。`),W(num(3.14*r0*r0/8),`8でわっています。四分円は4でわります。`)],v=>v);
     return {q:`${rb('半径','はんけい')} ${r0} cm の${rb('四分円','しぶんえん')}（${rb('円','えん')}の 4 ぶんの 1）の${rb('面積','めんせき')}は ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円','えん')}の${rb('面積','めんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}。その 4 分の 1 なので ${ans}（cm²）です。`};
   }));
@@ -15028,49 +15042,49 @@ KANJI_UNITS.forEach(ku=>{
   /* ---------- 角柱・円柱の体積 ---------- */
   add('taiseki','hop','q',mk('x_ts_h1','体積（ランダム）',()=>{
     const a=randInt(2,9), b=randInt(2,9), c=randInt(2,9); const v=a*b*c;
-    const r=out(v,[a+b+c,a*b+c,2*(a*b+b*c+a*c),v+a,v-b].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(a+b+c,`たし算になっています。体積はたて×よこ×高さです。`),W(a*b+c,`たて×よこに高さをたしています。高さもかけます。`),W(2*(a*b+b*c+a*c),`表面積（6つの面の面積の合計）を求めています。体積はたて×よこ×高さです。`),W(v+a,`${a}×${b}×${c}を計算しましょう。`),W(v-b,`${a}×${b}×${c}を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`たて ${a} cm、よこ ${b} cm、${rb('高','たか')}さ ${c} cm の${rb('直方体','ちょくほうたい')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
       explain:`${rb('直方体','ちょくほうたい')}の${rb('体積','たいせき')}＝たて×よこ×${rb('高','たか')}さ です。${a}×${b}×${c}＝${v}（cm³）です。`};
   }));
   add('taiseki','hop','q',mk('x_ts_h2','体積（ランダム）',()=>{
     const S=randInt(5,40), h=randInt(2,12), v=S*h;
-    const r=out(v,[S+h,S*h*2,S*h/2,v+S,v-h].filter(x=>x!==v&&x>0),n=>String(Math.round(n*10)/10));
+    const r=out(v,[W(S+h,`たし算になっています。体積は底面積×高さです。`),W(S*h*2,`2倍する必要はありません。底面積×高さです。`),W(S*h/2,`÷2はいりません。角柱の体積は底面積×高さです。`),W(v+S,`${S}×${h}を計算しましょう。`),W(v-h,`${S}×${h}を計算しましょう。`)].filter(x=>x!==v&&x>0),n=>String(Math.round(n*10)/10));
     return {q:`${rb('底面積','ていめんせき')}が ${S} cm² で ${rb('高','たか')}さが ${h} cm の${rb('角柱','かくちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
       explain:`${rb('角柱','かくちゅう')}の${rb('体積','たいせき')}＝${rb('底面積','ていめんせき')}×${rb('高','たか')}さ です。${S}×${h}＝${v}（cm³）です。`};
   }));
   add('taiseki','step','q',mk('x_ts_s1','体積（ランダム）',()=>{
     const r0=randInt(2,8), h=randInt(2,12); const v=num(3.14*r0*r0*h);
-    const r=out(v,[num(3.14*r0*h),num(3.14*r0*2*h),num(3.14*r0*r0),num(3.14*r0*r0*h/3)],x=>x);
+    const r=out(v,[W(num(3.14*r0*h),`底面積は半径×半径×3.14です。半径を1回しかかけていません。`),W(num(3.14*r0*2*h),`半径×2×3.14は円周の長さです。底面積は半径×半径×3.14です。`),W(num(3.14*r0*r0),`底面積だけです。高さ${h}もかけます。`),W(num(3.14*r0*r0*h/3),`3でわっています。÷3は円すいのときです。円柱は底面積×高さです。`)],x=>x);
     return {q:`${rb('底面','ていめん')}の${rb('半径','はんけい')}が ${r0} cm、${rb('高','たか')}さが ${h} cm の${rb('円柱','えんちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('底面積','ていめんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}（cm²）。${rb('体積','たいせき')}＝${rb('底面積','ていめんせき')}×${rb('高','たか')}さ なので ${v}（cm³）です。`};
   }));
   add('taiseki','step','q',mk('x_ts_s2','体積（ランダム）',()=>{
     const a=2*randInt(1,6), b=randInt(2,9), h=randInt(2,10); const v=a*b/2*h;
-    const r=out(v,[a*b*h,a*b/2,a+b+h,v+a,a*b*h/3].filter(x=>x!==v&&x>0),n=>String(n));
+    const r=out(v,[W(a*b*h,`底面の三角形の÷2を忘れています。`),W(a*b/2,`底面積だけです。高さ${h}もかけます。`),W(a+b+h,`たし算になっています。底面積（${a}×${b}÷2）×高さです。`),W(v+a,`(${a}×${b}÷2)×${h}を計算しましょう。`),W(a*b*h/3,`3でわっています。÷3は角すいのときです。三角柱は底面積×高さです。`)].filter(x=>x!==v&&x>0),n=>String(n));
     return {q:`${rb('底面','ていめん')}が${rb('底辺','ていへん')} ${a} cm、${rb('高','たか')}さ ${b} cm の${rb('三角形','さんかくけい')}で、${rb('柱','はしら')}の${rb('高','たか')}さが ${h} cm の${rb('三角柱','さんかくちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
       explain:`${rb('底面積','ていめんせき')}は ${a}×${b}÷2＝${a*b/2}（cm²）。${rb('体積','たいせき')}＝${a*b/2}×${h}＝${v}（cm³）です。${rb('三角形','さんかくけい')}の÷2 を わすれずに。`};
   }));
   add('taiseki','jump','q',mk('x_ts_j1','体積（ランダム）',()=>{
     const a=randInt(2,9), v=a*a*a;
-    const r=out(a,[a+1,a-1>0?a-1:a+3,Math.round(v/3),Math.round(v/6),a*2].filter(x=>x!==a),String);
+    const r=out(a,[W(a+1,`その数を3回かけて${v}になるか確かめましょう。`),W(a-1>0?a-1:a+3,`その数を3回かけて${v}になるか確かめましょう。`),W(Math.round(v/3),`3でわっています。同じ数を3回かけて${v}になる数をさがします。`),W(Math.round(v/6),`6でわっています。同じ数を3回かけて${v}になる数をさがします。`),W(a*2,`その数を3回かけて${v}になるか確かめましょう。`)].filter(x=>x!==a),String);
     return {q:`${rb('体積','たいせき')}が ${v} cm³ の${rb('立方体','りっぽうたい')}の 1 ${rb('辺','へん')}の${rb('長','なが')}さは ${rb('何','なん')} cm ですか。`,...r,
       explain:`${rb('立方体','りっぽうたい')}の${rb('体積','たいせき')}は 1 辺×1 辺×1 辺 です。同じ数を 3 回かけて ${v} になる数は ${a} です（${a}×${a}×${a}＝${v}）。`};
   }));
   add('taiseki','jump','q',mk('x_ts_j2','体積（ランダム）',()=>{
     const S=randInt(4,25), h=randInt(3,12), v=S*h;
-    const r=out(h,[h+1,h-1>0?h-1:h+2,v-S,Math.round(v/2),S].filter(x=>x!==h),String);
+    const r=out(h,[W(h+1,`${v}÷${S}を計算しましょう。`),W(h-1>0?h-1:h+2,`${v}÷${S}を計算しましょう。`),W(v-S,`ひき算になっています。高さ＝体積÷底面積です。`),W(Math.round(v/2),`2でわっています。高さ＝体積÷底面積です。`),W(S,`底面積のままです。高さ＝体積÷底面積です。`)].filter(x=>x!==h),String);
     return {q:`${rb('体積','たいせき')}が ${v} cm³、${rb('底面積','ていめんせき')}が ${S} cm² の${rb('角柱','かくちゅう')}の${rb('高','たか')}さは ${rb('何','なん')} cm ですか。`,...r,
       explain:`${rb('体積','たいせき')}＝${rb('底面積','ていめんせき')}×${rb('高','たか')}さ なので、${rb('高','たか')}さ＝${v}÷${S}＝${h}（cm）です。`};
   }));
   add('taiseki','jump','h',mk('x_ts_jh1','体積（発展）',()=>{
     const d=2*randInt(1,5), h=randInt(3,10), r0=d/2; const v=num(3.14*r0*r0*h);
-    const r=out(v,[num(3.14*d*d*h),num(3.14*d*h),num(3.14*r0*h),num(3.14*r0*r0*h/3)],x=>x);
+    const r=out(v,[W(num(3.14*d*d*h),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*d*h),`直径×3.14は円周の長さです。底面積は半径×半径×3.14です。`),W(num(3.14*r0*h),`半径を1回しかかけていません。底面積は半径×半径×3.14です。`),W(num(3.14*r0*r0*h/3),`3でわっています。÷3は円すいのときです。`)],x=>x);
     return {q:`${rb('直径','ちょっけい')} ${d} cm、${rb('高','たか')}さ ${h} cm の${rb('円柱','えんちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('半径','はんけい')}は ${d}÷2＝${r0}（cm）。${r0}×${r0}×3.14×${h}＝${v}（cm³）です。`};
   }));
   add('taiseki','jump','h',mk('x_ts_jh2','体積（発展）',()=>{
     const up=randInt(2,6), low=up+randInt(2,6), th=2*randInt(1,5), h=randInt(3,10); const S=(up+low)*th/2, v=S*h;
-    const r=out(v,[(up+low)*th*h,up*low*h,S,v+th,S*th].filter(x=>x!==v&&x>0),n=>String(n));
+    const r=out(v,[W((up+low)*th*h,`台形の÷2を忘れています。台形の面積は(上底＋下底)×高さ÷2です。`),W(up*low*h,`上底×下底になっています。台形の面積は(上底＋下底)×高さ÷2です。`),W(S,`底面積だけです。柱の高さ${h}もかけます。`),W(v+th,`底面積×柱の高さ${h}を計算しましょう。`),W(S*th,`台形の高さ${th}をもう一度かけています。かけるのは柱の高さ${h}です。`)].filter(x=>x!==v&&x>0),n=>String(n));
     return {q:`${rb('底面','ていめん')}が${rb('台形','だいけい')}（${rb('上底','うわてい')} ${up} cm、${rb('下底','かてい')} ${low} cm、${rb('高','たか')}さ ${th} cm）で、${rb('柱','はしら')}の${rb('高','たか')}さが ${h} cm の${rb('角柱','かくちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
       explain:`${rb('台形','だいけい')}の${rb('面積','めんせき')}＝（${rb('上底','うわてい')}＋${rb('下底','かてい')}）×${rb('高','たか')}さ÷2＝（${up}＋${low}）×${th}÷2＝${S}（cm²）。${rb('体積','たいせき')}＝${S}×${h}＝${v}（cm³）です。`};
   }));
@@ -15078,49 +15092,49 @@ KANJI_UNITS.forEach(ku=>{
   /* ---------- およその面積と体積 ---------- */
   add('oyoso','hop','q',mk('x_oy_h1','およその面積（ランダム）',()=>{
     const a=randInt(5,30); const v=a*a;
-    const r=out(v,[a*4,a*2,a+a,v+a,v-a].filter(x=>x!==v),String);
+    const r=out(v,[W(a*4,`1辺×4はまわりの長さです。面積は1辺×1辺です。`),W(a*2,`1辺×2になっています。面積は1辺×1辺です。`),W(a+a,`たし算になっています。面積は1辺×1辺です。`),W(v+a,`${a}×${a}を計算しましょう。`),W(v-a,`${a}×${a}を計算しましょう。`)].filter(x=>x!==v),String);
     return {q:`ある${rb('池','いけ')}は、1 ${rb('辺','へん')}が ${a} m ほどの${rb('正方形','せいほうけい')}に ${rb('近','ちか')}い${rb('形','かたち')}です。およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。`,...r,
       explain:`${rb('正方形','せいほうけい')}とみなして、1 辺×1 辺＝${a}×${a}＝${v}（m²）と見つもります。`};
   }));
   add('oyoso','hop','q',mk('x_oy_h2','およその体積（ランダム）',()=>{
     const a=randInt(2,9), b=randInt(2,9), c=randInt(2,9); const v=a*b*c;
-    const r=out(v,[a*b+c,a+b+c,a*b*c+a,(a*b*c)/2].filter(x=>x!==v&&x>0),n=>String(n));
+    const r=out(v,[W(a*b+c,`たて×よこに高さをたしています。高さもかけます。`),W(a+b+c,`たし算になっています。体積はたて×よこ×高さです。`),W(a*b*c+a,`${a}×${b}×${c}を計算しましょう。`),W((a*b*c)/2,`÷2はいりません。直方体の体積はたて×よこ×高さです。`)].filter(x=>x!==v&&x>0),n=>String(n));
     return {q:`${rb('箱','はこ')}の${rb('形','かたち')}をした ものの ${rb('大','おお')}きさは、たて ${a} m、よこ ${b} m、${rb('高','たか')}さ ${c} m ほどです。およその${rb('体積','たいせき')}は ${rb('何','なん')} m³ ですか。`,...r,
       explain:`${rb('直方体','ちょくほうたい')}とみなして、たて×よこ×${rb('高','たか')}さ＝${a}×${b}×${c}＝${v}（m³）と見つもります。`};
   }));
   add('oyoso','step','q',mk('x_oy_s1','およその面積（ランダム）',()=>{
     const d=2*randInt(2,10), r0=d/2; const ans=num(3.14*r0*r0);
-    const r=out(ans,[num(3.14*d*d),num(3.14*d),num(d*d),num(3.14*r0)],v=>v);
+    const r=out(ans,[W(num(3.14*d*d),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*d),`直径×3.14は円周の長さです。面積は半径×半径×3.14です。`),W(num(d*d),`円周率をかけていません。面積は半径×半径×3.14です。`),W(num(3.14*r0),`半径×3.14になっています。面積は半径×半径×3.14です。`)],v=>v);
     return {q:`${rb('直径','ちょっけい')} ${d} m ほどの ${rb('円','えん')}に ${rb('近','ちか')}い${rb('池','いけ')}の およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('円','えん')}とみなします。${rb('半径','はんけい')}は ${r0} m なので、${r0}×${r0}×3.14＝${ans}（m²）です。`};
   }));
   add('oyoso','step','q',mk('x_oy_s2','およその面積（ランダム）',()=>{
     const a=2*randInt(2,12), b=randInt(3,15); const v=a*b/2;
-    const r=out(v,[a*b,a+b,a*b/4,v+a].filter(x=>x!==v&&x>0),n=>String(n));
+    const r=out(v,[W(a*b,`÷2を忘れています。三角形は底辺×高さ÷2です。`),W(a+b,`たし算になっています。三角形は底辺×高さ÷2です。`),W(a*b/4,`4でわっています。三角形は2でわります。`),W(v+a,`${a}×${b}÷2を計算しましょう。`)].filter(x=>x!==v&&x>0),n=>String(n));
     return {q:`${rb('三角形','さんかくけい')}に ${rb('近','ちか')}い ${rb('形','かたち')}の ${rb('土地','とち')}があります。${rb('底辺','ていへん')}が ${a} m、${rb('高','たか')}さが ${b} m ほどのとき、およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。`,...r,
       explain:`${rb('三角形','さんかくけい')}の${rb('面積','めんせき')}＝${rb('底辺','ていへん')}×${rb('高','たか')}さ÷2 です。${a}×${b}÷2＝${v}（m²）です。`};
   }));
   add('oyoso','jump','q',mk('x_oy_j1','およその面積（ランダム）',()=>{
     const a=randInt(4,12), b=randInt(3,9), c=randInt(2,6), d=randInt(2,8); const v=a*b+c*d;
-    const r=out(v,[a*b*c*d,a*b-c*d,(a+c)*(b+d),a+b+c+d].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(a*b*c*d,`4つの数をすべてかけています。2つの長方形の面積をそれぞれ求めて、たします。`),W(a*b-c*d,`ひき算になっています。2つの面積をたします。`),W((a+c)*(b+d),`たてとよこをそれぞれたしてからかけています。2つの面積をそれぞれ求めて、たします。`),W(a+b+c+d,`たし算だけになっています。2つの長方形の面積を求めて、たします。`)].filter(x=>x!==v&&x>0),String);
     return {q:`L字の${rb('形','かたち')}の${rb('土地','とち')}を、${rb('長方形','ちょうほうけい')}（たて ${a} m、よこ ${b} m）と ${rb('長方形','ちょうほうけい')}（たて ${c} m、よこ ${d} m）に ${rb('分','わ')}けて見ます。およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。`,...r,
       explain:`${rb('複雑','ふくざつ')}な${rb('形','かたち')}は、${rb('簡単','かんたん')}な${rb('形','かたち')}に ${rb('分','わ')}けて ${rb('合計','ごうけい')}します。${a}×${b}＋${c}×${d}＝${a*b}＋${c*d}＝${v}（m²）です。`};
   }));
   add('oyoso','jump','q',mk('x_oy_j2','およその体積（ランダム）',()=>{
     const d=2*randInt(1,5), h=randInt(3,12), r0=d/2; const v=num(3.14*r0*r0*h);
-    const r=out(v,[num(3.14*d*d*h),num(3.14*d*h),num(d*d*h),num(3.14*r0*h)],x=>x);
+    const r=out(v,[W(num(3.14*d*d*h),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*d*h),`直径×3.14は円周の長さです。底面積は半径×半径×3.14です。`),W(num(d*d*h),`円周率をかけていません。`),W(num(3.14*r0*h),`半径を1回しかかけていません。底面積は半径×半径×3.14です。`)],x=>x);
     return {q:`${rb('円柱','えんちゅう')}の${rb('形','かたち')}に ${rb('近','ちか')}い${rb('水槽','すいそう')}が あります。${rb('直径','ちょっけい')} ${d} m、${rb('高','たか')}さ ${h} m ほどのとき、およその${rb('体積','たいせき')}は ${rb('何','なん')} m³ ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('半径','はんけい')}は ${r0} m。${rb('底面積','ていめんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}。${rb('体積','たいせき')}＝${num(3.14*r0*r0)}×${h}＝${v}（m³）です。`};
   }));
   add('oyoso','jump','h',mk('x_oy_jh1','およその面積（発展）',()=>{
     const up=randInt(4,10), low=up+randInt(2,8), th=2*randInt(2,6); const v=(up+low)*th/2;
-    const r=out(v,[(up+low)*th,up*low,up*th,v+th].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W((up+low)*th,`÷2を忘れています。台形の面積は(上底＋下底)×高さ÷2です。`),W(up*low,`上底×下底になっています。台形の面積は(上底＋下底)×高さ÷2です。`),W(up*th,`上底×高さだけです。(上底＋下底)×高さ÷2です。`),W(v+th,`(${up}＋${low})×${th}÷2を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${rb('台形','だいけい')}に ${rb('近','ちか')}い ${rb('畑','はたけ')}の ${rb('上底','うわてい')}が ${up} m、${rb('下底','かてい')}が ${low} m、${rb('高','たか')}さが ${th} m のとき、およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。`,...r,
       explain:`（${rb('上底','うわてい')}＋${rb('下底','かてい')}）×${rb('高','たか')}さ÷2＝（${up}＋${low}）×${th}÷2＝${v}（m²）です。`};
   }));
   add('oyoso','jump','h',mk('x_oy_jh2','およその面積（発展）',()=>{
     const a=2*randInt(2,6), b=randInt(a+2,a+12); const half=3.14*(a/2)*(a/2)/2; const ans=num(a*b+half);
-    const r=out(ans,[num(a*b+half*2),num(a*b+3.14*(a/2)),num(a*b),num(a*b+3.14*a*a/2)],v=>v);
+    const r=out(ans,[W(num(a*b+half*2),`半円ではなく円全体をたしています。半円なので2でわります。`),W(num(a*b+3.14*(a/2)),`半円の面積がちがいます。半径${a/2}mで、半径×半径×3.14÷2です。`),W(num(a*b),`長方形の面積だけです。半円の面積もたします。`),W(num(a*b+3.14*a*a/2),`直径を半径として計算しています。半径は${a}÷2です。`)],v=>v);
     return {q:`${rb('運動場','うんどうじょう')}の${rb('形','かたち')}を、たて ${a} m、よこ ${b} m の${rb('長方形','ちょうほうけい')}の ${rb('片側','かたがわ')}に ${rb('直径','ちょっけい')} ${a} m の${rb('半円','はんえん')}を 1 つ つけた${rb('形','かたち')}と見ます。およその${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
       explain:`${rb('長方形','ちょうほうけい')}は ${a}×${b}＝${a*b}（m²）。${rb('半円','はんえん')}は ${rb('半径','はんけい')} ${a/2} m なので ${a/2}×${a/2}×3.14÷2＝${num(half)}（m²）。${rb('合計','ごうけい')}は ${ans}（m²）です。`};
   }));
@@ -15128,50 +15142,50 @@ KANJI_UNITS.forEach(ku=>{
   /* ---------- 比例と反比例 ---------- */
   add('hirei','hop','q',mk('x_hr_h1','比例（ランダム）',()=>{
     const a=randInt(2,9), x=randInt(2,9); const y=a*x;
-    const r=out(y,[a+x,y+a,y-x>0?y-x:y+3,a*x*2,x*x].filter(v=>v!==y),String);
+    const r=out(y,[W(a+x,`たし算になっています。y＝${a}×xなので、${a}×${x}です。`),W(y+a,`${a}×${x}を計算しましょう。`),W(y-x>0?y-x:y+3,`${a}×${x}を計算しましょう。`),W(a*x*2,`2倍しています。${a}×${x}です。`),W(x*x,`x×xになっています。y＝${a}×xです。`)].filter(v=>v!==y),String);
     return {q:`y が x に ${rb('比例','ひれい')}し、y＝${a}×x と ${rb('表','あらわ')}されるとき、x＝${x} のときの y の${rb('値','あたい')}は ${rb('何','なん')} ですか。`,...r,
       explain:`x に ${x} を あてはめて y＝${a}×${x}＝${y} です。`};
   }));
   add('hirei','hop','q',mk('x_hr_h2','比例（ランダム）',()=>{
     const k=pick([2,3,4]);
     const choices=[`${k}倍になる`,`${k}分の1になる`,`${k}だけ増える`,'かわらない'];
-    return {q:`y が x に ${rb('比例','ひれい')}しているとき、x が ${k} 倍になると、y は どうなりますか。`,choices,answer:0,
+    return {q:`y が x に ${rb('比例','ひれい')}しているとき、x が ${k} 倍になると、y は どうなりますか。`,choices,answer:0,mhl:[null,`${k}分の1になるのは反比例のときです。比例では、xが${k}倍ならyも${k}倍です。`,`比例では、たし算ではなく「何倍」でかわります。`,`比例では、xがかわるとyもかわります。`],
       explain:`${rb('比例','ひれい')}では、x が 2 倍、3 倍、…になると、y も 2 倍、3 倍、…になります。x が ${k} 倍なら y も ${k} 倍です。`};
   }));
   add('hirei','step','q',mk('x_hr_s1','比例（ランダム）',()=>{
     const a=randInt(2,9), k=randInt(4,9); const y=a*k;
-    const r=out(y,[a+k,y+a,y-a,a*k*2,k*k].filter(v=>v!==y&&v>0),String);
+    const r=out(y,[W(a+k,`たし算になっています。きまった数（y÷x＝${a}）に${k}をかけます。`),W(y+a,`${a}×${k}を計算しましょう。`),W(y-a,`${a}×${k}を計算しましょう。`),W(a*k*2,`2倍しています。きまった数は${a*2}÷2＝${a}です。`),W(k*k,`x×xになっています。y＝${a}×xです。`)].filter(v=>v!==y&&v>0),String);
     return {q:`y が x に ${rb('比例','ひれい')}しています。x が 2 のとき y は ${a*2} です。x が ${k} のとき y は ${rb('何','なん')} ですか。`,...r,
       explain:`x が 2 のとき y が ${a*2} なので、y＝${a}×x です。x＝${k} を あてはめて y＝${a}×${k}＝${y} です。`};
   }));
   add('hirei','step','q',mk('x_hr_s2','反比例（ランダム）',()=>{
     const c=pick([12,18,24,30,36,48,60]); const divs=[2,3,4,6,9,12].filter(d=>c%d===0); const n=pick(divs); const y=c/n;
-    const r=out(y,[c-n>0?c-n:y+2,c+n,y+1,y*2,c/n+n].filter(v=>v!==y&&v>0),String);
+    const r=out(y,[W(c-n>0?c-n:y+2,`反比例では、x×yがいつも同じ数です。`),W(c+n,`反比例では、x×yがいつも同じ数です。`),W(y+1,`反比例では、x×yがいつも同じ数です。`),W(y*2,`反比例では、x×yがいつも同じ数です。`),W(c/n+n,`反比例では、x×yがいつも同じ数です。`)].filter(v=>v!==y&&v>0),String);
     return {q:`y が x に ${rb('反比例','はんぴれい')}しています。x＝${n} のとき y＝${y} です。${rb('積','せき')} x×y は いくつですか。`,
-      ...out(c,[c+n,c-n>0?c-n:c+4,n+y,c*2,Math.round(c/2)].filter(v=>v!==c&&v>0),String),
+      ...out(c,[W(c+n,`たし算になっていませんか。積はかけ算（${n}×${y}）です。`),W(c-n>0?c-n:c+4,`積はかけ算（${n}×${y}）です。`),W(n+y,`たし算になっています。積はかけ算（${n}×${y}）です。`),W(c*2,`2倍しています。${n}×${y}です。`),W(Math.round(c/2),`2でわっています。${n}×${y}です。`)].filter(v=>v!==c&&v>0),String),
       explain:`${rb('反比例','はんぴれい')}では、x×y の${rb('積','せき')}がいつも ${rb('同','おな')}じです。${n}×${y}＝${c} です。`};
   }));
   add('hirei','jump','q',mk('x_hr_j1','比例（ランダム）',()=>{
     const per=randInt(3,9), n1=randInt(2,6), g1=per*n1, n2=n1+randInt(2,8); const g2=per*n2;
-    const r=out(g2,[g1+n2,g2+per,g1*2,per*n2-per,g2-n1].filter(v=>v!==g2&&v>0),String);
+    const r=out(g2,[W(g1+n2,`たし算になっています。1本の重さ（${g1}÷${n1}）に${n2}をかけます。`),W(g2+per,`1本の重さ（${g1}÷${n1}）×${n2}を計算しましょう。`),W(g1*2,`2倍しています。1本の重さ（${g1}÷${n1}）×${n2}です。`),W(per*n2-per,`1本の重さ（${g1}÷${n1}）×${n2}を計算しましょう。`),W(g2-n1,`1本の重さ（${g1}÷${n1}）×${n2}を計算しましょう。`)].filter(v=>v!==g2&&v>0),String);
     return {q:`同じ ${rb('種類','しゅるい')}のくぎ ${n1} ${rb('本','ほん')}の${rb('重','おも')}さが ${g1} g でした。くぎ ${n2} ${rb('本','ほん')}の${rb('重','おも')}さは ${rb('何','なん')} g ですか。`,...r,
       explain:`1 ${rb('本','ほん')}あたり ${g1}÷${n1}＝${per}（g）。${n2} ${rb('本','ほん')}では ${per}×${n2}＝${g2}（g）です。${rb('比例','ひれい')}の${rb('関係','かんけい')}を使います。`};
   }));
   add('hirei','jump','q',mk('x_hr_j2','反比例（ランダム）',()=>{
     const p1=pick([2,3,4,6]), d1=pick([6,8,12,15,18]); const total=p1*d1; const cands=[2,3,4,6,8,9,12].filter(p=>p!==p1&&total%p===0); const p2=pick(cands); const d2=total/p2;
-    const r=out(d2,[d1+(p2-p1),d1*p2/p1+1,total-p2>0?total-p2:d2+2,d1-p2+p1>0?d1-p2+p1:d2+3,total].filter(v=>v!==d2&&v>0),n=>String(Math.round(n*100)/100));
+    const r=out(d2,[W(d1+(p2-p1),`人数がふえると日数はへります（反比例）。仕事全体（${p1}×${d1}）÷${p2}です。`),W(d1*p2/p1+1,`仕事全体（${p1}×${d1}）÷${p2}を計算しましょう。`),W(total-p2>0?total-p2:d2+2,`ひき算になっています。仕事全体（${p1}×${d1}）÷${p2}です。`),W(d1-p2+p1>0?d1-p2+p1:d2+3,`人数の差をひいています。仕事全体（${p1}×${d1}）÷${p2}です。`),W(total,`仕事全体の量（人日）のままです。それを${p2}でわります。`)].filter(v=>v!==d2&&v>0),n=>String(Math.round(n*100)/100));
     return {q:`ある${rb('仕事','しごと')}を ${p1} ${rb('人','にん')}で すると ${d1} ${rb('日','にち')}かかります。同じ${rb('仕事','しごと')}を ${p2} ${rb('人','にん')}で すると ${rb('何','なん')} ${rb('日','にち')}かかりますか。（1 ${rb('人','にん')}が ${rb('同','おな')}じペースで ${rb('働','はたら')}くとします）`,...r,
       explain:`${rb('仕事','しごと')}の${rb('全体','ぜんたい')}は ${p1}×${d1}＝${total}（${rb('人','にん')}日）。${p2} ${rb('人','にん')}では ${total}÷${p2}＝${d2}（${rb('日','にち')}）です。${rb('人数','にんずう')}が ${rb('増','ふ')}えると ${rb('日数','にっすう')}は ${rb('減','へ')}るので${rb('反比例','はんぴれい')}です。`};
   }));
   add('hirei','jump','h',mk('x_hr_jh1','比例（発展）',()=>{
     const a=randInt(2,7), p=randInt(2,6), q=a*p;
-    const r=out(a,[p,q,a+1,q-p>0?q-p:a+2,a*2].filter(v=>v!==a&&v>0),String);
+    const r=out(a,[W(p,`xの値のままです。□＝y÷x（${q}÷${p}）です。`),W(q,`yの値のままです。□＝y÷x（${q}÷${p}）です。`),W(a+1,`□＝${q}÷${p}を計算しましょう。`),W(q-p>0?q-p:a+2,`ひき算になっています。□＝y÷xです。`),W(a*2,`□＝${q}÷${p}を計算しましょう。`)].filter(v=>v!==a&&v>0),String);
     return {q:`${rb('比例','ひれい')}の グラフが、${rb('点','てん')}（${p}、${q}）を ${rb('通','とお')}っています。y＝□×x の □ に あてはまる ${rb('数','かず')}は ${rb('何','なん')} ですか。`,...r,
       explain:`y＝□×x に x＝${p}、y＝${q} を あてはめて、□＝${q}÷${p}＝${a} です。${rb('比例定数','ひれいていすう')}は y÷x で もとめられます。`};
   }));
   add('hirei','jump','h',mk('x_hr_jh2','反比例（発展）',()=>{
     const c=pick([24,36,48,60]); const ds=[2,3,4,6,8,12].filter(d=>c%d===0); const x1=pick(ds); const y1=c/x1; const ys=[1,2,3,4,6].filter(v=>c%v===0&&v!==y1); const y2=pick(ys); const x2=c/y2;
-    const r=out(x2,[x1+y2,c-y2>0?c-y2:x2+2,x1*y2,Math.round(x1*y1/ (y2+1)),y2+y1].filter(v=>v!==x2&&v>0),String);
+    const r=out(x2,[W(x1+y2,`たし算になっています。x×y＝${x1}×${y1}がいつも同じです。`),W(c-y2>0?c-y2:x2+2,`x×yがいつも同じなので、x＝(${x1}×${y1})÷${y2}です。`),W(x1*y2,`かけ算になっています。x＝(${x1}×${y1})÷${y2}です。`),W(Math.round(x1*y1/ (y2+1)),`x＝(${x1}×${y1})÷${y2}を計算しましょう。`),W(y2+y1,`たし算になっています。反比例ではx×yが同じです。`)].filter(v=>v!==x2&&v>0),String);
     return {q:`y が x に ${rb('反比例','はんぴれい')}し、x＝${x1} のとき y＝${y1} です。y＝${y2} のとき、x は ${rb('何','なん')} ですか。`,...r,
       explain:`x×y＝${x1}×${y1}＝${c} が いつも ${rb('同','おな')}じです。y＝${y2} のとき x＝${c}÷${y2}＝${x2} です。`};
   }));
@@ -15179,13 +15193,13 @@ KANJI_UNITS.forEach(ku=>{
   /* ---------- 並べ方と組み合わせ ---------- */
   add('narabekata','hop','q',mk('x_nr_h1','並べ方（ランダム）',()=>{
     const n=pick([3,4,5]); const v=n===3?6:n===4?24:120; const fct=n===3?'3×2×1':n===4?'4×3×2×1':'5×4×3×2×1';
-    const r=out(v,[n*n,n+n,v/2,v+n,v-n].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(n*n,`${n}×${n}にしています。同じ人は2回並ばないので、${n}×(${n}－1)×…×1です。`),W(n+n,`たし算になっています。並べ方はかけ算です。`),W(v/2,`2でわっています。並べ方は2でわりません。`),W(v+n,`1番目・2番目…と選べる数をかけましょう。`),W(v-n,`1番目・2番目…と選べる数をかけましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${n} ${rb('人','にん')}が 1 ${rb('列','れつ')}に ${rb('並','なら')}ぶとき、${rb('並','なら')}び${rb('方','かた')}は ぜんぶで ${rb('何通','なんとお')}りありますか。`,...r,
       explain:`1 ばん目 ${n} ${rb('通','とお')}り、2 ばん目 ${n-1} ${rb('通','とお')}り、…と ${rb('考','かんが')}えて ${fct}＝${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','hop','q',mk('x_nr_h2','並べ方（ランダム）',()=>{
     const n=pick([3,4,5,6]); const v=n*(n-1);
-    const r=out(v,[n*n,n+(n-1),v/2,v+n,v-2].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(n*n,`同じカードは2回使えないので、十の位${n}通り×一の位（${n}－1）通りです。`),W(n+(n-1),`たし算になっています。十の位の選び方×一の位の選び方です。`),W(v/2,`2でわっています。12と21は別の整数なので、2でわりません。`),W(v+n,`${n}×(${n}－1)を計算しましょう。`),W(v-2,`${n}×(${n}－1)を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${n} ${rb('枚','まい')}の カードから 2 ${rb('枚','まい')}を えらんで ${rb('並','なら')}べ、2 ${rb('けた','けた')}の ${rb('整数','せいすう')}を つくります。${rb('全部','ぜんぶ')}で ${rb('何通','なんとお')}りできますか。（${rb('同','おな')}じカードは 1 ${rb('回','かい')}しか ${rb('使','つか')}えません）`,...r,
       explain:`十の${rb('位','くらい')}は ${n} ${rb('通','とお')}り、一の${rb('位','くらい')}は のこりの ${n-1} ${rb('通','とお')}り。${n}×${n-1}＝${v}（${rb('通','とお')}り）です。`};
   }));
@@ -15193,37 +15207,37 @@ KANJI_UNITS.forEach(ku=>{
     const withZero=pick([true,false]); const k=pick([4,5]);
     const v= withZero ? (k-1)*(k-1)*(k-2) : k*(k-1)*(k-2);
     const digits= withZero ? [0,...Array.from({length:k-1},(_,i)=>i+1)] : Array.from({length:k},(_,i)=>i+1);
-    const r=out(v,[k*(k-1)*(k-2),k*k*k,v+k,v-k,(k-1)*(k-1)*(k-1)].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(k*(k-1)*(k-2),`0のカードは百の位に使えないなど、条件を確かめましょう。`),W(k*k*k,`同じカードは1回しか使えません。`),W(v+k,`百の位・十の位・一の位の順に、選べる数をかけましょう。`),W(v-k,`百の位・十の位・一の位の順に、選べる数をかけましょう。`),W((k-1)*(k-1)*(k-1),`条件を確かめて、百の位から順に選べる数をかけましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${digits.join('、')} の ${k} まいの カードから 3 まいを えらんで、3 けたの ${rb('整数','せいすう')}を つくります。${rb('全部','ぜんぶ')}で ${rb('何通','なんとお')}りですか。（${rb('同','おな')}じカードは 1 ${rb('回','かい')}だけ）`,...r,
       explain:withZero?`${rb('百','ひゃく')}の${rb('位','くらい')}には 0 を ${rb('使','つか')}えないので ${k-1} ${rb('通','とお')}り。${rb('十','じゅう')}の${rb('位','くらい')}は 0 を ふくめて のこり ${k-1} ${rb('通','とお')}り、${rb('一','いち')}の${rb('位','くらい')}は ${k-2} ${rb('通','とお')}り。${k-1}×${k-1}×${k-2}＝${v}（${rb('通','とお')}り）です。`:`${k}×${k-1}×${k-2}＝${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','step','q',mk('x_nr_s2','組み合わせ（ランダム）',()=>{
     const a=randInt(4,8); const v=a*(a-1)/2;
-    const r=out(v,[a*(a-1),a+(a-1),a*a,v+a,v-1].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(a*(a-1),`「AとB」と「BとA」を別に数えています。組み合わせなので2でわります。`),W(a+(a-1),`たし算になっています。${a}×(${a}－1)÷2です。`),W(a*a,`同じ種類を2回選んでいます。${a}×(${a}－1)÷2です。`),W(v+a,`${a}×(${a}－1)÷2を計算しましょう。`),W(v-1,`${a}×(${a}－1)÷2を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${a} ${rb('種類','しゅるい')}の アイスの なかから 2 ${rb('種類','しゅるい')}を えらびます。${rb('選','えら')}び${rb('方','かた')}は ${rb('全部','ぜんぶ')}で ${rb('何通','なんとお')}りですか。`,...r,
       explain:`${rb('順番','じゅんばん')}を ${rb('考','かんが')}えると ${a}×${a-1}＝${a*(a-1)} ${rb('通','とお')}りですが、「A と B」と「B と A」は ${rb('同','おな')}じ ${rb('組','く')}み${rb('合','あ')}わせなので 2 でわって ${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','jump','q',mk('x_nr_j1','並べ方（ランダム）',()=>{
     const a=randInt(4,9); const v=a*(a-1);
-    const r=out(v,[a*(a-1)/2,a+(a-1),a*a,v+a,v-a].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(a*(a-1)/2,`会長と副会長は役割がちがうので、2でわりません。`),W(a+(a-1),`たし算になっています。会長${a}通り×副会長（${a}－1）通りです。`),W(a*a,`同じ人は両方になれないので、副会長は残りの（${a}－1）通りです。`),W(v+a,`${a}×(${a}－1)を計算しましょう。`),W(v-a,`${a}×(${a}－1)を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${a} ${rb('人','にん')}の ${rb('中','なか')}から ${rb('会長','かいちょう')}と ${rb('副会長','ふくかいちょう')}を 1 ${rb('人','にん')}ずつ えらびます。${rb('選','えら')}び${rb('方','かた')}は ${rb('何通','なんとお')}りですか。`,...r,
       explain:`${rb('会長','かいちょう')}は ${a} ${rb('通','とお')}り、${rb('副会長','ふくかいちょう')}は のこり ${a-1} ${rb('通','とお')}り。やくわりが ちがうので ${rb('順番','じゅんばん')}を ${rb('考','かんが')}え、${a}×${a-1}＝${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','jump','q',mk('x_nr_j2','組み合わせ（ランダム）',()=>{
     const a=pick([5,6,7,8]); const v=a*(a-1)*(a-2)/6;
-    const r=out(v,[a*(a-1)*(a-2),a*(a-1)/2,a*(a-1)*(a-2)/2,v+a,v-1].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(a*(a-1)*(a-2),`並べ方の数です。組み合わせなので、同じ3種類の並べ方（3×2×1＝6）でわります。`),W(a*(a-1)/2,`2種類を選ぶときの数です。3種類を選びます。`),W(a*(a-1)*(a-2)/2,`6でわります。同じ3種類の並べ方は3×2×1＝6通りです。`),W(v+a,`${a}×(${a}－1)×(${a}－2)÷6を計算しましょう。`),W(v-1,`${a}×(${a}－1)×(${a}－2)÷6を計算しましょう。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${a} ${rb('種類','しゅるい')}の ${rb('果物','くだもの')}から 3 ${rb('種類','しゅるい')}を えらんで ${rb('盛','も')}り${rb('合','あ')}わせを つくります。${rb('組','く')}み${rb('合','あ')}わせは ${rb('何通','なんとお')}りですか。`,...r,
       explain:`${rb('順番','じゅんばん')}を ${rb('考','かんが')}えると ${a}×${a-1}×${a-2}＝${a*(a-1)*(a-2)} ${rb('通','とお')}り。3 つの ${rb('並','なら')}べ${rb('方','かた')} 6 ${rb('通','とお')}りが ${rb('同','おな')}じ ${rb('組','く')}み${rb('合','あ')}わせなので 6 でわって ${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','jump','h',mk('x_nr_jh1','並べ方（発展）',()=>{
     const m=randInt(2,5), f=randInt(2,5); const v=m*f;
-    const r=out(v,[m+f,m*f*2,m*(m-1)/2+f,(m+f)*(m+f-1)/2,v+m].filter(x=>x!==v&&x>0),n=>String(n));
+    const r=out(v,[W(m+f,`たし算になっています。男子の選び方×女子の選び方です。`),W(m*f*2,`2倍しています。男子1人と女子1人のペアなので、${m}×${f}です。`),W(m*(m-1)/2+f,`男子どうしのペアは数えません。${m}×${f}です。`),W((m+f)*(m+f-1)/2,`全員から2人を選ぶ数です。男子1人と女子1人なので、${m}×${f}です。`),W(v+m,`${m}×${f}を計算しましょう。`)].filter(x=>x!==v&&x>0),n=>String(n));
     return {q:`${rb('男子','だんし')} ${m} ${rb('人','にん')}、${rb('女子','じょし')} ${f} ${rb('人','にん')}の ${rb('中','なか')}から、${rb('男子','だんし')} 1 ${rb('人','にん')}と ${rb('女子','じょし')} 1 ${rb('人','にん')}の ペアを つくります。ペアは ${rb('何通','なんとお')}りできますか。`,...r,
       explain:`${rb('男子','だんし')}の えらび${rb('方','かた')}が ${m} ${rb('通','とお')}り、そのそれぞれに ${rb('女子','じょし')}の えらび${rb('方','かた')}が ${f} ${rb('通','とお')}り。${m}×${f}＝${v}（${rb('通','とお')}り）です。`};
   }));
   add('narabekata','jump','h',mk('x_nr_jh2','並べ方（発展）',()=>{
     const n=pick([4,5]); const v=2*(n===4?6:24); const f=n===4?'2×3×2×1':'2×4×3×2×1';
-    const r=out(v,[n===4?24:120,n===4?12/2:24,v+n,v/2+n,v-n].filter(x=>x!==v&&x>0),String);
+    const r=out(v,[W(n===4?24:120,`全員の並び方です。AとBがとなり合うものだけを数えます。`),W(n===4?12/2:24,`かたまりの中のABとBAの2通りをかけ忘れています。`),W(v+n,`AとBを1つのかたまりにして並べ、かたまりの中の2通りをかけます。`),W(v/2+n,`AとBを1つのかたまりにして並べ、かたまりの中の2通りをかけます。`),W(v-n,`AとBを1つのかたまりにして並べ、かたまりの中の2通りをかけます。`)].filter(x=>x!==v&&x>0),String);
     return {q:`${n} ${rb('人','にん')}が 1 ${rb('列','れつ')}に ${rb('並','なら')}びます。A さんと B さんが ${rb('必','かなら')}ず ${rb('隣','となり')}どうしになる ${rb('並','なら')}び${rb('方','かた')}は ${rb('何通','なんとお')}りですか。`,...r,
       explain:`A と B を ひとまとまりと ${rb('考','かんが')}えると、${n-1} ${rb('人分','にんぶん')}の ${rb('並','なら')}び${rb('方','かた')}は ${n===4?'3×2×1＝6':'4×3×2×1＝24'}（${rb('通','とお')}り）。A と B の ${rb('入','い')}れかわりが 2 ${rb('通','とお')}りあるので ${f}＝${v}（${rb('通','とお')}り）です。`};
   }));
@@ -15233,57 +15247,57 @@ KANJI_UNITS.forEach(ku=>{
   add('data','hop','q',mk('x_dt_h1','データ（ランダム）',()=>{
     const mode=randInt(2,9); let arr=[mode,mode,mode]; while(arr.length<8){ const v=randInt(1,10); if(v!==mode && arr.filter(x=>x===v).length<2) arr.push(v); }
     arr=shuffle(arr);
-    const r=out(mode,[Math.max(...arr),Math.min(...arr),Math.round(mean(arr)),(Math.max(...arr)+Math.min(...arr))/2].filter(x=>x!==mode),n=>String(n));
+    const r=out(mode,[W(Math.max(...arr),`いちばん大きい値です。最頻値は、いちばん多く出てくる値です。`),W(Math.min(...arr),`いちばん小さい値です。最頻値は、いちばん多く出てくる値です。`),W(Math.round(mean(arr)),`平均値です。最頻値は、いちばん多く出てくる値です。`),W((Math.max(...arr)+Math.min(...arr))/2,`最大と最小の真ん中です。最頻値は、いちばん多く出てくる値です。`)].filter(x=>x!==mode),n=>String(n));
     return {q:`${arr.join('、')} の ${rb('最頻値','さいひんち')}（モード）は いくつですか。`,...r,
       explain:`${rb('最頻値','さいひんち')}は ${rb('一番','いちばん')} ${rb('多','おお')}く ${rb('出','で')}てくる ${rb('値','あたい')}です。${mode} が 3 ${rb('回','かい')}で ${rb('一番','いちばん')} ${rb('多','おお')}いので ${mode} です。`};
   }));
   add('data','hop','q',mk('x_dt_h2','データ（ランダム）',()=>{
     const arr=shuffle(Array.from({length:5},()=>randInt(2,30))); const s=[...arr].sort((a,b)=>a-b); const med=s[2];
-    const r=out(med,[arr[2]===med?s[1]:arr[2],Math.round(mean(arr)),s[0],s[4],s[3]].filter(x=>x!==med),n=>String(n));
+    const r=out(med,[W(arr[2]===med?s[1]:arr[2],`並べる前の真ん中の値です。小さい順に並べてから真ん中を選びます。`),W(Math.round(mean(arr)),`平均値です。中央値は、小さい順に並べた真ん中の値です。`),W(s[0],`いちばん小さい値です。中央値は真ん中の値です。`),W(s[4],`いちばん大きい値です。中央値は真ん中の値です。`),W(s[3],`真ん中から1つずれています。小さい順に並べて、真ん中を選びましょう。`)].filter(x=>x!==med),n=>String(n));
     return {q:`${arr.join('、')} の ${rb('中央値','ちゅうおうち')}（メジアン）は いくつですか。`,...r,
       explain:`小さい ${rb('順','じゅん')}に ${rb('並','なら')}べると ${s.join('、')}。${rb('真','ま')}ん${rb('中','なか')}（3 ばん目）の ${rb('値','あたい')}が ${rb('中央値','ちゅうおうち')}で、${med} です。${rb('並','なら')}べかえてから ${rb('選','えら')}ぶのがポイントです。`};
   }));
   add('data','step','q',mk('x_dt_s1','データ（ランダム）',()=>{
     let s; do{ s=Array.from({length:6},()=>randInt(2,20)).sort((a,b)=>a-b);}while((s[2]+s[3])%2!==0);
     const med=(s[2]+s[3])/2; const arr=shuffle(s);
-    const r=out(med,[s[2],s[3],Math.round(mean(s)),med+1,med-1].filter(x=>x!==med),n=>String(n));
+    const r=out(med,[W(s[2],`データの数が偶数のときは、真ん中の2つの平均が中央値です。`),W(s[3],`データの数が偶数のときは、真ん中の2つの平均が中央値です。`),W(Math.round(mean(s)),`平均値です。中央値は、真ん中の2つの値の平均です。`),W(med+1,`真ん中の2つの値の平均を計算しましょう。`),W(med-1,`真ん中の2つの値の平均を計算しましょう。`)].filter(x=>x!==med),n=>String(n));
     return {q:`${arr.join('、')} の ${rb('中央値','ちゅうおうち')}は いくつですか。`,...r,
       explain:`小さい ${rb('順','じゅん')}に ${s.join('、')}。${rb('個数','こすう')}が ${rb('偶数','ぐうすう')}なので ${rb('真','ま')}ん${rb('中','なか')}の 2 つ（${s[2]} と ${s[3]}）の ${rb('平均','へいきん')}を とって ${med} です。`};
   }));
   add('data','step','q',mk('x_dt_s2','データ（ランダム）',()=>{
     const arr=shuffle(Array.from({length:6},()=>randInt(10,95))); const v=Math.max(...arr)-Math.min(...arr);
-    const r=out(v,[Math.max(...arr),Math.min(...arr),Math.max(...arr)+Math.min(...arr),Math.round(mean(arr))].filter(x=>x!==v),n=>String(n));
+    const r=out(v,[W(Math.max(...arr),`最大の値のままです。範囲は最大－最小です。`),W(Math.min(...arr),`最小の値のままです。範囲は最大－最小です。`),W(Math.max(...arr)+Math.min(...arr),`たし算になっています。範囲は最大－最小です。`),W(Math.round(mean(arr)),`平均値です。範囲は最大－最小です。`)].filter(x=>x!==v),n=>String(n));
     return {q:`${arr.join('、')} の ${rb('範囲','はんい')}（${rb('最大','さいだい')}の ${rb('値','あたい')}－${rb('最小','さいしょう')}の ${rb('値','あたい')}）は いくつですか。`,...r,
       explain:`${rb('最大値','さいだいち')}は ${Math.max(...arr)}、${rb('最小値','さいしょうち')}は ${Math.min(...arr)} なので、${Math.max(...arr)}－${Math.min(...arr)}＝${v} です。`};
   }));
   add('data','jump','q',mk('x_dt_j1','データ（ランダム）',()=>{
     const n=randInt(4,6), avg=randInt(60,85), x=randInt(40,100); const newAvg=(avg*n+x)/(n+1);
     if(!Number.isInteger(newAvg)) return T_dt_retry();
-    const r=out(newAvg,[(avg+x)/2,avg+1,newAvg+2,newAvg-2,x-avg].filter(v=>v!==newAvg&&v>0),n2=>String(Math.round(n2*10)/10));
+    const r=out(newAvg,[W((avg+x)/2,`2つの平均を出しています。合計（${avg}×${n}＋${x}）を${n+1}でわります。`),W(avg+1,`合計（${avg}×${n}＋${x}）を${n+1}でわりましょう。`),W(newAvg+2,`合計（${avg}×${n}＋${x}）を${n+1}でわりましょう。`),W(newAvg-2,`合計（${avg}×${n}＋${x}）を${n+1}でわりましょう。`),W(x-avg,`ひき算になっています。合計を回数でわります。`)].filter(v=>v!==newAvg&&v>0),n2=>String(Math.round(n2*10)/10));
     return {q:`${n} ${rb('回','かい')}の テストの ${rb('平均','へいきん')}が ${avg} ${rb('点','てん')}でした。${n+1} ${rb('回','かい')}め に ${x} ${rb('点','てん')}を とると、${n+1} ${rb('回','かい')}の ${rb('平均','へいきん')}は ${rb('何','なん')} ${rb('点','てん')}ですか。`,...r,
       explain:`${n} ${rb('回','かい')}の ${rb('合計','ごうけい')}は ${avg}×${n}＝${avg*n}。${x} ${rb('点','てん')}を たして ${avg*n+x}。${n+1} でわって ${newAvg} です。${rb('平均','へいきん')}どうしを たして 2 でわるのは まちがいです。`};
   }));
-  function T_dt_retry(){ const r=out(70,[65,72,68,75],String);
+  function T_dt_retry(){ const r=out(70,[W(65,`合計を回数でわりましょう。`),W(72,`合計を回数でわりましょう。`),W(68,`合計を回数でわりましょう。`),W(75,`合計を回数でわりましょう。`)],String);
     return {q:`4 ${rb('回','かい')}の テストの ${rb('平均','へいきん')}が 65 ${rb('点','てん')}でした。5 ${rb('回','かい')}め に 90 ${rb('点','てん')}を とると、5 ${rb('回','かい')}の ${rb('平均','へいきん')}は ${rb('何','なん')} ${rb('点','てん')}ですか。`,...r,explain:`4回の合計は 65×4＝260。90 を たして 350。5 でわって 70 です。`}; }
   add('data','jump','q',mk('x_dt_j2','データ（ランダム）',()=>{
     const n=pick([20,25,40,50]), k=randInt(2,n/2); const p=k*100/n;
-    const r=out(p,[k,n-k,p+5,p-5>0?p-5:p+10,k*100/(n-k)].filter(v=>v!==p&&v>0),x=>String(Math.round(x*10)/10)+'％');
+    const r=out(p,[W(k,`人数のままです。割合（％）は${k}÷${n}×100です。`),W(n-k,`借りなかった人数です。${k}÷${n}×100を計算しましょう。`),W(p+5,`${k}÷${n}×100を計算しましょう。`),W(p-5>0?p-5:p+10,`${k}÷${n}×100を計算しましょう。`),W(k*100/(n-k),`もとにする量がちがいます。全体の${n}人でわります。`)].filter(v=>v!==p&&v>0),x=>String(Math.round(x*10)/10)+'％');
     return {q:`クラス ${n} ${rb('人','にん')}の うち ${k} ${rb('人','にん')}が ${rb('本','ほん')}を ${rb('借','か')}りました。${rb('全体','ぜんたい')}に ${rb('対','たい')}する ${rb('割合','わりあい')}は ${rb('何','なん')}％ ですか。`,...r,
       explain:`${rb('割合','わりあい')}＝${k}÷${n}＝${k/n}。百分率になおすと ${p}％ です。`};
   }));
   add('data','jump','h',mk('x_dt_jh1','データ（発展）',()=>{
     const m=randInt(60,80), a=randInt(55,90), b=randInt(55,90), c=randInt(55,90), d=4*m-a-b-c;
     if(d<0||d>100) return T_dt_retry2();
-    const r=out(d,[m,a+b+c-m,d+4,d-4>0?d-4:d+8,m*4].filter(v=>v!==d&&v>=0),String);
+    const r=out(d,[W(m,`平均のままです。4回の合計（${m}×4）から3回の合計をひきます。`),W(a+b+c-m,`ひく順番が反対です。4回の合計（${m}×4）から3回の合計をひきます。`),W(d+4,`4回の合計（${m}×4）から3回の合計をひきましょう。`),W(d-4>0?d-4:d+8,`4回の合計（${m}×4）から3回の合計をひきましょう。`),W(m*4,`4回の合計のままです。3回の合計をひきます。`)].filter(v=>v!==d&&v>=0),String);
     return {q:`4 ${rb('回','かい')}の テストの ${rb('平均','へいきん')}が ${m} ${rb('点','てん')}です。${rb('最初','さいしょ')}の 3 ${rb('回','かい')}は ${a} ${rb('点','てん')}、${b} ${rb('点','てん')}、${c} ${rb('点','てん')}でした。4 ${rb('回','かい')}めは ${rb('何','なん')} ${rb('点','てん')}ですか。`,...r,
       explain:`4 ${rb('回','かい')}の ${rb('合計','ごうけい')}は ${m}×4＝${4*m}。${rb('最初','さいしょ')}の 3 ${rb('回','かい')}の ${rb('合計','ごうけい')}は ${a+b+c}。${4*m}－${a+b+c}＝${d}（${rb('点','てん')}）です。`};
   }));
-  function T_dt_retry2(){ const r=out(78,[70,74,82,280],String);
+  function T_dt_retry2(){ const r=out(78,[W(70,`平均のままです。4回の合計から3回の合計をひきます。`),W(74,`4回の合計から3回の合計をひきましょう。`),W(82,`4回の合計から3回の合計をひきましょう。`),W(280,`4回の合計です。3回の合計をひきます。`)],String);
     return {q:`4 ${rb('回','かい')}の テストの ${rb('平均','へいきん')}が 70 ${rb('点','てん')}です。${rb('最初','さいしょ')}の 3 ${rb('回','かい')}は 60 ${rb('点','てん')}、70 ${rb('点','てん')}、72 ${rb('点','てん')}でした。4 ${rb('回','かい')}めは ${rb('何','なん')} ${rb('点','てん')}ですか。`,...r,explain:`合計 280。最初の3回の合計 202。280－202＝78 です。`}; }
   add('data','jump','h',mk('x_dt_jh2','データ（発展）',()=>{
     const a=randInt(60,80), n=5, b=a+randInt(1,5); const need=b*(n+1)-a*n;
     if(need>100) return T_dt_retry();
-    const r=out(need,[b,a+ (b-a)*(n+1),need-n>0?need-n:need+6,need+n,a*2-b].filter(v=>v!==need&&v>0),String);
+    const r=out(need,[W(b,`目標の平均のままです。6回の合計（${b}×6）から5回の合計（${a}×5）をひきます。`),W(a+ (b-a)*(n+1),`6回の合計（${b}×6）から5回の合計（${a}×5）をひきましょう。`),W(need-n>0?need-n:need+6,`6回の合計（${b}×6）から5回の合計（${a}×5）をひきましょう。`),W(need+n,`6回の合計（${b}×6）から5回の合計（${a}×5）をひきましょう。`),W(a*2-b,`6回の合計（${b}×6）から5回の合計（${a}×5）をひきましょう。`)].filter(v=>v!==need&&v>0),String);
     return {q:`5 ${rb('回','かい')}の テストの ${rb('平均','へいきん')}が ${a} ${rb('点','てん')}です。6 ${rb('回','かい')}の ${rb('平均','へいきん')}を ${b} ${rb('点','てん')}に するには、6 ${rb('回','かい')}めに ${rb('何','なん')} ${rb('点','てん')} とればよいですか。`,...r,
       explain:`6 ${rb('回','かい')}の ${rb('合計','ごうけい')}は ${b}×6＝${b*6}。5 ${rb('回','かい')}の ${rb('合計','ごうけい')}は ${a}×5＝${a*5}。${b*6}－${a*5}＝${need}（${rb('点','てん')}）です。`};
   }));
@@ -17163,11 +17177,22 @@ RK.sid('kokugo');
   const fm = (n,d)=>{ const g=gcd(n,d); n/=g; d/=g; if(d===1) return String(n); if(n>d){ const w=Math.floor(n/d), r=n-w*d; return r===0?String(w):`${w}と${r}/${d}`; } return `${n}/${d}`; };
   const pick = arr => arr[randInt(0,arr.length-1)];
   const validQ = g => g && g.choices && g.choices.length===4 && new Set(g.choices).size===4 && g.answer>=0 && g.answer<4 && !/NaN|undefined|Infinity/.test(JSON.stringify(g));
-  const mk = (id,cat,fn)=>({ id, isTemplate:true, cat, generate(){ let g; for(let i=0;i<40;i++){ g=fn(); if(validQ(g)) return g; } return g; } });
+  const mk = (id,cat,fn)=>({ id, isTemplate:true, cat, generate(){ let g; for(let i=0;i<40;i++){ _WH = []; g=fn(); if(validQ(g)) return g; } return g; } });
   // 正解と誤答候補から4択を作る（誤答候補が足りない場合は近い値で補う）
+  /* まちがい別ヒント（2026-12-24）：誤答を W(値, ヒント) で書くと、out が mhl（選択肢ごとのヒント）を返す */
+  let _WH = [];
+  const W = (v,h)=>{ _WH.push([v,h]); return v; };
+  const MW = W;   /* 生成器の中に W という名前の変数があるときに使う */
   const out = (correct, wrongs, fmt)=>{
     fmt = fmt || String;
     const r = makeChoicesFromWrongPool(correct, wrongs, fmt);
+    try{
+      const map = {}, ct = String(fmt(correct));
+      const keys = v => { const ks = [v]; if(Array.isArray(v) && v.length===2){ ks.push(fm(v[0],v[1]), `${v[0]}：${v[1]}`); } return ks; };
+      _WH.forEach(([v,h])=>{ keys(v).forEach(k=>{ try{ const t = String(fmt(k)); if(!(t in map)) map[t] = h; }catch(e){} }); });
+      r.mhl = r.choices.map(c=> c===ct ? null : (map[c] || null));
+    }catch(e){}
+    _WH = [];
     return r;
   };
   const nearInts = (v)=>[v+1,v-1,v+2,v-2,v*2,v+10,v-10].filter(x=>x>0);
@@ -17181,7 +17206,7 @@ add('moji','hop','q',mk('y_moji_h1','文字と式（表から式）',()=>{
   const xs=pick([[1,2,3,4],[2,3,4,5],[1,3,5,7],[2,4,6,8],[3,4,5,6],[1,2,4,5]]);
   const ys=xs.map(x=>a*x);
   const c=`y＝${a}×x`;
-  const r=out(c,[`y＝x＋${(a-1)*xs[0]}`,`y＝x÷${a}`,`y＝${a}×x＋${xs[0]}`,`y＝x×x`],v=>v);
+  const r=out(c,[W(`y＝x＋${(a-1)*xs[0]}`,`xが1ふえるとyがいくつふえるかを見ましょう。yはxの何倍になっていますか。`),W(`y＝x÷${a}`,`わり算になっています。yはxの何倍かを見ましょう。`),W(`y＝${a}×x＋${xs[0]}`,`表のxをあてはめて、yの値になるか確かめましょう。`),W(`y＝x×x`,`表のxをあてはめて、yの値になるか確かめましょう。`)],v=>v);
   const gx=xs[1]-xs[0];
   return {q:`x が ${xs.join('、')} と かわると、y は ${ys.join('、')} と かわります。x と y の${rb('関係','かんけい')}を${rb('表','あらわ')}す${rb('式','しき')}はどれですか。`,...r,
     explain:`x が ${gx} ふえると y は ${a*gx} ふえるので、y は x の ${a}${rb('倍','ばい')}です。x＝${xs[0]} のとき ${a}×${xs[0]}＝${ys[0]} となり、${rb('表','ひょう')}と${rb('合','あ')}います。「x に ${(a-1)*xs[0]} をたした${rb('数','かず')}」と まちがえやすいですが、x がふえたときの y のふえ${rb('方','ほう')}も たしかめましょう。`};
@@ -17194,33 +17219,33 @@ add('moji','hop','q',mk('y_moji_h2','文字と式（速さ・割合の場面）'
     {a:pick([60,80,100,120]), t:a=>`${rb('時速','じそく')} ${a} km の${rb('電車','でんしゃ')}が x ${rb('時間','じかん')}${rb('走','はし')}ったときの${rb('道','みち')}のりを y km とすると、y＝${a}×x と${rb('表','あらわ')}せます。`}
   ]);
   const a=sc.a;
-  const r=out(a*n,[a+n,a*n+a,a*n-a,a*n+n,a*n+10,a*n-10].filter(v=>v>0),String);
+  const r=out(a*n,[W(a+n,`たし算になっています。式の「×」を見のがさないようにしましょう。`),W(a*n+a,`${a}×${n}を計算しましょう。`),W(a*n-a,`${a}×${n}を計算しましょう。`),W(a*n+n,`${a}×${n}を計算しましょう。`),W(a*n+10,`${a}×${n}を計算しましょう。`),W(a*n-10,`${a}×${n}を計算しましょう。`)].filter(v=>v>0),String);
   return {q:`${sc.t(a)} x＝${n} のとき、y の${rb('値','あたい')}はいくつですか。`,...r,
     explain:`y＝${a}×x の x に ${n} を あてはめて、y＝${a}×${n}＝${a*n} です。「${a}＋${n}」のようにたし${rb('算','ざん')}にしてしまわないよう、${rb('式','しき')}の${rb('中','なか')}の「×」を${rb('見','み')}のがさないことが${rb('大切','たいせつ')}です。`};
 }));
 add('moji','step','q',mk('y_moji_s1','文字と式（年れいの差）',()=>{
   const pr=pick([[rb('兄','あに'),rb('弟','おとうと')],[rb('姉','あね'),rb('妹','いもうと')]]);
   const b=randInt(2,8), m=randInt(b+3,16), yg=m-b;
-  const r=out(yg,[m+b,b,yg+1,yg-1,m].filter(v=>v>0),String);
+  const r=out(yg,[W(m+b,`たし算になっています。x＝${m}－${b}です。`),W(b,`年の差のままです。x＝${m}－${b}です。`),W(yg+1,`x＝${m}－${b}を計算しましょう。`),W(yg-1,`x＝${m}－${b}を計算しましょう。`),W(m,`yの値のままです。x＝${m}－${b}です。`)].filter(v=>v>0),String);
   return {q:`${pr[0]}は${pr[1]}より ${b} さい${rb('年上','としうえ')}です。${pr[1]}の${rb('年','ねん')}れいを x さい、${pr[0]}の${rb('年','ねん')}れいを y さいとすると、y＝x＋${b} と${rb('表','あらわ')}せます。${pr[0]}が ${m} さいのとき、${pr[1]}は${rb('何','なん')}さいですか。`,...r,
     explain:`${m}＝x＋${b} なので、x＝${m}－${b}＝${yg}（さい）です。たし${rb('算','ざん')}の${rb('式','しき')}なので、${rb('逆','ぎゃく')}の ひき${rb('算','ざん')}で x を${rb('求','もと')}めます。${m}＋${b} と しないように${rb('注意','ちゅうい')}しましょう。`};
 }));
 add('moji','step','q',mk('y_moji_s2','文字と式（ふえ方を読みとる）',()=>{
   const a=randInt(2,9), b=randInt(1,9), d=randInt(2,6);
-  const r=out(a*d,[a+d,a*d+b,d,b*d,a*d-b,a+b+d].filter(v=>v>0),String);
+  const r=out(a*d,[W(a+d,`たし算になっています。xが1ふえるとyは${a}ふえます。${d}ふえると${a}×${d}です。`),W(a*d+b,`＋${b}は、ふえる量には関係ありません。`),W(d,`xのふえた数のままです。yは${a}×${d}ふえます。`),W(b*d,`${b}をかけています。ふえる量は${a}×${d}です。`),W(a*d-b,`＋${b}は、ふえる量には関係ありません。`),W(a+b+d,`たし算になっています。ふえる量は${a}×${d}です。`)].filter(v=>v>0),String);
   return {q:`y＝${a}×x＋${b} で、x が ${d} ふえると、y は いくつ ふえますか。`,...r,
     explain:`x が 1 ふえるごとに y は ${a} ふえます。x が ${d} ふえると、y は ${a}×${d}＝${a*d} ふえます。たす${rb('数','かず')}の ${b} は、ふえ${rb('方','ほう')}には えいきょうしません。${a*d+b} と しないように${rb('注意','ちゅうい')}しましょう。`};
 }));
 add('moji','jump','q',mk('y_moji_j1','文字と式（あまりのある場面）',()=>{
   const it=pick([['えんぴつ',rb('本','ほん')],['あめ','こ'],['シール','まい'],['おはじき','こ']]);
   const a=randInt(2,7), b=randInt(1,a-1), x=randInt(4,15), N=a*x+b;
-  const r=out(x,[x+1,x-1,N-a,N-b,x+b],String);
+  const r=out(x,[W(x+1,`${a}×x＋${b}＝${N}に、この数をあてはめて確かめましょう。`),W(x-1,`${a}×x＋${b}＝${N}に、この数をあてはめて確かめましょう。`),W(N-a,`${a}はひくのではなく、わります。（${N}－${b}）÷${a}です。`),W(N-b,`${a}×xの答えです。さらに${a}でわります。`),W(x+b,`（${N}－${b}）÷${a}を計算しましょう。`)],String);
   return {q:`${it[0]}を 1${rb('人','ひとり')}に ${a}${it[1]}ずつ、x ${rb('人','にん')}に${rb('配','くば')}ったら、${b}${it[1]}あまりました。${it[0]}は ぜんぶで ${N}${it[1]}です。x の${rb('値','あたい')}を もとめましょう。`,...r,
     explain:`ぜんぶの${rb('数','かず')}は ${a}×x＋${b} と${rb('表','あらわ')}せます。${a}×x＋${b}＝${N} だから、${a}×x＝${N}－${b}＝${N-b}、x＝${N-b}÷${a}＝${x} です。あまりの ${b} を${rb('先','さき')}にひくのを わすれないようにしましょう。`};
 }));
 add('moji','jump','q',mk('y_moji_j2','文字と式（正方形をならべる）',()=>{
   const s=randInt(2,6), x=randInt(3,10), y=2*s*(x+1);
-  const r=out(x,[x+1,x-1,x+2,2*x,x*2+1].filter(v=>v>0),String);
+  const r=out(x,[W(x+1,`まわりの長さの式に、この数をあてはめて確かめましょう。`),W(x-1,`まわりの長さの式に、この数をあてはめて確かめましょう。`),W(x+2,`まわりの長さの式に、この数をあてはめて確かめましょう。`),W(2*x,`まわりの長さの式に、この数をあてはめて確かめましょう。`),W(x*2+1,`まわりの長さの式に、この数をあてはめて確かめましょう。`)].filter(v=>v>0),String);
   return {q:`1${rb('辺','へん')}が ${s} cm の${rb('正方形','せいほうけい')}を、よこに x ${rb('個','こ')} すきまなくならべて、1つの${rb('長方形','ちょうほうけい')}をつくります。この${rb('長方形','ちょうほうけい')}の まわりの${rb('長','なが')}さが ${y} cm のとき、x の${rb('値','あたい')}を もとめましょう。`,...r,
     explain:`たては ${s} cm、よこは ${s}×x cm なので、まわりの${rb('長','なが')}さは（${s}＋${s}×x）×2＝${y}。${y}÷2＝${y/2} より、${s}＋${s}×x＝${y/2}、${s}×x＝${y/2-s}、x＝${y/2-s}÷${s}＝${x} です。たてとよこの2${rb('本','ほん')}ずつを${rb('数','かず')}えることと、たての ${s} cm をひくことが まちがえやすい${rb('点','てん')}です。`};
 }));
@@ -17228,7 +17253,7 @@ add('moji','jump','h',mk('y_moji_jh1','文字と式（和と差の問題）',()=
   const nm=pick([[rb('兄','あに'),rb('弟','おとうと')],[rb('姉','あね'),rb('妹','いもうと')]]);
   const x=50*randInt(4,20), D=50*randInt(1,8), S=2*x+D;
   const yen=v=>`${v}${rb('円','えん')}`;
-  const r=out(x,[S/2,(S+D)/2,S-D,D,x+50,x-50].filter(v=>v>0),yen);
+  const r=out(x,[W(S/2,`合計を2でわっただけです。xは2つあるので、先に${D}円をひいてから2でわります。`),W((S+D)/2,`${D}円をたしてから2でわると、${nm[0]}の貯金になります。`),W(S-D,`xが2つ分の金額です。さらに2でわります。`),W(D,`差のままです。（${S}－${D}）÷2で求めます。`),W(x+50,`（${S}－${D}）÷2を計算しましょう。`),W(x-50,`（${S}－${D}）÷2を計算しましょう。`)].filter(v=>v>0),yen);
   return {q:`${nm[0]}と${nm[1]}の${rb('貯金','ちょきん')}の${rb('合計','ごうけい')}は ${S}${rb('円','えん')}です。${nm[0]}は${nm[1]}より ${D}${rb('円','えん')}${rb('多','おお')}くもっています。${nm[1]}の${rb('貯金','ちょきん')}を x ${rb('円','えん')}とすると、${nm[0]}は（x＋${D}）${rb('円','えん')}なので、x＋（x＋${D}）＝${S} という${rb('式','しき')}ができます。x の${rb('値','あたい')}を もとめましょう。`,...r,
     explain:`x＋x＋${D}＝${S} より、x が2つ${rb('分','ぶん')}で ${S}－${D}＝${S-D}。x＝${S-D}÷2＝${x}（${rb('円','えん')}）です。${S}÷2 や ${S-D} を そのまま${rb('答','こた')}えにしないよう、x が 2 つあることに${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17237,7 +17262,7 @@ add('moji','jump','h',mk('y_moji_jh1','文字と式（和と差の問題）',()=
 add('bunsuu_kake','hop','q',mk('y_bk_h1','分数のかけ算（まちがい見つけ）',()=>{
   const b=randInt(3,9), a=randInt(1,b-1), n=randInt(2,9);
   const ans=fm(a*n,b);
-  const r=out(ans,[`${a}/${b*n}`,fm(a,b),fm(a+n,b),fm(a*n+1,b),fm(a*n,b+n)],v=>v);
+  const r=out(ans,[W(`${a}/${b*n}`,`たろうさんのまちがった答えです。整数は分子にかけます。`),W(fm(a,b),`${n}をかけていません。分子に${n}をかけます。`),W(fm(a+n,b),`たし算になっています。分子に${n}をかけます。`),W(fm(a*n+1,b),`分子に${n}をかけたあと、1をたしています。`),W(fm(a*n,b+n),`分母に${n}をたしています。分母はそのままです。`)],v=>v);
   return {q:`たろうさんは ${a}/${b} × ${n} を、「${rb('分母','ぶんぼ')}に ${n} をかけて ${a}/${b*n}」と${rb('計算','けいさん')}しました。この${rb('計算','けいさん')}はまちがっています。${rb('正','ただ')}しい${rb('答','こた')}えを えらびましょう。（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}し、${rb('仮分数','かぶんすう')}は${rb('帯分数','たいぶんすう')}で）`,...r,
     explain:`${rb('分数','ぶんすう')}に${rb('整数','せいすう')}をかけるときは、${rb('分子','ぶんし')}に${rb('整数','せいすう')}をかけます。${a}/${b}×${n}＝${a}×${n}/${b}＝${a*n}/${b}${ans===`${a*n}/${b}`?'':`＝${ans}`} です。${rb('分母','ぶんぼ')}にかけると、${rb('積','せき')}が${rb('小','ちい')}さくなってしまいます。`};
 }));
@@ -17250,7 +17275,7 @@ add('bunsuu_kake','hop','q',mk('y_bk_h2','分数のかけ算（単位の変換�
   ]);
   const b=pick(u.bs), a=randInt(1,b-1), v=u.k*a/b;
   const f=x=>`${x} ${u.small}`;
-  const r=out(v,[v*10,v/10,u.k/b,u.k*(b-a)/b,v*2,v+u.k/10].filter(x=>Number.isInteger(x)&&x>0),f);
+  const r=out(v,[W(v*10,`単位の直し方を確かめましょう。1${u.big}＝${u.k}${u.small}です。`),W(v/10,`単位の直し方を確かめましょう。1${u.big}＝${u.k}${u.small}です。`),W(u.k/b,`分子をかけ忘れています。${u.k}×${a}/${b}です。`),W(u.k*(b-a)/b,`のこりの分になっています。${u.k}×${a}/${b}です。`),W(v*2,`2倍しています。${u.k}×${a}/${b}です。`),W(v+u.k/10,`${u.k}×${a}/${b}を計算しましょう。`)].filter(x=>Number.isInteger(x)&&x>0),f);
   return {q:`1 ${u.big} は ${u.k} ${u.small} です。${a}/${b} ${u.big} は ${rb('何','なん')} ${u.small} ですか。`,...r,
     explain:`${a}/${b} ${u.big} は、${u.k} ${u.small} の ${a}/${b} なので、${u.k}×${a}/${b}＝${u.k/b}×${a}＝${v}（${u.small}）です。${u.k} を${rb('先','さき')}に ${b} でわると、${rb('計算','けいさん')}が${rb('楽','らく')}です。${u.k} のゼロの${rb('数','かず')}を ${rb('数','かぞ')}えまちがえないよう${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17262,7 +17287,7 @@ add('bunsuu_kake','step','q',mk('y_bk_s1','分数のかけ算（のこりを求�
     {u:'m²', w:`${rb('植','う')}えた`, t:`${rb('面積','めんせき')} ${N} m² の${rb('畑','はたけ')}の ${a}/${b} に じゃがいもを${rb('植','う')}えました。じゃがいもを うえていない ところは ${rb('何','なん')} m² ですか。`}
   ]);
   const ans=N*(b-a)/b;
-  const r=out(ans,[N*a/b,N-a,N*(b-a),N/b,ans+N/b].filter(v=>Number.isInteger(v)&&v>0),v=>`${v} ${sc.u}`);
+  const r=out(ans,[W(N*a/b,`使った分（植えた分）です。のこりは全体からそれをひきます。`),W(N-a,`${a}を全体からひいています。使ったのは全体の${a}/${b}です。`),W(N*(b-a),`のこりの割合（${b}－${a}）/${b}をかけるとき、${b}でわるのを忘れています。`),W(N/b,`全体の1/${b}だけです。のこりは${N}×(${b}－${a})/${b}です。`),W(ans+N/b,`${N}×(${b}－${a})/${b}を計算しましょう。`)].filter(v=>Number.isInteger(v)&&v>0),v=>`${v} ${sc.u}`);
   return {q:sc.t,...r,
     explain:`のこりは${rb('全体','ぜんたい')}の 1－${a}/${b}＝${b-a}/${b} です。${N}×${b-a}/${b}＝${ans}（${sc.u}）。または、${sc.w}${rb('分','ぶん')} ${N}×${a}/${b}＝${N*a/b} を ${N} からひいても ${ans} です。${sc.w}${rb('分','ぶん')}を ${rb('答','こた')}えにしてしまうミスに${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17274,14 +17299,14 @@ add('bunsuu_kake','step','q',mk('y_bk_s2','分数のかけ算（1あたりの量
     {u:'m', t:`ベルトコンベアは 1 ${rb('分間','ふんかん')}に ${a}/${b} m ${rb('動','うご')}きます。${c}/${d} ${rb('分間','ふんかん')}${rb('動','うご')}くと、${rb('何','なん')} m ${rb('動','うご')}きますか。`}
   ]);
   const ans=fm(a*c,b*d);
-  const r=out(ans,[[a*d,b*c],[a+c,b+d],[b*d,a*c],[a*c+1,b*d],[a*c,b*d+1]].filter(p=>p[0]*(b*d)!==a*c*p[1]).map(p=>fm(p[0],p[1])),v=>`${v} ${sc.u}`);
+  const r=out(ans,[W([a*d,b*c],`わり算（逆数をかける）になっています。1あたりの量×時間でかけ算です。`),W([a+c,b+d],`たし算になっています。分子どうし・分母どうしをかけます。`),W([b*d,a*c],`分子と分母が反対です。`),W([a*c+1,b*d],`かけ算を確かめましょう。`),W([a*c,b*d+1],`かけ算を確かめましょう。`)].filter(p=>p[0]*(b*d)!==a*c*p[1]).map(p=>fm(p[0],p[1])),v=>`${v} ${sc.u}`);
   return {q:sc.t+`（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}して${rb('答','こた')}えましょう）`,...r,
     explain:`（1 あたりの${rb('量','りょう')}）×（${rb('全体','ぜんたい')}の${rb('数','かず')}）で${rb('求','もと')}めます。${a}/${b}×${c}/${d}＝${a*c}/${b*d}${ans===`${a*c}/${b*d}`?'':`＝${ans}`}（${sc.u}）。${rb('分子','ぶんし')}どうし、${rb('分母','ぶんぼ')}どうしをかけます。${c}/${d} を ぎゃくにして かけないように${rb('注意','ちゅうい')}しましょう。`};
 }));
 add('bunsuu_kake','jump','q',mk('y_bk_j1','分数のかけ算（直方体の体積）',()=>{
   const b=randInt(2,6), a=randInt(1,b-1), d=randInt(2,6), c=randInt(1,d-1), n=randInt(2,8);
   const ans=fm(a*c*n,b*d);
-  const r=out(ans,[[a*c,b*d],[a*c,b*d*n],[a+c+n,b+d],[a*d*n,b*c],[a*c*n,b*d+1]].filter(p=>p[0]*(b*d)!==a*c*n*p[1]).map(p=>fm(p[0],p[1])),v=>`${v} m³`);
+  const r=out(ans,[W([a*c,b*d],`高さ${n}mをかけ忘れています。`),W([a*c,b*d*n],`高さを分母にかけています。整数は分子にかけます。`),W([a+c+n,b+d],`たし算になっています。たて×よこ×高さです。`),W([a*d*n,b*c],`よこの分数の分子と分母が反対です。`),W([a*c*n,b*d+1],`かけ算を確かめましょう。`)].filter(p=>p[0]*(b*d)!==a*c*n*p[1]).map(p=>fm(p[0],p[1])),v=>`${v} m³`);
   return {q:`たて ${a}/${b} m、よこ ${c}/${d} m、${rb('高','たか')}さ ${n} m の${rb('直方体','ちょくほうたい')}の${rb('水','みず')}そうがあります。この${rb('水','すい')}そうの${rb('体積','たいせき')}は${rb('何','なん')} m³ ですか。（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}し、${rb('仮分数','かぶんすう')}は${rb('帯分数','たいぶんすう')}で）`,...r,
     explain:`${rb('体積','たいせき')}は、たて×よこ×${rb('高','たか')}さ で${rb('求','もと')}めます。${a}/${b}×${c}/${d}×${n}＝${a*c*n}/${b*d}${ans===`${a*c*n}/${b*d}`?'':`＝${ans}`}（m³）です。たてとよこだけをかけると${rb('面積','めんせき')}になってしまうので、${rb('高','たか')}さをかけわすれないようにしましょう。`};
 }));
@@ -17293,14 +17318,14 @@ add('bunsuu_kake','jump','q',mk('y_bk_j2','分数のかけ算（ふえた量）'
     {k:randInt(3,12)*b, u:'kg', t:N=>`はじめの${rb('重','おも')}さが ${N} kg の${rb('荷物','にもつ')}に、おもりをのせたので、${rb('重','おも')}さが もとの 1と${a}/${b}${rb('倍','ばい')}になりました。${rb('今','いま')}の${rb('重','おも')}さは${rb('何','なん')} kg ですか。`}
   ]);
   const N=sc.k, ans=N*(b+a)/b;
-  const r=out(ans,[N*a/b,N+a,N*(a+b),N*(b-a)/b,ans+N/b].filter(v=>Number.isInteger(v)&&v>0),v=>`${v} ${sc.u}`);
+  const r=out(ans,[W(N*a/b,`ふえた分だけです。もとの${N}もたします（${N}×1と${a}/${b}）。`),W(N+a,`${a}をたしています。${N}×1と${a}/${b}を計算しましょう。`),W(N*(a+b),`分母でわっていません。1と${a}/${b}＝(${b}＋${a})/${b}です。`),W(N*(b-a)/b,`へった場合の計算です。1と${a}/${b}倍なので、ふえます。`),W(ans+N/b,`${N}×(${b}＋${a})/${b}を計算しましょう。`)].filter(v=>Number.isInteger(v)&&v>0),v=>`${v} ${sc.u}`);
   return {q:sc.t(N),...r,
     explain:`1と${a}/${b}${rb('倍','ばい')}は ${b+a}/${b} ${rb('倍','ばい')}です。${N}×${b+a}/${b}＝${ans} です。${N*a/b}（${a}/${b}${rb('倍','ばい')}の${rb('分','ぶん')}）に もとの ${N} をたして ${N}＋${N*a/b}＝${ans} としても${rb('同','おな')}じです。「1」をたしわすれて ${N*a/b} と${rb('答','こた')}えないよう${rb('注意','ちゅうい')}しましょう。`};
 }));
 add('bunsuu_kake','jump','h',mk('y_bk_jh1','分数のかけ算（整数になる数）',()=>{
   const b=randInt(4,12), a=randInt(1,b-1), d=randInt(4,12), c=randInt(1,d-1);
   const a1=a/gcd(a,b), c1=c/gcd(c,d), b1=b/gcd(a,b), d1=d/gcd(c,d), L=b1*d1/gcd(b1,d1);
-  const r=out(L,[b*d,b1*d1,Math.max(b1,d1),b*d/gcd(b,d),L*2,L+1].filter(v=>v!==L),String);
+  const r=out(L,[W(b*d,`約分しないまま分母をかけています。まず約分してから、分母の最小公倍数を考えます。`),W(b1*d1,`約分した分母どうしをかけています。もっと小さい公倍数がないか確かめましょう。`),W(Math.max(b1,d1),`大きい方の分母だけです。両方の分母の公倍数でないと整数になりません。`),W(b*d/gcd(b,d),`約分してから最小公倍数を求めましょう。`),W(L*2,`もっと小さい数がないか確かめましょう。`),W(L+1,`その数をかけて、両方とも整数になるか確かめましょう。`)].filter(v=>v!==L),String);
   return {q:`${a}/${b} にも ${c}/${d} にも、かけると ${rb('答','こた')}えが${rb('整数','せいすう')}になる ${rb('整数','せいすう')}のうち、もっとも${rb('小','ちい')}さいものを もとめましょう。（0 は ふくみません）`,...r,
     explain:`まず${rb('約分','やくぶん')}します。${a1===a?`${a}/${b}（これ${rb('以上','いじょう')}${rb('約分','やくぶん')}できません）`:`${a}/${b}＝${a1}/${b1}`}、${c1===c?`${c}/${d}（これ${rb('以上','いじょう')}${rb('約分','やくぶん')}できません）`:`${c}/${d}＝${c1}/${d1}`}。${rb('約分','やくぶん')}した${rb('分母','ぶんぼ')}の ${b1} と ${d1} の${rb('両方','りょうほう')}の${rb('倍数','ばいすう')}をかければ${rb('整数','せいすう')}になるので、${b1} と ${d1} の${rb('最小公倍数','さいしょうこうばいすう')} ${L} が${rb('答','こた')}えです。${(b1!==b||d1!==d)?`${rb('約分','やくぶん')}する${rb('前','まえ')}の${rb('分母','ぶんぼ')} ${b}、${d} で${rb('考','かんが')}えると、まちがえてしまいます。`:''}`};
 }));
@@ -17311,7 +17336,7 @@ add('bunsuu_wari','hop','q',mk('y_bw_h1','分数のわり算（まちがい見�
   if(a*d===b*c) return null;
   const fr=(n,m)=>m===1?String(n):`${n}/${m}`;
   const ans=fm(a*d,b*c);
-  const r=out(ans,[fm(b*c,a*d),fm(a*c,b*d),fm(a+d,b+c),fm(a*d,b*c+1)],v=>v);
+  const r=out(ans,[W(fm(b*c,a*d),`さくらさんのまちがった答えです。逆数にするのは、わる数（${c}/${d}）の方です。`),W(fm(a*c,b*d),`逆数にしないでかけています。わる数を逆数にしてかけます。`),W(fm(a+d,b+c),`たし算になっています。わる数の逆数をかけます。`),W(fm(a*d,b*c+1),`計算を確かめましょう。`)],v=>v);
   return {q:`さくらさんは ${a}/${b} ÷ ${c}/${d} を、わられる${rb('数','かず')}の ${a}/${b} の${rb('方','ほう')}を${rb('逆数','ぎゃくすう')}にして ${fr(b,a)} × ${c}/${d} と${rb('計算','けいさん')}しました。この${rb('計算','けいさん')}はまちがっています。${rb('正','ただ')}しい${rb('答','こた')}えを えらびましょう。（${rb('約分','やくぶん')}できるときは${rb('約分','やくぶん')}し、${rb('仮分数','かぶんすう')}は${rb('帯分数','たいぶんすう')}で）`,...r,
     explain:`${rb('分数','ぶんすう')}のわり${rb('算','ざん')}は、わる${rb('数','かず')}の ${c}/${d} を${rb('逆数','ぎゃくすう')} ${fr(d,c)} にしてかけます。${a}/${b}÷${c}/${d}＝${a}/${b}×${fr(d,c)}＝${a*d}/${b*c}${ans===`${a*d}/${b*c}`?'':`＝${ans}`} です。わられる${rb('数','かず')}を${rb('逆数','ぎゃくすう')}にしてしまうのは よくあるまちがいです。`};
 }));
@@ -17322,7 +17347,7 @@ add('bunsuu_wari','hop','q',mk('y_bw_h2','分数のわり算（何こ分とれ�
     {u:'はい', t:`${N} L の ジュースを ${a}/${b} L ずつ コップに${rb('入','い')}れます。コップは ${rb('何','なん')}はい いりますか。`},
     {u:'ふくろ', t:`${N} kg の${rb('米','こめ')}を ${a}/${b} kg ずつ ふくろに${rb('入','い')}れます。${rb('何','なん')}ふくろ できますか。`}
   ]);
-  const w=[fm(N*a,b),N*b,cnt+b,cnt-b,N*a,m].filter(v=>v!==cnt&&(typeof v==='string'||v>0));
+  const w=[W(fm(N*a,b),`かけ算になっています。何こ分とれるかは、わり算（${N}÷${a}/${b}）です。`),W(N*b,`${N}×${b}で止めています。さらに${a}でわります（${N}×${b}/${a}）。`),W(cnt+b,`${N}÷${a}/${b}＝${N}×${b}/${a}を計算しましょう。`),W(cnt-b,`${N}÷${a}/${b}＝${N}×${b}/${a}を計算しましょう。`),W(N*a,`かけ算になっています。わり算（${N}÷${a}/${b}）です。`),W(m,`${N}÷${a}になっています。${N}÷${a}/${b}は${N}×${b}/${a}です。`)].filter(v=>v!==cnt&&(typeof v==='string'||v>0));
   const r=out(cnt,w,v=>`${v} ${sc.u}`);
   return {q:sc.t,...r,
     explain:`${N} の${rb('中','なか')}に ${a}/${b} が${rb('何','なん')}こ${rb('入','はい')}るかを${rb('求','もと')}めるので、わり${rb('算','ざん')}です。${N}÷${a}/${b}＝${N}×${b}/${a}＝${cnt}。わる${rb('数','かず')} ${a}/${b} を${rb('逆数','ぎゃくすう')}にしてかけます。${N}×${a}/${b} と かけ${rb('算','ざん')}にしてしまわないよう${rb('注意','ちゅうい')}しましょう。`};
@@ -17331,14 +17356,14 @@ add('bunsuu_wari','step','q',mk('y_bw_s1','分数のわり算（歩く時間を�
   const c=pick([2,3,4,5,6]), m=pick([5,10,15,20,25,30,35,40,45,50,55]);
   const dist=fm(c*m,60), hr=fm(m,60);
   const fmin=v=>`${v}${rb('分','ふん')}`;
-  const r=out(fmin(m),[c*c*m,c*m,m+c,m+3*c].map(fmin),v=>v);
+  const r=out(m,[W(c*c*m,`かけ算になっています。時間＝道のり÷速さです。`),W(c*m,`道のり×60になっています。時間＝道のり÷速さで、そのあと60をかけて分にします。`),W(m+c,`道のり÷速さで時間を出し、60をかけて分に直しましょう。`),W(m+3*c,`道のり÷速さで時間を出し、60をかけて分に直しましょう。`)],fmin);
   return {q:`ひろしさんは、${rb('家','いえ')}から${rb('駅','えき')}までの ${dist} km の${rb('道','みち')}を、${rb('時速','じそく')} ${c} km で${rb('歩','ある')}きました。かかった${rb('時間','じかん')}は ${rb('何','なん')}${rb('分','ふん')}ですか。`,...r,
     explain:`${rb('時間','じかん')}＝${rb('道','みち')}のり÷${rb('速','はや')}さ なので、${dist.includes('と')?`（${dist}）`:dist}÷${c}＝${hr}（${rb('時間','じかん')}）。1 ${rb('時間','じかん')}＝60${rb('分','ぶん')}だから、${hr}×60＝${m}（${rb('分','ぶん')}）です。${hr}${rb('時間','じかん')}のまま${rb('答','こた')}えたり、${rb('分','ふん')}に${rb('直','なお')}すのをわすれたりしないよう${rb('注意','ちゅうい')}しましょう。`};
 }));
 add('bunsuu_wari','step','q',mk('y_bw_s2','分数のわり算（平行四辺形の高さ）',()=>{
   const d=randInt(2,7), c=randInt(1,d-1), f=randInt(2,7), e=randInt(1,f-1);
   const A=fm(c*e,d*f), B=fm(c,d), ans=fm(e,f);
-  const r=out(ans,[fm(f,e),fm(c*e*c,d*f*d),fm(e*d,f*c),fm(e+1,f),fm(e,f+1)],v=>`${v} m`);
+  const r=out(ans,[W(fm(f,e),`分子と分母が反対です。高さ＝面積÷底辺です。`),W(fm(c*e*c,d*f*d),`かけ算になっています。高さ＝面積÷底辺です。`),W(fm(e*d,f*c),`面積と底辺が反対です。高さ＝面積÷底辺です。`),W(fm(e+1,f),`計算を確かめましょう。`),W(fm(e,f+1),`計算を確かめましょう。`)],v=>`${v} m`);
   const g=gcd(c*e,d*f), An=c*e/g, Ad=d*f/g, g2=gcd(c,d), Bn=c/g2, Bd=d/g2;
   const fr=(n,m)=>m===1?String(n):`${n}/${m}`;
   return {q:`${rb('面積','めんせき')}が ${A} m² の${rb('平行四辺形','へいこうしへんけい')}があります。${rb('底辺','ていへん')}の${rb('長','なが')}さが ${B} m のとき、${rb('高','たか')}さは${rb('何','なん')} m ですか。`,...r,
@@ -17349,7 +17374,7 @@ add('bunsuu_wari','jump','q',mk('y_bw_j1','分数のわり算（km を m に直�
   const v=slow?pick([60,70,80,90,100]):pick([150,200,250,300]), t=pick([4,5,6,8,10,12,15,20]);
   const dist=fm(v*t,1000);
   const fs=x=>`${rb('分速','ふんそく')} ${x} m`;
-  const r=out(fs(v),[v*t,v*10,v/10].filter(x=>x!==v).concat([v*100]).map(fs),x=>x);
+  const r=out(v,[W(v*t,`かけ算になっています。分速＝道のり÷時間です。`),W(v*10,`kmをmに直すところを確かめましょう。1km＝1000mです。`),W(v/10,`kmをmに直すところを確かめましょう。1km＝1000mです。`)].filter(x=>x!==v).concat([W(v*100,`kmをmに直すところを確かめましょう。1km＝1000mです。`)]),fs);
   const how=slow?`${rb('歩','ある')}きました`:`${rb('自転車','じてんしゃ')}で${rb('走','はし')}りました`;
   return {q:`ゆうたさんは ${dist} km の${rb('道','みち')}のりを ${t}${rb('分','ふん')}かけて${how}。${rb('同','おな')}じ${rb('速','はや')}さで${rb('進','すす')}むとして、${rb('分速','ふんそく')}は${rb('何','なん')} m ですか。`,...r,
     explain:`まず km を m に${rb('直','なお')}します。${dist} km＝${v*t} m です。${rb('分速','ふんそく')}＝${rb('道','みち')}のり÷${rb('時間','じかん')}だから、${v*t}÷${t}＝${v}（m）です。km のまま${rb('計算','けいさん')}すると、${rb('分速','ふんそく')} ${fm(v,1000)} km となり、m で${rb('答','こた')}える${rb('問題','もんだい')}に${rb('合','あ')}いません。`};
@@ -17357,7 +17382,7 @@ add('bunsuu_wari','jump','q',mk('y_bw_j1','分数のわり算（km を m に直�
 add('bunsuu_wari','jump','q',mk('y_bw_j2','分数のわり算（水そうをいっぱいにする）',()=>{
   const b=randInt(2,6), a=pick([1,2,3,4].filter(v=>v<b&&gcd(v,b)===1)), k=randInt(2,6), R=a*k, x=randInt(3,15), N=x+R, tm=k*b;
   const f=v=>`${v}${rb('分','ふん')}`;
-  const r=out(tm,[fm(N*b,a),fm(R*a,b),fm(x*b,a),tm+b,tm>b?tm-b:tm+2*b].filter(v=>String(v)!==String(tm)),f);
+  const r=out(tm,[W(fm(N*b,a),`すでに入っている水をひいていません。のこりの量（${N}－${x}）÷${a}/${b}です。`),W(fm(R*a,b),`かけ算になっています。のこりの量を、1分間に入る量でわります。`),W(fm(x*b,a),`入っている水の量でわっています。のこりの量（${N}－${x}）でわります。`),W(tm+b,`のこりの量（${N}－${x}）÷${a}/${b}を計算しましょう。`),W(tm>b?tm-b:tm+2*b,`のこりの量（${N}－${x}）÷${a}/${b}を計算しましょう。`)].filter(v=>String(v)!==String(tm)),f);
   return {q:`${rb('容積','ようせき')} ${N} L の${rb('水','すい')}そうに、すでに ${x} L の${rb('水','みず')}が${rb('入','はい')}っています。ここへ 1 ${rb('分間','ふんかん')}に ${a}/${b} L ずつ${rb('水','みず')}を${rb('入','い')}れると、いっぱいになるまでに ${rb('何','なん')}${rb('分','ぷん')}かかりますか。`,...r,
     explain:`あと${rb('入','い')}れる${rb('水','みず')}の${rb('量','りょう')}は ${N}－${x}＝${R}（L）です。${R}÷${a}/${b}＝${R}×${b}/${a}＝${tm}（${rb('分','ぶん')}）。${N} L ${rb('全部','ぜんぶ')}を${rb('入','い')}れる${rb('時間','じかん')}で${rb('計算','けいさん')}したり、すでに${rb('入','はい')}っている ${x} L を ひくのをわすれたりしないよう${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17367,7 +17392,7 @@ add('bunsuu_wari','jump','h',mk('y_bw_jh1','分数のわり算（わりきれる
   const g=gcd(a,c), L=b*d/gcd(b,d), l2=a*c/g;
   const ans=fm(g,L);
   if(b===d) return null;
-  const r=out(ans,[fm(g,b*d),fm(1,L),fm(l2,gcd(b,d)),fm(g+1,L),fm(g,L+1),fm(g*2,L)],v=>v);
+  const r=out(ans,[W(fm(g,b*d),`分母を最小公倍数にしましょう。`),W(fm(1,L),`分子は、分子どうしの最大公約数にします。`),W(fm(l2,gcd(b,d)),`分子と分母の決め方が反対です。分子は分子の最大公約数、分母は分母の最小公倍数です。`),W(fm(g+1,L),`分子は、分子どうしの最大公約数です。`),W(fm(g,L+1),`分母は、分母どうしの最小公倍数です。`),W(fm(g*2,L),`分子は、分子どうしの最大公約数です。`)],v=>v);
   const q1=a*L/b/g, q2=c*L/d/g;
   return {q:`${fm(a,b)} も ${fm(c,d)} も、ちょうどわりきれる（${rb('商','しょう')}が${rb('整数','せいすう')}になる）${rb('分数','ぶんすう')}のうち、いちばん${rb('大','おお')}きい${rb('分数','ぶんすう')}を もとめましょう。`,...r,
     explain:`わる${rb('数','かず')}を p/q とすると、${rb('商','しょう')}が${rb('整数','せいすう')}になるには、p は ${a} と ${c} の${rb('約数','やくすう')}、q は ${b} と ${d} の${rb('倍数','ばいすう')}である${rb('必要','ひつよう')}があります。いちばん${rb('大','おお')}きくするには、p は${rb('最大公約数','さいだいこうやくすう')} ${g}、q は${rb('最小公倍数','さいしょうこうばいすう')} ${L} にします。${rb('答','こた')}えは ${ans} です。たしかめ：${fm(a,b)}÷${ans}＝${q1}、${fm(c,d)}÷${ans}＝${q2} で、どちらも${rb('整数','せいすう')}です。`};
@@ -17385,7 +17410,7 @@ add('hi','hop','q',mk('y_hi_h1','比（単位をそろえる）',()=>{
   const ans=`${big/g}：${B/g}`;
   const o=pick(['リボン','テープ','ひも']);
   const cp=pick([[rb('赤','あか'),rb('白','しろ')],[rb('青','あお'),rb('黄色','きいろ')],[rb('白','しろ'),rb('赤','あか')]]);
-  const r=out(ans,[[A,B],[B/g,big/g],[big,B],[A*10,B],[A,B/g]].filter(p=>p[0]*B!==p[1]*big).map(p=>`${p[0]}：${p[1]}`),v=>v);
+  const r=out(ans,[W([A,B],`単位がそろっていません。${A}mをcmに直してから比べます。`),W([B/g,big/g],`前と後ろが反対です。`),W([big,B],`単位はそろっていますが、まだ簡単にしていません。最大公約数でわります。`),W([A*10,B],`1m＝100cmです。10倍ではありません。`),W([A,B/g],`単位をそろえてから、両方を同じ数でわります。`)].filter(p=>p[0]*B!==p[1]*big).map(p=>`${p[0]}：${p[1]}`),v=>v);
   return {q:`${cp[0]}い${o}の${rb('長','なが')}さは ${A} m、${cp[1]}い${o}の${rb('長','なが')}さは ${B} cm です。${cp[0]}い${o}と${cp[1]}い${o}の${rb('長','なが')}さの${rb('比','ひ')}を、いちばん${rb('簡単','かんたん')}な${rb('整数','せいすう')}の${rb('比','ひ')}で ${rb('表','あらわ')}しましょう。`,...r,
     explain:`${rb('比','ひ')}は ${rb('単位','たんい')}をそろえてから ${rb('考','かんが')}えます。${A} m＝${big} cm なので ${big}：${B}。${g>1?`${rb('両方','りょうほう')}を ${g} でわって ${ans} です。`:`これ以上 ${rb('簡単','かんたん')}にできないので ${ans} です。`}${A}：${B} のまま ${rb('答','こた')}えないように ${rb('気','き')}をつけましょう。`};
 }));
@@ -17396,7 +17421,7 @@ add('hi','hop','q',mk('y_hi_h2','比（比の値から比を選ぶ）',()=>{
   if(p===q||gcd(p,q)!==1) return null;
   const k=randInt(2,6);
   const ans=`${p*k}：${q*k}`;
-  const r=out(ans,[`${q*k}：${p*k}`,`${p+k}：${q+k}`,`${p*k}：${q*k+k}`,`${p*k}：${q}`],v=>v);
+  const r=out(ans,[W(`${q*k}：${p*k}`,`前と後ろが反対です。比の値は前÷後ろです。`),W(`${p+k}：${q+k}`,`両方に同じ数をたしても、比の値は同じになりません。`),W(`${p*k}：${q*k+k}`,`後ろだけに${k}をたしています。`),W(`${p*k}：${q}`,`前だけを${k}倍しています。両方に同じ数をかけます。`)],v=>v);
   return {q:`${rb('比','ひ')}の${rb('値','あたい')}が ${p}/${q} に なる${rb('比','ひ')}は、${rb('次','つぎ')}のうち どれですか。`,...r,
     explain:`${rb('比','ひ')}の${rb('値','あたい')}は「${rb('前','まえ')}の${rb('数','かず')}÷${rb('後','うし')}ろの${rb('数','かず')}」です。${p*k}÷${q*k}＝${p}/${q} なので ${ans} が ${rb('正','ただ')}しいです。${q*k}：${p*k} は ${rb('前','まえ')}と${rb('後','うし')}ろが ぎゃくで、${rb('比','ひ')}の${rb('値','あたい')}は ${q}/${p} になります。`};
 }));
@@ -17408,7 +17433,7 @@ add('hi','step','q',mk('y_hi_s1','比（比の値と合計）',()=>{
   const m=randInt(2,9), x=q*m, h=p*m, ans=x+h;
   const nm=pick([['ひろ','あき'],['はると','ゆい'],['そうた','みさき']]);
   const it=pick(['シール','カード','ビーだま']);
-  const r=out(ans,[h,x*p,x+p,ans+m,x,ans-m].filter(v=>v>0),String);
+  const r=out(ans,[W(h,`${x}×${p}/${q}を計算しましょう。`),W(x*p,`分母でわるのを忘れています。${x}×${p}/${q}です。`),W(x+p,`たし算になっています。${x}×${p}/${q}です。`),W(ans+m,`${x}×${p}/${q}を計算しましょう。`),W(x,`${nm[1]}さんの数のままです。${x}×${p}/${q}です。`),W(ans-m,`${x}×${p}/${q}を計算しましょう。`)].filter(v=>v>0),String);
   return {q:`${nm[0]}さんの もっている ${it}の${rb('数','かず')}は、${nm[1]}さんの${rb('数','かず')}の ${p}/${q} ${rb('倍','ばい')}です。${nm[1]}さんは ${x} こ もっています。${rb('2人','ふたり')}の ${it}を ぜんぶ ${rb('合','あ')}わせると ${rb('何','なん')}こですか。`,...r,
     explain:`${nm[1]}さんの ${x} こを ${q} つに ${rb('分','わ')}けて ${rb('考','かんが')}えます。1つ ぶんは ${x}÷${q}＝${m}。${nm[0]}さんは ${m}×${p}＝${h}（こ）。${rb('合計','ごうけい')}は ${x}＋${h}＝${ans}（こ）です。${nm[0]}さんの ぶんだけを ${rb('答','こた')}えないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17421,7 +17446,7 @@ add('hi','step','q',mk('y_hi_s2','比（全体に対する割合）',()=>{
   const col=pick([[rb('赤','あか'),rb('青','あお')],[rb('白','しろ'),rb('黒','くろ')],[rb('赤','あか'),rb('白','しろ')]]);
   const x=which===0?a:b, t=a+b;
   const ans=fm(x,t);
-  const r=out(ans,[fm(a,b),fm(b,a),fm(x,t+1),fm(x+1,t),fm(a===x?b:a,t)],v=>v);
+  const r=out(ans,[W(fm(a,b),`2つの比を分数にしただけです。全体（${a}＋${b}）をもとにします。`),W(fm(b,a),`2つの比を分数にしただけです。全体（${a}＋${b}）をもとにします。`),W(fm(x,t+1),`分母は全体の${a}＋${b}です。`),W(fm(x+1,t),`分子は、${col[which]}の比の数です。`),W(fm(a===x?b:a,t),`もう一方の色の割合です。`)],v=>v);
   const g=gcd(x,t);
   return {q:`${col[0]}い ビーだまと ${col[1]}い ビーだまの${rb('数','かず')}の${rb('比','ひ')}は ${a}：${b} です。${col[which]}い ビーだまは、ぜんたいの ${rb('何','なん')}${rb('分','ぶん')}の いくつですか。（${rb('約分','やくぶん')}できるときは ${rb('約分','やくぶん')}しましょう）`,...r,
     explain:`ぜんたいは ${a}＋${b}＝${t} にあたります。${col[which]}い ビーだまは ${x} にあたるので、${x}/${t}${g>1?`＝${ans}`:''} です。ぜんたいではなく もう ${rb('一方','いっぽう')}の ${rb('数','かず')}で わると まちがえます。`};
@@ -17439,7 +17464,7 @@ add('hi','jump','q',mk('y_hi_j1','比（代金と個数の比）',()=>{
   const ans=ask===0?a*k:b*k;
   const other=ask===0?b*k:a*k;
   const uu=ask===0?u1:u2;
-  const r=out(ans,[other,k*(a+b),Math.round(M/uu),Math.round(M/(u1+u2))*(ask===0?a:b),ans+k,ans-1].filter(v=>v>0),String);
+  const r=out(ans,[W(other,`もう一方の数です。`),W(k*(a+b),`1組（${a}こと${b}こ）の代金は${a}×${u1}＋${b}×${u2}円です。代金を1組の代金でわって、何組分かを出しましょう。`),W(Math.round(M/uu),`1組の代金で考えましょう。`),W(Math.round(M/(u1+u2))*(ask===0?a:b),`1組（${a}こと${b}こ）の代金を先に求めましょう。`),W(ans+k,`代金÷1組の代金で何組分かを出し、それに比の数をかけます。`),W(ans-1,`代金÷1組の代金で何組分かを出し、それに比の数をかけます。`)].filter(v=>v>0),String);
   const e=rb('円','えん');
   return {q:`1こ ${u1}${e}の ${pr[0]}と、1こ ${u2}${e}の ${pr[1]}を、こ${rb('数','すう')}の${rb('比','ひ')}が ${a}：${b} に なるように ${rb('買','か')}ったら、${rb('代金','だいきん')}は ぜんぶで ${M}${e}でした。${pr[ask]}は ${rb('何','なん')}こ ${rb('買','か')}いましたか。`,...r,
     explain:`${pr[0]}${a}こ と ${pr[1]}${b}こ を ひとまとまりと ${rb('考','かんが')}えます。ひとまとまりの${rb('代金','だいきん')}は ${a}×${u1}＋${b}×${u2}＝${X}（${e}）。${M}÷${X}＝${k}（まとまり）だから、${pr[ask]}は ${ask===0?a:b}×${k}＝${ans}（こ）です。${rb('代金','だいきん')}を 1こ${rb('分','ぶん')}の ねだんで わっても ${rb('答','こた')}えは でません。`};
@@ -17455,7 +17480,7 @@ add('hi','jump','q',mk('y_hi_j2','比（一部を比で分ける）',()=>{
   const ask=pick([0,1]);
   const ans=ask===0?a*unit:b*unit;
   const nm=ask===0?'あきさん':'ゆうさん';
-  const r=out(ans,[T/(a+b)*(ask===0?a:b),used,(ask===0?b:a)*unit,(q-p)*(T/q)/(a+b)*(ask===0?a:b),ans+unit].filter(v=>v>0&&Number.isInteger(v)),String);
+  const r=out(ans,[W(T/(a+b)*(ask===0?a:b),`全部の色紙を分けています。分けるのは、使った${p}/${q}の分だけです。`),W(used,`使った色紙の枚数です。それを${a}：${b}に分けます。`),W((ask===0?b:a)*unit,`もう一人の分です。`),W((q-p)*(T/q)/(a+b)*(ask===0?a:b),`のこった色紙を分けています。使った${p}/${q}を分けます。`),W(ans+unit,`使った枚数÷（${a}＋${b}）×比の数を計算しましょう。`)].filter(v=>v>0&&Number.isInteger(v)),String);
   return {q:`${T}${rb('枚','まい')}の${rb('色紙','いろがみ')}の うち、${p}/${q} を つかって、あきさんと ゆうさんに ${a}：${b} の${rb('比','ひ')}に ${rb('分','わ')}けて わたします。${nm}に わたす${rb('色紙','いろがみ')}は ${rb('何','なん')}${rb('枚','まい')}ですか。`,...r,
     explain:`まず つかう${rb('色紙','いろがみ')}は ${T}×${p}/${q}＝${used}（${rb('枚','まい')}）。これを ${a}：${b} に ${rb('分','わ')}けます。${a}＋${b}＝${a+b} なので 1 あたり ${used}÷${a+b}＝${unit}。${nm}は ${ask===0?a:b}×${unit}＝${ans}（${rb('枚','まい')}）です。${T}${rb('枚','まい')}ぜんぶを ${rb('分','わ')}けないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17467,7 +17492,7 @@ add('hi','jump','h',mk('y_hi_jh1','比（差は変わらない）',()=>{
   const uu=randInt(2,6), u=uu*100, n=100*randInt(1,c*uu-1);
   const D=(d-c)*u, ans=c*u-n;
   const e=rb('円','えん');
-  const r=out(ans,[c*u,d*u-n,u,c*u+n,D].filter(v=>v>0),String);
+  const r=out(ans,[W(c*u,`もらったあとの金額です。はじめの金額は、そこから${n}円をひきます。`),W(d*u-n,`あきさんの、はじめの金額です。`),W(u,`比の1にあたる金額です。`),W(c*u+n,`もらった分をたしています。はじめの金額は、もらったあとの金額から${n}円をひきます。`),W(D,`2人の金額の差のままです。`)].filter(v=>v>0),String);
   return {q:`あきさんと ゆうさんの もっている${rb('金額','きんがく')}の${rb('差','さ')}は ${D}${e}です。${rb('2人','ふたり')}が おじさんから ${n}${e}ずつ もらったところ、あきさんと ゆうさんの${rb('金額','きんがく')}の${rb('比','ひ')}は ${d}：${c} に なりました。ゆうさんの はじめの${rb('金額','きんがく')}は ${rb('何','なん')}${e}でしたか。`,...r,
     explain:`${rb('2人','ふたり')}に ${rb('同','おな')}じ${rb('金額','きんがく')}ずつ ふえても、${rb('差','さ')}は ${rb('変','か')}わりません。${rb('比','ひ')}の${rb('差','さ')} ${d}－${c}＝${d-c} が ${D}${e}なので、1 あたり ${D}÷${d-c}＝${u}（${e}）。もらった あとの ゆうさんは ${c}×${u}＝${c*u}（${e}）。はじめは ${c*u}－${n}＝${ans}（${e}）です。もらった あとの${rb('金額','きんがく')}を ${rb('答','こた')}えにしないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17476,7 +17501,7 @@ add('hi','jump','h',mk('y_hi_jh1','比（差は変わらない）',()=>{
 // hop 1：半径から、ぐるっと一周の長さ
 add('en','hop','q',mk('y_en_h1','円周（池のまわり）',()=>{
   const r0=randInt(2,40), ans=num(6.28*r0);
-  const r=out(ans,[num(3.14*r0),num(3.14*r0*r0),num(3.14*r0*r0*2),num(3.14*r0*4)],v=>v);
+  const r=out(ans,[W(num(3.14*r0),`半径×3.14になっています。円周は直径（半径×2）×3.14です。`),W(num(3.14*r0*r0),`面積を求めています。さくの長さは円周です。`),W(num(3.14*r0*r0*2),`面積の2倍です。さくの長さは円周（半径×2×3.14）です。`),W(num(3.14*r0*4),`半径×4×3.14になっています。直径は半径×2です。`)],v=>v);
   return {q:`${rb('半径','はんけい')} ${r0} m の${rb('円形','えんけい')}の${rb('池','いけ')}の まわりに、ぴったり${rb('一周','いっしゅう')}する さくを つくります。さくの${rb('長','なが')}さは ${rb('何','なん')} m ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`さくの${rb('長','なが')}さは ${rb('円周','えんしゅう')}です。${rb('円周','えんしゅう')}＝${rb('半径','はんけい')}×2×3.14 なので ${r0}×2×3.14＝${ans}（m）です。${rb('半径','はんけい')}に 3.14 をかけるだけでは ${rb('半分','はんぶん')}の${rb('長','なが')}さです。`};
 }));
@@ -17486,7 +17511,7 @@ add('en','hop','q',mk('y_en_h2','円の面積（式を選ぶ）',()=>{
   const r0=randInt(3,18), d=2*r0;
   const o=pick([`お${rb('皿','さら')}`,'ピザ','ケーキ','コースター']);
   const ans=`${r0}×${r0}×3.14`;
-  const r=out(ans,[`${d}×${d}×3.14`,`${d}×3.14`,`${r0}×2×3.14`,`${d}×${r0}×3.14`],v=>v);
+  const r=out(ans,[W(`${d}×${d}×3.14`,`直径×直径にしています。面積は半径×半径×3.14です。`),W(`${d}×3.14`,`直径×3.14は円周の長さを求める式です。`),W(`${r0}×2×3.14`,`半径×2×3.14は円周の長さを求める式です。`),W(`${d}×${r0}×3.14`,`半径×直径になっています。半径×半径×3.14です。`)],v=>v);
   return {q:`${o}の${rb('直径','ちょっけい')}は ${d} cm です。この${rb('円','えん')}の${rb('面積','めんせき')}を もとめる${rb('式','しき')}は どれですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`${rb('面積','めんせき')}は ${rb('半径','はんけい')}×${rb('半径','はんけい')}×3.14 で もとめます。${rb('半径','はんけい')}は ${d}÷2＝${r0}（cm）なので、${ans}＝${num(3.14*r0*r0)}（cm²）です。${rb('直径','ちょっけい')}をそのまま かけないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17494,7 +17519,7 @@ add('en','hop','q',mk('y_en_h2','円の面積（式を選ぶ）',()=>{
 // step 1：円周から面積（円周→直径→半径→面積）
 add('en','step','q',mk('y_en_s1','円の面積（円周から）',()=>{
   const r0=randInt(2,50), L=num(6.28*r0), ans=num(3.14*r0*r0);
-  const r=out(ans,[num(3.14*4*r0*r0),num(3.14*r0*r0*2),num(3.14*r0),num(3.14*(r0+1)*(r0+1)),num(3.14*(r0-1)*(r0-1))].filter(v=>Number(v)>0),v=>v);
+  const r=out(ans,[W(num(3.14*4*r0*r0),`直径×直径にしています。円周÷3.14で直径、その半分が半径です。`),W(num(3.14*r0*r0*2),`2倍しています。円周÷3.14÷2で半径を出し、半径×半径×3.14です。`),W(num(3.14*r0),`半径×3.14になっています。面積は半径×半径×3.14です。`),W(num(3.14*(r0+1)*(r0+1)),`半径は円周÷3.14÷2です。もう一度確かめましょう。`),W(num(3.14*(r0-1)*(r0-1)),`半径は円周÷3.14÷2です。もう一度確かめましょう。`)].filter(v=>Number(v)>0),v=>v);
   return {q:`${rb('円周','えんしゅう')}の${rb('長','なが')}さが ${L} cm の${rb('円','えん')}の${rb('面積','めんせき')}は ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`${rb('円周','えんしゅう')}＝${rb('直径','ちょっけい')}×3.14 なので、${rb('直径','ちょっけい')}は ${L}÷3.14＝${2*r0}（cm）。${rb('半径','はんけい')}は ${2*r0}÷2＝${r0}（cm）。${rb('面積','めんせき')}は ${r0}×${r0}×3.14＝${ans}（cm²）です。${rb('直径','ちょっけい')}を ${rb('半径','はんけい')}と まちがえやすいので ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17503,7 +17528,7 @@ add('en','step','q',mk('y_en_s1','円の面積（円周から）',()=>{
 add('en','step','q',mk('y_en_s2','円周（車輪と道のり）',()=>{
   const d=10*randInt(2,9), n=5*randInt(1,20);
   const ans=num(3.14*d*n/100);
-  const r=out(ans,[num(3.14*d*n),num(3.14*d*n/10),num(3.14*d*n/1000),num(3.14*d/2*n/100)],v=>v);
+  const r=out(ans,[W(num(3.14*d*n),`cmのままです。mに直しましょう（100cm＝1m）。`),W(num(3.14*d*n/10),`単位の直し方を確かめましょう。100cm＝1mです。`),W(num(3.14*d*n/1000),`単位の直し方を確かめましょう。100cm＝1mです。`),W(num(3.14*d/2*n/100),`半径で円周を求めています。円周は直径×3.14です。`)],v=>v);
   return {q:`${rb('直径','ちょっけい')} ${d} cm の${rb('車輪','しゃりん')}の${rb('自転車','じてんしゃ')}が あります。${rb('車輪','しゃりん')}が ちょうど ${n} ${rb('回転','かいてん')}するあいだに ${rb('進','すす')}む${rb('道','みち')}のりは ${rb('何','なん')} m ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`${rb('車輪','しゃりん')}が 1 ${rb('回転','かいてん')}で ${rb('進','すす')}む${rb('長','なが')}さは ${rb('円周','えんしゅう')}で、${d}×3.14＝${num(3.14*d)}（cm）。${n} ${rb('回転','かいてん')}で ${num(3.14*d)}×${n}＝${num(3.14*d*n)}（cm）。1 m＝100 cm なので ${num(3.14*d*n)}÷100＝${ans}（m）です。cm のまま ${rb('答','こた')}えないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17512,7 +17537,7 @@ add('en','step','q',mk('y_en_s2','円周（車輪と道のり）',()=>{
 add('en','jump','q',mk('y_en_j1','円の面積（トラックの形）',()=>{
   const r0=randInt(2,8), L=randInt(4,20), t=2*r0;
   const ans=num(t*L+3.14*r0*r0);
-  const r=out(ans,[num(t*L+3.14*r0*r0/2),num(t*L+3.14*t*t),num(t*L+3.14*r0),num(t*L),num(3.14*r0*r0+L*r0)],v=>v);
+  const r=out(ans,[W(num(t*L+3.14*r0*r0/2),`半円は2つあります。2つで円1つ分の面積です。`),W(num(t*L+3.14*t*t),`半径ではなく、たての長さ（直径）を使っています。半径は${t}÷2です。`),W(num(t*L+3.14*r0),`半径×3.14になっています。円の面積は半径×半径×3.14です。`),W(num(t*L),`長方形だけです。両はしの半円2つ（円1つ分）の面積もたします。`),W(num(3.14*r0*r0+L*r0),`長方形の面積がちがいます。たて×よこです。`)],v=>v);
   return {q:`たて ${t} m、よこ ${L} m の${rb('長方形','ちょうほうけい')}の ${rb('左右','さゆう')}の はしに、たての${rb('辺','へん')}を ${rb('直径','ちょっけい')}とする${rb('半円','はんえん')}を 1つずつ つけた${rb('形','かたち')}（${rb('陸上','りくじょう')}トラックのような ${rb('形','かたち')}）の${rb('面積','めんせき')}は ${rb('何','なん')} m² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`${rb('長方形','ちょうほうけい')}の${rb('面積','めんせき')}は ${t}×${L}＝${t*L}（m²）。${rb('半円','はんえん')}が 2つで 1つの${rb('円','えん')}になり、${rb('半径','はんけい')}は ${t}÷2＝${r0}（m）なので ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}（m²）。${rb('合計','ごうけい')}は ${ans}（m²）です。${rb('半円','はんえん')}を 1つ ぶんしか たさない まちがいに ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17523,7 +17548,7 @@ add('en','jump','q',mk('y_en_j2','円の面積（並んだ円の外側）',()=>{
   const ans=num(s*s-k*k*3.14*r0*r0);
   const nm=k*k;
   const o=pick([`${rb('正方形','せいほうけい')}の${rb('板','いた')}`,`${rb('正方形','せいほうけい')}の${rb('折','お')}り${rb('紙','がみ')}`,`${rb('正方形','せいほうけい')}の タイル`]);
-  const r=out(ans,[num(s*s-3.14*r0*r0),num(s*s-k*3.14*r0*r0),num(nm*3.14*r0*r0),num(s*s-nm*3.14*r0),num(s*s-nm*3.14*r0*r0/2)].filter(v=>Number(v)>0),v=>v);
+  const r=out(ans,[W(num(s*s-3.14*r0*r0),`円を1つしかひいていません。円は全部で${nm}こです。`),W(num(s*s-k*3.14*r0*r0),`円を${k}こしかひいていません。円は全部で${nm}こです。`),W(num(nm*3.14*r0*r0),`円の面積の合計です。正方形からひきます。`),W(num(s*s-nm*3.14*r0),`円の面積は半径×半径×3.14です。`),W(num(s*s-nm*3.14*r0*r0/2),`円1つの面積を2でわっています。`)].filter(v=>Number(v)>0),v=>v);
   return {q:`1${rb('辺','へん')}が ${s} cm の${o}の${rb('中','なか')}に、${rb('同','おな')}じ${rb('大','おお')}きさの${rb('円','えん')}を たてに ${k}こ、よこに ${k}こ、すきまなく ならべて ぴったり かきました（${rb('円','えん')}は ぜんぶで ${nm}こ）。${rb('円','えん')}の そとがわの 部分の${rb('面積','めんせき')}は ${rb('合計','ごうけい')}で ${rb('何','なん')} cm² ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`.replace('部分',rb('部分','ぶぶん')),...r,
     explain:`${rb('円','えん')}の${rb('直径','ちょっけい')}は ${s}÷${k}＝${2*r0}（cm）なので、${rb('半径','はんけい')}は ${r0} cm。${rb('円','えん')}1つの${rb('面積','めんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}（cm²）で、${nm}こ${rb('分','ぶん')}は ${num(nm*3.14*r0*r0)}（cm²）。${rb('正方形','せいほうけい')}は ${s}×${s}＝${s*s}（cm²）だから、${s*s}－${num(nm*3.14*r0*r0)}＝${ans}（cm²）です。${rb('半径','はんけい')}を ${rb('直径','ちょっけい')}と まちがえないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17531,7 +17556,7 @@ add('en','jump','q',mk('y_en_j2','円の面積（並んだ円の外側）',()=>{
 // jump 発展：池のまわりのロープを広げる（半径に関係なく 2×3.14×はなす長さ）
 add('en','jump','h',mk('y_en_jh1','円周（ロープをはなす）',()=>{
   const r0=randInt(2,30), w=randInt(1,5), ans=num(6.28*w);
-  const r=out(ans,[num(6.28*(r0+w)),num(3.14*w),num(6.28*r0*w),num(6.28*r0),num(3.14*(r0+w))],v=>v);
+  const r=out(ans,[W(num(6.28*(r0+w)),`はなしたあとのロープ全体の長さです。のびた長さは、そこからもとの長さをひきます。`),W(num(3.14*w),`半径のふえた分×3.14になっています。直径は${w}×2ふえるので、${w}×2×3.14です。`),W(num(6.28*r0*w),`かけ方がちがいます。のびる長さは、ふえた直径（${w}×2）×3.14です。`),W(num(6.28*r0),`もとのロープの長さです。`),W(num(3.14*(r0+w)),`半径×3.14になっています。`)],v=>v);
   return {q:`${rb('半径','はんけい')} ${r0} m の${rb('円形','えんけい')}の${rb('池','いけ')}の まわりを、ロープで ぴったり${rb('一周','いっしゅう')}しました。つぎに、ロープを ${rb('池','いけ')}から どこも ${w} m ずつ はなして ${rb('一周','いっしゅう')}させます。ロープは、はじめより ${rb('何','なん')} m ${rb('長','なが')}く なりますか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`はじめの${rb('円周','えんしゅう')}は ${r0}×2×3.14、はなしたあとは（${r0}＋${w}）×2×3.14 です。その${rb('差','さ')}は ${w}×2×3.14＝${ans}（m）で、${rb('池','いけ')}の${rb('大','おお')}きさには ${rb('関係','かんけい')}しません。${rb('新','あたら')}しい${rb('円周','えんしゅう')}を そのまま ${rb('答','こた')}えないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17543,7 +17568,7 @@ add('taiseki','hop','q',mk('y_ts_h1','体積（入れ物と水のかさ）',()=>
   const a=pick(S), b=pick(S), c=pick(S), v=a*b*c;
   if(v%100!==0) return null;
   const ans=num(v/1000);
-  const r=out(ans,[String(v),num(v/100),num(v/10000),num(v/10)],x=>x);
+  const r=out(ans,[W(String(v),`cm³のままです。1L＝1000cm³なので、1000でわります。`),W(num(v/100),`100でわっています。1000でわります。`),W(num(v/10000),`10000でわっています。1000でわります。`),W(num(v/10),`10でわっています。1000でわります。`)],x=>x);
   return {q:`たて ${a} cm、よこ ${b} cm、${rb('深','ふか')}さ ${c} cm の${rb('直方体','ちょくほうたい')}の${rb('入','い')}れ${rb('物','もの')}に、${rb('水','みず')}を いっぱいに ${rb('入','い')}れました。${rb('水','みず')}は ${rb('何','なん')} L ですか。（1 L＝1000 cm³）`,...r,
     explain:`${rb('体積','たいせき')}は ${a}×${b}×${c}＝${v}（cm³）です。1 L＝1000 cm³ なので、${v}÷1000＝${ans}（L）です。cm³ の${rb('数','かず')}を そのまま L に しないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17551,7 +17576,7 @@ add('taiseki','hop','q',mk('y_ts_h1','体積（入れ物と水のかさ）',()=>
 // hop 2：底面が平行四辺形の四角柱（斜めの辺にだまされない）
 add('taiseki','hop','q',mk('y_ts_h2','体積（平行四辺形の柱）',()=>{
   const a=randInt(4,15), b=randInt(3,10), c=b+randInt(1,4), h=randInt(2,12), ans=a*b*h;
-  const r=out(ans,[a*c*h,a*b*h/2,a*b*c,(a+b)*h,ans+a].filter(x=>x!==ans&&x>0),x=>String(num(x)));
+  const r=out(ans,[W(a*c*h,`ななめの辺を高さにしています。平行四辺形の面積は底辺×高さです。`),W(a*b*h/2,`÷2はいりません。平行四辺形の面積は底辺×高さです。`),W(a*b*c,`柱の高さをかけ忘れ、ななめの辺をかけています。`),W((a+b)*h,`たし算になっています。底面積（底辺×高さ）×柱の高さです。`),W(ans+a,`底面積（${a}×${b}）×${h}を計算しましょう。`)].filter(x=>x!==ans&&x>0),x=>String(num(x)));
   return {q:`${rb('底面','ていめん')}が ${rb('底辺','ていへん')} ${a} cm、${rb('高','たか')}さ ${b} cm、${rb('斜','なな')}めの${rb('辺','へん')} ${c} cm の${rb('平行四辺形','へいこうしへんけい')}で、${rb('柱','はしら')}の${rb('高','たか')}さが ${h} cm の${rb('四角柱','しかくちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
     explain:`${rb('底面積','ていめんせき')}は ${rb('底辺','ていへん')}×${rb('高','たか')}さ＝${a}×${b}＝${a*b}（cm²）。${rb('体積','たいせき')}＝${rb('底面積','ていめんせき')}×${rb('柱','はしら')}の${rb('高','たか')}さ なので ${a*b}×${h}＝${ans}（cm³）です。${rb('斜','なな')}めの${rb('辺','へん')} ${c} cm は ${rb('高','たか')}さでは ないので つかいません。`};
 }));
@@ -17562,7 +17587,7 @@ add('taiseki','step','q',mk('y_ts_s1','体積（水の量から深さ）',()=>{
   const a=pick(S), b=pick(S), h=randInt(2,30), v=a*b*h;
   if(a===b||v%500!==0) return null;
   const L=num(v/1000);
-  const r=out(h,[num(v/a),num(v/b),num(h/10),num(h*10),h+2,h-1].filter(x=>Number(x)>0),x=>String(num(x)));
+  const r=out(h,[W(num(v/a),`たてでしかわっていません。底面積（たて×よこ）でわります。`),W(num(v/b),`よこでしかわっていません。底面積（たて×よこ）でわります。`),W(num(h/10),`単位の直し方を確かめましょう。1L＝1000cm³です。`),W(num(h*10),`単位の直し方を確かめましょう。1L＝1000cm³です。`),W(h+2,`水の体積（cm³）÷底面積を計算しましょう。`),W(h-1,`水の体積（cm³）÷底面積を計算しましょう。`)].filter(x=>Number(x)>0),x=>String(num(x)));
   return {q:`たて ${a} cm、よこ ${b} cm の${rb('直方体','ちょくほうたい')}の${rb('水','すい')}そうに、${rb('水','みず')}を ${L} L ${rb('入','い')}れました。${rb('水','みず')}の${rb('深','ふか')}さは ${rb('何','なん')} cm に なりますか。（1 L＝1000 cm³。${rb('水','すい')}そうは じゅうぶんに ${rb('深','ふか')}いものとします）`,...r,
     explain:`${L} L＝${v} cm³ です。${rb('底面積','ていめんせき')}は ${a}×${b}＝${a*b}（cm²）。${rb('深','ふか')}さ＝${rb('体積','たいせき')}÷${rb('底面積','ていめんせき')}なので ${v}÷${a*b}＝${h}（cm）です。L を cm³ に ${rb('直','なお')}す ことを わすれやすいので ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17577,11 +17602,11 @@ add('taiseki','step','q',mk('y_ts_s2','体積（円柱の入れ物の水のか�
   if(unit==='L'){
     if(v100%1000!==0) return null;
     ans=num(v100/100000);
-    wr=[num(v100/100),num(3.14*d*d*h/1000),num(3.14*r0*h/1000),num(v100/10000)];
+    wr=[W(num(v100/100),`cm³のままです。1L＝1000cm³です。`),W(num(3.14*d*d*h/1000),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*r0*h/1000),`底面積は半径×半径×3.14です。`),W(num(v100/10000),`単位の直し方を確かめましょう。1L＝1000cm³です。`)];
   } else {
     if(v100%100!==0) return null;
     ans=num(v100/100);
-    wr=[num(v100/100000),num(3.14*d*d*h),num(3.14*r0*h),num(v100/10000)];
+    wr=[W(num(v100/100000),`Lで答えています。1cm³＝1mLです。`),W(num(3.14*d*d*h),`直径×直径にしています。半径（直径÷2）を使いましょう。`),W(num(3.14*r0*h),`底面積は半径×半径×3.14です。`),W(num(v100/10000),`1cm³＝1mLです。体積（cm³）がそのままmLになります。`)];
   }
   const r=out(ans,wr,x=>x);
   const vcm=num(v100/100);
@@ -17593,7 +17618,7 @@ add('taiseki','step','q',mk('y_ts_s2','体積（円柱の入れ物の水のか�
 add('taiseki','jump','q',mk('y_ts_j1','体積（水面の上がりから）',()=>{
   const r0=randInt(3,10), d=2*r0, h1=randInt(5,15), k=randInt(1,5), h2=h1+k;
   const ans=num(3.14*r0*r0*k);
-  const r=out(ans,[num(3.14*r0*r0*h2),num(3.14*d*d*k),num(3.14*r0*k),num(3.14*r0*r0*h1)],x=>x);
+  const r=out(ans,[W(num(3.14*r0*r0*h2),`水面全体の高さを使っています。石の体積は、上がった分の高さ（${h2}－${h1}）で求めます。`),W(num(3.14*d*d*k),`直径×直径にしています。半径を使いましょう。`),W(num(3.14*r0*k),`底面積は半径×半径×3.14です。`),W(num(3.14*r0*r0*h1),`はじめの水の体積です。上がった分の高さで求めます。`)],x=>x);
   return {q:`${rb('底面','ていめん')}の${rb('直径','ちょっけい')}が ${d} cm の${rb('円柱','えんちゅう')}の ${rb('形','かたち')}をした ${rb('水','すい')}そうに、${rb('水','みず')}が ${h1} cm の${rb('深','ふか')}さまで ${rb('入','はい')}っています。この${rb('中','なか')}に ${rb('石','いし')}を しずめたら、${rb('水面','すいめん')}が ${h2} cm の${rb('高','たか')}さに なりました。${rb('石','いし')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。（${rb('円周率','えんしゅうりつ')}は 3.14。${rb('水','みず')}は あふれませんでした）`,...r,
     explain:`${rb('石','いし')}の${rb('体積','たいせき')}は、${rb('上','あ')}がった${rb('水','みず')}の${rb('体積','たいせき')}と ${rb('同','おな')}じです。${rb('上','あ')}がった${rb('高','たか')}さは ${h2}－${h1}＝${k}（cm）。${rb('半径','はんけい')}は ${d}÷2＝${r0}（cm）なので、${r0}×${r0}×3.14×${k}＝${ans}（cm³）です。${h2} cm を そのまま ${rb('高','たか')}さに つかわないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17602,7 +17627,7 @@ add('taiseki','jump','q',mk('y_ts_j1','体積（水面の上がりから）',()=
 add('taiseki','jump','q',mk('y_ts_j2','体積（展開図の側面から）',()=>{
   const d=2*randInt(2,10), r0=d/2, h=randInt(3,15), L=num(3.14*d);
   const ans=num(3.14*r0*r0*h);
-  const r=out(ans,[num(3.14*d*d*h),num(3.14*d*h),num(3.14*r0*r0),num(3.14*r0*h),num(3.14*r0*r0*h/3)],x=>x);
+  const r=out(ans,[W(num(3.14*d*d*h),`直径×直径にしています。側面のよこの長さ＝円周なので、直径＝${L}÷3.14、半径はその半分です。`),W(num(3.14*d*h),`直径×3.14×高さは側面の面積です。体積は底面積×高さです。`),W(num(3.14*r0*r0),`底面積だけです。高さ${h}もかけます。`),W(num(3.14*r0*h),`半径を1回しかかけていません。`),W(num(3.14*r0*r0*h/3),`3でわっています。円柱は底面積×高さです。`)],x=>x);
   return {q:`${rb('円柱','えんちゅう')}の${rb('展開図','てんかいず')}を かきました。${rb('側面','そくめん')}の${rb('長方形','ちょうほうけい')}は、よこの${rb('長','なが')}さが ${L} cm、たての${rb('長','なが')}さが ${h} cm です。この${rb('円柱','えんちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。（${rb('円周率','えんしゅうりつ')}は 3.14）`,...r,
     explain:`${rb('側面','そくめん')}の よこの${rb('長','なが')}さは ${rb('底面','ていめん')}の${rb('円周','えんしゅう')}と ${rb('同','おな')}じです。${rb('直径','ちょっけい')}は ${L}÷3.14＝${d}（cm）、${rb('半径','はんけい')}は ${r0} cm。${rb('底面積','ていめんせき')}は ${r0}×${r0}×3.14＝${num(3.14*r0*r0)}（cm²）で、${rb('体積','たいせき')}は ${num(3.14*r0*r0)}×${h}＝${ans}（cm³）です。${rb('直径','ちょっけい')}を ${rb('半径','はんけい')}と まちがえないように ${rb('注意','ちゅうい')}しましょう。`};
 }));
@@ -17618,7 +17643,7 @@ add('taiseki','jump','h',mk('y_ts_jh1','体積（半径と高さを変える）'
   const o=pick([`${rb('入','い')}れ${rb('物','もの')}`,`${rb('缶','かん')}`,`ゼリーの${rb('型','かた')}`]);
   const o1=pick([`${rb('円柱','えんちゅう')}の ${rb('形','かたち')}をした ${o}`]);
   const bv=bn/bd;
-  const r=out(ans,[V0*a*bv,V0*a*a,V0*a*a*a*bv,V0*bv,V0*(a+bn/bd)].map(x=>Math.round(x*100)/100).filter(x=>x>0),String);
+  const r=out(ans,[W(V0*a*bv,`半径を${a}倍にすると、底面積は${a}×${a}倍になります。`),W(V0*a*a,`高さの変化もかけます。`),W(V0*a*a*a*bv,`半径の倍は2回だけかけます（底面積は半径×半径）。`),W(V0*bv,`半径の変化もかけます。底面積は${a}×${a}倍です。`),W(V0*(a+bn/bd),`たし算になっています。体積は（${a}×${a}）倍と高さの倍をかけます。`)].map(x=>Math.round(x*100)/100).filter(x=>x>0),String);
   const ord=pick([0,1]);
   return {q:`もとの${rb('体積','たいせき')}が ${V0} cm³ の${o1}が あります。${ord===0?`${rs}し、${hs}`:`${hs}し、${rs}`}して、あたらしい ${rb('円柱','えんちゅう')}を つくりました。あたらしい ${rb('円柱','えんちゅう')}の${rb('体積','たいせき')}は ${rb('何','なん')} cm³ ですか。`,...r,
     explain:`${rb('円柱','えんちゅう')}の${rb('体積','たいせき')}は ${rb('半径','はんけい')}×${rb('半径','はんけい')}×3.14×${rb('高','たか')}さ です。${rb('半径','はんけい')}を ${a} ${rb('倍','ばい')}にすると、${rb('半径','はんけい')}を 2 ${rb('回','かい')} かけるので ${a}×${a}＝${a*a}（${rb('倍','ばい')}）になります。${rb('高','たか')}さは ${bd===1?bn:(bd===2?'1/2':'1/3')} ${rb('倍','ばい')}。ぜんぶで ${a*a}×${bd===1?bn:(bd===2?'1/2':'1/3')}＝${a*a*bn/bd}（${rb('倍','ばい')}）なので、${V0}×${a*a*bn/bd}＝${ans}（cm³）です。${rb('半径','はんけい')}を ${a} ${rb('倍','ばい')}にしても ${rb('体積','たいせき')}は ${a} ${rb('倍','ばい')}では ありません。`};
@@ -17642,7 +17667,7 @@ add('oyoso','hop','q',mk('y_oy_h1','概数での見積もり',()=>{
   const a=randInt(21,98), b=randInt(101,498);
   if(a%10===0||b%100===0) return null;
   const ra=Math.round(a/10)*10, rbb=Math.round(b/100)*100, v=ra*rbb;
-  const r=S3o(v,[v*10,v/10,a*b,ra*rbb+ra],x=>`${x} m²`);
+  const r=S3o(v,[W(v*10,`0の数を確かめましょう。${ra}×${rbb}です。`),W(v/10,`0の数を確かめましょう。${ra}×${rbb}です。`),W(a*b,`概数にしないで計算しています。上から1けたの概数（${ra}と${rbb}）にしてからかけます。`),W(ra*rbb+ra,`${ra}×${rbb}を計算しましょう。たし算はいりません。`)],x=>`${x} m²`);
   return {q:S3Z(`${sc}の[形|かたち]を、たて ${a} m、よこ ${b} m の[長方形|ちょうほうけい]とみて、それぞれ[上|うえ]から 1 けたの[概数|がいすう]にして[面積|めんせき]を[見積|みつ]もります。およその[面積|めんせき]は[何|なん]m² ですか。`),...r,
     explain:S3Z(`${a} は ${ra}、${b} は ${rbb} と[四捨五入|ししゃごにゅう]します。${ra}×${rbb}＝${v}（m²）です。0 の[数|かず]をかぞえまちがえて[桁|けた]をまちがえやすいので、[気|き]をつけましょう。`)};
 }));
@@ -17650,7 +17675,7 @@ add('oyoso','hop','q',mk('y_oy_h2','体積と容積の単位',()=>{
   const d=[10,20,25,30,40,50], a=pick(d), b=pick(d), c=pick([10,20,30,40,50]);
   const v=a*b*c, L=v/1000; if(L<1||L>100) return null;
   const sc=pick(['[水|みず]そう','バケツ','[箱形|はこがた]のようき']);
-  const r=S3o(L,[v/100,v/10000,v,L*10,L/10],x=>`${num(x)} L`);
+  const r=S3o(L,[W(v/100,`1L＝1000cm³です。1000でわりましょう。`),W(v/10000,`1L＝1000cm³です。1000でわりましょう。`),W(v,`cm³のままです。1000でわってLに直します。`),W(L*10,`単位の直し方を確かめましょう。1L＝1000cm³です。`),W(L/10,`単位の直し方を確かめましょう。1L＝1000cm³です。`)],x=>`${num(x)} L`);
   return {q:S3Z(`${sc}の[内|うち]がわは、たて ${a} cm、よこ ${b} cm、[深|ふか]さ ${c} cm の[直方体|ちょくほうたい]とみなせます。いっぱいに[入|はい]る[水|みず]の[量|りょう]は[何|なん]L ですか。（1 L は 1000 cm³）`),...r,
     explain:S3Z(`[体積|たいせき]は ${a}×${b}×${c}＝${v}（cm³）。1 L が 1000 cm³ なので ${v}÷1000＝${num(L)}（L）です。÷1000 を[忘|わす]れたり、÷100 にしたりしないように[注意|ちゅうい]します。`)};
 }));
@@ -17658,7 +17683,7 @@ add('oyoso','step','q',mk('y_oy_s1','およその面積（逆算）',()=>{
   const r0=randInt(2,15), S=num(3.14*r0*r0), askD=pick([true,false]);
   const sc=pick(['[池|いけ]','[花|はな]だん','[広場|ひろば]']);
   const ans=askD?2*r0:r0;
-  const w=askD?[r0,r0*r0,4*r0,r0*r0*2]:[2*r0,r0*r0,4*r0,r0*r0*2];
+  const w=askD?[W(r0,`それは半径です。直径は半径×2です。`),W(r0*r0,`半径×半径の値です。同じ数を2回かけて${r0*r0}になる数が半径です。`),W(4*r0,`半径×4になっています。直径は半径×2です。`),W(r0*r0*2,`半径×半径の2倍です。まず半径を求めましょう。`)]:[W(2*r0,`それは直径です。半径は直径の半分です。`),W(r0*r0,`半径×半径の値です。同じ数を2回かけて${r0*r0}になる数が半径です。`),W(4*r0,`同じ数を2回かけて${r0*r0}になる数をさがしましょう。`),W(r0*r0*2,`面積÷3.14で半径×半径を出し、同じ数を2回かけてその値になる数をさがします。`)];
   const r=S3o(ans,w,x=>`${num(x)} m`);
   return {q:S3Z(`${sc}の[形|かたち]を[円|えん]とみなすと、[面積|めんせき]はおよそ ${S} m² でした。この[円|えん]の${askD?'[直径|ちょっけい]':'[半径|はんけい]'}は[何|なん]m ですか。（[円周率|えんしゅうりつ]は 3.14）`),...r,
     explain:S3Z(`[半径|はんけい]×[半径|はんけい]×3.14＝${S} なので、[半径|はんけい]×[半径|はんけい]＝${S}÷3.14＝${r0*r0}。${r0}×${r0}＝${r0*r0} だから[半径|はんけい]は ${r0} m です。${askD?`[直径|ちょっけい]は ${r0}×2＝${2*r0}（m）です。`:''}${r0*r0} を[半径|はんけい]としないように[注意|ちゅうい]します。`)};
@@ -17668,14 +17693,14 @@ add('oyoso','step','q',mk('y_oy_s2','およその面積（はさんで見積も�
   const lo=c*d, hi=a*b; if(lo>=hi) return null;
   const sc=pick(['[池|いけ]','[湖|みずうみ]','[島|しま]','[花|はな]だん']);
   const f=v=>`${v[0]} m²より[大|おお]きく、${v[1]} m²より[小|ちい]さい`;
-  const r=S3o([lo,hi],[[hi,hi+lo],[hi,hi*2],[0,lo],[hi+lo,hi*2+lo]],f);
+  const r=S3o([lo,hi],[W([hi,hi+lo],`大きい方の数がちがいます。外がわの長方形は${a}×${b}です。`),W([hi,hi*2],`大きい方の数がちがいます。外がわの長方形は${a}×${b}です。`),W([0,lo],`小さい方の数がちがいます。内がわの長方形は${c}×${d}です。`),W([hi+lo,hi*2+lo],`内がわ（${c}×${d}）より大きく、外がわ（${a}×${b}）より小さくなります。`)],f);
   return {q:S3Z(`${sc}の[形|かたち]を、[内|うち]がわにぴったり[入|はい]る[長方形|ちょうほうけい]（たて ${c} m、よこ ${d} m）と、[外|そと]がわからぴったり[囲|かこ]む[長方形|ちょうほうけい]（たて ${a} m、よこ ${b} m）ではさんで[考|かんが]えます。${sc}の[面積|めんせき]について、[正|ただ]しいものはどれですか。`),...r,
     explain:S3Z(`[内|うち]がわの[長方形|ちょうほうけい]は ${c}×${d}＝${lo}（m²）、[外|そと]がわは ${a}×${b}＝${hi}（m²）。${sc}はその[間|あいだ]に[入|はい]るので、${lo} m² より[大|おお]きく ${hi} m² より[小|ちい]さいと[分|わ]かります。[小|ちい]さい[方|ほう]を[先|さき]に[書|か]くのを[間違|まちが]えやすいです。`)};
 }));
 add('oyoso','jump','q',mk('y_oy_j1','およその体積（水の深さ）',()=>{
   const a=pick([4,5,6,8,10,12,15,20]), b=pick([3,4,5,6,8,10,12]), d=randInt(6,30)*5;
   const V=num(a*b*d/100);
-  const r=S3o(d,[d/100,d*10,Math.round(d/(a+b)),d/10].filter(x=>x!==d),x=>`${num(x)} cm`);
+  const r=S3o(d,[W(d/100,`単位を確かめましょう。1m＝100cmです。`),W(d*10,`単位を確かめましょう。1m＝100cmです。`),W(Math.round(d/(a+b)),`たて＋よこでわっています。深さ＝体積÷底面積（たて×よこ）です。`),W(d/10,`単位を確かめましょう。1m＝100cmです。`)].filter(x=>x!==d),x=>`${num(x)} cm`);
   return {q:S3Z(`たて ${a} m、よこ ${b} m の[長方形|ちょうほうけい]の[底面|ていめん]をもつプールに、${V} m³ の[水|みず]を[入|い]れました。[水|みず]の[深|ふか]さは[何|なん]cm ですか。（プールは[直方体|ちょくほうたい]とみなします）`),...r,
     explain:S3Z(`[底面積|ていめんせき]は ${a}×${b}＝${a*b}（m²）。[深|ふか]さ＝${V}÷${a*b}＝${num(d/100)}（m）。1 m＝100 cm なので ${d} cm です。m のまま[答|こた]えてしまう[間違|まちが]いが[多|おお]いです。`)};
 }));
@@ -17683,7 +17708,7 @@ add('oyoso','jump','q',mk('y_oy_j2','およその面積（人数の見積もり�
   const a=pick([20,30,40,50,60,80]), b=pick([30,40,50,60,70,90,100]), s=pick([1,2,4]);
   const n=a*b/s;
   const sc=pick(['[運動場|うんどうじょう]','[広場|ひろば]','[体育館|たいいくかん]','[公園|こうえん]']);
-  const r=S3o(n,[a*b*s,a*b,n/10,n*10,n/2].filter(x=>x!==n&&x>0),x=>`${x}[人|にん]`);
+  const r=S3o(n,[W(a*b*s,`かけ算になっています。人数＝面積÷1人あたりの面積です。`),W(a*b,`面積のままです。1人あたり${s}m²でわります。`),W(n/10,`面積÷${s}を計算しましょう。`),W(n*10,`面積÷${s}を計算しましょう。`),W(n/2,`面積÷${s}を計算しましょう。`)].filter(x=>x!==n&&x>0),x=>`${x}[人|にん]`);
   return {q:S3Z(`${sc}を、たて ${a} m、よこ ${b} m の[長方形|ちょうほうけい]とみなします。[座|すわ]るのに 1 [人|にん]あたり ${s} m² の[場所|ばしょ]が[必要|ひつよう]なとき、およそ[何人|なんにん]が[座|すわ]れますか。`),...r,
     explain:S3Z(`[面積|めんせき]は ${a}×${b}＝${a*b}（m²）。1 [人|にん]が ${s} m² なので ${a*b}÷${s}＝${n}（[人|にん]）です。かけざんにしてしまわず、[全体|ぜんたい]を 1 [人|にん]ぶんでわります。`)};
 }));
@@ -17691,7 +17716,7 @@ add('oyoso','jump','h',mk('y_oy_jh1','およその体積（見立て方の差）
   const r0=pick([1,2,3,4,5]), h=randInt(2,9);
   const diff=0.86*r0*r0*h;
   const sc=pick(['[木|き]の[柱|はしら]','[丸太|まるた]','[石|いし]の[柱|はしら]']);
-  const r=S3o(diff,[3.14*r0*r0*h,4*r0*r0*h,0.14*r0*r0*h,0.86*r0*r0],x=>`${num(x)} m³`);
+  const r=S3o(diff,[W(3.14*r0*r0*h,`円柱の体積そのものです。四角柱の体積との差を求めます。`),W(4*r0*r0*h,`四角柱の体積そのものです。円柱の体積との差を求めます。`),W(0.14*r0*r0*h,`高さ${h}mをかけ忘れていないか確かめましょう。`),W(0.86*r0*r0,`四角柱（${2*r0}×${2*r0}×${h}）から円柱（${r0}×${r0}×3.14×${h}）をひきます。`)],x=>`${num(x)} m³`);
   return {q:S3Z(`${sc}は、[底面|ていめん]の[半径|はんけい]が ${r0} m、[高|たか]さが ${h} m の[円柱|えんちゅう]の[形|かたち]です。これを、[底面|ていめん]が 1 [辺|へん] ${2*r0} m の[正方形|せいほうけい]の[四角柱|しかくちゅう]とみなして[見積|みつ]もると、[円柱|えんちゅう]の[体積|たいせき]より[何|なん]m³ [大|おお]きくなりますか。（[円周率|えんしゅうりつ]は 3.14）`),...r,
     explain:S3Z(`[円柱|えんちゅう]は ${r0}×${r0}×3.14×${h}＝${num(3.14*r0*r0*h)}（m³）。[四角柱|しかくちゅう]は ${2*r0}×${2*r0}×${h}＝${4*r0*r0*h}（m³）。[差|さ]は ${4*r0*r0*h}－${num(3.14*r0*r0*h)}＝${num(diff)}（m³）です。[四角柱|しかくちゅう]の[底面|ていめん]の 1 [辺|へん]は[半径|はんけい]ではなく[直径|ちょっけい]です。`)};
 }));
@@ -17700,7 +17725,7 @@ add('oyoso','jump','h',mk('y_oy_jh1','およその体積（見立て方の差）
 add('hirei','hop','q',mk('y_hr_h1','比例（ふえる量）',()=>{
   const a=randInt(2,12), c=randInt(2,9), x0=randInt(1,6);
   const ans=a*c;
-  const r=S3o(ans,[a+c,a,c,a*(c+x0),a*c+a],String);
+  const r=S3o(ans,[W(a+c,`たし算になっています。xが1ふえるとyは${a}ふえるので、${a}×${c}です。`),W(a,`xが1ふえたときの数です。${c}ふえるので${a}×${c}です。`),W(c,`xのふえた数のままです。yは${a}×${c}ふえます。`),W(a*(c+x0),`x＝${x0+c}のときのyの値です。ふえた分を求めます。`),W(a*c+a,`${a}×${c}を計算しましょう。`)],String);
   return {q:S3Z(`y が x に[比例|ひれい]していて、y＝${a}×x と[表|あらわ]されます。x が ${x0} から ${x0+c} に ${c} ふえると、y は[何|なん]ふえますか。`),...r,
     explain:S3Z(`x＝${x0} のとき y＝${a*x0}、x＝${x0+c} のとき y＝${a*(x0+c)}。[差|さ]は ${a*(x0+c)}－${a*x0}＝${ans} です。x が ${c} ふえると y は ${a}×${c}＝${ans} ふえます。x の[値|あたい]ではなく、ふえた[分|ぶん]にかけることに[注意|ちゅうい]します。`)};
 }));
@@ -17721,7 +17746,7 @@ add('hirei','hop','q',mk('y_hr_h2','比例か反比例かの判断',()=>{
   const ex=[`y÷x の[値|あたい]がいつも[決|き]まった[数|かず]になるので[比例|ひれい]です。x が 2 [倍|ばい]、3 [倍|ばい]になると y も 2 [倍|ばい]、3 [倍|ばい]になります。`,
     `x×y の[値|あたい]がいつも[決|き]まった[数|かず]になるので[反比例|はんぴれい]です。x が 2 [倍|ばい]になると y は[半分|はんぶん]になります。`,
     `x がふえると y が[変|か]わりますが、y÷x も x×y も[決|き]まった[数|かず]になりません。だから[比例|ひれい]でも[反比例|はんぴれい]でもありません。「x がふえると y がへる」だけで[反比例|はんぴれい]と[決|き]めないように[注意|ちゅうい]します。`];
-  return {q:S3Z(`[次|つぎ]の[二|ふた]つの[量|りょう]の[関係|かんけい]について、[正|ただ]しいものを[選|えら]びましょう。　${s[1]}`),choices,answer:s[0],explain:S3Z(ex[s[0]])};
+  return {q:S3Z(`[次|つぎ]の[二|ふた]つの[量|りょう]の[関係|かんけい]について、[正|ただ]しいものを[選|えら]びましょう。　${s[1]}`),choices,answer:s[0],mhl:[`y÷xの値がいつも同じになるか、xが2倍のときyも2倍になるか確かめましょう。`,`x×yの値がいつも同じになるか、xが2倍のときyが半分になるか確かめましょう。`,`y÷xやx×yの値が、いつも同じになるか確かめましょう。`,`1つの関係が、比例と反比例の両方になることはありません。`].map((h,i)=>i===s[0]?null:h),explain:S3Z(ex[s[0]])};
 }));
 add('hirei','step','q',mk('y_hr_s1','比例（逆算の文章題）',()=>{
   const k=randInt(4,20);
@@ -17731,7 +17756,7 @@ add('hirei','step','q',mk('y_hr_s1','比例（逆算の文章題）',()=>{
     a=>[`1 [分間|ぷんかん]に ${a} [枚|まい]を[印刷|いんさつ]できる[機械|きかい]で、${a*k} [枚|まい]を[印刷|いんさつ]するには[何分|なんぷん]かかりますか。`,'[分|ふん]','[分|ふん]']]);
   const a=randInt(3,15);
   const [q]=sc(a);
-  const r=S3o(k,[a*k*a,a*k-a,a*k+a,k+a,k-1],x=>`${x}[分|ふん]`);
+  const r=S3o(k,[W(a*k*a,`かけ算になっています。時間＝全体÷1分あたりの量です。`),W(a*k-a,`${a*k}÷${a}を計算しましょう。`),W(a*k+a,`${a*k}÷${a}を計算しましょう。`),W(k+a,`たし算になっています。${a*k}÷${a}です。`),W(k-1,`${a*k}÷${a}を計算しましょう。`)],x=>`${x}[分|ふん]`);
   return {q:S3Z(q+'（y が x に[比例|ひれい]すると[考|かんが]えます）'),...r,
     explain:S3Z(`x [分|ふん]で y が ${a}×x ふえるので、y＝${a}×x です。y＝${a*k} のとき、x＝${a*k}÷${a}＝${k}。かけ[算|ざん]ではなく、わり[算|ざん]でもとめます。`)};
 }));
@@ -17743,13 +17768,13 @@ add('hirei','step','q',mk('y_hr_s2','比例と反比例の性質の説明',()=>{
   else { good=`x×y の[値|あたい]は、いつも ${a} です。`;
     bad=[`y÷x の[値|あたい]は、いつも ${a} です。`,`x が 2 [倍|ばい]になると、y も 2 [倍|ばい]になります。`,`x と y の[和|わ]は、いつも ${a} です。`]; }
   const all=shuffle([good,...bad]).map(S3Z);
-  return {q:S3Z(`y が x に${prop?'[比例|ひれい]':'[反比例|はんぴれい]'}していて、${prop?`y＝${a}×x`:`y＝${a}÷x`} と[表|あらわ]されます。[正|ただ]しい[説明|せつめい]はどれですか。`),choices:all,answer:all.indexOf(S3Z(good)),
+  return {q:S3Z(`y が x に${prop?'[比例|ひれい]':'[反比例|はんぴれい]'}していて、${prop?`y＝${a}×x`:`y＝${a}÷x`} と[表|あらわ]されます。[正|ただ]しい[説明|せつめい]はどれですか。`),choices:all,answer:all.indexOf(S3Z(good)),mhl:all.map(c=>c===S3Z(good)?null:(/和/.test(c)?`比例・反比例では、和がいつも同じになることはありません。`:(prop?`それは反比例の性質です。比例ではy÷xがいつも同じで、xが2倍ならyも2倍です。`:`それは比例の性質です。反比例ではx×yがいつも同じで、xが2倍ならyは半分です。`))),
     explain:S3Z(prop?`y＝${a}×x を[変形|へんけい]すると y÷x＝${a} で、いつも[同|おな]じ[値|あたい]です。[比例|ひれい]は「x×y」ではなく「y÷x」が[決|き]まった[数|かず]になります。`:`y＝${a}÷x を[変形|へんけい]すると x×y＝${a} で、いつも[同|おな]じ[値|あたい]です。[反比例|はんぴれい]は「y÷x」ではなく「x×y」が[決|き]まった[数|かず]になります。`)};
 }));
 add('hirei','jump','q',mk('y_hr_j1','比例（入れものの重さ）',()=>{
   const p=randInt(2,9), m=pick([10,20,25,50]), kb=randInt(10,25), B=p*kb, n=randInt(3,20)*10, W=B+n*p;
   const sc=pick(['[紙|かみ]','カード','[画用紙|がようし]']);
-  const r=S3o(n,[n+kb,n+2*kb,n*p,n-kb>0?n-kb:n+3*kb],x=>`${x}[枚|まい]`);
+  const r=S3o(n,[MW(n+kb,`箱の重さをひいてから、1枚の重さでわります。`),MW(n+2*kb,`箱の重さをひいてから、1枚の重さでわります。`),MW(n*p,`重さを求めています。枚数＝（全体－箱）÷1枚の重さです。`),MW(n-kb>0?n-kb:n+3*kb,`箱の重さをひいてから、1枚の重さでわります。`)],x=>`${x}[枚|まい]`);
   return {q:S3Z(`${sc} ${m} [枚|まい]の[重|おも]さは ${m*p} g です。いくらかの${sc}を[箱|はこ]に[入|い]れて[重|おも]さをはかると ${W} g でした。[箱|はこ]だけの[重|おも]さが ${B} g のとき、${sc}は[何枚|なんまい]ありますか。（${sc}の[重|おも]さは[枚数|まいすう]に[比例|ひれい]します）`),...r,
     explain:S3Z(`${sc}だけの[重|おも]さは ${W}－${B}＝${n*p}（g）。1 [枚|まい]は ${m*p}÷${m}＝${p}（g）なので、${n*p}÷${p}＝${n}（[枚|まい]）です。[箱|はこ]の[重|おも]さをひかずに ${W}÷${p} としないように[注意|ちゅうい]します。`)};
 }));
@@ -17758,14 +17783,14 @@ add('hirei','jump','q',mk('y_hr_j2','反比例（読む日数のちがい）',()
   const bs=[]; for(let b=a+1;b<=a*4;b++) if(T%b===0) bs.push(b);
   if(!bs.length) return null;
   const b=pick(bs), m=T/b, d=n-m; if(m===d) return null;
-  const r=S3o(d,[m,n+m,b-a,n-b,T-b].filter(x=>x!==d&&x>0),x=>`${x}[日|にち]`);
+  const r=S3o(d,[W(m,`${b}ページずつのときの日数です。2つの日数の差を求めます。`),W(n+m,`日数をたしています。差を求めます。`),W(b-a,`ページ数の差です。日数の差を求めます。`),W(n-b,`全体のページ数÷${b}で日数を出してから、${n}日との差を求めます。`),W(T-b,`全体のページ数÷${b}で日数を出してから、${n}日との差を求めます。`)].filter(x=>x!==d&&x>0),x=>`${x}[日|にち]`);
   return {q:S3Z(`ある[本|ほん]を 1 [日|にち]に ${a} ページずつ[読|よ]むと、${n} [日|にち]で[読|よ]み[終|お]わります。1 [日|にち]に ${b} ページずつ[読|よ]むと、[読|よ]み[終|お]わるまでの[日数|にっすう]は ${a} ページずつ[読|よ]むときより[何日|なんにち]みじかくなりますか。`),...r,
     explain:S3Z(`[本|ほん]の[全体|ぜんたい]は ${a}×${n}＝${T}（ページ）。${b} ページずつだと ${T}÷${b}＝${m}（[日|にち]）。${n}－${m}＝${d}（[日|にち]）みじかくなります。${m} [日|にち]は[読|よ]み[終|お]わるまでの[日数|にっすう]で、みじかくなった[日数|にっすう]ではありません。`)};
 }));
 add('hirei','jump','h',mk('y_hr_jh1','比例と反比例の組み合わせ',()=>{
   const k=pick([2,3,4,5]), t=randInt(2,9), c=k*t, a=randInt(2,9), b=randInt(2,9);
   const ans=t;
-  const r=S3o(ans,[c*k,b*k,c-k,c+k,c],String);
+  const r=S3o(ans,[W(c*k,`zはyに反比例します。yが${k}倍になると、zは${k}分の1になります。`),W(b*k,`yの値です。zを求めます。`),W(c-k,`ひき算になっています。反比例なので、zは${k}でわります。`),W(c+k,`たし算になっています。反比例なので、zは${k}でわります。`),W(c,`zはかわらないのではありません。yが${k}倍になると、zは${k}分の1になります。`)],String);
   return {q:S3Z(`y は x に[比例|ひれい]し、z は y に[反比例|はんぴれい]します。x＝${a} のとき y＝${b}、z＝${c} です。x＝${a*k} のとき、z の[値|あたい]はいくつですか。`),...r,
     explain:S3Z(`x が ${k} [倍|ばい]になると、y も ${k} [倍|ばい]になり y＝${b*k}。z は y に[反比例|はんぴれい]するので、y が ${k} [倍|ばい]になると z は ${k} [分|ぶん]の 1 になります。z＝${c}÷${k}＝${ans} です。x が[倍|ばい]になっても z も[倍|ばい]とは[限|かぎ]りません。`)};
 }));
@@ -17778,7 +17803,7 @@ add('narabekata','hop','q',mk('y_nr_h1','並べ方（物を選んで1列）',()=
   const f=k===2?n*(n-1):n*(n-1)*(n-2);
   const v=S3chk(S3perm(letters,k).length,f);
   const comb=S3comb(letters,k).length;
-  const r=S3o(v,[comb,Math.pow(n,k),n*k,k===3?n*(n-1):n*(n-1)*(n-2)],String);
+  const r=S3o(v,[W(comb,`組み合わせの数です。1列に並べるので、順番がちがえば別の並べ方です。`),W(Math.pow(n,k),`同じ${obj}は2回使えません。`),W(n*k,`かけ算のしかたがちがいます。1ばん目、2ばん目…と選べる数をかけます。`),W(k===3?n*(n-1):n*(n-1)*(n-2),`選ぶ数がちがいます。${k}つを並べます。`)],String);
   const tail=k===3?`${n}×${n-1}×${n-2}`:`${n}×${n-1}`;
   return {q:S3Z(`${letters.join('、')} の ${n} ${cnt}の${obj}から ${k} ${cnt}を[選|えら]んで、1 [列|れつ]に[並|なら]べます。[並|なら]べ[方|かた]は[全部|ぜんぶ]で[何通|なんとお]りありますか。`),...r,
     explain:S3Z(`1 ばん[目|め]は ${n} [通|とお]り、2 ばん[目|め]は[残|のこ]りの ${n-1} [通|とお]り${k===3?`、3 ばん[目|め]は ${n-2} [通|とお]り`:''}。${tail}＝${v}（[通|とお]り）です。[選|えら]ぶ[順番|じゅんばん]もちがいとして[数|かぞ]えます。`)};
@@ -17788,7 +17813,7 @@ add('narabekata','hop','q',mk('y_nr_h2','場合の数（道順）',()=>{
   const [p,q2,r2]=pick([['[家|いえ]','[公園|こうえん]','[駅|えき]'],['[学校|がっこう]','[図書館|としょかん]','[市役所|しやくしょ]'],['[駅|えき]','[本屋|ほんや]','[病院|びょういん]'],['[空港|くうこう]','[ホテル|ほてる]','[海|うみ]']]);
   let cnt=0; for(let i=0;i<a;i++) for(let j=0;j<b;j++) cnt++;
   const v=S3chk(cnt,a*b);
-  const r=S3o(v,[a+b,a*b*2,a*b-1,a*b+a,a*b+b],String);
+  const r=S3o(v,[W(a+b,`たし算になっています。道順は${a}×${b}です。`),W(a*b*2,`2倍しています。${a}×${b}です。`),W(a*b-1,`${a}×${b}を計算しましょう。`),W(a*b+a,`${a}×${b}を計算しましょう。`),W(a*b+b,`${a}×${b}を計算しましょう。`)],String);
   return {q:S3Z(`${p}から${q2}まで[行|い]く[道|みち]が ${a} [本|ほん]、${q2}から${r2}まで[行|い]く[道|みち]が ${b} [本|ほん]あります。${p}から${q2}を[通|とお]って${r2}まで[行|い]く[道順|みちじゅん]は[何通|なんとお]りありますか。`),...r,
     explain:S3Z(`${p}から${q2}までの[行|い]き[方|かた]が ${a} [通|とお]りで、そのそれぞれに${q2}から${r2}までの[行|い]き[方|かた]が ${b} [通|とお]りずつあります。${a}×${b}＝${v}（[通|とお]り）です。たし[算|ざん]にしないように[注意|ちゅうい]します。`)};
 }));
@@ -17799,7 +17824,7 @@ add('narabekata','step','q',mk('y_nr_s1','並べ方（奇数・偶数の整数�
   let cnt=0; for(const t of S3perm(pool,3)) if((t[2]%2===1)===odd) cnt++;
   const v=S3chk(cnt,cp*(k-1)*(k-2));
   const total=k*(k-1)*(k-2);
-  const r=S3o(v,[total,total/2,total-v,cp*k*(k-1),cp*(k-1)*(k-1)].filter(x=>x!==v&&x>0),String);
+  const r=S3o(v,[W(total,`条件を見落としていませんか。百の位に0は使えないなど、問題の条件を確かめましょう。`),W(total/2,`2でわる必要はありません。`),W(total-v,`条件に合わないものを数えています。`),W(cp*k*(k-1),`百の位から順に、選べる数をかけましょう。`),W(cp*(k-1)*(k-1),`百の位から順に、選べる数をかけましょう。`)].filter(x=>x!==v&&x>0),String);
   const w=odd?'[奇数|きすう]':'[偶数|ぐうすう]';
   return {q:S3Z(`${pool.join('、')} の ${k} まいのカードから 3 まいを[選|えら]んで[並|なら]べ、3 けたの${w}をつくります。[全部|ぜんぶ]で[何通|なんとお]りできますか。（[同|おな]じカードは 1 [回|かい]だけ[使|つか]えます）`),...r,
     explain:S3Z(`${w}は[一|いち]の[位|くらい]で[決|き]まります。まず[一|いち]の[位|くらい]に${odd?'[奇数|きすう]':'[偶数|ぐうすう]'}のカードを[置|お]く[方法|ほうほう]が ${cp} [通|とお]り。[百|ひゃく]の[位|くらい]は[残|のこ]りの ${k-1} [通|とお]り、[十|じゅう]の[位|くらい]は ${k-2} [通|とお]り。${cp}×${k-1}×${k-2}＝${v}（[通|とお]り）です。[全部|ぜんぶ]の ${total} [通|とお]りを 2 でわるだけでは[正|ただ]しくありません。`)};
@@ -17811,22 +17836,22 @@ add('narabekata','step','q',mk('y_nr_s2','組み合わせ（頂点を結ぶ）',
     v=S3chk(S3comb(idx,2).filter(p=>{const d=p[1]-p[0];return d!==1&&d!==n-1;}).length,n*(n-3)/2);
     q=`[正|せい]${n}[角形|かくけい]の[対角線|たいかくせん]は[全部|ぜんぶ]で[何本|なんぼん]ありますか。`;
     ex=`[頂点|ちょうてん]を 2 つ[選|えら]んで[結|むす]ぶ[線|せん]は ${n}×${n-1}÷2＝${n*(n-1)/2}（[本|ほん]）。そこから[辺|へん]の ${n} [本|ほん]をひいて ${n*(n-1)/2}－${n}＝${v}（[本|ほん]）です。[辺|へん]もふくめてしまうのが[間違|まちが]いやすいところです。`;
-    w=[n*(n-1)/2,n*(n-3),n*(n-1),n*(n-1)/2+n]; }
+    w=[W(n*(n-1)/2,`辺もふくめています。頂点を2つ結ぶ線の数から、辺の${n}本をひきます。`),W(n*(n-3),`2でわり忘れています。同じ対角線を両はしから2回数えています。`),W(n*(n-1),`2でわっていないうえ、辺もふくめています。`),W(n*(n-1)/2+n,`辺の数はたすのではなく、ひきます。`)]; }
   else if(t==='line'){ n=randInt(4,12); const idx=[...Array(n).keys()];
     v=S3chk(S3comb(idx,2).length,n*(n-1)/2);
     q=`[円|えん]の[周|まわ]りに ${n} この[点|てん]があります。2 つの[点|てん]を[結|むす]ぶ[直線|ちょくせん]は[全部|ぜんぶ]で[何本|なんぼん]ひけますか。`;
     ex=`[点|てん]A と[点|てん]B を[結|むす]ぶ[線|せん]と、B と A を[結|むす]ぶ[線|せん]は[同|おな]じです。${n}×${n-1}÷2＝${v}（[本|ほん]）です。2 でわり[忘|わす]れないようにします。`;
-    w=[n*(n-1),n,n*(n-3)/2,n*n]; }
+    w=[W(n*(n-1),`2でわり忘れています。AとBを結ぶ線とBとAを結ぶ線は同じです。`),W(n,`点の数のままです。2つの点の選び方を数えます（${n}×${n-1}÷2）。`),W(n*(n-3)/2,`となりどうしの点を結ぶ線もふくめます。`),W(n*n,`同じ点どうしは結べません。${n}×${n-1}÷2です。`)]; }
   else if(t==='tri'){ n=randInt(5,12); const idx=[...Array(n).keys()];
     v=S3chk(S3comb(idx,3).length,n*(n-1)*(n-2)/6);
     q=`[正|せい]${n}[角形|かくけい]の[頂点|ちょうてん]から 3 つを[選|えら]んで[結|むす]ぶと、[三角形|さんかくけい]は[全部|ぜんぶ]で[何個|なんこ]できますか。`;
     ex=`[順番|じゅんばん]を[考|かんが]えると ${n}×${n-1}×${n-2}＝${n*(n-1)*(n-2)}（[通|とお]り）。[同|おな]じ 3 つの[頂点|ちょうてん]の[選|えら]び[方|かた]が 6 [通|とお]りずつ[重|かさ]なるので 6 でわって ${v}（[個|こ]）です。`;
-    w=[n*(n-1)*(n-2),n*(n-1)*(n-2)/2,n*(n-1)/2,v+n]; }
+    w=[W(n*(n-1)*(n-2),`同じ3つの頂点を6回数えています。6でわります。`),W(n*(n-1)*(n-2)/2,`同じ3つの頂点の選び方は6通りずつ重なります。2ではなく6でわります。`),W(n*(n-1)/2,`2つの頂点の選び方です。三角形は3つの頂点を選びます。`),W(v+n,`${n}×${n-1}×${n-2}÷6を計算しましょう。`)]; }
   else { n=randInt(3,10); const idx=[...Array(n).keys()];
     v=S3chk(S3comb(idx,2).length,n*(n-1)/2);
     q=`どの 2 [本|ほん]も[平行|へいこう]でなく、どの 3 [本|ほん]も 1 [点|てん]で[交|まじ]わらない ${n} [本|ほん]の[直線|ちょくせん]をひきます。[交点|こうてん]は[全部|ぜんぶ]で[何個|なんこ]できますか。`;
     ex=`[交点|こうてん]は 2 [本|ほん]の[直線|ちょくせん]を[選|えら]ぶごとに 1 つできます。${n}×${n-1}÷2＝${v}（[個|こ]）です。「A と B」と「B と A」は[同|おな]じ[交点|こうてん]です。`;
-    w=[n*(n-1),n,n*(n-1)/2+n,n*n]; }
+    w=[W(n*(n-1),`2でわり忘れています。AとBの交点とBとAの交点は同じです。`),W(n,`直線の数のままです。2本の選び方を数えます（${n}×${n-1}÷2）。`),W(n*(n-1)/2+n,`直線の数をたす必要はありません。`),W(n*n,`同じ直線どうしは交わりません。${n}×${n-1}÷2です。`)]; }
   const r=S3o(v,w.filter(x=>x!==v&&x>0),x=>`${x}`+(t==='diag'||t==='line'?'[本|ほん]':'[個|こ]'));
   return {q:S3Z(q),...r,explain:S3Z(ex)};
 }));
@@ -17837,7 +17862,7 @@ add('narabekata','jump','q',mk('y_nr_j1','組み合わせ（少なくとも1人�
   const C=(n,r)=>{let a=1;for(let i=0;i<r;i++)a=a*(n-i)/(i+1);return Math.round(a);};
   const v=S3chk(cnt,C(N,k)-C(m,k));
   const sc=pick(['そうじ[当番|とうばん]','[図書|としょ][委員|いいん]','リレーの[代表|だいひょう]']);
-  const r=S3o(v,[C(N,k),f*C(N-1,k-1),C(m,k),f*m,v+f].filter(x=>x!==v&&x>0),String);
+  const r=S3o(v,[W(C(N,k),`全部の選び方です。そこから男子だけの選び方をひきます。`),W(f*C(N-1,k-1),`女子1人を決めてから残りを選ぶと、同じ組を何回も数えてしまいます。全部から男子だけをひきます。`),W(C(m,k),`男子だけの選び方です。全部の選び方からひきます。`),W(f*m,`全部の選び方から、男子だけの選び方をひいて求めます。`),W(v+f,`全部の選び方から、男子だけの選び方をひいて求めます。`)].filter(x=>x!==v&&x>0),String);
   return {q:S3Z(`[男子|だんし] ${m} [人|にん]、[女子|じょし] ${f} [人|にん]の[中|なか]から、${sc} ${k} [人|にん]を[選|えら]びます。[女子|じょし]が[少|すく]なくとも 1 [人|にん]ふくまれる[選|えら]び[方|かた]は[何通|なんとお]りありますか。`),...r,
     explain:S3Z(`[全員|ぜんいん]から ${k} [人|にん][選|えら]ぶ[方法|ほうほう]は ${C(N,k)} [通|とお]り。そのうち[男子|だんし]だけを[選|えら]ぶ[方法|ほうほう]は ${C(m,k)} [通|とお]りなので、${C(N,k)}－${C(m,k)}＝${v}（[通|とお]り）です。「[女子|じょし]を 1 [人|にん][選|えら]んで[残|のこ]りを[選|えら]ぶ」と[考|かんが]えると[同|おな]じ[組|く]み[合|あ]わせを[重|かさ]ねて[数|かぞ]えてしまいます。`)};
 }));
@@ -17848,7 +17873,7 @@ add('narabekata','jump','q',mk('y_nr_j2','並べ方（となり合う色をか�
   for(let i=0;i<tot;i++){ const d=[]; let x=i; for(let j=0;j<rr;j++){d.push(x%n);x=Math.floor(x/n);} let ok=true; for(let j=1;j<rr;j++) if(d[j]===d[j-1]) ok=false; if(ok) cnt++; }
   const v=S3chk(cnt,n*Math.pow(n-1,rr-1));
   let perm=1; for(let i=0;i<rr;i++) perm*=(n-i);
-  const r=S3o(v,[tot,perm,Math.pow(n-1,rr),n*(n-1)*rr].filter(x=>x!==v&&x>0),String);
+  const r=S3o(v,[W(tot,`となり合うものが同じ色になる場合もふくめています。`),W(perm,`同じ色を何度使ってもよいので、並べ方とはちがいます。`),W(Math.pow(n-1,rr),`1つ目も（${n}－1）通りにしています。1つ目は${n}通り、2つ目からは（${n}－1）通りです。`),W(n*(n-1)*rr,`かけ算のしかたがちがいます。1つ目は${n}通り、2つ目からは（${n}－1）通りずつです。`)].filter(x=>x!==v&&x>0),String);
   return {q:S3Z(`[横|よこ]に ${rr} つ[並|なら]んだ${obj}を、${n} [色|しょく]の[絵|え]の[具|ぐ]でぬり[分|わ]けます。[同|おな]じ[色|いろ]を[何度|なんど][使|つか]ってもよいですが、となり[合|あ]う${obj}は[別|べつ]の[色|いろ]にします。ぬり[方|かた]は[全部|ぜんぶ]で[何通|なんとお]りありますか。`),...r,
     explain:S3Z(`いちばん[左|ひだり]は ${n} [通|とお]り。2 つ[目|め]からは、[左|ひだり]どなりと[同|おな]じ[色|いろ]を[除|のぞ]いた ${n-1} [通|とお]りずつです。${n}×${Array(rr-1).fill(n-1).join('×')}＝${v}（[通|とお]り）です。「ぜんぶちがう[色|いろ]」とまちがえて ${n} から 1 ずつへらさないように[注意|ちゅうい]します。`)};
 }));
@@ -17860,7 +17885,7 @@ add('narabekata','jump','h',mk('y_nr_jh1','並べ方（となり合わない）'
   let cnt=0; for(const t of S3perm(all,n)){ if(Math.abs(t.indexOf(p)-t.indexOf(q2))!==1) cnt++; }
   const v=S3chk(cnt,S3fact(n)-2*S3fact(n-1));
   const f=S3fact(n);
-  const r=S3o(v,[f,2*S3fact(n-1),f-S3fact(n-1),f/2,v+n,v-n].filter(x=>x!==v&&x>0),String);
+  const r=S3o(v,[W(f,`全部の並び方です。そこから隣どうしになる並び方をひきます。`),W(2*S3fact(n-1),`隣どうしになる並び方です。全部の並び方からひきます。`),W(f-S3fact(n-1),`隣どうしの並び方は、かたまりの中の2通りもかけます。`),W(f/2,`2でわる必要はありません。`),W(v+n,`全部の並び方から、隣どうしになる並び方をひきます。`),W(v-n,`全部の並び方から、隣どうしになる並び方をひきます。`)].filter(x=>x!==v&&x>0),String);
   return {q:S3Z(`${all.join('、')}の ${n} [人|にん]が 1 [列|れつ]に[並|なら]びます。${p}さんと${q2}さんが[隣|となり]どうしにならないような[並|なら]び[方|かた]は[何通|なんとお]りありますか。`),...r,
     explain:S3Z(`[全員|ぜんいん]の[並|なら]び[方|かた]は ${n}! ＝${f}（[通|とお]り）。${p}さんと${q2}さんが[隣|となり]どうしになる[並|なら]び[方|かた]は、2 [人|にん]を 1 つにまとめて ${n-1}! ×2＝${2*S3fact(n-1)}（[通|とお]り）。したがって ${f}－${2*S3fact(n-1)}＝${v}（[通|とお]り）です。「[隣|となり]になる」[数|かず]を[先|さき]に[求|もと]めてひくと[考|かんが]えやすいです。`)};
 }));
@@ -17874,7 +17899,7 @@ add('data','hop','q',mk('y_dt_h1','最頻値（度数の表から）',()=>{
   const mx=Math.max(...cnt); if(cnt.filter(c=>c===mx).length!==1) return null;
   const mode=vals[cnt.indexOf(mx)];
   const mean=vals.reduce((a,v)=>a+v,0)/vals.length;
-  const r=S3o(mode,[mx,vals[2],vals[4],mean+1,vals[0]].filter(x=>x!==mode),x=>`${num(x)}${sc[1]}`);
+  const r=S3o(mode,[W(mx,`人数のいちばん多い数そのものです。最頻値は、そのときの値です。`),W(vals[2],`真ん中の値です。最頻値は、人数がいちばん多い値です。`),W(vals[4],`いちばん大きい値です。最頻値は、人数がいちばん多い値です。`),W(mean+1,`平均に近い値です。最頻値は、人数がいちばん多い値です。`),W(vals[0],`いちばん小さい値です。最頻値は、人数がいちばん多い値です。`)].filter(x=>x!==mode),x=>`${num(x)}${sc[1]}`);
   const tbl=vals.map((v,i)=>`${v}${sc[1]}…${cnt[i]}[人|にん]`).join('、');
   return {q:S3Z(`クラスの${sc[0]}を[調|しら]べたら、[次|つぎ]のようになりました。${tbl}。この[データ|でーた]の[最頻値|さいひんち]は[何|なん]${sc[1]}ですか。`),...r,
     explain:S3Z(`[最頻値|さいひんち]は、[人数|にんずう]がいちばん[多|おお]い[値|あたい]です。${mode}${sc[1]}の[人|ひと]が ${mx} [人|にん]でいちばん[多|おお]いので、[最頻値|さいひんち]は ${mode}${sc[1]}です。${mx} は[人数|にんずう]なので、[答|こた]えにしないように[注意|ちゅうい]します。`)};
@@ -17889,7 +17914,7 @@ add('data','hop','q',mk('y_dt_h2','平均（基準をきめて考える）',()=>
   const sc=pick([['[漢字|かんじ]テストの[点数|てんすう]','[点|てん]'],['[算数|さんすう]テストの[点数|てんすう]','[点|てん]'],['[走|はし]りはばとびの[記録|きろく]','cm']]);
   const sg=v=>v>0?'＋'+v:v<0?'－'+(-v):'0';
   const b2=sc[1]==='cm'?B+100:B; const arr2=sc[1]==='cm'?arr.map(x=>x+100):arr; const ans2=sc[1]==='cm'?ans+100:ans;
-  const r=S3o(ans2,[sd/n+(sc[1]==='cm'?100:0),b2+sd,b2,ans2+1,ans2-1].filter(x=>x!==ans2),x=>`${num(x)}${sc[1]}`);
+  const r=S3o(ans2,[W(sd/n+(sc[1]==='cm'?100:0),`基準をたし忘れています。基準＋（ちがいの平均）です。`),W(b2+sd,`ちがいの合計を、人数でわり忘れています。`),W(b2,`基準の値のままです。ちがいの平均をたします。`),W(ans2+1,`ちがいの合計÷人数を計算しましょう。`),W(ans2-1,`ちがいの合計÷人数を計算しましょう。`)].filter(x=>x!==ans2),x=>`${num(x)}${sc[1]}`);
   return {q:S3Z(`${n} [人|にん]の${sc[0]}は、${arr2.join('、')} でした。${b2}${sc[1]}を[基準|きじゅん]にして[考|かんが]えて、[平均|へいきん]をもとめましょう。`),...r,
     explain:S3Z(`${b2} との[差|さ]は ${d.map(x=>x>0?'＋'+x:x<0?'－'+(-x):'0').join('、')}。[差|さ]の[合計|ごうけい]は ${sd}、${sd}÷${n}＝${sd/n}。[平均|へいきん]は ${b2}＋${sd/n}＝${ans2}${sc[1]}です。[差|さ]の[平均|へいきん]に[基準|きじゅん]をたし[忘|わす]れないように[注意|ちゅうい]します。`)};
 }));
@@ -17900,7 +17925,7 @@ add('data','step','q',mk('y_dt_s1','平均（度数の表から）',()=>{
   const cnt=S3comp(N,4);
   const sum=vals.reduce((a,v,i)=>a+v*cnt[i],0), ans=sum/N;
   const um=vals.reduce((a,v)=>a+v,0)/4, mx=Math.max(...cnt), mode=vals[cnt.indexOf(mx)];
-  const r=S3o(ans,[um,sum,mode,ans+sc[3],ans-sc[3]].filter(x=>x!==ans&&x>0),x=>`${num(x)}${sc[1]}`);
+  const r=S3o(ans,[W(um,`人数のかけ方を確かめましょう。（値×人数）の合計÷全体の人数です。`),W(sum,`合計のままです。全体の人数でわります。`),W(mode,`最頻値です。平均は（値×人数）の合計÷全体の人数です。`),W(ans+sc[3],`（値×人数）の合計÷全体の人数を計算しましょう。`),W(ans-sc[3],`（値×人数）の合計÷全体の人数を計算しましょう。`)].filter(x=>x!==ans&&x>0),x=>`${num(x)}${sc[1]}`);
   const tbl=vals.map((v,i)=>`${v}${sc[1]}…${cnt[i]}[人|にん]`).join('、');
   return {q:S3Z(`${N} [人|にん]の${sc[0]}を[表|ひょう]にまとめました。${tbl}。この[データ|でーた]の[平均|へいきん]は[何|なん]${sc[1]}ですか。`),...r,
     explain:S3Z(`[合計|ごうけい]は ${vals.map((v,i)=>`${v}×${cnt[i]}`).join('＋')}＝${sum}。${sum}÷${N}＝${num(ans)}（${sc[1]}）です。${vals.join('、')} の 4 つの[値|あたい]だけを[平均|へいきん]して、[人数|にんずう]を[考|かんが]えないのが[間違|まちが]いやすいところです。`)};
@@ -17913,14 +17938,14 @@ add('data','step','q',mk('y_dt_s2','中央値が入る階級',()=>{
   const labels=cnt.map((_,i)=>S3Z(`${s0+i*w}${sc[1]}[以上|いじょう]${s0+(i+1)*w}${sc[1]}[未満|みまん]`));
   const pos=(N+1)/2; let acc=0,ans=0; for(let i=0;i<4;i++){ acc+=cnt[i]; if(acc>=pos){ans=i;break;} }
   const tbl=cnt.map((c,i)=>`${labels[i]}…${c}[人|にん]`).join('、');
-  return {q:S3Z(`${N} [人|にん]の${sc[0]}を[調|しら]べて、[次|つぎ]の[表|ひょう]にまとめました。${tbl}。[中央値|ちゅうおうち]が[入|はい]る[階級|かいきゅう]はどれですか。`),choices:labels,answer:ans,
+  return {q:S3Z(`${N} [人|にん]の${sc[0]}を[調|しら]べて、[次|つぎ]の[表|ひょう]にまとめました。${tbl}。[中央値|ちゅうおうち]が[入|はい]る[階級|かいきゅう]はどれですか。`),choices:labels,answer:ans,mhl:labels.map((c,i)=>i===ans?null:`中央値は小さい方から${pos}番目の値です。人数を小さい階級から順にたして、${pos}番目が入る階級をさがしましょう。`),
     explain:S3Z(`${N} [人|にん]なので、[中央値|ちゅうおうち]は[小|ちい]さい[方|ほう]から ${pos} [番目|ばんめ]の[値|あたい]です。[人数|にんずう]を[小|ちい]さい[階級|かいきゅう]から[順|じゅん]にたすと ${cnt.map((_,i)=>cnt.slice(0,i+1).reduce((a,x)=>a+x,0)).join('、')}。${pos} [番目|ばんめ]がはじめて[入|はい]るのは「${labels[ans]}」です。いちばん[人数|にんずう]が[多|おお]い[階級|かいきゅう]を[選|えら]ばないように[注意|ちゅうい]します。`)};
 }));
 add('data','jump','q',mk('y_dt_j1','平均（記録のまちがいを直す）',()=>{
   const n=randInt(5,10), m=randInt(60,90), t=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
   const x=randInt(40,90), z=x+n*t; if(z<0||z>100) return null;
   const ans=m+t;
-  const r=S3o(ans,[m,m+n*t,m-t,z,m+2*t].filter(v=>v!==ans&&v>0),x2=>`${x2}[点|てん]`);
+  const r=S3o(ans,[W(m,`前の平均のままです。合計を直してから人数でわります。`),W(m+n*t,`ふえた点数を人数でわっていません。（${z}－${x}）÷${n}だけ平均がかわります。`),W(m-t,`かわった向きが反対です。`),W(z,`正しい点数そのものです。平均を求めます。`),W(m+2*t,`かわった分を確かめましょう。（${z}－${x}）÷${n}です。`)].filter(v=>v!==ans&&v>0),x2=>`${x2}[点|てん]`);
   return {q:S3Z(`${n} [人|にん]のテストの[点数|てんすう]を[合計|ごうけい]して[平均|へいきん]をもとめたら ${m} [点|てん]でした。あとで、1 [人|にん]の[点数|てんすう]を ${x} [点|てん]と[記録|きろく]していましたが、[本当|ほんとう]は ${z} [点|てん]だと[分|わ]かりました。[正|ただ]しい[平均|へいきん]は[何点|なんてん]ですか。`),...r,
     explain:S3Z(`まちがえた[合計|ごうけい]は ${m}×${n}＝${m*n}。[正|ただ]しい[合計|ごうけい]は ${m*n}－${x}＋${z}＝${m*n+n*t}。${m*n+n*t}÷${n}＝${ans}（[点|てん]）です。[点数|てんすう]の[差|さ]の ${t>0?n*t:'－'+(-n*t)} をそのまま[平均|へいきん]にたさず、[人数|にんずう]でわります。`)};
 }));
@@ -17932,7 +17957,7 @@ add('data','jump','q',mk('y_dt_j2','度数分布表（以上の割合）',()=>{
   const labels=cnt.map((_,i)=>`${s0+i*w}${sc[1]}[以上|いじょう]${s0+(i+1)*w}${sc[1]}[未満|みまん]`);
   const tbl=cnt.map((c,i)=>`${labels[i]}…${c}[人|にん]`).join('、');
   const only=cnt[4]*100/N;
-  const r=S3o(pct,[top,100-pct,only,cnt[5-k]*100/N,pct+5].filter(v=>v!==pct&&v>0&&v<100),x=>`${num(x)}％`);
+  const r=S3o(pct,[W(top,`人数のままです。％にするには、全体の人数でわって100をかけます。`),W(100-pct,`以上ではない人の割合です。`),W(only,`一部の階級だけを数えています。${lo}以上の階級をすべてたします。`),W(cnt[5-k]*100/N,`一部の階級だけを数えています。${lo}以上の階級をすべてたします。`),W(pct+5,`人数÷全体×100を計算しましょう。`)].filter(v=>v!==pct&&v>0&&v<100),x=>`${num(x)}％`);
   return {q:S3Z(`${N} [人|にん]の${sc[0]}の[記録|きろく]を[調|しら]べて、[次|つぎ]の[表|ひょう]にまとめました。${tbl}。${lo}${sc[1]}[以上|いじょう]の[人|ひと]は、[全体|ぜんたい]の[何|なん]％ですか。`),...r,
     explain:S3Z(`${lo}${sc[1]}[以上|いじょう]の[人数|にんずう]は ${k===2?cnt.slice(5-k).join('＋')+'＝':''}${top}（[人|にん]）。${top}÷${N}＝${+(top/N).toFixed(4)}、[百分率|ひゃくぶんりつ]にすると ${num(pct)}％ です。${top} [人|にん]をそのまま ％ にしたり、${k===2?'いちばん[上|うえ]の[階級|かいきゅう]だけで[考|かんが]えたり':'[割合|わりあい]の[計算|けいさん]をしないで[答|こた]えたり'}しないように[注意|ちゅうい]します。`)};
 }));
@@ -17941,7 +17966,7 @@ add('data','jump','h',mk('y_dt_jh1','平均・中央値・最頻値から数を�
   const xs=[]; for(let x=d+1;x<=d+15;x++) if((a+2*c+d+x)%5===0) xs.push(x);
   const x5=pick(xs), tot=a+2*c+d+x5;
   const m=tot/5;
-  const r=S3o(x5,[5*m-a-c-d,5*m-a-2*c,5*m-2*c-d,m,x5+c].filter(v=>v!==x5&&v>0),String);
+  const r=S3o(x5,[W(5*m-a-c-d,`5つの合計（${m}×5）から、わかっている4つをひきます。最頻値の${c}は2つあります。`),W(5*m-a-2*c,`5つの合計（${m}×5）から、わかっている4つ（${a}、${c}、${c}、${d}）をひきます。`),W(5*m-2*c-d,`5つの合計（${m}×5）から、わかっている4つ（${a}、${c}、${c}、${d}）をひきます。`),W(m,`平均のままです。`),W(x5+c,`5つの合計（${m}×5）から、わかっている4つをひきます。`)].filter(v=>v!==x5&&v>0),String);
   return {q:S3Z(`5 つの[整数|せいすう]があります。[小|ちい]さい[方|ほう]から[順|じゅん]に[並|なら]べると、1 ばん[目|め]は ${a}、4 ばん[目|め]は ${d} で、[中央値|ちゅうおうち]は ${c}、[最頻値|さいひんち]も ${c} です。[平均|へいきん]が ${m} のとき、いちばん[大|おお]きい[整数|せいすう]はいくつですか。`),...r,
     explain:S3Z(`[中央値|ちゅうおうち]は 3 ばん[目|め]なので ${c}。[最頻値|さいひんち]も ${c} なので、2 ばん[目|め]も ${c} です（${c} が 2 [回|かい]で[最頻値|さいひんち]）。[合計|ごうけい]は ${m}×5＝${5*m}。いちばん[大|おお]きい[数|かず]は ${5*m}－（${a}＋${c}＋${c}＋${d}）＝${5*m}－${a+2*c+d}＝${x5} です。${c} を 1 つしかたさないと[間違|まちが]えます。`)};
 }));
