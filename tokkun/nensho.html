@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ものの燃え方ラボ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 実験ノートのように。空気の入れかわりと、気体の割合の変化をつかむ
+   COLOUR and TYPE: 白い紙・えんじの帯・ほのおはオレンジ、空気の流れは水色／BIZ UDPゴシック
+   LAYOUT: 左に集気びんの図、右に操作と問題。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#171012);--ink:light-dark(#251a1c,#f2e8ea);--sub:light-dark(#66585b,#b7a5a9);
+--band:light-dark(#8a2b3c,#651f2c);--blue:light-dark(#1d5fd1,#6fa8ff);--air:light-dark(#2a9fd6,#7fd0f5);
+--ok:light-dark(#0d7a4f,#4fd39a);--ng:light-dark(#b8325a,#ff7fa3);--card:light-dark(#faf4f5,#22181a);--line:light-dark(#e2d2d5,#3f2f33);--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button.on{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ng);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.modes button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1160px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 120px)}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(19px,2.3vw,22px);font-weight:700;margin:4px 0 10px;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row b{min-width:5.5em}
+.choices{display:grid;gap:10px}
+.choices button{min-height:54px;font-size:19px;text-align:left}
+.choices button.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}
+.choices button.ng{background:color-mix(in srgb,var(--ng) 14%,transparent);border-color:var(--ng);color:var(--ng)}
+#msg,#labMsg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--ng) 11%,transparent);color:var(--ng)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+table.gas{border-collapse:collapse;width:100%;margin-top:10px;font-size:17px}
+table.gas th,table.gas td{border:2px solid var(--line);padding:4px 8px;text-align:center}
+table.gas th{background:var(--bg)}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕯️ ものの燃え方ラボ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>ものが<ruby>燃<rt>も</rt></ruby>えるときの<ruby>空気<rt>くうき</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう</h2>
+  <div class="lead"><ruby>集気<rt>しゅうき</rt></ruby>びんの<ruby>上<rt>うえ</rt></ruby>と<ruby>下<rt>した</rt></ruby>を、あけたりふさいだりして、ろうそくの<ruby>燃<rt>も</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べます。<ruby>燃<rt>も</rt></ruby>える<ruby>前<rt>まえ</rt></ruby>と<ruby>後<rt>あと</rt></ruby>の<ruby>気体<rt>きたい</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>も<ruby>確<rt>たし</rt></ruby>かめよう。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>まとめ</b><br>・ものが<ruby>燃<rt>も</rt></ruby>え<ruby>続<rt>つづ</rt></ruby>けるには、<ruby>空気<rt>くうき</rt></ruby>が<ruby>入<rt>い</rt></ruby>れかわることが<ruby>必要<rt>ひつよう</rt></ruby>。<br>・ものが<ruby>燃<rt>も</rt></ruby>えると、<ruby>空気<rt>くうき</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<b><ruby>酸素<rt>さんそ</rt></ruby>の<ruby>一部<rt>いちぶ</rt></ruby>が<ruby>使<rt>つか</rt></ruby>われ</b>、<b><ruby>二酸化炭素<rt>にさんかたんそ</rt></ruby>ができる</b>。ちっ<ruby>素<rt>そ</rt></ruby>は<ruby>変<rt>か</rt></ruby>わらない。<br>・<ruby>酸素<rt>さんそ</rt></ruby>には、ものを<ruby>燃<rt>も</rt></ruby>やすはたらきがある。<ruby>二酸化炭素<rt>にさんかたんそ</rt></ruby>があると、<ruby>石灰水<rt>せっかいすい</rt></ruby>が<ruby>白<rt>しろ</rt></ruby>くにごる。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="lab" hidden>
+  <div><svg id="labFig" viewBox="0 0 490 470"></svg></div>
+  <div class="side">
+    <div class="qt"><ruby>実験室<rt>じっけんしつ</rt></ruby>：びんの<ruby>上<rt>うえ</rt></ruby>と<ruby>下<rt>した</rt></ruby>をえらんで、<ruby>火<rt>ひ</rt></ruby>をつけよう</div>
+    <div class="row"><b>びんの<ruby>上<rt>うえ</rt></ruby></b><button data-s="top" data-v="1">あける</button><button data-s="top" data-v="0">ふたをする</button></div>
+    <div class="row"><b>びんの<ruby>下<rt>した</rt></ruby></b><button data-s="bot" data-v="1">すきまをあける</button><button data-s="bot" data-v="0">すきまなし</button></div>
+    <div class="row"><b><ruby>線香<rt>せんこう</rt></ruby></b><button data-s="smoke" data-v="1">けむりを<ruby>近<rt>ちか</rt></ruby>づける</button><button data-s="smoke" data-v="0">なし</button></div>
+    <div class="acts"><button class="main" id="fireBtn">🔥 <ruby>火<rt>ひ</rt></ruby>をつける</button><button id="limeBtn" disabled><ruby>石灰水<rt>せっかいすい</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてふる</button></div>
+    <p id="labMsg"></p>
+    <table class="gas" id="gasTbl" hidden></table>
+    <div class="acts"><button id="menuBtn3">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="fig" viewBox="0 0 490 470"></svg></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="choices" id="choices"></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="menuBtn2">メニューへ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const N=6;
+const MODES=[
+ {k:"lab",name:"実験室",sub:"びんの上と下を変えて、自由に実験する"},
+ {k:"jar",name:"レベル1　燃え続けるのはどれ？",sub:"びんのあけ方と、空気の流れ"},
+ {k:"gas",name:"レベル2　気体の変化",sub:"燃える前と後の酸素・二酸化炭素・ちっ素"}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_nensho_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${m.k!=="lab"&&best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=MODES.find(x=>x.k===b.dataset.k);if(m.k==="lab")openLab();else start(m)};
+function show(id){["top","lab","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+
+/* ---------- びんの絵 ---------- */
+/* st: {top:0/1, bot:0/1, flame:0..1 (0=消えた), smoke:0/1, lime:0/1/2(にごる), label} */
+function jarSVG(st,P="q"){
+  const X=110,W=200,T=70,B=400;let g=`<defs><linearGradient id="${P}gl" x1="0" x2="1"><stop offset="0" stop-color="#bfe3f5" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".15"/><stop offset="1" stop-color="#bfe3f5" stop-opacity=".55"/></linearGradient>
+  <marker id="${P}ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--air)"/></marker></defs>`;
+  /* ねん土 */
+  g+=`<rect x="70" y="${B+6}" width="280" height="34" rx="8" fill="#b9915f"/>`;
+  if(st.bot){g+=`<rect x="${X-8}" y="${B-2}" width="22" height="10" fill="#b9915f"/><rect x="${X+W-14}" y="${B-2}" width="22" height="10" fill="#b9915f"/><rect x="${X+60}" y="${B-2}" width="80" height="10" fill="#b9915f"/>`}
+  else g+=`<rect x="${X-8}" y="${B-2}" width="${W+16}" height="10" fill="#b9915f"/>`;
+  /* びん */
+  const yb=st.bot?B-14:B;
+  g+=`<path d="M${X} ${yb} L${X} ${T+30} Q${X} ${T} ${X+40} ${T} L${X+W-40} ${T} Q${X+W} ${T} ${X+W} ${T+30} L${X+W} ${yb} Z" fill="url(#${P}gl)" stroke="#5c8ea8" stroke-width="4"/>`;
+  g+=`<rect x="${X+55}" y="${T-14}" width="${W-110}" height="16" fill="var(--bg)" stroke="#5c8ea8" stroke-width="4"/>`;
+  if(!st.top)g+=`<rect x="${X+40}" y="${T-26}" width="${W-80}" height="14" rx="4" fill="#3d4a55"/>`;
+  /* ろうそく */
+  g+=`<rect x="${X+W/2-12}" y="${B-90}" width="24" height="96" rx="3" fill="#fff7e6" stroke="#c9b58c" stroke-width="2"/><line x1="${X+W/2}" y1="${B-90}" x2="${X+W/2}" y2="${B-102}" stroke="#333" stroke-width="3"/>`;
+  if(st.flame>0){const s=.5+.5*st.flame;g+=`<g transform="translate(${X+W/2},${B-102}) scale(${s})"><path d="M0 -58 C16 -30 18 -8 0 0 C-18 -8 -16 -30 0 -58Z" fill="#ffb020"><animate attributeName="d" dur="0.6s" repeatCount="indefinite" values="M0 -58 C16 -30 18 -8 0 0 C-18 -8 -16 -30 0 -58Z;M2 -62 C17 -32 17 -8 0 0 C-17 -8 -15 -32 2 -62Z;M0 -58 C16 -30 18 -8 0 0 C-18 -8 -16 -30 0 -58Z"/></path><path d="M0 -32 C7 -18 8 -6 0 0 C-8 -6 -7 -18 0 -32Z" fill="#fff2b0"/></g>`}
+  else if(st.lit)g+=`<path d="M${X+W/2} ${B-104} q-8 -14 2 -26 q10 -12 0 -26" fill="none" stroke="#999" stroke-width="3" opacity=".7"/>`;
+  /* 石灰水 */
+  if(st.lime){g+=`<path d="M${X+4} ${yb-4} L${X+W-4} ${yb-4} L${X+W-4} ${yb-34} L${X+4} ${yb-34} Z" fill="${st.lime===2?"#eeeeee":"#d8eef8"}" opacity=".6" stroke="#9ab" />`}
+  /* 空気の流れ */
+  if(st.flow){g+=`<path d="M40 ${B-6} L${X-6} ${B-6}" stroke="var(--air)" stroke-width="5" marker-end="url(#${P}ar)"/><path d="M${X+30} ${B-22} Q${X+60} ${B-120} ${X+W/2-20} ${T+60}" fill="none" stroke="var(--air)" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#${P}ar)"/><path d="M${X+W/2} ${T+40} L${X+W/2} ${T-50}" stroke="var(--air)" stroke-width="5" marker-end="url(#${P}ar)"/>`}
+  if(st.smoke){const sx=36,sy=B-10;g+=`<line x1="${sx-30}" y1="${sy+18}" x2="${sx}" y2="${sy}" stroke="#7a4a2a" stroke-width="5"/>`;
+    if(st.smoke===2){}else if(st.flow)g+=`<path d="M${sx} ${sy} Q${sx+40} ${sy-6} ${X+10} ${B-14} Q${X+60} ${B-40} ${X+80} ${B-150} Q${X+95} ${T+20} ${X+W/2} ${T-30}" fill="none" stroke="#9a9a9a" stroke-width="6" opacity=".7" stroke-linecap="round"/>`;
+    else g+=`<path d="M${sx} ${sy} q-10 -20 4 -40 q14 -20 -2 -44" fill="none" stroke="#9a9a9a" stroke-width="6" opacity=".7" stroke-linecap="round"/>`}
+  if(st.label)g+=`<text x="245" y="32" text-anchor="middle" font-size="24" font-weight="700" fill="var(--band)">${st.label}</text>`;
+  g+=`<text x="${X+W+14}" y="${T-12}" font-size="16" fill="var(--sub)">${st.top?"上：あいている":"上：ふた"}</text><text x="${X+W+14}" y="${B+0}" font-size="16" fill="var(--sub)">${st.bot?"下：すきま":"下：すきまなし"}</text>`;
+  return g;
+}
+/* 燃え方の結果（教科書の実験どおり） */
+const OUT={"11":{keep:true,t:"{燃|も}え{続|つづ}ける",ex:"{下|した}のすきまから{新|あたら}しい{空気|くうき}が{入|はい}り、{上|うえ}から{燃|も}えたあとの{空気|くうき}が{出|で}ていくので、{空気|くうき}が{入|い}れかわって{燃|も}え{続|つづ}けます。"},
+ "10":{keep:false,t:"しばらくして{消|き}える",ex:"{上|うえ}があいていても、{下|した}にすきまがないと{空気|くうき}が{入|い}れかわりにくく、やがて{火|ひ}が{消|き}えます。"},
+ "01":{keep:false,t:"しばらくして{消|き}える",ex:"{下|した}にすきまがあっても、{上|うえ}にふたをすると{燃|も}えたあとの{空気|くうき}が{出|で}ていかず、{空気|くうき}が{入|い}れかわらないので{火|ひ}が{消|き}えます。"},
+ "00":{keep:false,t:"すぐに{消|き}える",ex:"{上|うえ}も{下|した}もふさぐと、{空気|くうき}がまったく{入|い}れかわらないので、{火|ひ}はすぐに{消|き}えます。"}};
+/* ---------- 実験室 ---------- */
+const L={top:1,bot:1,smoke:0,flame:0,lit:false,lime:0,timer:null};
+function openLab(){Object.assign(L,{top:1,bot:1,smoke:0,flame:0,lit:false,lime:0});clearInterval(L.timer);show("lab");labDraw();$("labMsg").innerHTML="びんの<ruby>上<rt>うえ</rt></ruby>と<ruby>下<rt>した</rt></ruby>をえらんで、「<ruby>火<rt>ひ</rt></ruby>をつける」をおそう。";$("gasTbl").hidden=true}
+function labDraw(){
+  document.querySelectorAll("#lab [data-s]").forEach(b=>b.classList.toggle("on",String(L[b.dataset.s])===b.dataset.v));
+  $("labFig").innerHTML=jarSVG({top:L.top,bot:L.bot,flame:L.flame,lit:L.lit,smoke:L.smoke,lime:L.lime,flow:L.flame>0&&L.top&&L.bot},"l");
+  $("limeBtn").disabled=!(L.lit&&L.flame===0)||L.lime>0;
+}
+document.querySelectorAll("#lab [data-s]").forEach(b=>b.onclick=()=>{clearInterval(L.timer);L[b.dataset.s]=+b.dataset.v;if(b.dataset.s!=="smoke"){L.flame=0;L.lit=false;L.lime=0;$("gasTbl").hidden=true;$("labMsg").innerHTML="条件を変えました。もう一度、火をつけよう。"}labDraw()});
+$("fireBtn").onclick=()=>{
+  clearInterval(L.timer);L.flame=1;L.lit=true;L.lime=0;$("gasTbl").hidden=true;
+  const key=`${L.top}${L.bot}`,o=OUT[key];
+  const life={"11":Infinity,"10":7,"01":6,"00":2.5}[key];let t=0;
+  $("labMsg").textContent="燃えているよ……";labDraw();
+  if(life===Infinity){setTimeout(()=>{$("labMsg").innerHTML=R("🔥 "+o.t+"！ "+o.ex)+(L.smoke?R("<br>{線香|せんこう}のけむりは、{下|した}のすきまからびんに{吸|す}いこまれ、{上|うえ}の{口|くち}から{出|で}ていきます。"):"")},1200);return}
+  L.timer=setInterval(()=>{t+=.25;L.flame=Math.max(0,1-t/life);if(L.flame<=0.05){L.flame=0;clearInterval(L.timer);
+    $("labMsg").innerHTML=R("💨 "+o.t+"。"+o.ex+"<br>「{石灰水|せっかいすい}を{入|い}れてふる」で、びんの{中|なか}の{空気|くうき}を{調|しら}べてみよう。");gasTable()}labDraw()},250);
+};
+function gasTable(){$("gasTbl").innerHTML=R(`<tr><th>{気体|きたい}（{検知管|けんちかん}で{調|しら}べた{例|れい}）</th><th>{燃|も}やす{前|まえ}</th><th>{燃|も}やした{後|あと}</th></tr><tr><td>{酸素|さんそ}</td><td>{約|やく}21％</td><td>{約|やく}17％（{減|へ}る）</td></tr><tr><td>{二酸化炭素|にさんかたんそ}</td><td>{約|やく}0.03％</td><td>{約|やく}3％（{増|ふ}える）</td></tr><tr><td>ちっ{素|そ}</td><td>{約|やく}78％</td><td>{約|やく}78％（{変|か}わらない）</td></tr>`);$("gasTbl").hidden=false}
+$("limeBtn").onclick=()=>{L.lime=1;labDraw();setTimeout(()=>{L.lime=2;labDraw();$("labMsg").innerHTML=R("{石灰水|せっかいすい}が{白|しろ}くにごりました。{燃|も}やしたあとの{空気|くうき}には、{二酸化炭素|にさんかたんそ}が{増|ふ}えています。{火|ひ}が{消|き}えても、{酸素|さんそ}はなくなったわけではありません（{約|やく}17％{残|のこ}っている）。")},900)};
+/* ---------- クイズ ---------- */
+const S={mode:null,i:0,score:0,q:null,done:false,used:[]};
+function start(m){S.mode=m;S.i=0;S.score=0;S.used=[];show("work");next()}
+function qJar(){
+  const kinds=shuffle(["keep","keep2","which","smoke","lid","why"]).filter(k=>!S.used.includes(k));const k=kinds[0]||"keep";S.used.push(k);
+  if(k==="keep"||k==="keep2"){const key=pick(["11","10","01","00"].filter(x=>!S.used.includes("c"+x)));S.used.push("c"+key);const [t,b]=key.split("").map(Number);
+    const opts=[{t:R("{燃|も}え{続|つづ}ける"),ok:OUT[key].keep},{t:R("やがて{火|ひ}が{消|き}える"),ok:!OUT[key].keep}];
+    return {st:{top:t,bot:b,flame:1,lit:true},qt:R("{図|ず}のようにして、びんの{中|なか}でろうそくを{燃|も}やしました。ろうそくの{火|ひ}はどうなりますか。"),opts,ex:R(OUT[key].ex)}}
+  if(k==="which"){const opts=shuffle([{t:R("{上|うえ}も{下|した}もあける"),ok:true},{t:R("{上|うえ}だけあけて、{下|した}はすきまなし"),ok:false},{t:R("{下|した}だけすきまをあけて、{上|うえ}はふた"),ok:false},{t:R("{上|うえ}も{下|した}もふさぐ"),ok:false}]);
+    return {st:{top:1,bot:1,flame:0,lit:false,label:"どのようにすればよい？"},qt:R("びんの{中|なか}のろうそくを、いちばん{長|なが}く{燃|も}やし{続|つづ}けるには、どうすればよいですか。"),opts,ex:R(OUT["11"].ex)}}
+  if(k==="smoke"){const opts=shuffle([{t:R("{下|した}のすきまからびんに{吸|す}いこまれ、{上|うえ}の{口|くち}から{出|で}ていく"),ok:true},{t:R("{上|うえ}の{口|くち}からびんに{入|はい}り、{下|した}のすきまから{出|で}ていく"),ok:false},{t:R("びんには{入|はい}らず、まっすぐ{上|うえ}にのぼる"),ok:false},{t:R("びんの{中|なか}にたまって{動|うご}かない"),ok:false}]);
+    return {st:{top:1,bot:1,flame:1,lit:true,smoke:2},qt:R("{上|うえ}も{下|した}もあけて、ろうそくを{燃|も}やしています。{火|ひ}のついた{線香|せんこう}を{下|した}のすきまに{近|ちか}づけると、けむりはどう{動|うご}きますか。"),opts,ex:R("{下|した}のすきまから{新|あたら}しい{空気|くうき}が{入|はい}り、{燃|も}えたあとのあたたかい{空気|くうき}が{上|うえ}から{出|で}ていく{流|なが}れがあるので、けむりもその{流|なが}れにのって{動|うご}きます。")}}
+  if(k==="lid"){const opts=shuffle([{t:R("ふたをして、{新|あたら}しい{空気|くうき}が{入|はい}らないようにする"),ok:true},{t:R("びんの{下|した}にすきまをあける"),ok:false},{t:R("{線香|せんこう}のけむりを{近|ちか}づける"),ok:false},{t:R("ろうそくをもう1本ふやす"),ok:false}]);
+    return {st:{top:0,bot:0,flame:.4,lit:true},qt:R("アルコールランプの{火|ひ}は、ふたをかぶせて{消|け}します。それと{同|おな}じ{考|かんが}え{方|かた}で、びんの{中|なか}のろうそくの{火|ひ}を{消|け}すにはどうすればよいですか。"),opts,ex:R("ふたをすると{新|あたら}しい{空気|くうき}（{酸素|さんそ}）が{入|はい}らなくなるので、{火|ひ}が{消|き}えます。")}}
+  const opts=shuffle([{t:R("すきまから{新|あたら}しい{空気|くうき}が{入|はい}り、{酸素|さんそ}が{取|と}り{入|い}れられ{続|つづ}けるから"),ok:true},{t:R("すきまから{二酸化炭素|にさんかたんそ}が{入|はい}ってくるから"),ok:false},{t:R("{木|き}どうしがこすれて{熱|ねつ}が{出|で}るから"),ok:false},{t:R("すきまがあると{木|き}が{軽|かる}くなるから"),ok:false}]);
+  return {st:{top:1,bot:1,flame:1,lit:true,flow:1},qt:R("たき{火|び}をするとき、{木|き}と{木|き}の{間|あいだ}にすきまをあけて{組|く}むと、よく{燃|も}えます。その{理由|りゆう}として、もっとも{適切|てきせつ}なものはどれですか。"),opts,ex:R("{燃|も}え{続|つづ}けるには{空気|くうき}の{入|い}れかわりが{必要|ひつよう}です。すきまがあると、{新|あたら}しい{空気|くうき}が{入|はい}りやすくなります。")};
+}
+function qGas(){
+  const kinds=shuffle(["o2","co2","n2","lime","most","after"]).filter(k=>!S.used.includes(k));const k=kinds[0]||"o2";S.used.push(k);
+  const G=["{酸素|さんそ}","{二酸化炭素|にさんかたんそ}","ちっ{素|そ}"];const gopt=ans=>shuffle(G.map((t,i)=>({t:R(t),ok:i===ans})));
+  const st={top:0,bot:0,flame:0,lit:true,label:"燃やしたあと"};
+  if(k==="o2")return {st,qt:R("{気体検知管|きたいけんちかん}で{調|しら}べると、ろうそくを{燃|も}やす{前|まえ}は{約|やく}21％だった{気体|きたい}が、{燃|も}やした{後|あと}は{約|やく}17％に{減|へ}っていました。この{気体|きたい}は{何|なん}ですか。"),opts:gopt(0),ex:R("ものが{燃|も}えると{酸素|さんそ}の{一部|いちぶ}が{使|つか}われるので、{酸素|さんそ}の{割合|わりあい}が{減|へ}ります。")};
+  if(k==="co2")return {st,qt:R("{気体検知管|きたいけんちかん}で{調|しら}べると、ろうそくを{燃|も}やす{前|まえ}は{約|やく}0.03％だった{気体|きたい}が、{燃|も}やした{後|あと}は{約|やく}3％に{増|ふ}えていました。この{気体|きたい}は{何|なん}ですか。"),opts:gopt(1),ex:R("ものが{燃|も}えると{二酸化炭素|にさんかたんそ}ができるので、{二酸化炭素|にさんかたんそ}の{割合|わりあい}が{増|ふ}えます。")};
+  if(k==="n2")return {st,qt:R("ろうそくを{燃|も}やす{前|まえ}と{後|あと}で、{割合|わりあい}がほとんど{変|か}わらない{気体|きたい}は{何|なん}ですか。"),opts:gopt(2),ex:R("ちっ{素|そ}は、ものが{燃|も}えることには{関係|かんけい}しないので、{割合|わりあい}は{約|やく}78％のまま{変|か}わりません。")};
+  if(k==="most")return {st:{top:1,bot:1,flame:0,lit:false,label:"燃やす前の空気"},qt:R("{空気|くうき}の{中|なか}に、{体積|たいせき}の{割合|わりあい}でいちばん{多|おお}くふくまれている{気体|きたい}は{何|なん}ですか。"),opts:gopt(2),ex:R("{空気|くうき}は、ちっ{素|そ}が{約|やく}78％、{酸素|さんそ}が{約|やく}21％で、{二酸化炭素|にさんかたんそ}などはわずかです。ものを{燃|も}やすはたらきがあるのは{酸素|さんそ}です。")};
+  if(k==="lime")return {st:{...st,lime:2},qt:R("ろうそくを{燃|も}やしたあとのびんに{石灰水|せっかいすい}を{入|い}れてふると、{白|しろ}くにごりました。このことから、{燃|も}やしたあとの{空気|くうき}に{何|なに}が{増|ふ}えたことがわかりますか。"),opts:gopt(1),ex:R("{石灰水|せっかいすい}は、{二酸化炭素|にさんかたんそ}があると{白|しろ}くにごります。")};
+  const opts=shuffle([{t:R("{酸素|さんそ}は{減|へ}るが、なくなるわけではない"),ok:true},{t:R("{酸素|さんそ}はすべてなくなる"),ok:false},{t:R("{酸素|さんそ}は{増|ふ}える"),ok:false},{t:R("{酸素|さんそ}の{割合|わりあい}は{変|か}わらない"),ok:false}]);
+  return {st,qt:R("びんの{中|なか}でろうそくを{燃|も}やし、{火|ひ}が{消|き}えました。このときのびんの{中|なか}の{酸素|さんそ}について、{正|ただ}しいものはどれですか。"),opts,ex:R("{燃|も}やした{後|あと}も{酸素|さんそ}は{約|やく}17％{残|のこ}っています。{酸素|さんそ}の{割合|わりあい}がある{程度|ていど}{減|へ}ると、ものは{燃|も}えなくなります。")};
+}
+function next(){
+  S.i++;S.done=false;S.q=S.mode.k==="jar"?qJar():qGas();
+  $("qno").textContent=`${S.i}問目`;$("qt").innerHTML=S.q.qt;$("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  $("choices").innerHTML=S.q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("");
+  $("fig").innerHTML=jarSVG(S.q.st);$("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+}
+$("choices").onclick=e=>{const b=e.target.closest("button");if(!b||S.done)return;S.done=true;const o=S.q.opts[+b.dataset.i];if(o.ok)S.score++;
+  $("choices").querySelectorAll("button").forEach((x,i)=>{x.disabled=true;if(S.q.opts[i].ok)x.classList.add("ok")});if(!o.ok)b.classList.add("ng");
+  $("msg").className=o.ok?"ok":"ng";$("msg").innerHTML=(o.ok?"⭕ 正解！":"❌ ざんねん。")+`<span class="ex">${S.q.ex}</span>`;$("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ ものの燃え方と空気の関係が、しっかりわかっています。":S.score>=4?"よくできています。実験室で、もう一度ためしてみよう。":"実験室で、びんの上と下を変えて、燃え方のちがいを確かめよう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=$("menuBtn3").onclick=()=>{clearInterval(L.timer);show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>

@@ -26169,7 +26169,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが26こふえて、全部で29こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが27こふえて、全部で30こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26322,6 +26322,7 @@ const TOKKUN = [
   { title:"体のつくり しわけ", target:"6年 理科 体のつくりとはたらき", desc:"臓器を消化・呼吸・血液の循環・にょうに分けたり、はたらきから臓器を選んだりしよう。食べ物や空気の通り道をならべるレベルも", file:"tokkun/karada.html" },
   { title:"地層の観察ラボ", target:"6年 理科 土地のつくりと変化", desc:"がけの地層の図から、古い層・つぶの大きさ・火山のふん火を読みとろう。化石や岩石、2つのがけを火山灰の層でつなぐレベルも", file:"tokkun/chiso.html" },
   { title:"食べる・食べられる と空気", target:"6年 理科 生物どうしの関わり", desc:"生き物を食物連鎖の順にならべたり、養分の得方や酸素・二酸化炭素の出入りで分けたりしよう", file:"tokkun/seibutsu.html" },
+  { title:"ものの燃え方ラボ", target:"6年 理科 ものの燃え方", desc:"集気びんの上と下をあけたりふさいだりして、ろうそくの燃え方を調べよう。燃える前と後の気体の変化を確かめるクイズも", file:"tokkun/nensho.html" },
   { title:"電気の利用 しわけ", target:"6年 理科 私たちの生活と電気", desc:"身のまわりの道具が、電気を光・音・熱・運動のどれに変えているかを分けよう。電気をつくる・ためる道具のレベルも", file:"tokkun/denki.html" },
   { title:"月の見え方ラボ", target:"6年 理科 月と太陽", desc:"上から見た図で月を動かして、地球から見た形と夕方に見える方位を確かめよう。位置→形・形→位置のチャレンジ8問つき", file:"tokkun/tsuki.html" },
   { title:"水よう液の実験室", target:"6年 理科 水よう液の性質（3学期）", desc:"水よう液をリトマス紙につけたり、蒸発させたり、においを調べたりして、酸性・中性・アルカリ性に分けよう。なぞの水よう液を当てるチャレンジも", file:"tokkun/suiyoeki.html" },
@@ -26334,7 +26335,7 @@ const TOKKUN = [
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
   const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "sansu:taisho":["tokkun/taisho.html"], "sansu:kakudai":["tokkun/kakudai.html"], "sansu:moji":["tokkun/moji.html"], "sansu:oyoso":["tokkun/oyoso.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
-    "rika:teko":["tokkun/teko.html"], "rika:karada":["tokkun/karada.html"], "rika:tochi_henka":["tokkun/chiso.html"], "rika:seibutsu_kakawari":["tokkun/seibutsu.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "rika:mizuyoeki":["tokkun/suiyoeki.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
+    "rika:teko":["tokkun/teko.html"], "rika:karada":["tokkun/karada.html"], "rika:tochi_henka":["tokkun/chiso.html"], "rika:seibutsu_kakawari":["tokkun/seibutsu.html"], "rika:moekata":["tokkun/nensho.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "rika:mizuyoeki":["tokkun/suiyoeki.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
   ["jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai","kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon",
