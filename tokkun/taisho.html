@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>対称な図形をかこう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 方眼ノートのように。対称の軸や対称の中心から、同じきょりのところをぬる
+   IDEA: 方眼紙に半分かかれた図形を、ます目をぬって完成させる
+   COLOUR and TYPE: 白い紙・紺の帯・ぬるのは水色・軸はえんじ・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左に方眼、右に説明と操作。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);--fill:light-dark(#9cc7ff,#2f5d9a);--given:light-dark(#4f7fbf,#5d8fd6)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.modes .wide{grid-column:1/-1;border-style:dashed}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1100px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;max-width:min(560px,calc(100dvh - 140px));height:auto;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:4px 0 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:4px;vertical-align:-2px;background:var(--c)}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦋 対称な図形をかこう</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>方眼をぬって、対称な図形を完成させよう</h2>
+  <div class="lead">方眼に、図形が半分だけかいてあります。ます目をタップ（またはなぞる）してぬり、<b>線対称</b>や<b>点対称</b>な図形を完成させよう。もう一度タップすると消えます。1回のチャレンジは6問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>対称な図形のきまり</b><br>線対称：対称の軸で二つに折ると、ぴったり重なる。対応する点は、軸から<b>同じきょり</b>にある。<br>点対称：対称の中心のまわりに180°回すと、ぴったり重なる。対応する点を結ぶ直線は、<b>対称の中心を通り</b>、中心から同じきょりにある。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="grid"></svg></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="legend"><span style="--c:var(--given)">はじめからある部分</span><span style="--c:var(--fill)">自分でぬった部分</span></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="clearBtn">ぬったところを消す</button><button class="main" id="checkBtn">答え合わせ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+    <div class="acts"><button id="showBtn">答えを見る</button><button id="menuBtn2">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const N=6, G=10;   /* 10×10 の方眼 */
+const MODES=[
+ {k:"v",name:"レベル1　線対称（たての軸）",sub:"たての対称の軸で、左右が同じになるように"},
+ {k:"h",name:"レベル2　線対称（よこの軸）",sub:"よこの対称の軸で、上下が同じになるように"},
+ {k:"p",name:"レベル3　点対称",sub:"対称の中心のまわりに180°回すと重なるように"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜3がまざって出る",wide:true}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_taisho_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const S={mode:null,i:0,score:0,q:null,mine:new Set(),done:false,tries:0,painting:null};
+const key=(r,c)=>r+","+c;
+/* 対応するます（10×10。たての軸は5列目と6列目の間、よこの軸は5行目と6行目の間、中心は方眼のまん中） */
+const MAP={v:(r,c)=>[r,G-1-c],h:(r,c)=>[G-1-r,c],p:(r,c)=>[G-1-r,G-1-c]};
+/* 半分の図形をつくる：つながったかたまりになるように、ランダムにのばす */
+function makeHalf(kind){
+  const inHalf=(r,c)=>kind==="v"?c<G/2:kind==="h"?r<G/2:c<G/2;   /* 点対称は左半分にかく */
+  for(let t=0;t<200;t++){
+    const cells=new Set();let r,c;
+    if(kind==="v"){r=2+Math.floor(Math.random()*6);c=G/2-1;}         /* 軸にくっつくところから */
+    else if(kind==="h"){r=G/2-1;c=2+Math.floor(Math.random()*6);}
+    else{r=1+Math.floor(Math.random()*8);c=G/2-1;}
+    cells.add(key(r,c));
+    const target=7+Math.floor(Math.random()*7);
+    let guard=0;
+    while(cells.size<target&&guard++<500){
+      const arr=[...cells].map(k=>k.split(",").map(Number));const [a,b]=pick(arr);
+      const [dr,dc]=pick([[1,0],[-1,0],[0,1],[0,-1]]);const nr=a+dr,nc=b+dc;
+      if(nr<0||nc<0||nr>=G||nc>=G||!inHalf(nr,nc))continue;cells.add(key(nr,nc));
+    }
+    /* 点対称は、半分だけ見て線対称にも見えてしまうもの（全体が線対称になるもの）をさける */
+    if(kind==="p"){const full=new Set([...cells,...[...cells].map(k=>{const [a,b]=k.split(",").map(Number);return key(...MAP.p(a,b))})]);
+      const isV=[...full].every(k=>{const [a,b]=k.split(",").map(Number);return full.has(key(...MAP.v(a,b)))});if(isV)continue;}
+    return cells;
+  }
+}
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}" class="${m.wide?'wide':''}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問（1回目で正解）</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;show("work");next()}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.mine=new Set();
+  const kind=S.mode.k==="mix"?pick(["v","h","p"]):S.mode.k;
+  const half=makeHalf(kind);
+  const ans=new Set([...half].map(k=>{const [a,b]=k.split(",").map(Number);return key(...MAP[kind](a,b))}).filter(k=>!half.has(k)));
+  S.q={kind,half,ans};
+  $("qno").textContent=`${S.i}問目`;
+  $("qt").textContent=kind==="v"?"赤い直線（たて）を対称の軸とする、線対称な図形を完成させよう。":kind==="h"?"赤い直線（よこ）を対称の軸とする、線対称な図形を完成させよう。":"赤い点を対称の中心とする、点対称な図形を完成させよう。";
+  $("msg").textContent="";$("msg").className="";$("showBtn").hidden=false;
+  draw();
+}
+const CS=50,PAD=10;
+function draw(marks){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  const q=S.q,W=G*CS+PAD*2;let g="";
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){const k=key(r,c),x=PAD+c*CS,y=PAD+r*CS;
+    let fill="var(--bg)";
+    if(q.half.has(k))fill="var(--given)";else if(S.mine.has(k))fill="var(--fill)";
+    if(marks){if(marks.miss.has(k))fill="color-mix(in srgb,var(--yel) 100%,transparent)";}
+    g+=`<rect x="${x}" y="${y}" width="${CS}" height="${CS}" fill="${fill}" stroke="var(--line)" data-k="${k}"/>`;
+    if(marks&&marks.extra.has(k))g+=`<text x="${x+CS/2}" y="${y+CS/2+9}" text-anchor="middle" font-size="26" font-weight="700" fill="var(--red)" pointer-events="none">×</text>`;
+    if(marks&&marks.miss.has(k))g+=`<text x="${x+CS/2}" y="${y+CS/2+9}" text-anchor="middle" font-size="24" font-weight="700" fill="var(--red)" pointer-events="none">？</text>`;
+  }
+  g+=`<rect x="${PAD}" y="${PAD}" width="${G*CS}" height="${G*CS}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  const mid=PAD+G*CS/2;
+  if(q.kind==="v")g+=`<line x1="${mid}" y1="${PAD-6}" x2="${mid}" y2="${PAD+G*CS+6}" stroke="var(--red)" stroke-width="4" stroke-dasharray="14 6" pointer-events="none"/>`;
+  else if(q.kind==="h")g+=`<line x1="${PAD-6}" y1="${mid}" x2="${PAD+G*CS+6}" y2="${mid}" stroke="var(--red)" stroke-width="4" stroke-dasharray="14 6" pointer-events="none"/>`;
+  else g+=`<circle cx="${mid}" cy="${mid}" r="8" fill="var(--red)" pointer-events="none"/>`;
+  $("grid").setAttribute("viewBox",`0 0 ${W} ${W}`);$("grid").innerHTML=g;
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;$("clearBtn").disabled=S.done;
+}
+/* タップ・なぞる：最初にさわったますが「ぬる」か「消す」かで、なぞったますをそろえる */
+function cellAt(e){const pt=$("grid").createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform($("grid").getScreenCTM().inverse());const c=Math.floor((p.x-PAD)/CS),r=Math.floor((p.y-PAD)/CS);return (r>=0&&c>=0&&r<G&&c<G)?key(r,c):null}
+function paint(k){if(!k||S.q.half.has(k))return;if(S.painting==="add")S.mine.add(k);else S.mine.delete(k);draw()}
+$("grid").addEventListener("pointerdown",e=>{if(S.done)return;const k=cellAt(e);if(!k||S.q.half.has(k))return;S.painting=S.mine.has(k)?"del":"add";$("grid").setPointerCapture(e.pointerId);paint(k);$("msg").textContent="";$("msg").className=""});
+$("grid").addEventListener("pointermove",e=>{if(S.painting&&!S.done)paint(cellAt(e))});
+window.addEventListener("pointerup",()=>{S.painting=null});
+$("clearBtn").onclick=()=>{S.mine=new Set();$("msg").textContent="";$("msg").className="";draw()};
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  const q=S.q,extra=new Set([...S.mine].filter(k=>!q.ans.has(k))),miss=new Set([...q.ans].filter(k=>!S.mine.has(k)));
+  S.tries++;
+  if(!extra.size&&!miss.size){const first=S.tries===1;if(first)S.score++;S.done=true;$("showBtn").hidden=true;say(`⭕ 完成！${first?"":"（2回目以上）"} ${q.kind==="p"?"180°回すと、ぴったり重なるね。":"軸で折ると、ぴったり重なるね。"}`,"ok");draw();return}
+  say(`❌ まだちがうところがあります。<br><span style="font-weight:400">×＝ぬらなくてよいます（${extra.size}こ）、？＝まだぬっていないます（${miss.size}こ）。${q.kind==="p"?"対称の中心をはさんで、反対側の同じきょりのますをぬろう。":"軸から同じきょりのますをぬろう。"}</span>`,"ng");
+  draw({extra,miss});
+};
+$("showBtn").onclick=()=>{S.mine=new Set(S.q.ans);S.done=true;S.tries=9;$("showBtn").hidden=true;say("答えを出しました（点には入りません）。はじめの部分と見くらべて、対応するますを確かめよう。","ng");draw()};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で完成できました！ 対応する点の位置が、しっかりわかっています。":S.score>=4?"よくできています。点対称は、中心をはさんで反対側の同じきょりにある点が対応するよ。":"線対称は軸から同じきょり、点対称は中心をはさんで反対側の同じきょり。1ますずつ数えてぬろう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
