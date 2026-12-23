@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英文ならべかえ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 英語ノートのように。語順を意識して、カードをならべる
+   IDEA: 単語カードを、4線の上にならべる
+   COLOUR and TYPE: 白い紙・紺の帯・えんじ・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 上に日本語、まん中にならべた英文、下にカード置き場。タップだけで操作 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:920px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.label{font-weight:700;margin:16px 0 8px}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lv button{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px}
+.lv button small{font-size:12.5px;font-weight:400;color:var(--sub)}
+.lv button.sel{background:var(--blue);color:#fff}.lv button.sel small{color:#fff}
+.lv button[data-l="2"].sel{background:var(--red);border-color:var(--red)}
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.units button{min-height:70px;font-size:15.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35}
+.units button small{font-size:12px;font-weight:400;color:var(--sub)}
+.units .best{font-size:12px;color:var(--ok)}
+.units .all{grid-column:1/-1;border-style:dashed}
+.note{font-size:14px;color:var(--sub)}
+.drill{max-width:980px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px)}
+.qbox{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:12px 18px;display:flex;align-items:center;gap:14px}
+.qbox .t{flex:1}
+.qno{font-weight:700;color:var(--band);font-size:15px}
+.ja{font-size:clamp(22px,3vw,28px);font-weight:700}
+.unit{font-size:13px;color:var(--sub)}
+.say{min-width:64px;font-size:24px}
+.lines{margin:16px 0 10px;padding:10px 12px;min-height:84px;border-radius:12px;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:
+ linear-gradient(var(--line),var(--line)) 0 70%/100% 1px no-repeat}
+.lines.ok{border-style:solid;border-color:var(--ok);background-color:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.lines.ng{border-style:solid;border-color:var(--red)}
+.lines .ph{color:var(--sub);font-size:15px}
+.w{font-size:clamp(20px,2.6vw,25px);font-weight:700;min-height:52px;padding:4px 14px;border-radius:10px;border:2px solid var(--blue);color:var(--ink);background:var(--bg);letter-spacing:.02em}
+.w.used{visibility:hidden}
+.lines .w{border-color:var(--band)}
+.lines .w:disabled{opacity:1;cursor:default}
+.lines .w.x{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.lines .w.g{border-color:var(--ok)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:62px}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+#msg .en{display:block;font-size:24px;color:var(--ink);margin-top:2px;letter-spacing:.02em}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:680px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line);font-size:18px}
+@media (max-width:760px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}.lv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔤 英文ならべかえ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>語順を考えて、英文をつくろう</h2>
+  <div class="lead">日本語の意味を見て、単語のカードを<b>英語の順番</b>にタップしてならべます。まちがえて入れたカードは、上のカードをタップするともどせます。できた英文は 🔊 で聞いて、<b>ノートに書き写して</b>みよう。1回の練習は8問です。</div>
+  <div class="label">① レベル</div>
+  <div class="lv" id="lv">
+    <button data-l="1" class="sel">ふつう<small>文の最初の大文字と「.」「?」がヒントになる</small></button>
+    <button data-l="2">むずかしい<small>大文字・記号のヒントなし、使わないカードが1まいまざる</small></button>
+  </div>
+  <div class="label">② 単元（えらぶとスタート）</div>
+  <div class="units" id="units"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。発音は、端末の読み上げ機能を使います（音が出ない端末もあります）。</p>
+</section>
+
+<section class="drill" id="drill" hidden>
+  <div class="qbox"><div class="t"><div class="qno" id="qno"></div><div class="ja" id="ja"></div><div class="unit" id="unitName"></div></div><button class="say" id="sayBtn" title="発音を聞く">🔊</button></div>
+  <div class="lines" id="line"></div>
+  <div class="pool" id="pool"></div>
+  <p id="msg"></p>
+  <div class="acts">
+    <button id="menuBtn2">メニューへ</button>
+    <button id="undoBtn">↩ 1つもどす</button>
+    <span class="sp"></span>
+    <button class="main" id="checkBtn" disabled>答え合わせ</button>
+    <button class="main" id="nextBtn" hidden>つぎへ</button>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+/* 6年（NEW HORIZON Elementary 6）で学ぶ表現。[英文, 日本語, むずかしいときにまぜるカード] */
+const UNITS=[
+ {k:"u1",name:"Unit 1　This is me!",sub:"自己紹介・宝物",s:[
+  ["I'm from Okayama.","わたしは{岡山|おかやま}{出身|しゅっしん}です。","in"],
+  ["I like playing soccer.","わたしはサッカーをすることが{好|す}きです。","is"],
+  ["I can play the piano well.","わたしはピアノを{上手|じょうず}にひくことができます。","am"],
+  ["My birthday is July 10th.","わたしの{誕生日|たんじょうび}は7{月|がつ}10{日|か}です。","in"],
+  ["My treasure is this glove.","わたしの{宝物|たからもの}はこのグローブです。","are"],
+  ["It's from my father.","それは{父|ちち}からもらったものです。","to"],
+  ["What is your treasure?","あなたの{宝物|たからもの}は{何|なん}ですか。","do"]]},
+ {k:"u2",name:"Unit 2　My Daily Schedule",sub:"一日の生活",s:[
+  ["I usually get up at six.","わたしはたいてい6{時|じ}に{起|お}きます。","on"],
+  ["I always walk my dog.","わたしはいつも{犬|いぬ}の{散歩|さんぽ}をします。","am"],
+  ["I sometimes wash the dishes.","わたしはときどき{皿|さら}をあらいます。","is"],
+  ["What time do you go to bed?","あなたは{何時|なんじ}にねますか。","is"],
+  ["I go to bed at nine.","わたしは9{時|じ}にねます。","in"],
+  ["I never get up late.","わたしは{決|けっ}してねぼうしません。","am"]]},
+ {k:"u3",name:"Unit 3　My Weekend",sub:"週末にしたこと",s:[
+  ["I went to the zoo.","わたしは{動物園|どうぶつえん}に{行|い}きました。","go"],
+  ["I saw pandas.","わたしはパンダを{見|み}ました。","see"],
+  ["It was fun.","それは{楽|たの}しかったです。","is"],
+  ["I ate curry and rice.","わたしはカレーライスを{食|た}べました。","eat"],
+  ["How was your weekend?","あなたの{週末|しゅうまつ}はどうでしたか。","is"],
+  ["I enjoyed fishing with my father.","わたしは{父|ちち}とつりを{楽|たの}しみました。","enjoy"]]},
+ {k:"u4",name:"Unit 4　Let's see the world.",sub:"行きたい国",s:[
+  ["I want to go to Italy.","わたしはイタリアに{行|い}きたいです。","for"],
+  ["Where do you want to go?","あなたはどこに{行|い}きたいですか。","is"],
+  ["I want to eat pizza.","わたしはピザを{食|た}べたいです。","eats"],
+  ["You can see the pyramids.","ピラミッドを{見|み}ることができます。","sees"],
+  ["I want to see beautiful beaches.","わたしは{美|うつく}しい{浜辺|はまべ}を{見|み}たいです。","go"]]},
+ {k:"u5",name:"Unit 5　Where is it from?",sub:"どこの国から来たか",s:[
+  ["Where is your cap from?","あなたのぼうしはどこから{来|き}ましたか（どこの{国|くに}のものですか）。","do"],
+  ["It's from China.","それは{中国|ちゅうごく}から{来|き}ました。","in"],
+  ["My T-shirt is from Vietnam.","わたしのTシャツはベトナムから{来|き}ました。","are"],
+  ["This pencil is from Japan.","このえんぴつは{日本|にほん}のものです。","to"],
+  ["We get bananas from the Philippines.","わたしたちはフィリピンからバナナを{手|て}に{入|い}れています。","to"]]},
+ {k:"u6",name:"Unit 6　Save the animals.",sub:"生き物とくらし",s:[
+  ["Sea turtles live in the sea.","ウミガメは{海|うみ}にすんでいます。","lives"],
+  ["Where do koalas live?","コアラはどこにすんでいますか。","is"],
+  ["Koalas live in forests.","コアラは{森|もり}にすんでいます。","at"],
+  ["Sea turtles eat jellyfish.","ウミガメはクラゲを{食|た}べます。","eats"],
+  ["We can use eco bags.","わたしたちはエコバッグを{使|つか}うことができます。","uses"],
+  ["Let's save the animals.","{動物|どうぶつ}たちを{守|まも}りましょう。","to"]]},
+ {k:"u7",name:"Unit 7　My Best Memory",sub:"いちばんの思い出",s:[
+  ["My best memory is the school trip.","わたしのいちばんの{思|おも}い{出|で}は{修学旅行|しゅうがくりょこう}です。","are"],
+  ["We went to Kyoto.","わたしたちは{京都|きょうと}に{行|い}きました。","go"],
+  ["We saw many temples.","わたしたちはたくさんのお{寺|てら}を{見|み}ました。","see"],
+  ["It was exciting.","それはわくわくしました。","is"],
+  ["What is your best memory?","あなたのいちばんの{思|おも}い{出|で}は{何|なん}ですか。","do"],
+  ["I enjoyed our sports day.","わたしたちの{運動会|うんどうかい}を{楽|たの}しみました。","enjoy"]]},
+ {k:"u8",name:"Unit 8　My Future, My Dream",sub:"中学校生活・将来の夢",s:[
+  ["I want to join the brass band.","わたしは{吹奏楽部|すいそうがくぶ}に{入|はい}りたいです。","is"],
+  ["What club do you want to join?","あなたは{何部|なにぶ}に{入|はい}りたいですか。","is"],
+  ["I want to be a vet.","わたしは{獣医|じゅうい}になりたいです。","is"],
+  ["What do you want to be?","あなたは{何|なに}になりたいですか。","is"],
+  ["I want to study English hard.","わたしは{英語|えいご}を{一生懸命|いっしょうけんめい}{勉強|べんきょう}したいです。","is"],
+  ["I want to make many friends.","わたしはたくさんの{友|とも}だちを{作|つく}りたいです。","is"]]}
+];
+const N=8;
+const PROPER=/^(I|I'm|Okayama|July|Italy|China|Vietnam|Japan|Philippines|Kyoto|English|T-shirt)$/;   /* むずかしいでも大文字のままの語（人名・地名・月・言語など） */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_narabe_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const canSpeak=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+const S={lv:1,unit:null,i:0,score:0,list:[],q:null,cards:[],placed:[],done:false,tries:0,log:[]};
+function speak(t){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$("sayBtn").hidden=!canSpeak;
+
+/* 英文を単語カードに分ける：ふつう＝最後の語に「.」「?」をつけたまま／むずかしい＝記号をはずし、文頭の大文字を小文字に */
+function tokens(en,lv){
+  const end=en.slice(-1), ws=en.slice(0,-1).split(" ");
+  if(lv===1){ws[ws.length-1]+=end;return ws;}
+  return ws.map((w,i)=>i===0&&!PROPER.test(w)?w[0].toLowerCase()+w.slice(1):w);
+}
+function drawTop(){
+  $("lv").querySelectorAll("button").forEach(b=>b.classList.toggle("sel",+b.dataset.l===S.lv));
+  $("units").innerHTML=UNITS.map(u=>`<button data-k="${u.k}">${u.name}<small>${u.sub}（${u.s.length}文）</small>${best[u.k+"_"+S.lv]!=null?`<span class="best">さいこう ${best[u.k+"_"+S.lv]}/${N}</span>`:""}</button>`).join("")+
+    `<button data-k="" class="all">ぜんぶの単元からランダム${best["_"+S.lv]!=null?`<span class="best">　さいこう ${best["_"+S.lv]}/${N}</span>`:""}</button>`;
+  $("prog").textContent="";
+}
+$("lv").onclick=e=>{const b=e.target.closest("button");if(b){S.lv=+b.dataset.l;drawTop()}};
+$("units").onclick=e=>{const b=e.target.closest("button");if(b)start(b.dataset.k||null)};
+function show(id){["top","drill","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(k){
+  S.unit=k;S.i=0;S.score=0;S.log=[];
+  const all=[];UNITS.forEach(u=>{if(!k||u.k===k)u.s.forEach(s=>all.push({en:s[0],ja:s[1],extra:s[2],unit:u.name}))});
+  let l=[];while(l.length<N)l=l.concat(shuffle(all));S.list=l.slice(0,N);
+  show("drill");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.done=false;S.tries=0;S.placed=[];
+  const ts=tokens(S.q.en,S.lv);
+  if(S.lv===2&&S.q.extra)ts.push(S.q.extra);
+  S.answer=tokens(S.q.en,S.lv);
+  /* 正しい順にならばないよう、まぜる */
+  let c;do{c=shuffle(ts.map((t,i)=>({id:i,t})))}while(c.length>2&&c.slice(0,S.answer.length).map(x=>x.t).join(" ")===S.answer.join(" "));
+  S.cards=c;
+  $("qno").textContent=`${S.i}問目`;$("ja").innerHTML=R(S.q.ja);$("unitName").textContent=S.q.unit;
+  say("","");draw();
+}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  const line=$("line");
+  line.className="lines"+(S.done?" ok":"");
+  line.innerHTML=S.placed.length?S.placed.map((id,j)=>{const c=S.cards.find(x=>x.id===id);let cls="";if(S.marks)cls=S.marks[j]?"g":"x";return `<button class="w ${cls}" data-j="${j}" ${S.done?"disabled":""}>${c.t}</button>`}).join(""):`<span class="ph">ここに、カードが順にならびます</span>`;
+  $("pool").innerHTML=S.cards.map(c=>`<button class="w ${S.placed.includes(c.id)?'used':''}" data-id="${c.id}" ${S.done?"disabled":""}>${c.t}</button>`).join("");
+  $("pool").hidden=S.done;
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;
+  $("checkBtn").disabled=S.placed.length<S.answer.length;
+  $("undoBtn").disabled=S.done||!S.placed.length;
+}
+$("pool").onclick=e=>{const b=e.target.closest("button");if(!b||S.done)return;const id=+b.dataset.id;if(S.placed.includes(id))return;S.placed.push(id);S.marks=null;say("","");draw()};
+$("line").onclick=e=>{const b=e.target.closest("button");if(!b||S.done)return;S.placed.splice(+b.dataset.j,1);S.marks=null;say("","");draw()};
+$("undoBtn").onclick=()=>{S.placed.pop();S.marks=null;draw()};
+$("sayBtn").onclick=()=>speak(S.q.en);
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  const got=S.placed.map(id=>S.cards.find(x=>x.id===id).t);
+  const ans=S.answer;
+  if(got.length===ans.length&&got.every((t,j)=>t===ans[j])){
+    S.tries++;const first=S.tries===1;if(first)S.score++;S.done=true;S.marks=null;
+    S.log.push({q:S.q,first});
+    say(`⭕ 正解！${first?"":"（2回目以上）"} ノートに書き写してみよう。<span class="en">${S.q.en}</span>`,"ok");speak(S.q.en);
+  }else{
+    S.tries++;
+    S.marks=got.map((t,j)=>t===ans[j]);
+    if(S.tries>=3){S.done=true;S.log.push({q:S.q,first:false});say(`正しい英文はこれです。声に出して読んでから、ノートに書き写そう。<span class="en">${S.q.en}</span>`,"ng");speak(S.q.en);}
+    else say(got.length>ans.length?"❌ 使わないカードが入っています。赤いカードをタップしてもどそう。":("❌ 順番がちがうところがあります（赤いカード）。"+(/\?$/.test(S.q.en)?"たずねる文は、What・Where などのたずねる言葉から始めて、そのあとに do you … や is … が続くよ。":"英語は「だれが → どうする → 何を／どこで」の順が基本だよ。")),"ng");
+  }
+  draw();
+};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=(S.unit||"")+"_"+S.lv;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=`${S.unit?UNITS.find(u=>u.k===S.unit).name:"ぜんぶの単元"}（${S.lv===1?"ふつう":"むずかしい"}）`;
+  $("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目でならべられました！ 英文を声に出して読んでみよう。":S.score>=5?"よくできています。まちがえた文は、ノートに書き写して覚えよう。":"「だれが → どうする → 何を／どこで」の順番を意識して、もう一度チャレンジしよう。";
+  $("rList").innerHTML=S.log.map((l,i)=>`<div>${l.first?"⭕":"❌"} ${i+1}．<b>${l.q.en}</b><br><small>${R(l.q.ja)}</small></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.unit);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
