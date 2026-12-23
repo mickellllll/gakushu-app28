@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>データの調べ方ラボ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 算数ノートのように。データの「ちらばり」と「代表値」を見る
+   IDEA: 教科書のドットプロットと度数分布表
+   COLOUR and TYPE: 白い紙・紺の帯・ドットは青・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 左にグラフと問題、右に数字ボタン。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.drill{max-width:1080px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.qbox{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:4px 0 8px}
+svg{display:block;width:100%;height:auto;background:var(--bg);border-radius:12px}
+.ans{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:clamp(22px,3vw,28px);font-weight:700;margin-top:12px}
+.box{min-width:4.5em;height:1.6em;border:3px solid var(--line);border-radius:10px;display:inline-flex;align-items:center;justify-content:flex-end;padding:0 .35em;background:var(--bg);cursor:pointer}
+.box.cur{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+table.fd{border-collapse:collapse;margin-top:10px;font-size:18px}
+table.fd th,table.fd td{border:2px solid var(--line);padding:4px 10px;text-align:center}
+table.fd th{background:var(--card);font-size:15px}
+table.fd .box{min-width:3em;font-size:20px}
+table.fd td.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+table.fd td.ng{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg.warn{background:var(--yel);color:var(--ink)}
+.way{margin-top:10px;font-size:18px;line-height:1.9;border-top:2px dashed var(--line);padding-top:8px}
+.way .lbl{font-size:14px;font-weight:700;color:var(--band);display:block}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:58px;font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.acts button{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.drill{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 データの調べ方ラボ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>データの特ちょうを、数で表そう</h2>
+  <div class="lead">ドットプロット（1つのデータを1つの点で表したグラフ）を見て、<b>平均値・中央値・最頻値・範囲</b>を求めます。レベル2では、<b>度数分布表</b>をうめます。答えは数字ボタン（またはキーボード）で入れます。1回のドリルは8問です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>代表値</b>　平均値＝データの合計÷データの個数　　中央値＝データを大きさの順にならべたとき、まん中の値（個数が偶数のときは、まん中の2つの平均）　　最頻値＝いちばん多く出てくる値<br><b>範囲</b>＝最大値−最小値（データのちらばりのぐあい）</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="drill" id="drill" hidden>
+  <div class="qbox">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <svg id="fig" viewBox="0 0 560 244"></svg>
+    <div id="ansArea"></div>
+    <p id="msg"></p>
+    <div class="way" id="way" hidden></div>
+  </div>
+  <div>
+    <div class="pad" id="pad">
+      <button>7</button><button>8</button><button>9</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>1</button><button>2</button><button>3</button>
+      <button>.</button><button>0</button><button data-x="bs">⌫</button>
+    </div>
+    <div class="acts">
+      <button id="nextBoxBtn">つぎのわく</button>
+      <button class="main" id="checkBtn">答え合わせ</button>
+      <button class="main" id="nextBtn" hidden>つぎへ</button>
+    </div>
+    <div class="acts"><button id="menuBtn2">メニューへもどる</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへもどる</button></div>
+</section>
+
+<script>
+const N=8;
+const MODES=[{k:"dai",name:"レベル1　代表値と範囲",sub:"平均値・中央値・最頻値・範囲を求める"},{k:"fd",name:"レベル2　度数分布表",sub:"ドットプロットから、階級ごとの人数を数える"}];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_data_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={mode:null,i:0,score:0,q:null,inp:[],cur:0,done:false,tries:0};
+const TOPICS=[
+ {t:"6年1組の、1週間に読んだ本のさっ数",u:"さつ",lo:0,hi:10},
+ {t:"ソフトボール投げの記録",u:"m",lo:15,hi:35},
+ {t:"50m走の記録をのばした数（はじめと最後の差）",u:"秒の10倍",lo:0,hi:10,skip:true},
+ {t:"1日に家で勉強した時間",u:"分",lo:20,hi:60,step:5},
+ {t:"反復横とびの回数",u:"回",lo:30,hi:50}
+].filter(x=>!x.skip);
+/* データを作る：山の形になりやすいように、2つの乱数の平均を使う */
+function makeData(tp,n){const st=tp.step||1,span=(tp.hi-tp.lo)/st;const d=[];for(let i=0;i<n;i++){const v=Math.round((Math.random()+Math.random())/2*span);d.push(tp.lo+v*st)}return d}
+function dotSVG(d,tp,mark){
+  const st=tp.step||1,lo=tp.lo,hi=tp.hi,cnt={};d.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const W=500,x0=30,n=(hi-lo)/st,dx=W/n,base=190;
+  let g=`<line x1="${x0}" y1="${base}" x2="${x0+W}" y2="${base}" stroke="var(--ink)" stroke-width="2"/>`;
+  for(let i=0;i<=n;i++){const v=lo+i*st,x=x0+i*dx;g+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${base+6}" stroke="var(--ink)"/>`;if(i%(n>20?2:1)===0)g+=`<text x="${x}" y="${base+24}" text-anchor="middle" font-size="14" fill="var(--ink)">${v}</text>`;}
+  g+=`<text x="${x0+W}" y="${base+42}" text-anchor="end" font-size="13" fill="var(--sub)">（${tp.u}）</text>`;
+  const r=Math.min(9,dx/2.4);
+  Object.keys(cnt).forEach(v=>{const x=x0+(v-lo)/st*dx;for(let k=0;k<cnt[v];k++)g+=`<circle cx="${x}" cy="${base-12-k*(2*r+3)}" r="${r}" fill="${mark&&mark(+v)?"var(--red)":"var(--blue)"}"/>`;});
+  return g;
+}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(Math.round(v*10)/10);
+function makeQ(kind){
+  const tp=pick(TOPICS);
+  if(kind==="dai"){
+    const what=pick(["mean","median","mode","range"]);
+    for(let t=0;t<300;t++){
+      const n=rnd(9,16),d=makeData(tp,n),s=[...d].sort((a,b)=>a-b);
+      const mean=sum(d)/n;
+      if(what==="mean"&&Math.abs(mean*10-Math.round(mean*10))>1e-9)continue;   /* 平均は小数第一位までで割り切れるデータだけ */
+      const med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+      const cnt={};d.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);
+      if(what==="mode"&&modes.length!==1)continue;   /* 最頻値が1つに決まるデータだけ */
+      const range=s[n-1]-s[0];
+      const ans={mean,median:med,mode:+modes[0],range}[what];
+      const name={mean:"平均値",median:"中央値",mode:"最頻値",range:"範囲"}[what];
+      const way={
+        mean:[`合計 ＝ ${sum(d)}${tp.u==="さつ"?"":""}、個数 ＝ ${n}`,`平均値 ＝ ${sum(d)} ÷ ${n} ＝ ${fmt(mean)}（${tp.u}）`],
+        median:[`小さい順：${s.join(", ")}`,n%2?`個数が${n}こ（奇数）なので、${(n+1)/2}番目の ${fmt(med)}（${tp.u}）が中央値`:`個数が${n}こ（偶数）なので、${n/2}番目と${n/2+1}番目（${s[n/2-1]} と ${s[n/2]}）の平均：（${s[n/2-1]}＋${s[n/2]}）÷2 ＝ ${fmt(med)}（${tp.u}）`],
+        mode:[`ドットがいちばん高くつみ上がっているのは ${modes[0]}（${mx}こ）`,`最頻値は ${modes[0]}（${tp.u}）`],
+        range:[`最大値 ${s[n-1]}、最小値 ${s[0]}`,`範囲 ＝ ${s[n-1]} − ${s[0]} ＝ ${range}（${tp.u}）`]}[what];
+      return {kind,what,tp,d,n,ans,name,way,fig:dotSVG(d,tp),q:`${tp.t}を、ドットプロットに表しました（${n}人）。${name}を求めましょう。${what==="mean"?"（わり切れないときは、小数第一位までで答えます）":""}`};
+    }
+  }
+  /* 度数分布表：階級の幅は（範囲÷4〜5）くらい */
+  for(let t=0;t<200;t++){
+    const n=rnd(14,22),d=makeData(tp,n);
+    const st=tp.step||1,w=tp.hi-tp.lo>=20?(tp.step?10:5):2,classes=[];
+    for(let a=tp.lo;a<=tp.hi;a+=w)classes.push([a,a+w]);
+    const cnt=classes.map(([a,b])=>d.filter(v=>v>=a&&v<b).length);
+    if(cnt[cnt.length-1]===0&&classes.length>4){classes.pop();cnt.pop();}
+    if(sum(cnt)!==n)continue;
+    return {kind,tp,d,n,classes,ans:cnt,fig:dotSVG(d,tp),q:`${tp.t}（${n}人）を、度数分布表にまとめましょう。それぞれの階級の人数（度数）を入れよう。`};
+  }
+}
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問（1回目で正解）</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","drill","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.i=0;S.score=0;show("drill");next()}
+function next(){
+  S.i++;S.done=false;S.tries=0;S.cur=0;S.q=makeQ(S.mode.k);const q=S.q;
+  S.inp=q.kind==="dai"?[""]:q.classes.map(()=>"");
+  $("qno").textContent=`${S.i}問目`;$("qt").textContent=q.q;$("fig").innerHTML=q.fig;
+  $("msg").textContent="";$("msg").className="";$("way").hidden=true;
+  $("nextBoxBtn").hidden=q.kind==="dai";
+  draw();
+}
+function boxH(i,cls){return `<span class="box ${!S.done&&S.cur===i?'cur':''}" data-i="${i}">${S.inp[i]}</span>`}
+function draw(){
+  $("prog").textContent=`${S.i} / ${N}問　1回目で正解 ${S.score}`;
+  const q=S.q;
+  if(q.kind==="dai")$("ansArea").innerHTML=`<div class="ans">${q.name} ${boxH(0)} ${q.tp.u}</div>`;
+  else $("ansArea").innerHTML=`<table class="fd"><tr><th>階級（${q.tp.u}）</th><th>人数（人）</th></tr>${q.classes.map(([a,b],i)=>`<tr><td>${a}以上 ${b}未満</td><td class="${S.marks?(S.marks[i]?'ok':'ng'):''}">${boxH(i)}</td></tr>`).join("")}<tr><th>合計</th><th>${q.n}</th></tr></table>`;
+  $("checkBtn").hidden=S.done;$("nextBtn").hidden=!S.done;
+  $("pad").querySelectorAll("button").forEach(b=>b.disabled=S.done);
+}
+$("ansArea").onclick=e=>{const b=e.target.closest(".box");if(b&&!S.done){S.cur=+b.dataset.i;draw()}};
+function put(ch){
+  if(S.done)return;
+  if(ch==="bs")S.inp[S.cur]=S.inp[S.cur].slice(0,-1);
+  else if(ch==="."){if(S.q.kind==="dai"&&!S.inp[S.cur].includes(".")&&S.inp[S.cur]!=="")S.inp[S.cur]+="."}
+  else if(S.inp[S.cur].length<6){if(S.inp[S.cur]==="0")S.inp[S.cur]=ch;else S.inp[S.cur]+=ch}
+  S.marks=null;draw();
+}
+$("pad").onclick=e=>{const b=e.target.closest("button");if(b)put(b.dataset.x||b.textContent)};
+$("nextBoxBtn").onclick=()=>{S.cur=(S.cur+1)%S.inp.length;draw()};
+document.addEventListener("keydown",e=>{
+  if($("drill").hidden)return;
+  if(/^[0-9.]$/.test(e.key)){put(e.key);e.preventDefault()}
+  else if(e.key==="Backspace"){put("bs");e.preventDefault()}
+  else if(e.key==="Tab"||e.key==="ArrowDown"){if(!S.done){S.cur=(S.cur+1)%S.inp.length;draw()}e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();S.done?$("nextBtn").click():$("checkBtn").click()}
+});
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+$("checkBtn").onclick=()=>{
+  const q=S.q;
+  if(S.inp.some(x=>x===""||x==="0."||x.endsWith("."))){say("すべてのわくに数を入れてから、答え合わせをしよう。","warn");return}
+  let ok;
+  if(q.kind==="dai")ok=Math.abs(parseFloat(S.inp[0])-q.ans)<1e-9||(q.what==="mean"&&Math.abs(parseFloat(S.inp[0])-Math.round(q.ans*10)/10)<1e-9);
+  else{S.marks=S.inp.map((x,i)=>+x===q.ans[i]);ok=S.marks.every(Boolean);
+    if(!ok&&sum(S.inp.map(Number))!==q.n){S.tries++;say(`❌ 人数の合計が ${sum(S.inp.map(Number))}人 になっています（全部で ${q.n}人）。数えもれや、2回数えたドットがないか確かめよう。`,"ng");if(S.tries>=2)reveal();draw();return}}
+  S.tries++;
+  if(ok){const first=S.tries===1;if(first)S.score++;S.done=true;say(`⭕ 正解！${first?"":"（2回目）"}`,"ok");showWay();}
+  else if(S.tries>=2)reveal();
+  else say("❌ ちがいます。もう一度確かめよう。"+(q.kind==="fd"?"赤いわくの階級のドットを数え直そう。「以上」はその数をふくみ、「未満」はふくまないよ。":q.what==="median"?"データを小さい順にならべて、まん中を数えよう。":q.what==="mean"?"合計÷個数 だよ。ドットの数がそのまま人数です。":""),"ng");
+  draw();
+};
+function reveal(){S.done=true;const q=S.q;say(`❌ 正しい答えは ${q.kind==="dai"?fmt(q.ans)+q.tp.u:q.ans.join("・")+"（人）"} です。`,"ng");if(q.kind==="fd"){S.inp=q.ans.map(String);S.marks=q.ans.map(()=>true)}showWay()}
+function showWay(){const q=S.q;
+  if(q.kind==="dai"){$("way").innerHTML=`<span class="lbl">考え方</span>${q.way.join("<br>")}`;if(q.what==="mode"||q.what==="range"){const s=[...q.d].sort((a,b)=>a-b);$("fig").innerHTML=dotSVG(q.d,q.tp,v=>q.what==="mode"?v===q.ans:(v===s[0]||v===s[s.length-1]))}}
+  else $("way").innerHTML=`<span class="lbl">考え方</span>たとえば「${q.classes[0][0]}以上 ${q.classes[0][1]}未満」には、${q.classes[0][0]}は入るけれど、${q.classes[0][1]}は入りません（${q.classes[0][1]}はつぎの階級）。`;
+  $("way").hidden=false;}
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問、1回目で正解できました！ データの特ちょうを、正しく数で表せています。":S.score>=5?"よくできています。考え方を見直しておこう。":"平均値・中央値・最頻値の求め方を、上のきまりでもう一度確かめよう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
