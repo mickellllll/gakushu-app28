@@ -26268,7 +26268,7 @@ function renderHome(){
           <div class="hm-tile-top"><span class="emoji">${nyushi.emoji}</span><div class="kanji">${nyushi.kanji}</div></div>
         </button>` : ""}
       <button class="hm-chu" onclick="goChu()"><span class="e">🎒</span><span class="t"><b>中学準備ゾーン</b><small>中学1年生の数学・国語を先取りしよう（星はもらえないよ）</small></span></button>
-      <button class="hm-tokkun" onclick="goTokkun()"><span class="e">🎯</span><span class="t"><b><span class="tk-l1">個別単元</span><span class="tk-l2">特訓ゾーン</span></b><small>つまずきやすい単元を、とことん練習</small></span><span class="a">→</span></button>
+      <button class="hm-tokkun" onclick="goTokkun()"><span class="e">🎯</span><span class="t"><b><span class="tk-l1">個別単元</span><span class="tk-l2">特訓ゾーン</span></b><small>${(()=>{try{return todayKey()<="2027-01-07"}catch(e){return false}})()?`<b style="color:#E07A1F">NEW</b> 冬休みに ${TOKKUN.length}こに ふえたよ！`:"つまずきやすい単元を、とことん練習"}</small></span><span class="a">→</span></button>
     </div>
 
     <div class="hm-sec">③ ほかにもあるよ</div>
