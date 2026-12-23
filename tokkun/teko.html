@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>てこの実験室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 実験ノートのように。予想してから、手をはなして確かめる
+   IDEA: 理科室の実験用てこ（目盛り1〜6、10gのおもり）
+   COLOUR and TYPE: 白い紙・紺の帯・左うで＝青、右うで＝えんじ・合格の緑／BIZ UDPゴシック（ほかの特訓アプリとそろえる）
+   LAYOUT: 上に問題、まん中にてこ、下に操作。タップだけで操作 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);--metal:light-dark(#8a96a3,#6d7a88)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.modes .wide{grid-column:1/-1;border-style:dashed}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+/* 実験 */
+.lab{max-width:1000px;margin:auto;padding:clamp(12px,2.4vw,24px) max(3vw,14px)}
+.ask{font-size:clamp(18px,2.3vw,22px);font-weight:700;margin:0 0 8px;min-height:2.2em}
+.stage{position:relative;border:2px solid var(--line);border-radius:16px;background:var(--card);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+svg{display:block;width:100%;height:auto}
+.peg{cursor:pointer}
+.peg circle.hit{fill:transparent}
+.peg.on .ring{stroke-width:4}
+.peg.dim{opacity:.25;cursor:default}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ctrl .sp{flex:1}
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px}
+.seg button.on{background:var(--blue);color:#fff}
+#msg{font-weight:700;min-height:2.4em;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+.calc{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc div{border-radius:12px;padding:8px 12px;border:2px solid var(--line);font-size:15.5px}
+.calc .L{border-color:var(--blue)}.calc .R{border-color:var(--red)}
+.calc b{font-size:20px}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:640px){.modes,.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚖️ てこの実験室</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>実験用てこで、つり合いのきまりを見つけよう</h2>
+  <div class="lead">うでの目もり（1〜6）をタップすると、<b>10gのおもり</b>を1つつるします。おもりをつるしたら「<b>手をはなす</b>」をおして、てこがどうなるか確かめよう。問題は、手をはなす前に<b>予想して</b>おもりをつるすのがポイントです。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>てこのつり合いのきまり</b><br>てこをかたむけるはたらきは、おもりの<ruby>重<rt>おも</rt></ruby>さ × <ruby>支点<rt>してん</rt></ruby>からのきょり（目もりの数）で表せます。<br><ruby>左<rt>ひだり</rt></ruby>のうでと<ruby>右<rt>みぎ</rt></ruby>のうでで、このはたらきが<ruby>等<rt>ひと</rt></ruby>しいとき、てこは<ruby>水平<rt>すいへい</rt></ruby>につり合います。</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="lab" id="lab" hidden>
+  <p class="ask" id="ask"></p>
+  <div class="stage"><svg id="svg" viewBox="0 0 720 340" aria-label="実験用てこ"></svg></div>
+  <div class="ctrl">
+    <span class="seg" id="tool"><button data-t="add" class="on">＋ つるす</button><button data-t="del">－ とる</button></span>
+    <button id="clearBtn">右のおもりを全部とる</button>
+    <span class="sp"></span>
+    <button class="main" id="dropBtn">✋ 手をはなす</button>
+    <button class="main" id="nextBtn" hidden>つぎへ</button>
+  </div>
+  <p id="msg"></p>
+  <div class="calc" id="calc" hidden></div>
+  <div class="ctrl"><button id="menuBtn2">メニューへもどる</button><span class="sp"></span><label class="note"><input type="checkbox" id="showCalc"> 計算を見ながら実験する（自由実験だけ）</label></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="ctrl" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへもどる</button>
+  </div>
+</section>
+
+<script>
+const W=10;                    /* おもり1つの重さ（g） */
+const MAXN=6;                  /* 1つの目もりにつるせるおもりの数 */
+const ROUNDS=8;
+const MODES=[
+ {k:"free",name:"自由実験",sub:"左右どちらにも、自由におもりをつるしてみよう",free:true,wide:true},
+ {k:"count",name:"レベル1　何こつるす？",sub:"決められた目もりに、おもりを何こつるすとつり合うか"},
+ {k:"place",name:"レベル2　どこにつるす？",sub:"決められた数のおもりを、どの目もりにつるすとつり合うか"},
+ {k:"any",name:"レベル3　自由につり合わせよう",sub:"右のうでのどこに、何こつるしてもよい（2か所以上でもOK）"},
+ {k:"mix",name:"チャレンジ　まぜこぜ",sub:"レベル1〜3がまざって出る",wide:true}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_teko_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const S={mode:null,round:0,score:0,q:null,L:[0,0,0,0,0,0,0],Rw:[0,0,0,0,0,0,0],tool:"add",dropped:false,tries:0,angle:0};
+const rnd=n=>Math.floor(Math.random()*n);
+const mom=a=>a.reduce((s,n,i)=>s+n*i,0);   /* 目もり×こ数の合計（おもり1こ＝10g） */
+
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>{const b=best[m.k];return `<button data-k="${m.k}" class="${m.wide?'wide':''}">${m.name}<small>${m.sub}</small>${b!=null&&!m.free?`<span class="best">さいこう ${b} / ${ROUNDS}問（1回目で正解）</span>`:''}</button>`}).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","lab","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){S.mode=m;S.round=0;S.score=0;show("lab");$("showCalc").parentElement.hidden=!m.free;next()}
+
+/* 問題を作る：左のおもり（1〜2か所）と、右の条件。答えがかならず1つ以上あるようにする */
+function makeQ(kind){
+  for(let t=0;t<500;t++){
+    const L=[0,0,0,0,0,0,0];
+    const k=rnd(3)===0?2:1;
+    for(let i=0;i<k;i++){L[1+rnd(6)]+=1+rnd(3)}
+    const M=mom(L);
+    if(M<4||M>30)continue;
+    if(kind==="count"){                                   /* 目もり p に何こ？ */
+      const ps=[1,2,3,4,5,6].filter(p=>M%p===0&&M/p<=MAXN&&M/p>=1);
+      if(!ps.length)continue;
+      const p=ps[rnd(ps.length)];
+      return {kind,L,pos:p,ans:M/p};
+    }
+    if(kind==="place"){                                   /* n こを1か所に。どこ？ */
+      const ns=[1,2,3,4,5,6].filter(n=>M%n===0&&M/n<=6&&M/n>=1);
+      if(!ns.length)continue;
+      const n=ns[rnd(ns.length)];
+      return {kind,L,n,ans:M/n};
+    }
+    if(kind==="any"){ if(M<6)continue; return {kind,L}; }
+  }
+  return {kind:"count",L:[0,0,0,2,0,0,0],pos:6,ans:1};
+}
+function next(){
+  S.round++;S.dropped=false;S.tries=0;S.Rw=[0,0,0,0,0,0,0];S.angle=0;S.tool="add";
+  const m=S.mode;
+  if(m.free){S.q={kind:"free"};S.L=[0,0,0,0,0,0,0];}
+  else{const kind=m.k==="mix"?["count","place","any"][rnd(3)]:m.k;S.q=makeQ(kind);S.L=S.q.L.slice();}
+  const q=S.q;
+  $("ask").innerHTML=q.kind==="free"?"左右の目もりをタップして、おもりをつるしてみよう。つり合うのはどんなとき？":
+    q.kind==="count"?`${S.round}問目　右のうでの<b>目もり${q.pos}</b>に、10gのおもりを何こつるすとつり合うかな？`:
+    q.kind==="place"?`${S.round}問目　10gのおもりを<b>${q.n}こ</b>まとめて、右のうでのどこか1か所につるそう。どの目もりならつり合うかな？`:
+    `${S.round}問目　右のうでの好きな目もりにおもりをつるして、つり合わせよう（2か所以上に分けてもよい）`;
+  $("msg").textContent="";$("msg").className="";
+  $("prog").textContent=m.free?"自由実験":`${S.round} / ${ROUNDS}問　1回目で正解 ${S.score}`;
+  draw();
+}
+
+/* てこの絵（SVG） */
+const CX=360,CY=150,STEP=48;
+function draw(){
+  const q=S.q, free=q.kind==="free";
+  const ang=S.angle;
+  let g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  /* 台と支点 */
+  g+=`<rect x="${CX-110}" y="300" width="220" height="16" rx="4" fill="var(--metal)"/><rect x="${CX-6}" y="${CY}" width="12" height="150" fill="var(--metal)"/>`;
+  g+=`<g transform="rotate(${ang} ${CX} ${CY})">`;
+  g+=`<rect x="${CX-STEP*6-24}" y="${CY-7}" width="${STEP*12+48}" height="14" rx="7" fill="var(--band)"/>`;
+  for(const side of [-1,1]){
+    const arr=side<0?S.L:S.Rw;
+    for(let p=1;p<=6;p++){
+      const x=CX+side*p*STEP;
+      const editable=free||(side>0&&!S.dropped&&(q.kind!=="count"||p===q.pos));
+      const target=side>0&&q.kind==="count"&&p===q.pos;
+      g+=`<text x="${x}" y="${CY-14}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" transform="rotate(${-ang} ${x} ${CY-19})">${p}</text>`;
+      /* おもり（ぶら下がり：てこがかたむいても、まっすぐ下にさがる） */
+      const n=arr[p];
+      if(n){
+        const col=side<0?"var(--blue)":"var(--red)";
+        const len=28;
+        g+=`<g transform="rotate(${-ang} ${x} ${CY})"><line x1="${x}" y1="${CY}" x2="${x}" y2="${CY+len}" stroke="var(--ink)" stroke-width="2"/>`;
+        for(let i=0;i<n;i++) g+=`<rect x="${x-14}" y="${CY+len+i*17}" width="28" height="15" rx="3" fill="${col}" stroke="var(--bg)" stroke-width="1.5"/>`;
+        g+=`<text x="${x}" y="${CY+len+n*17+15}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${n*W}g</text></g>`;
+      }
+      g+=`<g class="peg ${editable?'':'dim'} ${target?'on':''}" data-s="${side}" data-p="${p}"><circle class="ring" cx="${x}" cy="${CY}" r="9" fill="var(--bg)" stroke="${target?'var(--red)':'var(--ink)'}" stroke-width="2"/><circle class="hit" cx="${x}" cy="${CY+30}" r="30"/></g>`;
+    }
+  }
+  g+=`</g>`;
+  g+=`<text x="${CX-STEP*3.5}" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">左のうで</text><text x="${CX+STEP*3.5}" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">右のうで</text>`;
+  g+=`<text x="${CX}" y="${CY+30}" text-anchor="middle" font-size="12" fill="var(--sub)">支点</text>`;
+  $("svg").innerHTML=g;
+  $("tool").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tool));
+  $("dropBtn").hidden=S.dropped&&!free; $("nextBtn").hidden=!(S.dropped&&!free);
+  $("clearBtn").textContent=free?"おもりを全部とる":"右のおもりを全部とる";
+  $("clearBtn").disabled=S.dropped&&!free; $("tool").style.opacity=S.dropped&&!free?.45:1;
+  $("dropBtn").textContent=free?(S.held===false?"✋ 手でささえる":"✋ 手をはなす"):"✋ 手をはなす";
+  const showC=(free&&$("showCalc").checked)||(S.dropped&&!free);
+  $("calc").hidden=!showC;
+  if(showC){
+    const ml=mom(S.L)*W, mr=mom(S.Rw)*W;
+    const fm=a=>{const t=a.map((n,i)=>n?`${n*W}g×${i}`:"").filter(Boolean);return t.length?t.join("＋"):"0"};
+    $("calc").innerHTML=`<div class="L">左にかたむけるはたらき<br>${fm(S.L)} ＝ <b>${ml}</b></div><div class="R">右にかたむけるはたらき<br>${fm(S.Rw)} ＝ <b>${mr}</b></div>`;
+  }
+}
+$("svg").addEventListener("click",e=>{
+  const pg=e.target.closest(".peg");if(!pg||pg.classList.contains("dim"))return;
+  const side=+pg.dataset.s,p=+pg.dataset.p,arr=side<0?S.L:S.Rw;
+  if(S.tool==="add"){ if(arr[p]>=MAXN){say(`1つの目もりにつるせるのは${MAXN}こまでです。`,"");return} arr[p]++; }
+  else{ if(!arr[p])return; arr[p]--; }
+  if(S.q.kind==="free"&&S.held===false){S.angle=tilt();}
+  else S.angle=0;
+  say("","");draw();
+});
+$("tool").onclick=e=>{const b=e.target.closest("button");if(b){S.tool=b.dataset.t;draw()}};
+$("clearBtn").onclick=()=>{S.Rw=[0,0,0,0,0,0,0];if(S.q.kind==="free"){S.L=[0,0,0,0,0,0,0];S.held=undefined;}S.angle=0;say("","");draw()};
+$("showCalc").onchange=draw;
+function say(t,c){$("msg").innerHTML=t;$("msg").className=c}
+function tilt(){const d=mom(S.Rw)-mom(S.L);return d===0?0:(d>0?12:-12)}
+function animateTo(a,done){
+  const a0=S.angle,t0=performance.now(),D=600;
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);S.angle=a0+(a-a0)*e;draw();if(k<1)requestAnimationFrame(step);else done&&done()};
+  requestAnimationFrame(step);
+}
+$("dropBtn").onclick=()=>{
+  const q=S.q;
+  if(q.kind==="free"){
+    if(S.held===false){S.held=true;animateTo(0);say("てこを手でささえました。おもりをつるし直して、もう一度手をはなそう。","");return;}
+    S.held=false;const a=tilt();
+    animateTo(a,()=>{const ml=mom(S.L)*W,mr=mom(S.Rw)*W;
+      if(!ml&&!mr)say("おもりがありません。目もりをタップしておもりをつるそう。","");
+      else if(a===0)say(`⚖️ 水平につり合いました！ 左も右も、重さ×きょりが ${ml} で等しくなっています。`,"ok");
+      else say(`${a<0?"左":"右"}にかたむきました。左は ${ml}、右は ${mr}。${a<0?"左":"右"}のほうが大きいです。`,"ng");
+      draw();});
+    return;
+  }
+  const mr=mom(S.Rw);
+  if(!mr){say("右のうでにおもりをつるしてから、手をはなそう。","");return}
+  if(q.kind==="place"&&(S.Rw.filter(n=>n).length!==1||S.Rw.reduce((a,b)=>a+b,0)!==q.n)){
+    say(`おもりは<b>${q.n}こ</b>を、<b>1か所</b>にまとめてつるそう。`,"");return}
+  S.tries++;
+  const a=tilt();
+  animateTo(a,()=>{
+    const ml=mom(S.L)*W,mrr=mom(S.Rw)*W;
+    if(a===0){
+      if(S.tries===1)S.score++;
+      S.dropped=true;
+      say(`⚖️ つり合いました！${S.tries===1?"（1回目で正解）":""} 左は ${ml}、右は ${mrr} で、重さ×きょりが等しくなっています。`,"ok");
+      $("prog").textContent=`${S.round} / ${ROUNDS}問　1回目で正解 ${S.score}`;
+    }else{
+      say(`${a<0?"左":"右"}にかたむきました。右のおもりを${a<0?"ふやすか、支点から遠く":"へらすか、支点に近く"}してみよう。手でささえて、つるし直してからもう一度手をはなそう。`,"ng");
+      setTimeout(()=>animateTo(0),900);
+    }
+    draw();
+  });
+};
+$("nextBtn").onclick=()=>{if(S.round>=ROUNDS)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;
+  $("rScore").textContent=`${S.score} / ${ROUNDS}`;
+  $("rMsg").textContent=S.score===ROUNDS?"全問、1回目でつり合わせられました！ きまりを使って予想できています。":S.score>=5?"よく予想できています。手をはなす前に「重さ×きょり」を左右で計算してみよう。":"まず左のうでの「重さ×きょり」を計算して、右でも同じ数になるようにおもりをつるそう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
