@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>世界と日本 しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。日本とつながりの深い国々と、国際連合・国際協力を整理する
+   IDEA: 社会の「世界の中の日本」のまとめ
+   COLOUR and TYPE: 白い紙・紺の帯／はたらきごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上にカード、下に分類の箱。箱をタップして分ける。ならべかえは、カードを順にタップ */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:#e8590c;--c2:#1c7ed6;--c3:#d6336c;--c4:#2f9e44;--o:#5f3dc4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(24px,3.4vw,32px);letter-spacing:0;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.kr{border-color:#1c7ed6}.bin.cn{border-color:#e03131}.bin.us{border-color:#5f3dc4}.bin.sa{border-color:#2f9e44}.bin.br{border-color:#f08c00}.bin.org{border-color:var(--o);min-height:64px;font-size:20px}
+.map.orgs{grid-template-columns:repeat(4,minmax(0,1fr))}.map.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.map.c5 .bin{font-size:17px;min-height:72px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:70px;margin-top:14px;padding:10px;border:3px dashed var(--line);border-radius:16px}
+.seq .chip{font-size:20px;font-weight:700;padding:6px 14px;border-radius:12px;background:var(--card);border:2px solid var(--band)}
+.seq .arr{font-size:22px;color:var(--sub)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pool button{font-size:21px;min-height:56px}
+@media (max-width:640px){.map.orgs,.map.c5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌏 世界と日本 しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>世界の国々と、国際協力を整理しよう</h2>
+  <div class="lead">レベル1は、上に出る<b>くらし・文化・日本とのつながり</b>が、どの国のことかを考えて、下の箱をタップします。レベル2は、<b>活動</b>を読んで、国際連合の機関や、日本の国際協力のどれにあたるかを選びます。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <div id="seqArea" hidden><div class="seq" id="seq"></div><div class="pool" id="pool"></div><div class="acts"><button id="undoBtn">↩ 1つもどす</button><span class="sp"></span><button class="main" id="seqCheck">答え合わせ</button></div></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ kr:{n:"{韓国|かんこく}",s:"{大韓民国|だいかんみんこく}"},cn:{n:"{中国|ちゅうごく}",s:"{中華人民共和国|ちゅうかじんみんきょうわこく}"},us:{n:"アメリカ",s:"アメリカ{合衆国|がっしゅうこく}"},sa:{n:"サウジアラビア"},br:{n:"ブラジル"},
+ unicef:{n:"ユニセフ",s:"{国連児童基金|こくれんじどうききん}"},unesco:{n:"ユネスコ",s:"{国連教育科学文化機関|こくれんきょういくかがくぶんかきかん}"},who:{n:"WHO",s:"{世界保健機関|せかいほけんきかん}"},pko:{n:"PKO",s:"{国連平和維持活動|こくれんへいわいじかつどう}"},
+ oda:{n:"ODA",s:"{政府開発援助|せいふかいはつえんじょ}"},ngo:{n:"NGO",s:"{非政府組織|ひせいふそしき}"},jocv:{n:"{青年海外協力隊|せいねんかいがいきょうりょくたい}",s:"JICA{海外協力隊|かいがいきょうりょくたい}"}
+};
+const PARTS=[
+["kr","ハングルという{独自|どくじ}の{文字|もじ}を{使|つか}っている","ハングルは{韓国|かんこく}で{使|つか}われている{文字|もじ}です。"],
+["kr","{首都|しゅと}はソウル","{韓国|かんこく}の{首都|しゅと}はソウルです。"],
+["kr","はくさいなどをとうがらしで{漬|つ}けたキムチが、{伝統的|でんとうてき}な{漬物|つけもの}","キムチは{韓国|かんこく}の{伝統的|でんとうてき}な{漬物|つけもの}です。"],
+["kr","{伝統的|でんとうてき}な{衣装|いしょう}はチマ・チョゴリ","チマ・チョゴリは{韓国|かんこく}の{伝統的|でんとうてき}な{衣装|いしょう}です。"],
+["cn","{首都|しゅと}はペキン（{北京|ペキン}）","{中国|ちゅうごく}の{首都|しゅと}はペキンです。"],
+["cn","{北方|ほっぽう}の{民族|みんぞく}の{侵入|しんにゅう}を{防|ふせ}ぐためにつくられた{万里|ばんり}の{長城|ちょうじょう}がある","{万里|ばんり}の{長城|ちょうじょう}は{中国|ちゅうごく}の{世界文化遺産|せかいぶんかいさん}です。"],
+["cn","{昔|むかし}のこよみの{正月|しょうがつ}を「{春節|しゅんせつ}」として{祝|いわ}う","{春節|しゅんせつ}は{中国|ちゅうごく}の{正月|しょうがつ}の{行事|ぎょうじ}です。"],
+["cn","{日本|にっぽん}が{今|いま}も{使|つか}っている{漢字|かんじ}は、{古|ふる}くにこの{国|くに}から{伝|つた}わった","{漢字|かんじ}は{古|ふる}くに{中国|ちゅうごく}から{日本|にっぽん}に{伝|つた}わりました。"],
+["cn","{人口|じんこう}は{約|やく}14{億人|おくにん}","{中国|ちゅうごく}の{人口|じんこう}は{約|やく}14{億人|おくにん}です。"],
+["us","{首都|しゅと}はワシントンD.C.","アメリカ{合衆国|がっしゅうこく}の{首都|しゅと}はワシントンD.C.です。ニューヨークではないことに{注意|ちゅうい}。"],
+["us","10{月|がつ}31{日|にち}に、{子|こ}どもたちが{仮装|かそう}して{家々|いえいえ}を{回|まわ}るハロウィンが{行|おこな}われる","ハロウィンはアメリカで{親|した}しまれている{行事|ぎょうじ}です。"],
+["us","{広|ひろ}い{農地|のうち}で、{大型|おおがた}の{機械|きかい}を{使|つか}って{大規模|だいきぼ}に{作物|さくもつ}をつくっている","アメリカの{農業|のうぎょう}の{特色|とくしょく}です。"],
+["us","{世界|せかい}のさまざまな{国|くに}から{移|うつ}り{住|す}んだ{人々|ひとびと}がくらす、{多民族|たみんぞく}の{国|くに}","アメリカは{多民族|たみんぞく}の{国|くに}です。"],
+["sa","{首都|しゅと}はリヤド","サウジアラビアの{首都|しゅと}はリヤドです。"],
+["sa","イスラム{教|きょう}の{聖地|せいち}メッカがある","メッカはサウジアラビアにある、イスラム{教|きょう}の{聖地|せいち}です。"],
+["sa","{日本|にっぽん}は、この{国|くに}など{中東|ちゅうとう}の{国々|くにぐに}から、{原油|げんゆ}（{石油|せきゆ}）を{多|おお}く{輸入|ゆにゅう}している","{日本|にっぽん}が{輸入|ゆにゅう}する{原油|げんゆ}の9{割|わり}{以上|いじょう}は{中東|ちゅうとう}の{国々|くにぐに}からです。"],
+["sa","{国|くに}の{宗教|しゅうきょう}をイスラム{教|きょう}としていて、ぶた{肉|にく}を{食|た}べないなどのきまりがある","サウジアラビアはイスラム{教|きょう}を{国|くに}の{宗教|しゅうきょう}としています。"],
+["br","{世界|せかい}で{最|もっと}も{多|おお}くの{日系人|にっけいじん}がくらしている","ブラジルには、{日本|にっぽん}から{移|うつ}り{住|す}んだ{人|ひと}とその{子孫|しそん}（{日系人|にっけいじん}）が{世界|せかい}でいちばん{多|おお}くくらしています。"],
+["br","{主|おも}に{話|はな}されている{言葉|ことば}はポルトガル{語|ご}","ブラジルでは{主|おも}にポルトガル{語|ご}が{話|はな}されています。スペイン{語|ご}ではないことに{注意|ちゅうい}。"],
+["br","{首都|しゅと}はブラジリア","ブラジルの{首都|しゅと}はブラジリアです。"]
+];
+const JOBS2SRC=[
+["unicef","{世界|せかい}の{子|こ}どもたちが{健|すこ}やかに{育|そだ}つように、{食料|しょくりょう}や{薬|くすり}、{教育|きょういく}などの{支援|しえん}をしている","ユニセフ（{国連児童基金|こくれんじどうききん}）の{活動|かつどう}です。"],
+["unicef","{日本|にっぽん}でも{募金|ぼきん}が{集|あつ}められ、{世界|せかい}の{子|こ}どもたちの{支援|しえん}に{使|つか}われている","ユニセフ{募金|ぼきん}です。{集|あつ}まったお{金|かね}は{子|こ}どもたちの{支援|しえん}に{使|つか}われます。"],
+["unesco","{世界遺産|せかいいさん}の{登録|とうろく}を{行|おこな}っている","ユネスコ（{国連教育科学文化機関|こくれんきょういくかがくぶんかきかん}）の{活動|かつどう}です。"],
+["unesco","{教育|きょういく}・{科学|かがく}・{文化|ぶんか}を{通|つう}じて、{世界|せかい}の{平和|へいわ}をめざしている","ユネスコの{目的|もくてき}です。"],
+["who","{感染症|かんせんしょう}の{対策|たいさく}などを{行|おこな}い、{世界|せかい}の{人々|ひとびと}の{健康|けんこう}を{守|まも}る","WHO（{世界保健機関|せかいほけんきかん}）の{活動|かつどう}です。"],
+["pko","{争|あらそ}いが{起|お}きた{地域|ちいき}で、{停戦|ていせん}の{監視|かんし}や{選挙|せんきょ}の{手助|てだす}けなどを{行|おこな}う","PKO（{国連平和維持活動|こくれんへいわいじかつどう}）です。{日本|にっぽん}の{自衛隊|じえいたい}も{参加|さんか}してきました。"],
+["oda","{日本|にっぽん}の{政府|せいふ}が、{発展途上国|はってんとじょうこく}に{資金|しきん}を{出|だ}したり、{技術|ぎじゅつ}を{伝|つた}えたりして{援助|えんじょ}する","ODA（{政府開発援助|せいふかいはつえんじょ}）です。"],
+["ngo","{政府|せいふ}から{独立|どくりつ}した{民間|みんかん}の{団体|だんたい}で、{国|くに}をこえて{医療|いりょう}・{教育|きょういく}・{環境|かんきょう}などの{問題|もんだい}に{取|と}り{組|く}む","NGO（{非政府組織|ひせいふそしき}）です。{政府|せいふ}が{行|おこな}うODAと{区別|くべつ}しよう。"],
+["jocv","JICA（{国際協力機構|こくさいきょうりょくきこう}）から{派遣|はけん}され、{現地|げんち}の{人々|ひとびと}とともに{農業|のうぎょう}・{教育|きょういく}・{医療|いりょう}などの{技術|ぎじゅつ}を{伝|つた}えるボランティア","{青年海外協力隊|せいねんかいがいきょうりょくたい}（JICA{海外協力隊|かいがいきょうりょくたい}）です。"]
+];
+const SEQS=[];
+const JOBS1=PARTS.map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const JOBS2=JOBS2SRC.map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"1",name:"レベル1　どの国のこと？",sub:"くらし・文化・日本とのつながりから国を考える",bins:["kr","cn","us","sa","br"],n:10},
+ {k:"2",name:"レベル2　国際連合と国際協力",sub:"活動を読んで、機関や協力のしかたを選ぶ",bins:["unicef","unesco","who","pko","oda","ngo","jocv"],n:9}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_sekai_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=h=>String(h).replace(/<rt>[^<]*<\/rt>|<[^>]+>/g,"");
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[],seq:[]};
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${m.n}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  if(m.k==="3"){S.list=shuffle(SEQS);}
+  else{const pool=m.k==="1"?JOBS1:JOBS2;let l=[];
+    if(m.k==="1"){const per=Math.floor(m.n/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});}
+    l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,m.n-l.length));S.list=shuffle(l);}
+  show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  const seq=S.mode.k==="3";$("map").hidden=seq;$("seqArea").hidden=!seq;
+  if(seq){S.seq=[];S.cards=shuffle([...S.q.a,...S.q.d]);$("job").innerHTML=`<div>${R(S.q.t)}<small>カードを、{順|じゅん}にタップしよう（{使|つか}わないカードもあるよ）</small></div>`.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');drawSeq();}
+  else{$("job").innerHTML=`<div>${S.q.t}<small>${S.mode.k==="1"?"どの国のことかな？":"どれにあたるかな？"}</small></div>`;$("map").className="map"+(S.mode.k==="2"?" orgs":" c5");draw();}
+  $("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+}
+function draw(){
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${S.mode.k==="2"?"org":b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span>${BINS[b].s?`<small>${R(BINS[b].s)}</small>`:""}${false?`<span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span>`:""}</button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({t:S.q.t,ok,ans:R(BINS[S.q.b].n)});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+function drawSeq(){
+  $("seq").innerHTML=S.seq.length?S.seq.map(i=>`<span class="chip">${R(S.cards[i])}</span>`).join('<span class="arr">→</span>'):'<span class="note">ここに順番がならびます</span>';
+  $("pool").innerHTML=S.cards.map((c,i)=>`<button data-i="${i}" ${S.seq.includes(i)||S.answered?"disabled":""}>${R(c)}</button>`).join("");
+  $("undoBtn").disabled=S.answered||!S.seq.length;$("seqCheck").disabled=S.answered||S.seq.length<2;
+}
+$("pool").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.seq.push(+b.dataset.i);drawSeq()};
+$("undoBtn").onclick=()=>{S.seq.pop();drawSeq()};
+$("seqCheck").onclick=()=>{
+  const got=S.seq.map(i=>S.cards[i]);const ok=got.length===S.q.a.length&&got.every((c,i)=>c===S.q.a[i]);
+  S.answered=true;if(ok)S.score++;S.log.push({t:R(S.q.t),ok,ans:S.q.a.map(R).join("→")});drawSeq();
+  $("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。正しい順番は、つぎのとおりです。")+`<span class="ex">${R(S.q.ex)}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+$("nextBtn").onclick=()=>{if(S.i>=S.mode.n)finish();else next()};
+function finish(){
+  const k=S.mode.k,n=S.mode.n;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${n}`;
+  $("rMsg").textContent=S.score===n?"全問正解！ 世界の国々と日本のつながりが、しっかり整理できています。":S.score>=n*.66?"よくできています。まちがえたところを、もう一度確かめよう。":"国ごとに「首都・文化・日本とのつながり」を表にまとめてみよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.t}　→ <b>${l.ans}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
