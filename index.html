@@ -172,6 +172,9 @@ var APP_VERSION = "2026.12.22";
   .hm-tokkun small{ font-size:11.5px; color:var(--ink-soft); } .hm-tokkun .a{ font-size:18px; color:#B85F0E; flex:none; }
   .tk-lead{ font-size:13px; color:var(--ink-soft); line-height:1.7; margin:4px 0 14px; }
   .tk-group{ font-size:17px; margin:14px 0 8px; }
+  .tk-prog{ font-size:15px; margin:10px 0 0; }
+  .tk-prog b{ font-size:20px; }
+  .tk-done{ display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:700; vertical-align:3px; background:#2f9e44; color:#fff; }
   .tk-jump{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
   .tk-chip{ font:inherit; font-size:15px; font-weight:700; min-height:40px; padding:4px 12px; border-radius:999px; border:2px solid currentColor; background:transparent; color:inherit; cursor:pointer; }
   .tk-chip span{ display:inline-block; margin-left:6px; font-size:12px; opacity:.75; }
@@ -26366,16 +26369,23 @@ function tokkunGroups(){
   return out.filter(x=>x[1].length);
 }
 function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); window.scrollTo(0,0); }
+/* 特訓アプリを一度でも最後までやったか（各アプリが自分の端末に残す「さいこう記録」があるかで見る。読むだけで、送信はしない） */
+function tkDone(file){
+  const m=String(file).match(/tokkun\/([a-z0-9_]+)\.html/);if(!m)return false;
+  try{return !!localStorage.getItem("tokkun_"+m[1]+"_best_v1");}catch(e){return false;}
+}
 function renderTokkun(){
+  const tkDoneN=TOKKUN.filter(t=>tkDone(t.file)).length;
   screenEl.innerHTML = `
     <h1 class="page-title">個別単元特訓ゾーン</h1>
     <div class="tk-lead">教科のテストとは別に、つまずきやすい単元をじっくり練習するところだよ。<br>ここでの記録は、まなびチェックの記録や先生への送信には入らないよ。</div>
+    <div class="tk-prog">🏅 チャレンジしたアプリ <b>${tkDoneN}</b> / ${TOKKUN.length}</div>
     <div class="tk-jump">${tokkunGroups().map(([g,list],i)=>`<button class="tk-chip" onclick="var e=document.getElementById('tkg${i}');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})">${g}<span>${list.length}</span></button>`).join("")}</div>
     ${tokkunGroups().map(([g,list],i)=>`<h2 class="tk-group" id="tkg${i}">${g}</h2><div class="tk-list">
       ${list.map(t=>`
         <a class="tk-card" href="${pEsc(t.file)}">
           <div class="tk-body">
-            <div class="tk-title">${pEsc(t.title)}</div>
+            <div class="tk-title">${pEsc(t.title)}${tkDone(t.file)?'<span class="tk-done">✔ チャレンジ済み</span>':''}</div>
             <div class="tk-target">${pEsc(t.target)}</div>
             <div class="tk-desc">${pEsc(t.desc)}</div>
           </div>
