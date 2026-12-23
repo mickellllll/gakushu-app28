@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回路の実験室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 実験ノートのように。つなぎ方を変えると、明るさがどう変わるかをつかむ
+   COLOUR and TYPE: 白い紙・深い青の帯・導線は黒、明かりは黄色／BIZ UDPゴシック
+   LAYOUT: 左に回路図、右に操作と問題。760px以下は縦に積む */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f141d);--ink:light-dark(#18202b,#e8eef6);--sub:light-dark(#566270,#a2b0bf);
+--band:light-dark(#22408a,#1a3169);--blue:light-dark(#1d5fd1,#6fa8ff);--wire:light-dark(#222a33,#cfd8e3);
+--ok:light-dark(#0d7a4f,#4fd39a);--ng:light-dark(#b8325a,#ff7fa3);--card:light-dark(#f3f6fb,#172030);--line:light-dark(#d3dceb,#2c3a50);--yel:light-dark(#fff4c2,#3a3410)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button.on{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ng);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.rule{border:3px solid var(--ok);border-radius:14px;padding:12px 16px;margin:18px 0}
+.rule b{color:var(--ok)}
+.note{font-size:14px;color:var(--sub)}
+.work{max-width:1160px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 120px)}
+.side{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.qno{font-weight:700;color:var(--band)}
+.qt{font-size:clamp(19px,2.3vw,22px);font-weight:700;margin:4px 0 10px;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row b{min-width:5.5em}
+.choices{display:grid;gap:10px}
+.choices button{min-height:54px;font-size:19px;text-align:left}
+.choices button.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:var(--ok);color:var(--ok)}
+.choices button.ng{background:color-mix(in srgb,var(--ng) 14%,transparent);border-color:var(--ng);color:var(--ng)}
+#msg,#labMsg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--ng) 11%,transparent);color:var(--ng)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+#labMsg{font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button{flex:1}
+.meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.meter .bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:#f2b705}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+@media (max-width:760px){.work{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>💡 回路の実験室</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>つなぎ<ruby>方<rt>かた</rt></ruby>で、<ruby>明<rt>あか</rt></ruby>るさはどう<ruby>変<rt>か</rt></ruby>わる？</h2>
+  <div class="lead">かん<ruby>電池<rt>でんち</rt></ruby>や<ruby>豆電球<rt>まめでんきゅう</rt></ruby>を、<b><ruby>直列<rt>ちょくれつ</rt></ruby>つなぎ</b>や<b><ruby>並列<rt>へいれつ</rt></ruby>つなぎ</b>にして、<ruby>明<rt>あか</rt></ruby>るさのちがいを<ruby>調<rt>しら</rt></ruby>べよう。5<ruby>年<rt>ねん</rt></ruby>までに<ruby>学<rt>まな</rt></ruby>んだ<ruby>電気<rt>でんき</rt></ruby>のふく<ruby>習<rt>しゅう</rt></ruby>です。</div>
+  <div class="modes" id="modes"></div>
+  <div class="rule"><b>まとめ</b>（かん<ruby>電池<rt>でんち</rt></ruby>1<ruby>個<rt>こ</rt></ruby>・<ruby>豆電球<rt>まめでんきゅう</rt></ruby>1<ruby>個<rt>こ</rt></ruby>のときとくらべて）<br>・かん<ruby>電池<rt>でんち</rt></ruby>2<ruby>個<rt>こ</rt></ruby>を<b><ruby>直列<rt>ちょくれつ</rt></ruby></b> → <ruby>電流<rt>でんりゅう</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きくなり、<ruby>明<rt>あか</rt></ruby>るくなる<br>・かん<ruby>電池<rt>でんち</rt></ruby>2<ruby>個<rt>こ</rt></ruby>を<b><ruby>並列<rt>へいれつ</rt></ruby></b> → <ruby>明<rt>あか</rt></ruby>るさはほぼ<ruby>変<rt>か</rt></ruby>わらないが、<ruby>長持<rt>ながも</rt></ruby>ちする<br>・<ruby>豆電球<rt>まめでんきゅう</rt></ruby>2<ruby>個<rt>こ</rt></ruby>を<b><ruby>直列<rt>ちょくれつ</rt></ruby></b> → 1<ruby>個<rt>こ</rt></ruby>1<ruby>個<rt>こ</rt></ruby>が<ruby>暗<rt>くら</rt></ruby>くなる。1<ruby>個<rt>こ</rt></ruby>はずすと、もう1<ruby>個<rt>こ</rt></ruby>も<ruby>消<rt>き</rt></ruby>える<br>・<ruby>豆電球<rt>まめでんきゅう</rt></ruby>2<ruby>個<rt>こ</rt></ruby>を<b><ruby>並列<rt>へいれつ</rt></ruby></b> → 1<ruby>個<rt>こ</rt></ruby>1<ruby>個<rt>こ</rt></ruby>の<ruby>明<rt>あか</rt></ruby>るさはほぼ<ruby>変<rt>か</rt></ruby>わらない。1<ruby>個<rt>こ</rt></ruby>はずしても、もう1<ruby>個<rt>こ</rt></ruby>はついたまま</div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="work" id="lab" hidden>
+  <div><svg id="labFig" viewBox="0 0 520 400"></svg></div>
+  <div class="side">
+    <div class="qt"><ruby>実験室<rt>じっけんしつ</rt></ruby>：つなぎ<ruby>方<rt>かた</rt></ruby>をえらぼう</div>
+    <div class="row"><b>かん<ruby>電池<rt>でんち</rt></ruby></b><button data-s="bat" data-v="1">1<ruby>個<rt>こ</rt></ruby></button><button data-s="bat" data-v="s">2<ruby>個<rt>こ</rt></ruby>・<ruby>直列<rt>ちょくれつ</rt></ruby></button><button data-s="bat" data-v="p">2<ruby>個<rt>こ</rt></ruby>・<ruby>並列<rt>へいれつ</rt></ruby></button></div>
+    <div class="row"><b><ruby>豆電球<rt>まめでんきゅう</rt></ruby></b><button data-s="bulb" data-v="1">1<ruby>個<rt>こ</rt></ruby></button><button data-s="bulb" data-v="s">2<ruby>個<rt>こ</rt></ruby>・<ruby>直列<rt>ちょくれつ</rt></ruby></button><button data-s="bulb" data-v="p">2<ruby>個<rt>こ</rt></ruby>・<ruby>並列<rt>へいれつ</rt></ruby></button></div>
+    <div class="row"><b><ruby>豆電球<rt>まめでんきゅう</rt></ruby>を</b><button data-s="rm" data-v="0">はずさない</button><button data-s="rm" data-v="1" id="rmBtn">1<ruby>個<rt>こ</rt></ruby>はずす</button></div>
+    <p id="labMsg"></p>
+    <div class="meter"><span>1<ruby>個<rt>こ</rt></ruby>の<ruby>明<rt>あか</rt></ruby>るさ</span><span class="bar"><i id="mB"></i></span></div>
+    <div class="meter"><span><ruby>電池<rt>でんち</rt></ruby>の<ruby>長持<rt>ながも</rt></ruby>ち</span><span class="bar"><i id="mL" style="background:#2f9e44"></i></span></div>
+    <div class="acts"><button id="menuBtn3">メニューへ</button></div>
+  </div>
+</section>
+
+<section class="work" id="work" hidden>
+  <div><svg id="fig" viewBox="0 0 520 400"></svg></div>
+  <div class="side">
+    <div class="qno" id="qno"></div>
+    <div class="qt" id="qt"></div>
+    <div class="choices" id="choices"></div>
+    <p id="msg"></p>
+    <div class="acts"><button id="menuBtn2">メニューへ</button><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+  </div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="acts" style="max-width:520px;margin:auto"><button class="main" id="againBtn">もう一度</button><button id="menuBtn">メニューへ</button></div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const N=8;
+const MODES=[
+ {k:"lab",name:"実験室",sub:"かん電池と豆電球のつなぎ方を変えて、明るさを調べる"},
+ {k:"quiz",name:"チャレンジ　明るさクイズ",sub:"回路図を見て、明るさや、はずしたときのようすを答える"}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_kairo_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawTop(){$("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${m.k!=="lab"&&best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${N}問</span>`:""}</button>`).join("");$("prog").textContent=""}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=MODES.find(x=>x.k===b.dataset.k);if(m.k==="lab")openLab();else start(m)};
+function show(id){["top","lab","work","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+
+/* ---- 電気のモデル（教科書のきまりどおりになるようにした、かんたんな計算） ---- */
+/* 明るさは、1個・1個のときを1とした電流の大きさで表す */
+function calc(c){
+  const V=c.bat==="s"?2:1;                 /* 直列なら2倍 */
+  let per;                                  /* 豆電球1個に流れる電流 */
+  if(c.bulb==="1")per=V;
+  else if(c.bulb==="s")per=c.rm?0:V/2;      /* 直列：1個はずすと回路が切れる */
+  else per=V;                               /* 並列：それぞれに同じ電流（はずしても残りはつく） */
+  const lit=c.bulb==="p"&&c.rm?1:(c.bulb==="1"?1:2); /* ついている豆電球の数 */
+  const total=per*(c.bulb==="p"&&!c.rm?2:1);
+  const life=per===0?0:1/(c.bat==="p"?total/2:total); /* 電池1個あたりの電流が小さいほど長持ち（直列は1個ずつに全部の電流、並列は半分ずつ） */
+  return {per,lit:per===0?0:lit,total,life};
+}
+/* ---- 回路図 ---- */
+function cell(x,y,vert=true){ /* かん電池（＋が上） */
+  return `<g><rect x="${x-16}" y="${y-30}" width="32" height="60" rx="6" fill="#e9eef5" stroke="var(--wire)" stroke-width="3"/><rect x="${x-7}" y="${y-38}" width="14" height="8" rx="2" fill="var(--wire)"/><text x="${x}" y="${y-8}" text-anchor="middle" font-size="18" font-weight="700" fill="#c92a2a">＋</text><text x="${x}" y="${y+22}" text-anchor="middle" font-size="18" font-weight="700" fill="#1c5fd1">－</text></g>`}
+function bulb(x,y,b,removed){
+  if(removed)return `<g><rect x="${x-14}" y="${y+6}" width="28" height="16" rx="3" fill="#bbb" stroke="var(--wire)" stroke-width="2"/><text x="${x}" y="${y-6}" text-anchor="middle" font-size="14" fill="var(--sub)">はずした</text></g>`;
+  const r=b>0?22+b*16:0;
+  return `<g>${b>0?`<circle cx="${x}" cy="${y-8}" r="${r}" fill="#ffd43b" opacity="${.18+.22*b}"/>`:""}<circle cx="${x}" cy="${y-8}" r="17" fill="${b>0?"#fff3b0":"#f1f3f5"}" stroke="var(--wire)" stroke-width="3"/><path d="M${x-6} ${y-4} q6 -12 12 0" fill="none" stroke="${b>0?"#f08c00":"#868e96"}" stroke-width="2.5"/><rect x="${x-12}" y="${y+8}" width="24" height="14" rx="3" fill="#adb5bd" stroke="var(--wire)" stroke-width="2"/></g>`}
+function circuit(c,label){
+  const r=calc(c);let g="";const W="var(--wire)";const L=90,Rx=410,T=70,B=330;
+  const line=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`;
+  /* 上と下の導線 */
+  g+=line(L,T,Rx,T)+line(L,B,Rx,B);
+  /* かん電池（左） */
+  if(c.bat==="1"){g+=line(L,T,L,170)+line(L,230,L,B)+cell(L,200);}
+  else if(c.bat==="s"){g+=line(L,T,L,105)+line(L,165,L,175)+line(L,235,L,B)+cell(L,135)+cell(L,205);}
+  else{const a=L-40,b=L+40;g+=line(a,120,b,120)+line(a,280,b,280)+line(L,T,L,120)+line(L,280,L,B)+line(a,120,a,170)+line(a,230,a,280)+line(b,120,b,170)+line(b,230,b,280)+cell(a,200)+cell(b,200);}
+  /* 豆電球（右） */
+  const bb=r.per;
+  if(c.bulb==="1"){g+=line(Rx,T,Rx,172)+line(Rx,214,Rx,B)+bulb(Rx,192,bb,false);}
+  else if(c.bulb==="s"){g+=line(Rx,T,Rx,122)+line(Rx,164,Rx,222)+line(Rx,264,Rx,B)+bulb(Rx,142,bb,c.rm)+bulb(Rx,242,bb,false);}
+  else{const a=Rx-45,b=Rx+45;g+=line(a,120,b,120)+line(a,280,b,280)+line(Rx,T,Rx,120)+line(Rx,280,Rx,B)+line(a,120,a,172)+line(a,214,a,280)+line(b,120,b,172)+line(b,214,b,280)+bulb(a,192,bb,c.rm)+bulb(b,192,bb,false);}
+  g+=`<text x="${L}" y="${B+40}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--sub)">かん電池 ${c.bat==="1"?"1個":c.bat==="s"?"2個・直列":"2個・並列"}</text><text x="${Rx}" y="${B+40}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--sub)">豆電球 ${c.bulb==="1"?"1個":c.bulb==="s"?"2個・直列":"2個・並列"}</text>`;
+  if(label)g+=`<text x="250" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="var(--band)">${label}</text>`;
+  return g;
+}
+/* ---- 実験室 ---- */
+const L={bat:"1",bulb:"1",rm:0};
+function openLab(){Object.assign(L,{bat:"1",bulb:"1",rm:0});show("lab");labDraw()}
+function labDraw(){
+  if(L.bulb==="1")L.rm=0;$("rmBtn").disabled=L.bulb==="1";
+  document.querySelectorAll("#lab [data-s]").forEach(b=>b.classList.toggle("on",String(L[b.dataset.s])===b.dataset.v));
+  const c={...L,rm:!!L.rm};$("labFig").innerHTML=circuit(c);const r=calc(c);
+  $("mB").style.width=Math.min(100,r.per*50)+"%";$("mL").style.width=Math.min(100,r.life*50)+"%";
+  let t;
+  if(r.per===0)t="{豆電球|まめでんきゅう}を1{個|こ}はずすと、{回路|かいろ}が{切|き}れて{電流|でんりゅう}が{流|なが}れなくなり、もう1{個|こ}も{消|き}えます（{直列|ちょくれつ}つなぎ）。";
+  else{const cmp=r.per>1?"{明|あか}るい":r.per<1?"{暗|くら}い":"ほぼ{同|おな}じ{明|あか}るさ";t=`{豆電球|まめでんきゅう}1{個|こ}の{明|あか}るさは、かん{電池|でんち}1{個|こ}・{豆電球|まめでんきゅう}1{個|こ}のときとくらべて「${cmp}」です。`;
+    if(L.bat==="p")t+="かん{電池|でんち}を{並列|へいれつ}にすると、{明|あか}るさはほぼ{変|か}わりませんが、{電池|でんち}が{長持|ながも}ちします。";
+    if(L.bat==="s")t+="かん{電池|でんち}を{直列|ちょくれつ}にすると、{電流|でんりゅう}が{大|おお}きくなります。";
+    if(L.bulb==="p"&&L.rm)t+="{並列|へいれつ}つなぎなので、1{個|こ}はずしても、もう1{個|こ}はついたままです。";}
+  $("labMsg").innerHTML=R(t);
+}
+document.querySelectorAll("#lab [data-s]").forEach(b=>b.onclick=()=>{const k=b.dataset.s;L[k]=k==="rm"?+b.dataset.v:b.dataset.v;labDraw()});
+/* ---- クイズ ---- */
+const S={mode:null,i:0,score:0,q:null,done:false,used:[]};
+function start(m){S.mode=m;S.i=0;S.score=0;S.used=[];show("work");next()}
+const CMP=["{明|あか}るくなる","ほぼ{変|か}わらない","{暗|くら}くなる"];
+function mkQ(){
+  const kinds=["bright","bright","bright","remove","remove","long","which","short"];
+  const k=kinds[(S.i-1)%kinds.length];
+  if(k==="bright"){let c;do{c={bat:pick(["1","s","p"]),bulb:pick(["1","s","p"]),rm:false}}while((c.bat==="1"&&c.bulb==="1")||S.used.includes(c.bat+c.bulb));S.used.push(c.bat+c.bulb);
+    const r=calc(c);const ans=r.per>1.01?0:r.per<.99?2:1;
+    const why=[c.bat==="s"?"かん{電池|でんち}を{直列|ちょくれつ}にすると{電流|でんりゅう}が{大|おお}きくなる。":c.bat==="p"?"かん{電池|でんち}を{並列|へいれつ}にしても、{電流|でんりゅう}の{大|おお}きさはほぼ{変|か}わらない。":"",c.bulb==="s"?"{豆電球|まめでんきゅう}を{直列|ちょくれつ}にすると、1{個|こ}1{個|こ}に{流|なが}れる{電流|でんりゅう}が{小|ちい}さくなる。":c.bulb==="p"?"{豆電球|まめでんきゅう}を{並列|へいれつ}にしても、1{個|こ}1{個|こ}の{明|あか}るさはほぼ{変|か}わらない。":""].join("");
+    return {c,qt:R("{豆電球|まめでんきゅう}1{個|こ}の{明|あか}るさは、かん{電池|でんち}1{個|こ}・{豆電球|まめでんきゅう}1{個|こ}のときとくらべて、どうなりますか。"),opts:CMP.map((t,i)=>({t:R(t),ok:i===ans})),ex:R(why+(ans===0?"だから、{明|あか}るくなる。":ans===1?"だから、ほぼ{変|か}わらない。":"だから、{暗|くら}くなる。")),show:c}}
+  if(k==="remove"){const bl=S.used.includes("rs")?"p":S.used.includes("rp")?"s":pick(["s","p"]);S.used.push("r"+bl);const c={bat:"1",bulb:bl,rm:false};
+    const ok=bl==="s"?1:0;return {c,qt:R("この{回路|かいろ}で、{豆電球|まめでんきゅう}を1{個|こ}ソケットからはずすと、もう1{個|こ}の{豆電球|まめでんきゅう}はどうなりますか。"),opts:[{t:R("ついたまま"),ok:ok===0},{t:R("{消|き}える"),ok:ok===1}],ex:R(bl==="s"?"{直列|ちょくれつ}つなぎは{電流|でんりゅう}の{通|とお}り{道|みち}が1本なので、1{個|こ}はずすと{回路|かいろ}が{切|き}れて、もう1{個|こ}も{消|き}えます。":"{並列|へいれつ}つなぎは{電流|でんりゅう}の{通|とお}り{道|みち}が{分|わ}かれているので、1{個|こ}はずしても、もう1{個|こ}には{電流|でんりゅう}が{流|なが}れ、ついたままです。"),after:{...c,rm:true}}}
+  if(k==="long"){const c={bat:"p",bulb:"1",rm:false};const opts=shuffle([{t:R("かん{電池|でんち}1{個|こ}のときより{長持|ながも}ちする"),ok:true},{t:R("かん{電池|でんち}1{個|こ}のときより{早|はや}く{使|つか}えなくなる"),ok:false},{t:R("かん{電池|でんち}1{個|こ}のときとまったく{同|おな}じ"),ok:false}]);
+    return {c,qt:R("かん{電池|でんち}2{個|こ}を{並列|へいれつ}につないで、{豆電球|まめでんきゅう}をつけ{続|つづ}けました。かん{電池|でんち}1{個|こ}のときとくらべて、どうなりますか。"),opts,ex:R("{並列|へいれつ}つなぎでは、かん{電池|でんち}1{個|こ}あたりが{流|なが}す{電流|でんりゅう}が{小|ちい}さくなるので、{長持|ながも}ちします。{明|あか}るさはほぼ{変|か}わりません。")}}
+  if(k==="which"){const opts=shuffle([{t:R("{並列|へいれつ}つなぎ"),ok:true},{t:R("{直列|ちょくれつ}つなぎ"),ok:false}]);
+    return {c:{bat:"1",bulb:"p",rm:false},qt:R("{家|いえ}の{電灯|でんとう}やコンセントは、1つを{消|け}しても、ほかは{使|つか}えるようになっています。このつなぎ{方|かた}は{何|なん}ですか。"),opts,ex:R("1つを{切|き}ってもほかに{電流|でんりゅう}が{流|なが}れるのは、{並列|へいれつ}つなぎです。")}}
+  const opts=shuffle([{t:R("{大|おお}きな{電流|でんりゅう}が{流|なが}れて、{導線|どうせん}や{電池|でんち}が{熱|あつ}くなり{危険|きけん}だから"),ok:true},{t:R("{電流|でんりゅう}がまったく{流|なが}れないから"),ok:false},{t:R("{電池|でんち}の＋と－が{入|い}れかわってしまうから"),ok:false},{t:R("{豆電球|まめでんきゅう}が{明|あか}るくなりすぎるから"),ok:false}]);
+  return {c:{bat:"1",bulb:"1",rm:false},qt:R("かん{電池|でんち}の＋{極|きょく}と－{極|きょく}を、{豆電球|まめでんきゅう}などを{通|とお}さずに{導線|どうせん}だけで{直接|ちょくせつ}つないではいけません。その{理由|りゆう}はどれですか。"),opts,ex:R("ショート{回路|かいろ}といい、{大|おお}きな{電流|でんりゅう}が{流|なが}れて{危険|きけん}です。{絶対|ぜったい}にしてはいけません。")};
+}
+function next(){
+  S.i++;S.done=false;S.q=mkQ();
+  $("qno").textContent=`${S.i}問目`;$("qt").innerHTML=S.q.qt;$("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  $("choices").innerHTML=S.q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("");
+  /* 明るさの問題は、答える前は明かりを見せない */
+  const pre={...S.q.c};$("fig").innerHTML=circuit(pre).replace(/<circle[^>]*fill="#ffd43b"[^>]*\/>/g,"").replace(/fill="#fff3b0"/g,'fill="#f1f3f5"');
+  $("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`;
+}
+$("choices").onclick=e=>{const b=e.target.closest("button");if(!b||S.done)return;S.done=true;const o=S.q.opts[+b.dataset.i];if(o.ok)S.score++;
+  $("choices").querySelectorAll("button").forEach((x,i)=>{x.disabled=true;if(S.q.opts[i].ok)x.classList.add("ok")});if(!o.ok)b.classList.add("ng");
+  $("fig").innerHTML=circuit(S.q.after||S.q.c);
+  $("msg").className=o.ok?"ok":"ng";$("msg").innerHTML=(o.ok?"⭕ 正解！":"❌ ざんねん。")+`<span class="ex">${S.q.ex}</span>`;$("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${N}問　正解 ${S.score}`};
+$("nextBtn").onclick=()=>{if(S.i>=N)finish();else next()};
+function finish(){
+  const k=S.mode.k;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${N}`;
+  $("rMsg").textContent=S.score===N?"全問正解！ 直列つなぎと並列つなぎのちがいが、しっかりわかっています。":S.score>=5?"よくできています。実験室で、もう一度ためしてみよう。":"実験室で、つなぎ方を1つずつ変えて、明るさのちがいを確かめよう。";
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=$("menuBtn3").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
