@@ -26372,7 +26372,11 @@ function goTokkun(){ state.view = "tokkun"; state.subjectId = null; render(); wi
 /* 特訓アプリを一度でも最後までやったか（各アプリが自分の端末に残す「さいこう記録」があるかで見る。読むだけで、送信はしない） */
 function tkDone(file){
   const m=String(file).match(/tokkun\/([a-z0-9_]+)\.html/);if(!m)return false;
-  try{return !!localStorage.getItem("tokkun_"+m[1]+"_best_v1");}catch(e){return false;}
+  try{
+    if(m[1]==="jinbutsu")return !!localStorage.getItem("jinbutsuSagashi.clear");
+    if(m[1]==="yonshoku"){const v=JSON.parse(localStorage.getItem("yonshoku-map-v1")||"null");return !!(v&&v.st&&Object.values(v.st).some(r=>r&&r.cleared));}
+    return !!localStorage.getItem("tokkun_"+m[1]+"_best_v1");
+  }catch(e){return false;}
 }
 function renderTokkun(){
   const tkDoneN=TOKKUN.filter(t=>tkDone(t.file)).length;

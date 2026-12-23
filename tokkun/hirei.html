@@ -454,6 +454,7 @@ function testResult(){
   $('home').onclick=goHome;if($('retry')){const t=test;$('retry').onclick=()=>startTest(t)}
 }
 function finish(){
+  try{localStorage.setItem('tokkun_hirei_best_v1','1')}catch(e){} /* 特訓ゾーンの「チャレンジ済み」の印 */
   $('play').hidden=true;$('steps').hidden=true;$('end').hidden=false;$('prog').textContent='';
   if(test){testResult();return}
   const idx=mode==='mix'?[5,0,1,2,3,4]:[0,1,2,3,4],names=['決まった数','式','表','点','グラフ','見分け'];
