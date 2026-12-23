@@ -26372,8 +26372,8 @@ function tokkunSuggestHTML(){
 /* 特訓アプリを教科ごとにまとめる（target の「6年 ○○」から。どれにも当たらないものは「そのほか」） */
 function tokkunGroups(){
   const G=[["国語","📖 国語"],["算数","🔢 算数"],["社会","🏯 社会"],["理科","🔬 理科"],["外国語","🔤 外国語"],["家庭科","🍳 家庭科"],["保健","🩺 保健"]];
-  /* 「外国語」を先に見る（「国語」の文字をふくむため）。1つのアプリは1つの教科にだけ入れる */
-  const subj=t=>t.target.indexOf("外国語")>=0?"外国語":(["国語","算数","社会","理科","家庭科","保健"].find(k=>t.target.indexOf(k)>=0)||"");
+  /* 「外国語」を先に見る（「国語」の文字をふくむため）。「家庭科」「保健」も先に見る（説明に「社会」などの文字が入ることがあるため）。1つのアプリは1つの教科にだけ入れる */
+  const subj=t=>t.target.indexOf("外国語")>=0?"外国語":(["家庭科","保健","国語","算数","社会","理科"].find(k=>t.target.indexOf(k)>=0)||"");
   const out=G.map(([k,n])=>[n,TOKKUN.filter(t=>subj(t)===k)]);
   const rest=TOKKUN.filter(t=>!subj(t));
   if(rest.length)out.push(["🧩 そのほか",rest]);
