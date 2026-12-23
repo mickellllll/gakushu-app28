@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>体のつくり しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。臓器を、体の中でのはたらきで分ける
+   IDEA: 理科の「体のつくりとはたらき」のまとめ表
+   COLOUR and TYPE: 白い紙・紺の帯／はたらきごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上にカード、下に分類の箱。箱をタップして分ける。ならべかえは、カードを順にタップ */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:#e8590c;--c2:#1c7ed6;--c3:#d6336c;--c4:#2f9e44;--o:#5f3dc4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(24px,3.4vw,32px);letter-spacing:0;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.sh{border-color:var(--c1)}.bin.ko{border-color:var(--c2)}.bin.ju{border-color:var(--c3)}.bin.ny{border-color:var(--c4)}.bin.org{border-color:var(--o);min-height:64px;font-size:20px}
+.map.orgs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:70px;margin-top:14px;padding:10px;border:3px dashed var(--line);border-radius:16px}
+.seq .chip{font-size:20px;font-weight:700;padding:6px 14px;border-radius:12px;background:var(--card);border:2px solid var(--band)}
+.seq .arr{font-size:22px;color:var(--sub)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pool button{font-size:21px;min-height:56px}
+@media (max-width:640px){.map.orgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🫀 体のつくり しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>体のつくりとはたらきを、整理しよう</h2>
+  <div class="lead">レベル1は、上に出る<b>体の部分</b>が、どのはたらきに関係するかを考えて、下の箱をタップします。レベル2は、<b>はたらき</b>を読んで、それをする臓器を選びます。レベル3は、食べ物や空気、にょうが通る<b>順番</b>にならべます。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <div id="seqArea" hidden><div class="seq" id="seq"></div><div class="pool" id="pool"></div><div class="acts"><button id="undoBtn">↩ 1つもどす</button><span class="sp"></span><button class="main" id="seqCheck">答え合わせ</button></div></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ sh:{n:"{消化|しょうか}と{吸収|きゅうしゅう}",s:"{食|た}べ{物|もの}を{消化|しょうか}し、{養分|ようぶん}を{取|と}り{入|い}れる"},
+ ko:{n:"{呼吸|こきゅう}",s:"{酸素|さんそ}を{取|と}り{入|い}れ、{二酸化炭素|にさんかたんそ}を{出|だ}す"},
+ ju:{n:"{血液|けつえき}の{循環|じゅんかん}",s:"{血液|けつえき}を{全身|ぜんしん}にめぐらせる"},
+ ny:{n:"にょうをつくって{出|だ}す",s:"{血液|けつえき}の{中|なか}の{不要|ふよう}なものを{出|だ}す"},
+ kuchi:{n:"{口|くち}"},shokudo:{n:"{食道|しょくどう}"},i:{n:"{胃|い}"},shocho:{n:"{小腸|しょうちょう}"},daicho:{n:"{大腸|だいちょう}"},kanzo:{n:"かん{臓|ぞう}"},
+ kikan:{n:"{気管|きかん}"},hai:{n:"{肺|はい}"},shinzo:{n:"{心臓|しんぞう}"},jinzo:{n:"じん{臓|ぞう}"},boko:{n:"ぼうこう"}
+};
+/* レベル1：[箱, 体の部分, 説明] */
+const PARTS=[
+["sh","{口|くち}","{口|くち}では、{歯|は}で{食|た}べ{物|もの}をかみくだき、だ{液|えき}とまぜます。{消化|しょうか}のはじまりです。（{呼吸|こきゅう}でも{空気|くうき}が{通|とお}りますが、ここでは{消化|しょうか}のはたらきで{考|かんが}えます）"],
+["sh","{食道|しょくどう}","{食道|しょくどう}は、{口|くち}と{胃|い}をつなぐ{食|た}べ{物|もの}の{通|とお}り{道|みち}（{消化管|しょうかかん}の{一部|いちぶ}）です。{空気|くうき}の{通|とお}り{道|みち}の{気管|きかん}とまちがえないようにしよう。"],
+["sh","{胃|い}","{胃|い}は、{胃液|いえき}を{出|だ}して{食|た}べ{物|もの}を{消化|しょうか}します。"],
+["sh","{小腸|しょうちょう}","{小腸|しょうちょう}は、{消化|しょうか}された{養分|ようぶん}を{主|おも}に{吸収|きゅうしゅう}します。"],
+["sh","{大腸|だいちょう}","{大腸|だいちょう}は、{消化|しょうか}されなかったものから、{主|おも}に{水分|すいぶん}を{吸収|きゅうしゅう}します。"],
+["sh","かん{臓|ぞう}","かん{臓|ぞう}は、{小腸|しょうちょう}で{吸収|きゅうしゅう}された{養分|ようぶん}の{一部|いちぶ}をたくわえます。"],
+["sh","だ{液|えき}","だ{液|えき}は{口|くち}で{出|で}る{消化液|しょうかえき}で、でんぷんを{別|べつ}のものに{変|か}えます。"],
+["sh","{胃液|いえき}","{胃液|いえき}は{胃|い}で{出|で}る{消化液|しょうかえき}です。"],
+["ko","{鼻|はな}","{鼻|はな}は、{空気|くうき}を{吸|す}いこむ{入|い}り{口|ぐち}です。"],
+["ko","{気管|きかん}","{気管|きかん}は、{鼻|はな}や{口|くち}から{吸|す}いこんだ{空気|くうき}が{肺|はい}まで{通|とお}る{管|くだ}です。{食道|しょくどう}とまちがえないようにしよう。"],
+["ko","{肺|はい}","{肺|はい}では、{空気|くうき}の{中|なか}の{酸素|さんそ}が{血液|けつえき}に{取|と}り{入|い}れられ、{血液|けつえき}から{二酸化炭素|にさんかたんそ}が{出|だ}されます。"],
+["ju","{心臓|しんぞう}","{心臓|しんぞう}は、{血液|けつえき}を{全身|ぜんしん}に{送|おく}り{出|だ}すポンプのはたらきをします。"],
+["ju","{血管|けっかん}","{血管|けっかん}は、{血液|けつえき}の{通|とお}り{道|みち}です。{全身|ぜんしん}に{広|ひろ}がっています。"],
+["ju","{血液|けつえき}","{血液|けつえき}は、{酸素|さんそ}や{養分|ようぶん}を{体|からだ}の{各部分|かくぶぶん}に{運|はこ}び、{二酸化炭素|にさんかたんそ}などを{運|はこ}び{出|だ}します。"],
+["ny","じん{臓|ぞう}","じん{臓|ぞう}は、{血液|けつえき}の{中|なか}の{不要|ふよう}なものをこし{取|と}り、にょうをつくります。"],
+["ny","ぼうこう","ぼうこうは、じん{臓|ぞう}でつくられたにょうを、{一時|いちじ}ためておくところです。"]
+];
+/* レベル2：[臓器, はたらき, 説明] */
+const JOBS2SRC=[
+["kuchi","{歯|は}で{食|た}べ{物|もの}をかみくだき、だ{液|えき}とまぜる","{口|くち}のはたらきです。"],
+["shokudo","{口|くち}と{胃|い}をつなぐ、{食|た}べ{物|もの}の{通|とお}り{道|みち}","{食道|しょくどう}です。{空気|くうき}の{通|とお}り{道|みち}は{気管|きかん}です。"],
+["i","{胃液|いえき}を{出|だ}して、{食|た}べ{物|もの}を{消化|しょうか}する","{胃|い}のはたらきです。"],
+["shocho","{消化|しょうか}された{養分|ようぶん}を、{主|おも}に{吸収|きゅうしゅう}する","{小腸|しょうちょう}のはたらきです。{水分|すいぶん}を{主|おも}に{吸収|きゅうしゅう}する{大腸|だいちょう}と{区別|くべつ}しよう。"],
+["shocho","{内側|うちがわ}のかべにひだや{小|ちい}さなとっ{起|き}があり、{養分|ようぶん}を{吸収|きゅうしゅう}しやすくなっている","{小腸|しょうちょう}です。{表面積|ひょうめんせき}が{広|ひろ}くなり、{養分|ようぶん}を{効率|こうりつ}よく{吸収|きゅうしゅう}できます。"],
+["daicho","{消化|しょうか}されなかったものから、{主|おも}に{水分|すいぶん}を{吸収|きゅうしゅう}する","{大腸|だいちょう}のはたらきです。"],
+["kanzo","{小腸|しょうちょう}で{吸収|きゅうしゅう}された{養分|ようぶん}の{一部|いちぶ}をたくわえる","かん{臓|ぞう}のはたらきです。"],
+["kikan","{鼻|はな}や{口|くち}から{吸|す}いこんだ{空気|くうき}を、{肺|はい}まで{通|とお}す{管|くだ}","{気管|きかん}です。{食道|しょくどう}と{区別|くべつ}しよう。"],
+["hai","{空気|くうき}の{中|なか}の{酸素|さんそ}を{血液|けつえき}に{取|と}り{入|い}れ、{二酸化炭素|にさんかたんそ}を{出|だ}す","{肺|はい}のはたらきです。"],
+["shinzo","{血液|けつえき}を{全身|ぜんしん}に{送|おく}り{出|だ}すポンプのはたらきをする","{心臓|しんぞう}のはたらきです。"],
+["shinzo","{運動|うんどう}をすると{動|うご}きが{速|はや}くなり、はく{動|どう}の{数|かず}がふえる","{心臓|しんぞう}です。{体|からだ}の{各部分|かくぶぶん}にたくさんの{酸素|さんそ}を{送|おく}るためです。"],
+["jinzo","{血液|けつえき}の{中|なか}の{不要|ふよう}なものをこし{取|と}り、にょうをつくる","じん{臓|ぞう}のはたらきです。"],
+["boko","じん{臓|ぞう}でつくられたにょうを、{一時|いちじ}ためておく","ぼうこうのはたらきです。"]
+];
+const SEQS=[
+ {t:"{食|た}べ{物|もの}が{通|とお}る{順|じゅん}",a:["{口|くち}","{食道|しょくどう}","{胃|い}","{小腸|しょうちょう}","{大腸|だいちょう}","こう{門|もん}"],d:["{気管|きかん}","かん{臓|ぞう}","じん{臓|ぞう}"],ex:"{口|くち}→{食道|しょくどう}→{胃|い}→{小腸|しょうちょう}→{大腸|だいちょう}→こう{門|もん}。この{一本|いっぽん}の{管|くだ}を{消化管|しょうかかん}といいます。かん{臓|ぞう}は{食|た}べ{物|もの}の{通|とお}り{道|みち}ではありません。"},
+ {t:"{吸|す}いこんだ{空気|くうき}が{通|とお}る{順|じゅん}",a:["{鼻|はな}","{気管|きかん}","{肺|はい}"],d:["{食道|しょくどう}","{胃|い}","{心臓|しんぞう}"],ex:"{鼻|はな}→{気管|きかん}→{肺|はい}。{肺|はい}で{酸素|さんそ}が{血液|けつえき}に{取|と}り{入|い}れられます。{食道|しょくどう}は{食|た}べ{物|もの}の{通|とお}り{道|みち}です。"},
+ {t:"にょうができて{体|からだ}の{外|そと}に{出|で}るまでの{順|じゅん}",a:["{血液|けつえき}","じん{臓|ぞう}","ぼうこう","{体|からだ}の{外|そと}"],d:["{大腸|だいちょう}","{肺|はい}"],ex:"{血液|けつえき}の{中|なか}の{不要|ふよう}なものを、じん{臓|ぞう}がこし{取|と}ってにょうをつくり、ぼうこうにためてから{体|からだ}の{外|そと}に{出|だ}します。"},
+ {t:"{小腸|しょうちょう}で{吸収|きゅうしゅう}された{養分|ようぶん}が{運|はこ}ばれる{順|じゅん}",a:["{小腸|しょうちょう}","{血液|けつえき}","かん{臓|ぞう}"],d:["{大腸|だいちょう}","{胃|い}"],ex:"{小腸|しょうちょう}で{吸収|きゅうしゅう}された{養分|ようぶん}は{血液|けつえき}によって{運|はこ}ばれ、その{一部|いちぶ}がかん{臓|ぞう}にたくわえられます。"}
+];
+const JOBS1=PARTS.map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const JOBS2=JOBS2SRC.map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const MODES=[
+ {k:"1",name:"レベル1　はたらきで分ける",sub:"体の部分が、消化・呼吸・血液の循環・にょうのどれに関係するか",bins:["sh","ko","ju","ny"],n:12},
+ {k:"2",name:"レベル2　はたらきから臓器を選ぶ",sub:"はたらきを読んで、それをする臓器をえらぶ",bins:["kuchi","shokudo","i","shocho","daicho","kanzo","kikan","hai","shinzo","jinzo","boko"],n:12},
+ {k:"3",name:"レベル3　通り道ならべ",sub:"食べ物・空気・にょう・養分が通る順にならべる",n:4}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_karada_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=h=>String(h).replace(/<rt>[^<]*<\/rt>|<[^>]+>/g,"");
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[],seq:[]};
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${m.n}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  if(m.k==="3"){S.list=shuffle(SEQS);}
+  else{const pool=m.k==="1"?JOBS1:JOBS2;let l=[];
+    if(m.k==="1"){const per=Math.floor(m.n/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});}
+    l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,m.n-l.length));S.list=shuffle(l);}
+  show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  const seq=S.mode.k==="3";$("map").hidden=seq;$("seqArea").hidden=!seq;
+  if(seq){S.seq=[];S.cards=shuffle([...S.q.a,...S.q.d]);$("job").innerHTML=`<div>${R(S.q.t)}<small>カードを、{順|じゅん}にタップしよう（{使|つか}わないカードもあるよ）</small></div>`.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');drawSeq();}
+  else{$("job").innerHTML=`<div>${S.q.t}<small>${S.mode.k==="1"?"どのはたらきに関係するかな？":"どの臓器のはたらきかな？"}</small></div>`;$("map").className="map"+(S.mode.k==="2"?" orgs":"");draw();}
+  $("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+}
+function draw(){
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${S.mode.k==="2"?"org":b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span>${BINS[b].s?`<small>${R(BINS[b].s)}</small>`:""}${S.mode.k==="1"?`<span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span>`:""}</button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({t:S.q.t,ok,ans:R(BINS[S.q.b].n)});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+function drawSeq(){
+  $("seq").innerHTML=S.seq.length?S.seq.map(i=>`<span class="chip">${R(S.cards[i])}</span>`).join('<span class="arr">→</span>'):'<span class="note">ここに順番がならびます</span>';
+  $("pool").innerHTML=S.cards.map((c,i)=>`<button data-i="${i}" ${S.seq.includes(i)||S.answered?"disabled":""}>${R(c)}</button>`).join("");
+  $("undoBtn").disabled=S.answered||!S.seq.length;$("seqCheck").disabled=S.answered||S.seq.length<2;
+}
+$("pool").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.seq.push(+b.dataset.i);drawSeq()};
+$("undoBtn").onclick=()=>{S.seq.pop();drawSeq()};
+$("seqCheck").onclick=()=>{
+  const got=S.seq.map(i=>S.cards[i]);const ok=got.length===S.q.a.length&&got.every((c,i)=>c===S.q.a[i]);
+  S.answered=true;if(ok)S.score++;S.log.push({t:R(S.q.t),ok,ans:S.q.a.map(R).join("→")});drawSeq();
+  $("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。正しい順番は、つぎのとおりです。")+`<span class="ex">${R(S.q.ex)}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+$("nextBtn").onclick=()=>{if(S.i>=S.mode.n)finish();else next()};
+function finish(){
+  const k=S.mode.k,n=S.mode.n;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${n}`;
+  $("rMsg").textContent=S.score===n?"全問正解！ 体のつくりとはたらきが、しっかり整理できています。":S.score>=n*.66?"よくできています。まちがえたところを、もう一度確かめよう。":"食べ物の通り道（消化管）と空気の通り道（気管）を分けて、ノートに図でまとめてみよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.t}　→ <b>${l.ans}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
