@@ -1145,7 +1145,8 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .chu-busy{ background:#FFF4E5; border:2px solid #E8A33D; border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:14px; }
   .chu-sec{ margin:14px 0; } .chu-sec-t{ font-weight:800; font-size:18px; margin-bottom:8px; }
   .chu-unit{ background:#fff; border:2px solid var(--ink,#211C3F); border-radius:14px; padding:10px 12px; margin-bottom:8px; box-shadow:2px 2px 0 var(--ink,#211C3F); }
-  .chu-unit.locked{ background:#F4F4F6; border-color:#B9B9C3; box-shadow:none; }
+  .chu-unit.warn{ border-color:#E8A317; }
+  .chu-warn{ background:#FFF6DD; border-radius:10px; padding:6px 8px; } .chu-warn .chu-req-t{ color:#9A6400; } .chu-warn-s{ font-size:12px; color:#6b5a2b; margin:2px 0 4px; }
   .chu-u-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .chu-u-best{ margin-left:auto; font-size:12px; color:#2F8F57; font-weight:700; }
   .chu-btns{ margin-top:8px; } .chu-req{ margin-top:6px; font-size:13px; } .chu-req-t{ font-weight:700; color:#666; }
   .chu-req-r{ margin-top:3px; } .chu-req-r.ok{ color:#2F8F57; }
@@ -25650,7 +25651,9 @@ function chuUnitName(key){
   return (grade ? grade+"の" : "") + (sm ? sm.kanji.replace(/^中学/,"") : "") + "「" + (u ? u.name : p[1]) + "」";
 }
 function chuReq(u){ return (u.req||[]).map(r=>{ const best = unitBestOf(r[0]); return { key:r[0], need:r[1], best, ok: best >= r[1] }; }); }
-function chuOpen(u){ return CHU.teacher || chuReq(u).every(x=>x.ok); }
+/* 2026-12-24：つながる単元をクリアしていなくても挑戦できる（クリア前は「⚠️ 注意」を出すだけ） */
+function chuReady(u){ return CHU.teacher || chuReq(u).every(x=>x.ok); }
+function chuOpen(u){ return true; }
 function chuStart(sid, uid, cycle, noNote){
   const u = (DATA[sid]||{units:[]}).units.find(x=>x.id===uid); if(!u || !chuOpen(u)) return;
   if(cycle && loadCycle().active){ CHU.pick = null; render(); return; }
@@ -25663,10 +25666,11 @@ function renderChu(){
   const busy = !!loadCycle().active;
   const sec = sid => { const sm = subjectMeta(sid); return `<div class="chu-sec"><div class="chu-sec-t">${sm.emoji} ${sm.kanji.replace(/^中学/,"")}（中学1年）</div>
     ${DATA[sid].units.map(u=>{
-      const req = chuReq(u), open = chuOpen(u), best = unitBestOf(sid+":"+u.id);
+      const req = chuReq(u), open = chuOpen(u), ready = chuReady(u), best = unitBestOf(sid+":"+u.id);
       const picking = CHU.pick && CHU.pick.sid===sid && CHU.pick.uid===u.id;
-      return `<div class="chu-unit ${open?'':'locked'}">
-        <div class="chu-u-top"><span class="chu-u-st">${open?'🔓':'🔒'}</span><b>${u.name}</b>${best>=0?`<span class="chu-u-best">さいこう ${best}%</span>`:''}</div>
+      return `<div class="chu-unit ${ready?'':'warn'}">
+        <div class="chu-u-top"><span class="chu-u-st">${ready?'🔓':'⚠️'}</span><b>${u.name}</b>${best>=0?`<span class="chu-u-best">さいこう ${best}%</span>`:''}</div>
+        ${!ready ? `<div class="chu-req chu-warn"><div class="chu-req-t">⚠️ 注意：つながる単元が、まだ終わっていないよ</div><div class="chu-warn-s">このまま挑戦してもいいけれど、先にこちらをやっておくと、わかりやすくなるよ。</div>${req.map(x=>`<div class="chu-req-r ${x.ok?'ok':''}">${x.ok?'✅':'⬜'} ${chuUnitName(x.key)}で ${x.need===100?'満点':x.need+'%以上'}${x.best>=0&&!x.ok?`（いまのさいこう ${x.best}%）`:''}${!x.ok && !isChuSubject(String(x.key).split(":")[0]) ? ` <button class="chu-go" onclick="chuGo6('${x.key}')">やってみる</button>` : ''}</div>`).join("")}</div>` : ''}
         ${open ? (picking ? `<div class="chu-pick"><div class="chu-pick-t">サイクルで取り組むよ。ノートはどうする？</div>
               <div class="btn-row"><button class="btn primary" onclick="chuStart('${sid}','${u.id}',true,false)">📓 ノートに書いてやる</button><button class="btn" onclick="chuStart('${sid}','${u.id}',true,true)">✏️ ノートに書かずにやる</button></div>
               <button class="cycle-link-small" onclick="CHU.pick=null;render()">やめる</button></div>`
@@ -25678,14 +25682,14 @@ function renderChu(){
     <h1 class="page-title">🎒 中学準備ゾーン</h1>
     <div class="chu-intro">中学校1年生で習う内容を、ひと足先に学ぶゾーンです。数学は啓林館「未来へひろがる数学1」、国語は光村図書「国語1」の順番にそっています。<br>
       <b>ここでは星やチケットはもらえません。</b>中学校に向けた準備として、自分のペースで取り組もう。<br>
-      単元は、<b>つながる6年の単元で満点</b>をとると開きます。2つ目からの単元は、前の単元で70%以上とると開きます。</div>
+      単元は、<b>どれからでも挑戦できます</b>。おすすめは、<b>つながる6年の単元で満点</b>をとってから（2つ目からの単元は、前の単元で70%以上とってから）。まだのときは「⚠️ 注意」が出るよ。</div>
     ${busy ? `<div class="chu-busy">🔁 いまサイクルのとちゅうだよ。サイクルで取り組むのは、いまのサイクルを終えてからにしよう（テストはできるよ）。</div>` : ""}
-    ${CHU.teacher ? `<div class="chu-busy">👩‍🏫 先生用：この端末では、すべての単元を開いています（読みこみ直すと元にもどります）。</div>` : ""}
+    ${CHU.teacher ? `<div class="chu-busy">👩‍🏫 先生用：この端末では「⚠️ 注意」を出していません（読みこみ直すと元にもどります）。</div>` : ""}
     ${sec("chu_sugaku")}
     ${sec("chu_kokugo")}
     <details class="chu-teacher" ${CHU.tmsg?"open":""}><summary>先生用</summary>
-      <div class="note">先生用パスワードを入れると、この端末で、すべての単元を開いて中身を確かめられます（読みこみ直すと元にもどります）。</div>
-      <div class="btn-row"><input type="password" id="chuTpass" placeholder="先生用パスワード" autocomplete="off"><button class="btn" onclick="chuTeacherOn()">すべて開く</button></div>
+      <div class="note">先生用パスワードを入れると、この端末で「⚠️ 注意」を出さずに、すべての単元の中身を確かめられます（読みこみ直すと元にもどります）。</div>
+      <div class="btn-row"><input type="password" id="chuTpass" placeholder="先生用パスワード" autocomplete="off"><button class="btn" onclick="chuTeacherOn()">注意を出さない</button></div>
       ${CHU.tmsg?`<div class="note" style="color:#C0392B">${CHU.tmsg}</div>`:""}
     </details>
     <div class="btn-row"><button class="btn ghost" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>`;
