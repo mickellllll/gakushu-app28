@@ -28443,7 +28443,7 @@ function mhNorm(t){ return String(t==null?"":t).replace(/<rt>[\s\S]*?<\/rt>/g,""
    用語ヒントは、問題文から単元を見つけて、選んだ誤答の用語で引く。 */
 var MISS_HINTS_QX = {};
 var MISS_HINTS_GLOSS = {};
-var MH_FILE = "miss_hints.js", MH_VER = "d2bd759551", MH_STATE = "wait";   /* MH_VER は tools/hints_ver.js が書きかえる */
+var MH_FILE = "miss_hints.js", MH_VER = "8c31ba5692", MH_STATE = "wait";   /* MH_VER は tools/hints_ver.js が書きかえる */
 function mhApply(d){
   try{
     MISS_HINTS_UNITS = (d && d.units) || {}; MISS_HINTS_QX = (d && d.qx) || {}; MISS_HINTS_GLOSS = (d && d.gloss) || {};
