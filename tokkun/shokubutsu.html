@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>植物のつくり しわけ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。植物の体のつくりとはたらき、実験の結果を整理する
+   IDEA: 理科の「植物のつくりとはたらき」のまとめ
+   COLOUR and TYPE: 白い紙・紺の帯／はたらきごとに色を分ける／BIZ UDPゴシック
+   LAYOUT: 上にカード、下に分類の箱。箱をタップして分ける。ならべかえは、カードを順にタップ */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#17222d,#e8eef4);--sub:light-dark(#566472,#9fb0bf);
+--band:light-dark(#1d4e89,#163a63);--red:light-dark(#b8325a,#ff7fa3);--blue:light-dark(#1d5fd1,#6fa8ff);
+--ok:light-dark(#0d7a4f,#4fd39a);--card:light-dark(#f2f7fb,#152433);--line:light-dark(#c9d8e4,#2b4256);
+--yel:light-dark(#fff4c2,#3a3410);
+--c1:#e8590c;--c2:#1c7ed6;--c3:#d6336c;--c4:#2f9e44;--o:#5f3dc4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header h1{font-size:clamp(21px,2.6vw,28px);line-height:1.1;margin:0}
+header .sp{flex:1}
+#prog{font-weight:700}
+rt{font-size:.5em}
+button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{max-width:900px;margin:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.screen h2{font-size:clamp(24px,3.6vw,34px);line-height:1.25;margin:0 0 12px}
+.lead{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modes button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px}
+.modes button small{font-size:13px;font-weight:400;color:var(--sub)}
+.modes .best{font-size:13px;color:var(--ok);font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+.game{max-width:1000px;margin:auto;padding:clamp(12px,2.2vw,22px) max(3vw,14px)}
+.job{border:3px solid var(--band);border-radius:16px;padding:14px 18px;font-size:clamp(24px,3.4vw,32px);letter-spacing:0;font-weight:700;background:var(--yel);text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center}
+.job small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.map{position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:12px 18px}
+.bin{min-height:86px;border-width:4px;border-radius:18px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink)}
+.bin small{font-size:13px;font-weight:400;color:var(--sub)}
+.bin .cnt{font-size:13px;font-weight:700}
+.bin.ne{border-color:#8d5a2b}.bin.kuki{border-color:var(--c4)}.bin.ha{border-color:#2b8a3e}.bin.kiko{border-color:var(--c2)}.bin.maru{border-color:var(--c4);font-size:34px}.bin.batsu{border-color:var(--c3);font-size:34px}.bin.org{border-color:var(--o);min-height:64px;font-size:18px}
+.map.orgs{grid-template-columns:repeat(4,minmax(0,1fr))}.map.orgs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:70px;margin-top:14px;padding:10px;border:3px dashed var(--line);border-radius:16px}
+.seq .chip{font-size:20px;font-weight:700;padding:6px 14px;border-radius:12px;background:var(--card);border:2px solid var(--band)}
+.seq .arr{font-size:22px;color:var(--sub)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pool button{font-size:21px;min-height:56px}
+@media (max-width:640px){.map.orgs,.map.orgs3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bin .cnt{color:var(--ok)}
+.bin.hit{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.bin.miss{background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+
+#msg{font-weight:700;min-height:2.4em;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--card)}
+#msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+#msg.ng{background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+#msg .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .sp{flex:1}
+.result{text-align:center}
+.result .big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--band);margin:6px 0}
+.result .list{text-align:left;margin:16px auto;max-width:720px}
+.result .list div{padding:6px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.modes{grid-template-columns:1fr}.bin{font-size:18px;min-height:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 植物のつくり しわけ</h1>
+  <span id="prog"></span>
+  <span class="sp"></span>
+  <a href="../index.html#tokkun" style="flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.75);border-radius:999px;color:#fff;font-size:15px;font-weight:700;text-decoration:none">← まなびチェックへ</a>
+</header>
+
+<section class="screen" id="top">
+  <h2>植物の体のつくりとはたらきを、整理しよう</h2>
+  <div class="lead">レベル1は、上に出る<b>はたらき</b>が、根・くき・葉・気こうのどれのことかをえらびます。レベル2は、<b>実験の結果</b>として正しいかどうかを○か×でえらびます。</div>
+  <div class="modes" id="modes"></div>
+  <p class="note">ここでの記録は、この端末の中だけに残ります（まなびチェックのきろく・先生への送信には入りません）。</p>
+</section>
+
+<section class="game" id="game" hidden>
+  <div class="job" id="job"></div>
+  <div class="map" id="map"></div>
+  <div id="seqArea" hidden><div class="seq" id="seq"></div><div class="pool" id="pool"></div><div class="acts"><button id="undoBtn">↩ 1つもどす</button><span class="sp"></span><button class="main" id="seqCheck">答え合わせ</button></div></div>
+  <p id="msg"></p>
+  <div class="acts"><button id="menuBtn2">メニューへ</button><span class="sp"></span><button class="main" id="nextBtn" hidden>つぎへ</button></div>
+</section>
+
+<section class="screen result" id="result" hidden>
+  <h2 id="rTitle"></h2>
+  <div class="big" id="rScore"></div>
+  <p id="rMsg"></p>
+  <div class="list" id="rList"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="main" id="againBtn">もう一度</button>
+    <button id="menuBtn">メニューへ</button>
+  </div>
+</section>
+
+<script>
+const R=t=>String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const BINS={
+ ne:{n:"{根|ね}"},kuki:{n:"くき"},ha:{n:"{葉|は}"},kiko:{n:"{気|き}こう",s:"{葉|は}の{表面|ひょうめん}の{小|ちい}さな{穴|あな}"},
+ maru:{n:"○",s:"{正|ただ}しい"},batsu:{n:"×",s:"まちがっている"}
+};
+const K1=[
+["ne","{土|つち}の{中|なか}の{水|みず}を{吸|す}い{上|あ}げる","{植物|しょくぶつ}は、{主|おも}に{根|ね}から{水|みず}を{取|と}り{入|い}れます。"],
+["ne","{土|つち}の{中|なか}に{広|ひろ}がって、{植物|しょくぶつ}の{体|からだ}をささえる","{根|ね}は{水|みず}を{取|と}り{入|い}れるだけでなく、{体|からだ}をささえるはたらきもあります。"],
+["kuki","{根|ね}から{取|と}り{入|い}れた{水|みず}を、{葉|は}のほうへ{運|はこ}ぶ{通|とお}り{道|みち}がある","くきには{水|みず}の{通|とお}り{道|みち}があり、{根|ね}・くき・{葉|は}の{水|みず}の{通|とお}り{道|みち}はつながっています。"],
+["kuki","{色水|いろみず}を{吸|す}わせたあと{横|よこ}に{切|き}ると、{切|き}り{口|くち}に{色|いろ}がついた{部分|ぶぶん}（{水|みず}の{通|とお}り{道|みち}）が{見|み}られる","くきの{中|なか}の{水|みず}の{通|とお}り{道|みち}が{染|そ}まります。"],
+["ha","{日光|にっこう}が{当|あ}たると、でんぷんがつくられる","{葉|は}に{日光|にっこう}が{当|あ}たると、でんぷんができます。"],
+["ha","{日光|にっこう}がよく{当|あ}たるように、{重|かさ}ならないようについていることが{多|おお}い","{葉|は}はでんぷんをつくるために、{日光|にっこう}を{受|う}けやすいようについています。"],
+["ha","{日光|にっこう}が{当|あ}たっているとき、{二酸化炭素|にさんかたんそ}を{取|と}り{入|い}れて{酸素|さんそ}を{出|だ}す","{日光|にっこう}が{当|あ}たっている{植物|しょくぶつ}の{葉|は}のはたらきです。"],
+["kiko","{体|からだ}の{中|なか}の{水|みず}が、{水蒸気|すいじょうき}となって{出|で}ていく{穴|あな}","{水|みず}が{水蒸気|すいじょうき}となって{気|き}こうから{出|で}ていくことを{蒸散|じょうさん}といいます。"],
+["kiko","けんび{鏡|きょう}で{葉|は}の{表面|ひょうめん}を{見|み}ると{見|み}つかる、とても{小|ちい}さな{穴|あな}","{葉|は}の{表面|ひょうめん}には、{気|き}こうという{小|ちい}さな{穴|あな}がたくさんあります。"]
+];
+const K2=[
+["maru","{葉|は}に{日光|にっこう}を{当|あ}てると、でんぷんができる","{日光|にっこう}に{当|あ}てた{葉|は}をヨウ{素|そ}{液|えき}で{調|しら}べると、{青|あお}むらさき{色|いろ}になります。"],
+["batsu","{日光|にっこう}に{当|あ}てなかった{葉|は}を{調|しら}べると、ヨウ{素|そ}{液|えき}で{青|あお}むらさき{色|いろ}になる","{日光|にっこう}に{当|あ}てなかった{葉|は}にはでんぷんができていないので、{色|いろ}は{変|か}わりません。"],
+["maru","でんぷんがあるところにヨウ{素|そ}{液|えき}をつけると、{青|あお}むらさき{色|いろ}に{変|か}わる","ヨウ{素|そ}{液|えき}は、でんぷんを{調|しら}べるのに{使|つか}います。"],
+["batsu","{植物|しょくぶつ}は、{根|ね}から{土|つち}の{中|なか}のでんぷんを{取|と}り{入|い}れている","でんぷんは、{日光|にっこう}が{当|あ}たった{葉|は}でつくられます。"],
+["maru","{葉|は}のついたホウセンカにふくろをかぶせておくと、ふくろの{内側|うちがわ}が{水|みず}てきでくもる","{葉|は}から{水|みず}が{水蒸気|すいじょうき}として{出|で}ていく（{蒸散|じょうさん}）ためです。"],
+["batsu","{葉|は}をとったホウセンカにふくろをかぶせると、{葉|は}のついたものと{同|おな}じくらいくもる","{葉|は}をとったものは、ほとんどくもりません。{水|みず}は{主|おも}に{葉|は}から{出|で}ていきます。"],
+["maru","{根|ね}から{取|と}り{入|い}れた{水|みず}は、くきや{葉|は}の{水|みず}の{通|とお}り{道|みち}を{通|とお}って、{体|からだ}{全体|ぜんたい}に{運|はこ}ばれる","{根|ね}・くき・{葉|は}の{水|みず}の{通|とお}り{道|みち}はつながっています。"],
+["maru","{葉|は}をエタノールにつけるのは、{葉|は}の{緑色|みどりいろ}をぬいて、{色|いろ}の{変化|へんか}を{見|み}やすくするためである","{緑色|みどりいろ}をぬくと、ヨウ{素|そ}{液|えき}による{色|いろ}の{変化|へんか}がわかりやすくなります。"],
+["batsu","ヨウ{素|そ}{液|えき}は、でんぷんがなくても{青|あお}むらさき{色|いろ}になる","でんぷんがあるときだけ{青|あお}むらさき{色|いろ}に{変|か}わります。"],
+["batsu","{植物|しょくぶつ}の{体|からだ}から{出|で}ていく{水|みず}は、{主|おも}に{根|ね}から{出|で}ていく","{主|おも}に{葉|は}の{気|き}こうから、{水蒸気|すいじょうき}となって{出|で}ていきます。"]
+];
+const mk=a=>a.map((x,i)=>({id:i,b:x[0],t:R(x[1]),ex:R(x[2])}));
+const SEQS=[];
+const MODES=[
+ {k:"1",name:"レベル1　根・くき・葉・気こう",sub:"はたらきから、植物の体の部分をえらぶ",bins:["ne","kuki","ha","kiko"],n:9,pool:mk(K1)},
+ {k:"2",name:"レベル2　実験の結果 ○×",sub:"でんぷん・蒸散の実験の結果として正しいか",bins:["maru","batsu"],n:10,pool:mk(K2)}
+];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const BEST_KEY="tokkun_shokubutsu_best_v1";
+let best={};try{best=JSON.parse(ls(BEST_KEY)||"{}")||{}}catch(e){best={}}
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=h=>String(h).replace(/<rt>[^<]*<\/rt>|<[^>]+>/g,"");
+const S={mode:null,i:0,score:0,list:[],q:null,answered:false,cnt:{},log:[],seq:[]};
+function drawTop(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-k="${m.k}">${m.name}<small>${m.sub}</small>${best[m.k]!=null?`<span class="best">さいこう ${best[m.k]} / ${m.n}問</span>`:""}</button>`).join("");
+  $("prog").textContent="";
+}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b)start(MODES.find(m=>m.k===b.dataset.k))};
+function show(id){["top","game","result"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function start(m){
+  S.mode=m;S.i=0;S.score=0;S.log=[];S.cnt={};
+  {const pool=m.pool;let l=[];
+    {const per=Math.floor(m.n/m.bins.length);m.bins.forEach(b=>{l=l.concat(shuffle(pool.filter(j=>j.b===b)).slice(0,per))});}
+    l=l.concat(shuffle(pool.filter(j=>!l.includes(j))).slice(0,m.n-l.length));S.list=shuffle(l);}
+  show("game");next();
+}
+function next(){
+  S.i++;S.q=S.list[S.i-1];S.answered=false;
+  $("msg").textContent="";$("msg").className="";$("nextBtn").hidden=true;
+  const seq=false;$("map").hidden=seq;$("seqArea").hidden=!seq;
+  if(seq){S.seq=[];S.cards=shuffle([...S.q.a,...S.q.d]);$("job").innerHTML=`<div>${R(S.q.t)}<small>カードを、{順|じゅん}にタップしよう（{使|つか}わないカードもあるよ）</small></div>`.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');drawSeq();}
+  else{$("job").innerHTML=`<div>${S.q.t}<small>${S.mode.k==="1"?"どの部分のことかな？":"正しい？ まちがい？"}</small></div>`;$("map").className="map"+(S.mode.cls?" "+S.mode.cls:"");draw();}
+  $("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+}
+function draw(){
+  const bs=S.mode.bins;
+  $("map").innerHTML=bs.map(b=>`<button class="bin ${S.mode.cls?"org":b}" data-b="${b}" ${S.answered?"disabled":""}><span>${R(BINS[b].n)}</span>${BINS[b].s?`<small>${R(BINS[b].s)}</small>`:""}${!S.mode.cls?`<span class="cnt">${S.cnt[b]?`✔ ${S.cnt[b]}まい`:""}</span>`:""}</button>`).join("");
+  $("map").querySelectorAll(".bin:disabled").forEach(x=>x.style.opacity=1);
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b||S.answered)return;
+  const pick=b.dataset.b, ok=pick===S.q.b;
+  S.answered=true;if(ok){S.score++;S.cnt[pick]=(S.cnt[pick]||0)+1;}
+  S.log.push({t:S.q.t,ok,ans:R(BINS[S.q.b].n)});
+  draw();
+  $("map").querySelector(`[data-b="${S.q.b}"]`).classList.add("hit");
+  if(!ok)$("map").querySelector(`[data-b="${pick}"]`).classList.add("miss");
+  $("msg").className=ok?"ok":"ng";
+  $("msg").innerHTML=(ok?"⭕ 正解！":`❌ ざんねん。正しくは「${R(BINS[S.q.b].n)}」です。`)+`<span class="ex">${S.q.ex}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+function drawSeq(){
+  $("seq").innerHTML=S.seq.length?S.seq.map(i=>`<span class="chip">${R(S.cards[i])}</span>`).join('<span class="arr">→</span>'):'<span class="note">ここに順番がならびます</span>';
+  $("pool").innerHTML=S.cards.map((c,i)=>`<button data-i="${i}" ${S.seq.includes(i)||S.answered?"disabled":""}>${R(c)}</button>`).join("");
+  $("undoBtn").disabled=S.answered||!S.seq.length;$("seqCheck").disabled=S.answered||S.seq.length<2;
+}
+$("pool").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.seq.push(+b.dataset.i);drawSeq()};
+$("undoBtn").onclick=()=>{S.seq.pop();drawSeq()};
+$("seqCheck").onclick=()=>{
+  const got=S.seq.map(i=>S.cards[i]);const ok=got.length===S.q.a.length&&got.every((c,i)=>c===S.q.a[i]);
+  S.answered=true;if(ok)S.score++;S.log.push({t:R(S.q.t),ok,ans:S.q.a.map(R).join("→")});drawSeq();
+  $("msg").className=ok?"ok":"ng";$("msg").innerHTML=(ok?"⭕ 正解！":"❌ ざんねん。正しい順番は、つぎのとおりです。")+`<span class="ex">${R(S.q.ex)}</span>`;
+  $("nextBtn").hidden=false;$("prog").textContent=`${S.i} / ${S.mode.n}問　正解 ${S.score}`;
+};
+$("nextBtn").onclick=()=>{if(S.i>=S.mode.n)finish();else next()};
+function finish(){
+  const k=S.mode.k,n=S.mode.n;if(best[k]==null||S.score>best[k]){best[k]=S.score;ls(BEST_KEY,JSON.stringify(best))}
+  $("rTitle").textContent=S.mode.name;$("rScore").textContent=`${S.score} / ${n}`;
+  $("rMsg").textContent=S.score===n?"全問正解！ 植物のつくりとはたらきが、しっかり整理できています。":S.score>=n*.66?"よくできています。まちがえたところを、もう一度確かめよう。":"根から取り入れた水の通り道と、葉でできるでんぷんを、図にまとめてみよう。";
+  $("rList").innerHTML=S.log.map(l=>`<div>${l.ok?"⭕":"❌"} ${l.t}　→ <b>${l.ans}</b></div>`).join("");
+  $("prog").textContent="";show("result");
+}
+$("againBtn").onclick=()=>start(S.mode);
+$("menuBtn").onclick=$("menuBtn2").onclick=()=>{show("top");drawTop()};
+drawTop();
+</script>
+</body>
+</html>
