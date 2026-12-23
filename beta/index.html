@@ -26176,7 +26176,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
-  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが32こふえて、全部で35こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
+  { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが33こふえて、全部で36こになったよ！ 国語・算数・社会・理科・外国語・家庭科の、計算ドリルや実験室、しわけゲームがあるよ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
   { date:"2026-12-21", text:"ホームに「🔥 れんぞく学習」の日数が出るようになったよ！ いけんボックスの意見から生まれたよ。ありがとう！" },
   { date:"2026-12-21", text:"個別単元特訓ゾーンに「四色マップチャレンジ」がふえたよ！ 塗り絵みたいな地図や、2色・3色だけでぬり分けるチャレンジもあるよ。全14ステージ。" },
@@ -26310,6 +26310,7 @@ function renderHome(){
 const TOKKUN = [
   { title:"和語・漢語・外来語 しわけ", target:"6年 国語 和語・漢語・外来語／複合語", desc:"言葉を和語・漢語・外来語に分けよう。複合語が「前の言葉＋後ろの言葉」でどう組み合わさっているかを、9つのますから選ぶレベルも", file:"tokkun/kotoba.html" },
   { title:"体の慣用句 あなうめ", target:"6年 国語 慣用句", desc:"意味を読んで、「□を長くする」「□が高い」の□に入る体の部分をえらぼう。「目を落とす」と「肩を落とす」のように、まぎらわしいものも", file:"tokkun/kanyouku.html" },
+  { title:"ことわざ なかま分け", target:"6年 国語 ことわざ・故事成語", desc:"「猿も木から落ちる」と「かっぱの川流れ」のように、似た意味のことわざを8つの意味のなかまに分けよう", file:"tokkun/kotowaza.html" },
   { title:"敬語 しわけ", target:"6年 国語 敬語", desc:"尊敬語・謙譲語・丁寧語を見分けよう。言葉で考えるレベルと、文の中で「だれの動作か」を考えるレベル", file:"tokkun/keigo.html" },
   { title:"熟語の成り立ち しわけ", target:"6年 国語 熟語の構成", desc:"二字熟語が、似た意味・反対の意味・上が下を修飾・下が「〜を」「〜に」のどれかを見分けよう。中学へのステップのレベルも", file:"tokkun/jukugo.html" },
   { title:"比例・反比例", target:"6年 算数 比例と反比例", desc:"問題文から、決まった数・式・表・点・グラフの順に完成させよう", file:"tokkun/hirei.html" },
@@ -26346,7 +26347,7 @@ const TOKKUN = [
 ];
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
-  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "sansu:taisho":["tokkun/taisho.html"], "sansu:kakudai":["tokkun/kakudai.html"], "sansu:moji":["tokkun/moji.html"], "sansu:oyoso":["tokkun/oyoso.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:wago_fukugo":["tokkun/kotoba.html"], "kokugo:goku_kanyouku":["tokkun/kanyouku.html"], "kokugo:t7_umi_fukugo":["tokkun/kotoba.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
+  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "sansu:taisho":["tokkun/taisho.html"], "sansu:kakudai":["tokkun/kakudai.html"], "sansu:moji":["tokkun/moji.html"], "sansu:oyoso":["tokkun/oyoso.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:wago_fukugo":["tokkun/kotoba.html"], "kokugo:goku_kanyouku":["tokkun/kanyouku.html"], "kokugo:goku_kotowaza":["tokkun/kotowaza.html"], "kokugo:t7_umi_fukugo":["tokkun/kotoba.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
     "rika:teko":["tokkun/teko.html"], "rika:karada":["tokkun/karada.html"], "rika:tochi_henka":["tokkun/chiso.html"], "rika:seibutsu_kakawari":["tokkun/seibutsu.html"], "rika:moekata":["tokkun/nensho.html"], "rika:shokubutsu":["tokkun/shokubutsu.html"], "rika:nikko":["tokkun/shokubutsu.html"], "rika:mizu_kanwari":["tokkun/shokubutsu.html"], "shakai:sekai_kuniguni":["tokkun/sekai.html"], "shakai:sekai_mirai":["tokkun/sekai.html"], "hoken:ho_kega1":["tokkun/hoken.html"], "hoken:ho_kega3":["tokkun/hoken.html"], "hoken:ho_byoki2":["tokkun/hoken.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "rika:mizuyoeki":["tokkun/suiyoeki.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html"] };
