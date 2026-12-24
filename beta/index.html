@@ -1999,6 +1999,12 @@ body.lay-wide .rs-l, body.lay-wide .rs-m, body.lay-wide .rs-r{ height:100%; over
 body.lay-wide .rs-l{ display:flex; flex-direction:column; gap:10px; }
 body.lay-wide .rs-l > *{ margin:0 !important; }
 body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section-title:first-child{ margin-top:4px; margin-bottom:10px; }
+.cf-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+.cf-btn{ border:2px dashed #b8a37a; background:#fffaf0; color:#6b5a3a; border-radius:999px; padding:5px 14px; font-weight:700; font-size:.92rem; cursor:pointer; font-family:inherit; }
+.cf-btn.on{ border-style:solid; border-color:#e08a1e; background:#ffe7c2; color:#8a4b00; }
+.cf-btn:disabled{ opacity:.75; cursor:default; }
+.cf-note{ font-size:.8rem; color:#8a7b62; }
+.cf-tag{ display:inline-block; margin-left:8px; font-size:.78rem; background:#ffe7c2; color:#8a4b00; border-radius:6px; padding:1px 6px; }
 body.lay-wide .rs-pager{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
 body.lay-wide .rs-pg{ font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:14px; min-width:46px; padding:4px 8px; border:2px solid var(--ink); border-radius:12px;
   background:#fff; color:var(--ink); box-shadow:2px 2px 0 var(--ink); cursor:pointer; }
@@ -19504,6 +19510,22 @@ function recordWrongList(answers){
     const q = a.qRef;
     if(!q) return;
     const existingIdx = list.findIndex(item=>item.qText===q.q);
+    if(a.correct && a.unsure){
+      /* 自信がないのに正解：あした復習に出す（すでにリストにあれば、だんかいを進めない） */
+      if(existingIdx >= 0){ const it = list[existingIdx]; it.sr = { b:0, due:srDay(SR_DAYS[0]) }; it.unsure = true; }
+      else {
+        const meta = q._meta || {};
+        list.push({
+          qText: q.q, explain: q.explain, cat: q.cat,
+          subjectId: meta.subjectId||null, unitId: meta.unitId||null, levelId: meta.levelId||null, unitName: meta.unitName||"",
+          choices: q.choices.slice(), correctText: q.choices[q.answerIndex],
+          wrongChoices: [], missCount: 0, unsure: true, addedAt: Date.now(), lastMissedAt: Date.now(),
+          sr: { b:0, due:srDay(SR_DAYS[0]) }
+        });
+      }
+      res.unsure = (res.unsure||0) + 1;
+      return;
+    }
     if(a.correct){
       if(existingIdx < 0) return;
       const item = list[existingIdx], sr = srOf(item);
@@ -19519,7 +19541,7 @@ function recordWrongList(answers){
     const genH = (typeof mhGen === "function") ? (mhGen(q.q, wrongChoiceText) || mhFix(q.q, wrongChoiceText)) : "";
     if(existingIdx>=0){
       const item = list[existingIdx];
-      item.missCount = (item.missCount||1) + 1;
+      item.missCount = (item.missCount==null ? 1 : item.missCount) + 1;
       item.wrongChoices = item.wrongChoices || [];
       item.wrongChoices.push(wrongChoiceText);
       if(item.wrongChoices.length>5) item.wrongChoices = item.wrongChoices.slice(-5);
@@ -20601,11 +20623,24 @@ function startQuiz(unitId, levelId){
 }
 let autoAdvanceTimer = null;
 let autoAdvanceToken = 0;
+/* ===== 答える前の「自信がない」（2026-12-24） =====
+   当てずっぽうの正解を「分かった」と数えないための仕組み。ふつうは押さなくてよく、自信がないときだけ答える前に押す。
+   自信がないのに正解した問題は、あした「きょうの復習」に入る（まちがえた問題と同じあつかい。ただし星やきろくは正解のまま）。
+   まとめテスト・検証テスト・みんなの問題・げきむず・中学準備では出さない。 */
+function cfOn(){
+  return state.view === "quiz" && !state.isMockExam && !isPeerQuiz() && !gkActive() && !isChuSubject(state.subjectId) && !state.isReviewQuiz;
+}
+function toggleUnsure(){
+  if(state.locked) return;
+  state.unsure = !state.unsure;
+  const b = document.getElementById("cfBtn");
+  if(b){ b.classList.toggle("on", state.unsure); b.textContent = "🤔 自信がない" + (state.unsure ? "（ON）" : ""); }
+}
 function answerQuestion(choiceIdx){
   if(state.locked) return; // フィードバック表示中の二重クリックを防ぐ
   const cur = state.quiz[state.qIndex];
   const correct = choiceIdx===cur.answerIndex;
-  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null });
+  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null, unsure: cfOn() && !!state.unsure });
   if(correct && !state.cycleMode && !isPeerQuiz() && !gkActive() && !isChuSubject(state.subjectId)) recordCorrectForTicket();
   state.streak = correct ? state.streak+1 : 0;
   state.locked = true;
@@ -26322,6 +26357,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
+  { date:"2026-12-24", text:"問題に答える前に「🤔 自信がない」をおせるようになったよ。当てずっぽうで正解した問題も、あしたの「きょうの復習」でもう一度出るから、ほんとうに分かるまで練習できるよ。" },
   { date:"2026-12-24", text:"自主学習サイクルを終えた次の日から、ホームに「🗓 サイクルのたしかめ」（3問）が出るようになったよ。時間をおいても分かるかを確かめて、ほんとうに身についたかを見てみよう。" },
   { date:"2026-12-24", text:"実力チェックテストの「教科まとめ」で、算数・理科・社会の「1学期の単元」「2学期の単元」をまとめてためせるようになったよ。いけんボックスの意見から生まれたよ！" },
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
@@ -26633,7 +26669,7 @@ function renderReview(){
           return `
             <div class="review-item">
               <div class="review-head">
-                <div class="stamp ng">✕</div>
+                <div class="stamp ng">${item.missCount===0?'🤔':'✕'}</div>
                 <div class="review-q-wrap">
                   <div class="review-cat">${item.unitName||""}${item.cat?`　${item.cat}`:""}<span class="sr-tag ${srIsDue(item)?'due':''}">${srLabel(item)}　${srDots(item)}</span></div>
                   <div class="review-q">${item.qText}</div>
@@ -26644,7 +26680,7 @@ function renderReview(){
                 ${showPattern ? `<div class="your-ans wrong">よく選んでしまう答え：${freq.value}（${freq.count}回）</div>` : ""}
                 ${freq ? missHintHTML(item.qText, freq.value, item.mh) : ""}
                 <div class="explain">${item.explain}</div>
-                <div class="meta" style="margin-top:6px;color:#888;font-size:13px;">これまでに${item.missCount||1}回まちがえています</div>
+                <div class="meta" style="margin-top:6px;color:#888;font-size:13px;">${item.missCount===0 ? '正解したけれど、自信がなかった問題です' : `これまでに${item.missCount||1}回まちがえています${item.unsure?'（自信がなかったこともあります）':''}`}</div>
               </div>
             </div>
           `;
@@ -26882,7 +26918,7 @@ function renderQuiz(){
   const s = subjectMeta(state.subjectId);
   const cur = state.quiz[state.qIndex];
   /* 問題が表示された時刻（答えるまでの時間を測る）。新しいテストの1問目で、連打の記録もリセット */
-  if(!state.locked && state._shownQ !== cur){ state._shownQ = cur; state.qShownAt = Date.now(); if(state.qIndex === 0){ state._taps = []; state._burst = false; } }
+  if(!state.locked && state._shownQ !== cur){ state._shownQ = cur; state.qShownAt = Date.now(); state.unsure = false; if(state.qIndex === 0){ state._taps = []; state._burst = false; } }
   const letters = ["ア","イ","ウ","エ","オ","カ","キ","ク"];
   const showMemo = s.id === "sansu";
   const locked = state.locked;
@@ -26905,6 +26941,7 @@ function renderQuiz(){
       <div class="qz-cols">
       <div class="q-text">${cur.q}</div>
       <div class="qz-r">
+      ${cfOn() ? `<div class="cf-row"><button type="button" id="cfBtn" class="cf-btn ${state.unsure?'on':''}" ${locked?'disabled':''} onclick="toggleUnsure()">🤔 自信がない${state.unsure?'（ON）':''}</button><span class="cf-note">${locked ? (state.unsure ? (lastCorrect ? '自信がなかった問題は、あした「きょうの復習」で出るよ' : '') : '') : '自信がないときは、先にここをおしてから答えよう'}</span></div>` : ""}
       <div class="choices ${cur.choices.length>4?'eight':''}">
         ${cur.choices.map((c,i)=>{
           let cls = "choice-btn";
@@ -26989,6 +27026,8 @@ function renderResult(){
       </div>
 
       ${state.cycleMode ? renderCycleCard("result") : ""}
+      ${(()=>{ const u = state.answers.filter(a=>a.unsure); if(!u.length) return ""; const uo = u.filter(a=>a.correct).length;
+        return `<div class="sr-res cf-res">🤔 自信がなかった問題：${u.length}問（そのうち正解 ${uo}問）。${uo ? "正解でも、自信がなかった問題は、あした「きょうの復習」でもう一度出るよ。解説を読んで、なぜその答えになるのかを確かめよう。" : "解説を読んで、なぜその答えになるのかを確かめよう。"}<br><small>自信を持って答えられた問題：${state.answers.filter(a=>!a.unsure&&a.correct).length} / ${state.answers.length}問</small></div>`; })()}
       ${state.isReviewQuiz ? `
       ${state.chkRes ? `<div class="sr-res">🗓 サイクルのたしかめ「${state.chkRes.unitName}」：${state.chkRes.ok} / ${state.chkRes.n}問 正解。${state.chkRes.ok===state.chkRes.n ? "時間をおいても分かっていたね。ほんとうに身についているよ！" : state.chkRes.ok>0 ? "少しわすれていたところがあるね。まちがえた問題は「きょうの復習」でまた出てくるよ。" : "時間がたつと、わすれてしまっていたね。ノートを見直して、もう一度サイクルにチャレンジしよう。"}</div>` : ""}
       ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
@@ -27078,7 +27117,7 @@ function renderResult(){
                 </div>
               </div>
               <div class="review-body">
-                <div class="your-ans ${a.correct?'':'wrong'}">あなたの答え：${q.choices[a.chosen]}</div>
+                <div class="your-ans ${a.correct?'':'wrong'}">あなたの答え：${q.choices[a.chosen]}${a.unsure?'<span class="cf-tag">🤔 自信なし</span>':''}</div>
                 ${a.correct?'':`<div class="correct-ans">正しい答え：${q.choices[q.answerIndex]}</div>`}
                 ${a.correct?'':missHintHTML(q.q, q.choices[a.chosen])}
                 <div class="explain">${q.explain}</div>
