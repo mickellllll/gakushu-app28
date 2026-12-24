@@ -20960,8 +20960,14 @@ function chkRecord(){
   if(!state.chkId) return;
   const store = loadCycle(); const h = store.history.find(x=>x.id===state.chkId);
   const ok = state.answers.filter(a=>a.correct).length, n = state.quiz.length;
-  if(h && h.chk){ h.chk = { due:h.chk.due, done:true, ok, n, at:Date.now() }; saveCycle(store); }
-  state.chkRes = { ok, n, unitName: h ? h.unitName : "", subjectId: h ? h.subjectId : "" };
+  let star = 0;
+  if(h && h.chk){
+    const kind = h.chk.star;
+    if(kind && ok >= GC_CHK_PASS){ try{ star = gcChkBonus(kind==="half" ? Math.floor(GC_CHK_BONUS/2) : GC_CHK_BONUS, h.unitName); }catch(e){ star = 0; } }
+    h.chk = { due:h.chk.due, done:true, ok, n, at:Date.now(), star:kind||"", got:star };
+    saveCycle(store);
+  }
+  state.chkRes = { ok, n, unitName: h ? h.unitName : "", subjectId: h ? h.subjectId : "", star, could: !!(h && h.chk && h.chk.star) };
   state.chkId = null;
 }
 /* 復習問題（ノートに書いて解く用）を作る。前回つまずいた観点から多めに、これまでに出た問題は避ける。 */
@@ -21255,6 +21261,7 @@ function cycleComplete(){
   store.active = null;
   saveCycle(store);
   let gcB = 0, gcR = null; if(!chuC) gcWkUp(c); if(!chuC) try{ const a = c.attempts||[]; gcR = gcCycleBonus(a.length>=2 ? a[a.length-1].at - a[0].at : null, (c.subjectId && c.unitId) ? c.subjectId + ":" + c.unitId + (c.levelId ? ":" + c.levelId : "") : ""); gcB = gcR.n; }catch(e){}
+  if(done.chk){ done.chk.star = gcB > 0 ? (gcR && gcR.why==="half" ? "half" : "full") : ""; if(gcR && gcR.why==="pen") done.chk.star = "full"; store.history[0] = done; saveCycle(store); }
   state.cycleDone = { cycle: done, earned, reason, gc: gcB, gcR };
   try{ if(syncUrl()) queueRow(buildSummaryRow(), null); state.sendPromise = queueSend(cycleRowFrom(done), done.id); }catch(e){ state.sendPromise = null; }
   state.cycleMode = null;
@@ -21275,7 +21282,7 @@ function renderCycleDone(){
         <span class="pill">1回目 ${a.correct}/${a.total}点</span><span>→</span><span class="pill">${b.no}回目 ${b.correct}/${b.total}点</span>
       </div>
       <div class="rec-reason">${msg}</div>
-      ${d.cycle.chk ? `<div class="sr-res">🗓 あした以降、ホームに「サイクルのたしかめ」が${CHK_N}問出るよ。時間をおいても分かるか、確かめてみよう。</div>` : ""}
+      ${d.cycle.chk ? `<div class="sr-res">🗓 あした以降、ホームに「サイクルのたしかめ」が${CHK_N}問出るよ。時間をおいても分かるか、確かめてみよう。${d.cycle.chk.star ? `<br>${GC_CHK_PASS}問以上正解すると、たしかめボーナス ⭐${d.cycle.chk.star==="half" ? Math.floor(GC_CHK_BONUS/2) : GC_CHK_BONUS}こ！` : ""}</div>` : ""}
       ${d.earned ? `<div class="new-badge-banner"><span class="badge-emoji">🎫</span><span class="badge-text">あそびチケットを ${d.earned}枚 ゲット！「ご褒美学習アプリ♡」で使えるよ。</span></div>`
         : d.reason==="chu" ? `<div class="rec-reason">🎒 中学準備ゾーンのサイクルでは、チケットや星はもらえないよ。中学校に向けた力が、いちばんのごほうび！</div>`
         : (d.reason==="full" ? `<div class="rec-reason">🎫 チケットがいっぱい（${TICKET_MAX}枚）なので、今回はもらえませんでした。先にあそんで使おう。</div>`
@@ -24568,7 +24575,9 @@ function gcDexHTML(d){
    ・「きろく」の ⭐ためた星（totalStars）は今までどおり。使える星はそれとは別に数える。 */
 const GC_KEY = "manabi_check_gacha_v1";
 const GC_COST = 10;            // 1回に使う星
-const GC_CYCLE_BONUS = 15;     // サイクルを完了したときのボーナス（ノートを使った学習をいちばん大切にする）
+const GC_CYCLE_BONUS = 10;     // サイクルを完了したときのボーナス（ノートを使った学習をいちばん大切にする）
+const GC_CHK_BONUS = 5;        // 次の日以降の「たしかめ」で3問中2問以上正解したときのボーナス（2026-12-24：完了15のうち5をここへ移した。1サイクル15は同じ）
+const GC_CHK_PASS = 2;
 const GC_FULL_PER_DAY = 3, GC_HALF_PER_DAY = 3;   // ふつうのテスト：1日の3単元目までは満額、6単元目までは半分、そのあとは0
 const GC_START_MAX = 100;      // はじめて開いたとき、これまでにためた星から持ちこめる上限
 const GC_RARES = [
@@ -24770,7 +24779,14 @@ function gcCycleBonus(gapMs, key){
   gcWhy("サイクル完了ボーナス" + (gcPenOn(st) ? "（ペナルティ中）" : ""));
   st.stars += n; wk.e += n; gcSave(st); gsSend(st); return { n, why };
 }
-function gcAddBonus(n){ const st = gcEnsureInit(); gcWhy("ボーナス"); st.stars += n; const wk = gcWk(st); wk.cy++; wk.e += n; gcSave(st); gsSend(st); return st.stars; }
+/* サイクルのたしかめのボーナス（そのサイクルで完了ボーナスをもらえたときだけ。ペナルティ中は半分） */
+function gcChkBonus(n, nm){
+  const st = gcEnsureInit(); if(gcPenOn(st)) n = Math.floor(n/2);
+  if(n <= 0) return 0;
+  gcWhy("サイクルのたしかめ「" + String(nm||"").slice(0,16) + "」" + (gcPenOn(st) ? "（ペナルティ中）" : ""));
+  st.stars += n; const wk = gcWk(st); wk.e += n; gcSave(st); gsSend(st); return n;
+}
+function gcAddBonus(n){ const st = gcEnsureInit(); gcWhy("ボーナス"); st.stars += n; const wk = gcWk(st); wk.e += n; gcSave(st); gsSend(st); return st.stars; }
 /* 天井：SSR以上が出ないまま GC_PITY 回目になると、その回はSSR以上が確定（SSR:UR:LR＝5:1:0.5）。SSR以上が出たら数え直し。 */
 const GC_PITY = 50;
 const GC_DAY_MAX = 10;   // 1日に回せる回数（先生モードは数えない）
@@ -25780,7 +25796,7 @@ function renderGacha(){
       ${st.carried && st.pulls===0 ? `<div class="peer-note ok">これまでにためた星から、⭐${st.carried}こ を持ってきたよ！</div>` : ""}
       <details class="gc-help gc-logbox"><summary>⭐ 星のりれき（ふえた・へった理由）</summary>${gcLogHTML(st)}</details>
       <details class="gc-help" open><summary>星のため方とルール</summary>
-        <div>・<b>いちばんたまるのは、ノートを使ったサイクル</b>（完了で ⭐${GC_CYCLE_BONUS}こ）</div>
+        <div>・<b>いちばんたまるのは、ノートを使ったサイクル</b>（完了で ⭐${GC_CYCLE_BONUS}こ、次の日以降の「たしかめ」で${GC_CHK_PASS}問以上正解すると さらに⭐${GC_CHK_BONUS}こ）</div>
         <div>・星がもらえるのは、<b>1つの単元につき1回だけ</b></div>
         <div>・<b>速すぎる答え・連打・すぐの再テストは、星なし</b>。くり返すとペナルティ</div>
         <div>・ガチャは<b>1日 ${GC_DAY_MAX}回まで</b>。${GC_PITY}回SSR以上が出ないと、次はSSR以上確定</div>
@@ -26397,6 +26413,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
+  { date:"2026-12-24", text:"星のルールが少し変わったよ。サイクル完了の星は⭐10こになって、そのかわり、次の日以降の「サイクルのたしかめ」で2問以上正解すると⭐5こもらえるよ。合わせると今までと同じ⭐15こ。時間がたっても分かっていることが、いちばん大事だからね。" },
   { date:"2026-12-24", text:"問題に答える前に「🤔 自信がない」をおせるようになったよ。当てずっぽうで正解した問題も、あしたの「きょうの復習」でもう一度出るから、ほんとうに分かるまで練習できるよ。" },
   { date:"2026-12-24", text:"自主学習サイクルを終えた次の日から、ホームに「🗓 サイクルのたしかめ」（3問）が出るようになったよ。時間をおいても分かるかを確かめて、ほんとうに身についたかを見てみよう。" },
   { date:"2026-12-24", text:"実力チェックテストの「教科まとめ」で、算数・理科・社会の「1学期の単元」「2学期の単元」をまとめてためせるようになったよ。いけんボックスの意見から生まれたよ！" },
@@ -27069,7 +27086,7 @@ function renderResult(){
       ${(()=>{ const u = state.answers.filter(a=>a.unsure); if(!u.length) return ""; const uo = u.filter(a=>a.correct).length;
         return `<div class="sr-res cf-res">🤔 自信がなかった問題：${u.length}問（そのうち正解 ${uo}問）。${uo ? "正解でも、自信がなかった問題は、あした「きょうの復習」でもう一度出るよ。解説を読んで、なぜその答えになるのかを確かめよう。" : "解説を読んで、なぜその答えになるのかを確かめよう。"}<br><small>自信を持って答えられた問題：${state.answers.filter(a=>!a.unsure&&a.correct).length} / ${state.answers.length}問</small></div>`; })()}
       ${state.isReviewQuiz ? `
-      ${state.chkRes ? `<div class="sr-res">🗓 サイクルのたしかめ「${state.chkRes.unitName}」：${state.chkRes.ok} / ${state.chkRes.n}問 正解。${state.chkRes.ok===state.chkRes.n ? "時間をおいても分かっていたね。ほんとうに身についているよ！" : state.chkRes.ok>0 ? "少しわすれていたところがあるね。まちがえた問題は「きょうの復習」でまた出てくるよ。" : "時間がたつと、わすれてしまっていたね。ノートを見直して、もう一度サイクルにチャレンジしよう。"}</div>` : ""}
+      ${state.chkRes ? `<div class="sr-res">${state.chkRes.star ? `<b>⭐ たしかめボーナス +${state.chkRes.star}</b><br>` : (state.chkRes.could && state.chkRes.ok < GC_CHK_PASS ? `<small>（${GC_CHK_PASS}問以上正解で、たしかめボーナスの星がもらえるよ）</small><br>` : "")}🗓 サイクルのたしかめ「${state.chkRes.unitName}」：${state.chkRes.ok} / ${state.chkRes.n}問 正解。${state.chkRes.ok===state.chkRes.n ? "時間をおいても分かっていたね。ほんとうに身についているよ！" : state.chkRes.ok>0 ? "少しわすれていたところがあるね。まちがえた問題は「きょうの復習」でまた出てくるよ。" : "時間がたつと、わすれてしまっていたね。ノートを見直して、もう一度サイクルにチャレンジしよう。"}</div>` : ""}
       ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
       ` : ""}
 
@@ -27100,8 +27117,8 @@ function renderResult(){
                                : `<div class="gc-earn dim">🎰 このテストの星は、きょうはもうもらったよ。</div>`)
         : state.gcEarned.tier==="cycle" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（サイクルの中のテストは満額！ いま ⭐${state.gcEarned.total}こ）</div>`
         : state.gcEarned.tier==="full" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）<br><small>ふつうのテストで満額もらえるのは、1日 ${GC_FULL_PER_DAY}単元まで（いま ${state.gcEarned.k}単元目）</small></div>`
-        : state.gcEarned.tier==="half" ? `<div class="gc-earn dim">🎰 星 +${state.gcEarned.n}（きょうは半分）<br><small>ノートを使ったサイクルを完了すると ⭐${GC_CYCLE_BONUS} もらえるよ！</small></div>`
-        : `<div class="gc-earn dim">🎰 きょうは、ふつうのテストではもう星がたまらないよ（この単元の星は、あした以降にもらえるよ）。<br><small>ノートを使ったサイクルなら、サイクル中のテストも満額＋完了で ⭐${GC_CYCLE_BONUS}！</small></div>`) : ""}
+        : state.gcEarned.tier==="half" ? `<div class="gc-earn dim">🎰 星 +${state.gcEarned.n}（きょうは半分）<br><small>ノートを使ったサイクルを完了すると ⭐${GC_CYCLE_BONUS}、次の日の「たしかめ」で＋⭐${GC_CHK_BONUS} もらえるよ！</small></div>`
+        : `<div class="gc-earn dim">🎰 きょうは、ふつうのテストではもう星がたまらないよ（この単元の星は、あした以降にもらえるよ）。<br><small>ノートを使ったサイクルなら、サイクル中のテストも満額＋完了で ⭐${GC_CYCLE_BONUS}（たしかめで＋⭐${GC_CHK_BONUS}）！</small></div>`) : ""}
 
       <div class="stats-bar">
         <div class="stat">⭐ <span class="n">${progress.totalStars}</span> ためた星</div>
