@@ -56,6 +56,8 @@
   .empty{ color:var(--soft); text-align:center; padding:30px 0; }
   .note{ font-size:12px; color:var(--soft); line-height:1.6; }
   table.act{ border-collapse:collapse; width:100%; font-size:13px; }
+  .lq{ display:flex; flex-wrap:wrap; gap:8px; } .lq-b{ flex:1 1 140px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#FBFAFF; }
+  .lq-v{ font-size:22px; font-weight:800; } .lq-t{ font-size:12px; color:var(--soft); } .lq-n{ font-size:12px; color:#16A36A; margin-top:2px; }
   table.act th, table.act td{ border-bottom:1px solid var(--line); padding:6px 8px; text-align:center; white-space:nowrap; }
   table.act th{ background:#F6F5FA; font-size:12px; color:var(--soft); }
   table.act td:nth-child(2){ text-align:left; }
@@ -271,12 +273,31 @@ function actHTML(){
   const num = (row,h)=>Number(val("act",row,h))||0;
   const cur = row=>String(val("act",row,"週"))===wk;
   const sum = (h)=>rows.filter(cur).reduce((a,row)=>a+num(row,h),0);
-  return `<div class="card"><div class="note" style="margin-bottom:8px">今週（${wk}〜）の取り組みです。「⚠ テストだけ」は、今週テストを10回以上しているのにサイクルが0回の児童です。「星のりれき」は、使える星がふえた・へった日時と理由（新しい20件）です。「星が減った」という相談のときに見てください。「注意」は、考えずに速く答えた・連打した・ノートを使わずにすぐ再テストした回数です（星はもらえず、同じ日に2回で24時間ペナルティ）。声かけの目安にしてください。<br>学級の合計：テスト ${sum("今週のテスト")}回／サイクル ${sum("今週のサイクル")}回</div>
+  return learnHTML(rows, cur, num) + `<div class="card"><div class="note" style="margin-bottom:8px">今週（${wk}〜）の取り組みです。「⚠ テストだけ」は、今週テストを10回以上しているのにサイクルが0回の児童です。「星のりれき」は、使える星がふえた・へった日時と理由（新しい20件）です。「星が減った」という相談のときに見てください。「注意」は、考えずに速く答えた・連打した・ノートを使わずにすぐ再テストした回数です（星はもらえず、同じ日に2回で24時間ペナルティ）。声かけの目安にしてください。<br>学級の合計：テスト ${sum("今週のテスト")}回／サイクル ${sum("今週のサイクル")}回</div>
     <div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th><th>テスト</th><th>サイクル</th><th>もらった星</th><th>ガチャに<br>使った星</th><th>そだてに<br>使った星</th><th>いまの星</th><th>ガチャ<br>累計</th><th>集めた<br>種類</th><th>注意</th><th>最後に届いた</th><th></th><th>星のりれき</th></tr>
     ${rows.map(row=>{ const c = cur(row); const q = c?num(row,"今週のテスト"):0, cy = c?num(row,"今週のサイクル"):0;
       const warn = c && q>=10 && cy===0;
       return `<tr class="${c?'':'old'} ${warn?'warn':''}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td>${q}</td><td><b>${cy}</b></td><td>${c?num(row,"今週もらった星"):0}</td><td>${c?num(row,"ガチャに使った星"):0}</td><td>${c?num(row,"そだてに使った星"):0}</td><td>${num(row,"いまの星")}</td><td>${num(row,"ガチャ回数（累計）")}</td><td>${num(row,"集めた種類")}</td><td>${c && num(row,"注意（今週）") ? `<b style="color:#C0392B">${num(row,"注意（今週）")}</b>` : (c?0:"")}</td><td>${esc(val("act",row,"最後に届いた日時"))}</td><td>${warn?'⚠ テストだけ':(c?'':'今週はまだ')}</td><td class="hist">${(()=>{ const h = String(val("act",row,"星のりれき（最近）")||""); return h ? `<details><summary>見る</summary><pre>${esc(h)}</pre></details>` : ""; })()}</td></tr>`; }).join("")}
     </table></div></div>`;
+}
+/* ---------- 学びの質（2026-12-24）：たしかめ・自信なし・復習の卒業・習得マップ・自学のやくそく ---------- */
+function learnHTML(rows, cur, num){
+  if(col("act","たしかめ（今週）") < 0) return `<div class="card"><div class="note">「学びの質」の列はまだありません（受け取りスクリプトを新しくして、児童が新しいアプリで送ると出てきます）。</div></div>`;
+  const has = row=>String(val("act",row,"身についた単元")) !== "" || String(val("act",row,"やくそく（週の日数）")) !== "";
+  const R = rows.filter(has); const C = R.filter(cur);
+  const s = h=>C.reduce((a,row)=>a+num(row,h),0);
+  const ck = s("たしかめ（今週）"), ckp = s("たしかめ合格（今週）"), cf = s("自信なし（今週）"), cfo = s("自信なしで正解（今週）"), gr = s("復習の卒業（今週）");
+  const plan = R.filter(row=>num(row,"やくそく（週の日数）")>0).length;
+  const reach = C.filter(row=>{ const g = num(row,"やくそく（週の日数）"); return g>0 && num(row,"学習した日数（今週）")>=g; }).length;
+  const star = R.reduce((a,row)=>a+num(row,"身についた単元"),0), ok = R.reduce((a,row)=>a+num(row,"できた単元"),0);
+  const box = (t,v,n)=>`<div class="lq-b"><div class="lq-v">${v}</div><div class="lq-t">${t}</div>${n?`<div class="lq-n">${n}</div>`:""}</div>`;
+  return `<div class="card"><h3 style="margin:0 0 6px">🌱 学びの質（今週・${C.length}人分）</h3>
+    <div class="note" style="margin-bottom:8px">新しいアプリで送ってきた児童だけの数です。「たしかめ」は、サイクルを終えた次の日以降の3問（2問以上正解で合格）。「自信なしで正解」は、当てずっぽうの正解の目安です。</div>
+    <div class="lq">${box("たしかめ合格", ck ? `${ckp}/${ck}` : "0", ck ? `合格率 ${Math.round(ckp/ck*100)}%` : "")}${box("自信なしで答えた", cf, cf ? `うち正解 ${cfo}` : "")}${box("復習の卒業（🎓）", gr, "")}${box("身についた単元（🌟）", star, `できた（🟩）${ok}`)}${box("やくそくを決めた", `${plan}人`, plan ? `今週達成 ${reach}人` : "")}</div>
+    <details style="margin-top:8px"><summary>児童ごとに見る</summary><div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th><th>たしかめ<br>合格/回数</th><th>自信なし<br>（正解）</th><th>復習の<br>卒業</th><th>🌟</th><th>🟩</th><th>やくそく</th><th>学習した日<br>（今週）</th></tr>
+    ${R.map(row=>{ const c = cur(row); const g = num(row,"やくそく（週の日数）"), dy = c?num(row,"学習した日数（今週）"):0;
+      return `<tr class="${c?'':'old'}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td>${c?`${num(row,"たしかめ合格（今週）")}/${num(row,"たしかめ（今週）")}`:""}</td><td>${c?`${num(row,"自信なし（今週）")}（${num(row,"自信なしで正解（今週）")}）`:""}</td><td>${c?num(row,"復習の卒業（今週）"):""}</td><td>${num(row,"身についた単元")}</td><td>${num(row,"できた単元")}</td><td>${g?`週${g}日${val("act",row,"やくそく（いつ）")?`・${esc(val("act",row,"やくそく（いつ）"))}`:""}`:"<span style='color:#B0B5BD'>未</span>"}</td><td>${g && dy>=g ? `<b style="color:#16A36A">${dy} 達成</b>` : dy}</td></tr>`; }).join("")}
+    </table></div></details></div>`;
 }
 /* ---------- まとめテストの記録（消す） ---------- */
 async function vtLoadList(m){

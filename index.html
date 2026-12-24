@@ -20903,6 +20903,7 @@ function finishQuiz(){
   state.progressAfter = recordResult(stars, state.streak, isPerfect);
   recordUnitAndCatStats(state.answers);
   state.srRes = chu ? null : recordWrongList(state.answers);
+  if(!chu){ const un = state.answers.filter(a=>a.unsure); lvAdd({ cf: un.length, cfo: un.filter(a=>a.correct).length, gr: (state.srRes && state.srRes.grad) || 0 }); }
   if(state.chkId) chkRecord(); else state.chkRes = null;
   state.gcEarned = null;
   try{
@@ -21134,6 +21135,7 @@ function chkRecord(){
     saveCycle(store);
   }
   state.chkRes = { ok, n, unitName: h ? h.unitName : "", subjectId: h ? h.subjectId : "", star, could: !!(h && h.chk && h.chk.star) };
+  lvAdd({ ck: 1, ckp: ok >= GC_CHK_PASS ? 1 : 0 });
   state.chkId = null;
 }
 /* 復習問題（ノートに書いて解く用）を作る。前回つまずいた観点から多めに、これまでに出た問題は避ける。 */
@@ -24869,6 +24871,24 @@ function gcWkUp(c){
     const st = gcEnsureInit(); const wk = gcWk(st); wk.up = (wk.up||0) + 1; gcSave(st);
   }catch(e){}
 }
+/* ===== 学びの質の記録（2026-12-24・効果を確かめるため） =====
+   今週の数（たしかめ・自信なし・復習の卒業）と、いまの習得マップ・自学のやくそくを、がんばりの送信に足す。
+   lv ＝ たしかめ, たしかめ合格, 自信なし, 自信なしで正解, 復習の卒業, 身についた単元, できた単元, やくそくの日数
+   hw ＝ やくそくの「いつ」（短い文） */
+function lvAdd(o){
+  try{
+    const st = gcEnsureInit(); const wk = gcWk(st); wk.lv = wk.lv || {};
+    let any = false; Object.keys(o).forEach(k=>{ const n = Number(o[k])||0; if(n){ wk.lv[k] = (wk.lv[k]||0) + n; any = true; } });
+    if(any){ gcSave(st); gsSend(st); }
+  }catch(e){}
+}
+function lvSnap(k){
+  const v = (k && k.lv) || {};
+  let star = 0, ok = 0;
+  try{ const I = mapInfo(); MAP_SUBJ.forEach(sid=>mapUnits(sid).forEach(u=>{ const x = mapUnitState(sid,u,I).st; if(x==="star") star++; else if(x==="ok") ok++; })); }catch(e){}
+  const h = hbLoad(); const w = HB_WHEN.find(x=>x[0]===h.when);
+  return { lv: [v.ck||0, v.ckp||0, v.cf||0, v.cfo||0, v.gr||0, star, ok, h.days||0].join(","), hw: w ? w[2] : "" };
+}
 function gsSend(st){
   if(gcIsTeacher() || !syncUrl()) return;
   const nm = loadProfile().name || ""; if(!/^\s*\d/.test(nm.normalize("NFKC"))) return;
@@ -24877,6 +24897,7 @@ function gsSend(st){
     gq:k.gq||0, sb:(k.sb||[0,0,0,0,0]).join(","), days:(k.dy||[]).length, up:k.up||0,
     hist:(st.log||[]).slice(-20).reverse().map(x=>`${gcLogTime(x.t)} ${x.w} ${x.d>0?'+':''}${x.d} →${x.s}`).join("\n"),
     stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
+  try{ const L = lvSnap(k); row.lv = L.lv; row.hw = L.hw; }catch(e){}
   const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
   flushOutbox();
 }
