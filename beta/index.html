@@ -19616,7 +19616,7 @@ function getBestContinuation(progress){
   return best;
 }
 /* ===================== 習慣化のしかけ（2026-12-24） =====================
-   ① 今週の目標（週に何日やるか：3〜7日）… 毎日でなくてよい。できそうな日数を自分で決める
+   ① 今週の目標（週に何日やるか：6日か7日。2026-12-24 先生の指示で6〜7日にした）
    ② 自学タイム（いつやるか）… 「〜したら、まなびチェックをひらく」と、ふだんの行動のあとにつなげて決めておく
    ③ おやすみの日 … 1週間（月〜日）に1日だけ、学習しない日があっても「れんぞく」は切れない（2日続けて休むと切れる）。
       1日休んだだけで記録が0にもどり、やる気をなくすのをふせぐため。
@@ -19626,7 +19626,8 @@ const HB_WHEN = [
   ["home","学校から帰って、手をあらったら","帰って手をあらったら"],["snack","おやつを食べ終わったら","おやつのあと"],["homework","宿題が終わったら","宿題のあと"],
   ["dinner","夕ごはんを食べ終わったら","夕ごはんのあと"],["bath","おふろから出たら","おふろのあと"],["morning","朝、学校に着いたら","朝、学校に着いたら"],["free","自分で決めた時間に","自分で決めた時間"]
 ];
-function hbLoad(){ try{ const o = JSON.parse(localStorage.getItem(HB_KEY)); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+const HB_DAYS = [6,7];   // 週の目標日数は6日か7日（2026-12-24 先生の指示）
+function hbLoad(){ try{ const o = JSON.parse(localStorage.getItem(HB_KEY)); if(o && typeof o==="object"){ if(o.days && o.days < HB_DAYS[0]) o.days = HB_DAYS[0]; return o; } return {}; }catch(e){ return {}; } }
 function hbSave(o){ try{ localStorage.setItem(HB_KEY, JSON.stringify(o)); }catch(e){} }
 function hbDayKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function hbMonday(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; }
@@ -19659,7 +19660,7 @@ function goHabit(){ state.view = "habit"; render(); window.scrollTo(0,0); }
 function hbSet(k, v){ const o = hbLoad(); o[k] = v; o.setAt = Date.now(); hbSave(o); render(); }
 function renderHabit(){
   const o = hbLoad(); const pr = loadProgress(); const w = hbWeek(pr, 0), lw = hbWeek(pr, -1);
-  const dayBtns = [3,4,5,6,7].map(n=>`<button class="hb-opt ${o.days===n?'on':''}" onclick="hbSet('days',${n})">週${n}日${n===7?'（毎日）':''}</button>`).join("");
+  const dayBtns = HB_DAYS.map(n=>`<button class="hb-opt ${o.days===n?'on':''}" onclick="hbSet('days',${n})">週${n}日${n===7?'（毎日）':''}</button>`).join("");
   const whenBtns = HB_WHEN.map(([id,t,sh])=>`<button class="hb-opt ${o.when===id?'on':''}" onclick="hbSet('when','${id}')">${t}</button>`).join("");
   const wl = ["月","火","水","木","金","土","日"];
   screenEl.innerHTML = `
@@ -19668,7 +19669,7 @@ function renderHabit(){
     <div class="hb-card">
       <div class="hb-q">① 1週間に何日、まなびチェックで自主学習をする？</div>
       <div class="hb-opts">${dayBtns}</div>
-      <div class="hb-tip">毎日でなくてOK。少しがんばればできそうな日数にしよう。</div>
+      <div class="hb-tip">自主学習は、毎日の積み重ねで力になるよ。週6日か、毎日にちょうせんしよう。</div>
     </div>
     <div class="hb-card">
       <div class="hb-q">② いつやる？（「〜したら、まなびチェックをひらく」）</div>
@@ -26584,7 +26585,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
-  { date:"2026-12-24", text:"ホームの「れんぞく学習」から「🎯 自学のやくそく」を決められるようになったよ。週に何日やるか・いつやるかを決めよう。それと、1週間に1日だけなら休んでも「れんぞく」は切れない「😴 おやすみの日」ができたよ。" },
+  { date:"2026-12-24", text:"ホームの「れんぞく学習」から「🎯 自学のやくそく」を決められるようになったよ。週に何日やるか（6日か毎日）・いつやるかを決めよう。それと、1週間に1日だけなら休んでも「れんぞく」は切れない「😴 おやすみの日」ができたよ。" },
   { date:"2026-12-24", text:"「きろく」に「🗺 習得マップ」ができたよ。教科の単元が、まだ⬜・とちゅう🟨・できた🟩・身についた🌟の色でわかるよ。🟩の単元は、サイクルとたしかめで🌟にしよう！" },
   { date:"2026-12-24", text:"星のルールが少し変わったよ。サイクル完了の星は⭐10こになって、そのかわり、次の日以降の「サイクルのたしかめ」で2問以上正解すると⭐5こもらえるよ。合わせると今までと同じ⭐15こ。時間がたっても分かっていることが、いちばん大事だからね。" },
   { date:"2026-12-24", text:"問題に答える前に「🤔 自信がない」をおせるようになったよ。当てずっぽうで正解した問題も、あしたの「きょうの復習」でもう一度出るから、ほんとうに分かるまで練習できるよ。" },
