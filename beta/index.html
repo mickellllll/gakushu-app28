@@ -20701,6 +20701,7 @@ function finishQuiz(){
   state.progressAfter = recordResult(stars, state.streak, isPerfect);
   recordUnitAndCatStats(state.answers);
   state.srRes = chu ? null : recordWrongList(state.answers);
+  if(state.chkId) chkRecord(); else state.chkRes = null;
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId+(state.levelId ? ":"+state.levelId : "") : "");
@@ -20754,6 +20755,7 @@ function startDueReview(){
 }
 function startReviewQuiz(limit, dueOnly){
   if(!dueOnly) state.isSrQuiz = false;
+  state.chkId = null; state.chkRes = null;
   const list = dueOnly ? srDueList() : loadWrongList();
   if(list.length===0) return;
   /* きょう復習の問題を先に、そのあと残りから */
@@ -20881,6 +20883,50 @@ function cycleResolve(c){
   }
   const prefix = c.subjectId + ":" + c.unitId + (c.levelId ? (":"+c.levelId) : "");
   return { unit, src, prefix };
+}
+/* ===== サイクルの「たしかめ」（2026-12-24） =====
+   サイクルを終えた次の日以降に、同じ単元から3問。前のテストでつまずいた観点を中心に、まだ出していない問題を出す。
+   再テストの直後の点は、覚えたての答えで高く出やすいので、時間をおいても分かるかを確かめるため。 */
+const CHK_N = 3;
+function isReadingCycle(c){ const r = cycleResolve(c); return !!(r && r.unit && r.unit.isReading); }
+function chkDueList(){
+  const t = todayKey();
+  return loadCycle().history.filter(h=>h && h.chk && !h.chk.done && h.chk.due <= t && !isChuSubject(h.subjectId));
+}
+function startCycleCheck(id){
+  const store = loadCycle(); const h = store.history.find(x=>x.id===id); if(!h || !h.chk) return;
+  const r = cycleResolve(h); if(!r){ h.chk.done = true; saveCycle(store); render(); return; }
+  const used = new Set((h.attempts||[]).flatMap(a=>a.keys||[]).concat(h.reviewKeys||[]));
+  const weak = new Set((h.attempts||[]).flatMap(a=>a.missedCats||[]));
+  const all = (r.src.questions||[]);
+  const fresh = q => q.isTemplate || !used.has(questionIdentityKey(q));
+  let chosen = [];
+  const take = (pool, n)=>{ shuffle(pool.slice()).forEach(q=>{ if(chosen.length < n && !chosen.includes(q)) chosen.push(q); }); };
+  take(all.filter(q=>fresh(q) && weak.has(q.cat)), CHK_N);
+  take(all.filter(fresh), CHK_N);
+  take(all, CHK_N);
+  const meta = { subjectId:h.subjectId, unitId:h.unitId, levelId:h.levelId||null, unitName:h.unitName };
+  state.quiz = shuffle(chosen).map(rawQ=>{
+    let q = materializeQuestion(rawQ); if(E8_SANSU_Q.has(rawQ)) q = e8Sansu(q); else if(E8_TERM_Q.has(rawQ)) q = e8Term(q, rawQ);
+    const order = shuffle(q.choices.map((x,i)=>i));
+    return { cat:q.cat, q:q.q, explain:q.explain, choices:order.map(i=>q.choices[i]), answerIndex:order.indexOf(q.answer), _meta: meta };
+  });
+  state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
+  state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
+  state.subjectId = null; state.unitId = null; state.levelId = null;
+  state.isReviewQuiz = true; state.isSrQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.cycleMode = null; state.cyclePick = false;
+  state.chkId = id; state.chkRes = null;
+  registerUnitStudied(h.subjectId + ":" + h.unitId);
+  state.view = "quiz";
+  render();
+}
+function chkRecord(){
+  if(!state.chkId) return;
+  const store = loadCycle(); const h = store.history.find(x=>x.id===state.chkId);
+  const ok = state.answers.filter(a=>a.correct).length, n = state.quiz.length;
+  if(h && h.chk){ h.chk = { due:h.chk.due, done:true, ok, n, at:Date.now() }; saveCycle(store); }
+  state.chkRes = { ok, n, unitName: h ? h.unitName : "", subjectId: h ? h.subjectId : "" };
+  state.chkId = null;
 }
 /* 復習問題（ノートに書いて解く用）を作る。前回つまずいた観点から多めに、これまでに出た問題は避ける。 */
 function cycleBuildReview(c){
@@ -21166,6 +21212,8 @@ function cycleComplete(){
     saveGameState(g);
   }
   const done = Object.assign({}, c, { completedAt: Date.now(), earned });
+  /* 次の日以降の「たしかめ」（2026-12-24）：再テストの直後ではなく、時間をおいても分かるかを確かめる */
+  if(!chuC && !isReadingCycle(c)) done.chk = { due: srDay(1), done:false };
   store.history.unshift(done);
   store.history = store.history.slice(0, 60);
   store.active = null;
@@ -21191,6 +21239,7 @@ function renderCycleDone(){
         <span class="pill">1回目 ${a.correct}/${a.total}点</span><span>→</span><span class="pill">${b.no}回目 ${b.correct}/${b.total}点</span>
       </div>
       <div class="rec-reason">${msg}</div>
+      ${d.cycle.chk ? `<div class="sr-res">🗓 あした以降、ホームに「サイクルのたしかめ」が${CHK_N}問出るよ。時間をおいても分かるか、確かめてみよう。</div>` : ""}
       ${d.earned ? `<div class="new-badge-banner"><span class="badge-emoji">🎫</span><span class="badge-text">あそびチケットを ${d.earned}枚 ゲット！「ご褒美学習アプリ♡」で使えるよ。</span></div>`
         : d.reason==="chu" ? `<div class="rec-reason">🎒 中学準備ゾーンのサイクルでは、チケットや星はもらえないよ。中学校に向けた力が、いちばんのごほうび！</div>`
         : (d.reason==="full" ? `<div class="rec-reason">🎫 チケットがいっぱい（${TICKET_MAX}枚）なので、今回はもらえませんでした。先にあそんで使おう。</div>`
@@ -26273,6 +26322,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
+  { date:"2026-12-24", text:"自主学習サイクルを終えた次の日から、ホームに「🗓 サイクルのたしかめ」（3問）が出るようになったよ。時間をおいても分かるかを確かめて、ほんとうに身についたかを見てみよう。" },
   { date:"2026-12-24", text:"実力チェックテストの「教科まとめ」で、算数・理科・社会の「1学期の単元」「2学期の単元」をまとめてためせるようになったよ。いけんボックスの意見から生まれたよ！" },
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
   { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが36こふえて、全部で39こになったよ！ 国語・算数・社会・理科・外国語・家庭科・保健の、計算ドリルや実験室、しわけゲームがあるよ。一度やったアプリには「✔ チャレンジ済み」の印がつくよ。テストの正答率が低めの単元があると「🎯 あなたへのおすすめ」も出るよ。" },
@@ -26358,7 +26408,12 @@ function renderHome(){
 
     <div class="hm-sec">① 自主学習</div>
     ${renderCycleCard("home")}
-    ${(()=>{ const dn = srDueList().length; return dn ? `
+    ${(()=>{ const ck = chkDueList()[0]; if(ck) return `
+      <div class="hm-reco hm-sr">
+        <div class="hm-reco-t"><span class="hm-reco-l">🗓 サイクルのたしかめ</span><b>${subjectMeta(ck.subjectId).kanji}：${ck.unitName}（${CHK_N}問）</b></div>
+        <button class="btn primary hm-reco-b" onclick="startCycleCheck(${ck.id})">たしかめる</button>
+      </div>`;
+      const dn = srDueList().length; return dn ? `
       <div class="hm-reco hm-sr">
         <div class="hm-reco-t"><span class="hm-reco-l">🔁 きょうの復習</span><b>前にまちがえた問題 ${dn}問</b></div>
         <button class="btn primary hm-reco-b" onclick="startDueReview()">復習する</button>
@@ -26934,6 +26989,10 @@ function renderResult(){
       </div>
 
       ${state.cycleMode ? renderCycleCard("result") : ""}
+      ${state.isReviewQuiz ? `
+      ${state.chkRes ? `<div class="sr-res">🗓 サイクルのたしかめ「${state.chkRes.unitName}」：${state.chkRes.ok} / ${state.chkRes.n}問 正解。${state.chkRes.ok===state.chkRes.n ? "時間をおいても分かっていたね。ほんとうに身についているよ！" : state.chkRes.ok>0 ? "少しわすれていたところがあるね。まちがえた問題は「きょうの復習」でまた出てくるよ。" : "時間がたつと、わすれてしまっていたね。ノートを見直して、もう一度サイクルにチャレンジしよう。"}</div>` : ""}
+      ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
+      ` : ""}
 
       ${state.isNewBestStreak && state.streak>=2 ? `
         <div class="new-badge-banner">
@@ -27038,7 +27097,6 @@ function renderResult(){
         <button class="btn primary" onclick="vtTargetQuiz(state.vtTargetId)">もう一度ねらいうち</button>
       </div>
       ` : state.isReviewQuiz ? `
-      ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
       <div class="btn-row">
         <button class="btn ghost" onclick="goHome()">ホームへ</button>
         <button class="btn primary" onclick="goReview()">復習リストへもどる</button>
