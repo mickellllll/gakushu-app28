@@ -1998,6 +1998,21 @@ body.lay-wide .rs-l, body.lay-wide .rs-m, body.lay-wide .rs-r{ height:100%; over
 body.lay-wide .rs-l{ display:flex; flex-direction:column; gap:10px; }
 body.lay-wide .rs-l > *{ margin:0 !important; }
 body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section-title:first-child{ margin-top:4px; margin-bottom:10px; }
+.map-entry{ display:flex; align-items:center; gap:8px; width:100%; margin:4px 0 6px; padding:10px 14px; border:2px solid #2a2440; border-radius:14px; background:#eafbea; font-family:inherit; font-size:.95rem; cursor:pointer; text-align:left; box-shadow:0 3px 0 #2a2440; }
+.map-entry span{ margin-left:auto; font-weight:700; }
+.map-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.map-tab{ border:2px solid #2a2440; background:#fff; border-radius:999px; padding:4px 12px; font-family:inherit; font-weight:700; cursor:pointer; font-size:.9rem; }
+.map-tab small{ margin-left:6px; font-weight:400; color:#6b6480; }
+.map-tab.on{ background:#2a2440; color:#fff; } .map-tab.on small{ color:#d8d2ee; }
+.map-sum{ background:#fff; border:2px solid #2a2440; border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+.map-bar{ display:flex; height:14px; border-radius:7px; overflow:hidden; background:#eee; }
+.map-bar-star{ background:#f2b632; } .map-bar-ok{ background:#4cb56a; } .map-bar-mid{ background:#f6dc6b; } .map-bar-none{ background:#e4e1ea; }
+.map-legend{ font-size:.85rem; margin-top:6px; }
+.map-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; }
+.map-tile{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:8px 10px; border:2px solid #2a2440; border-radius:12px; background:#fff; font-family:inherit; cursor:pointer; min-height:92px; }
+.map-tile.none{ background:#f6f5f9; border-color:#b9b4c8; } .map-tile.mid{ background:#fff8d8; } .map-tile.ok{ background:#e6f7ea; } .map-tile.star{ background:#fff1c9; border-color:#d39a12; box-shadow:0 0 0 2px #f2b632 inset; }
+.map-ic{ font-size:1.1rem; } .map-nm{ font-weight:700; font-size:.88rem; line-height:1.35; }
+.map-sub{ font-size:.78rem; color:#5d566e; } .map-wl{ margin-left:6px; } .map-todo{ font-size:.75rem; color:#8a7b62; margin-top:auto; }
 .cyh{ margin:6px 0 2px; } .cyh summary{ cursor:pointer; font-size:.85rem; color:#7a5c00; font-weight:700; }
 .cyh-b{ margin-top:6px; padding:8px 10px; background:#fffdf3; border:1px dashed #d9c27a; border-radius:10px; font-size:.85rem; line-height:1.6; }
 .cyh-ng{ color:#a0463a; } .cyh-ok{ color:#2f7a3a; font-weight:700; } .cyh-ex{ margin:4px 0; padding-left:6px; border-left:3px solid #e6cf7a; }
@@ -20545,6 +20560,72 @@ function goRecords(){
   state.view = "records";
   render();
 }
+/* ===================== 習得マップ（2026-12-24） =====================
+   教科ごとに、全部の単元を「まだ／とちゅう／できた／身についた」で見せる。
+   ・できた：その単元のテストで、いちばんよい点が80%以上
+   ・身についた：その単元のサイクルを終えて、次の日以降の「たしかめ」で2問以上正解した
+   ・とちゅう：テストはしたが、まだ80%に届いていない
+   何をすればよいかが分かる（🟨→テスト、🟩→サイクルとたしかめで🌟）ことを大事にする。 */
+const MAP_SUBJ = ["kokugo","sansu","rika","shakai","katei","eigo","hoken"];
+const MAP_NAME = { katei:"家庭科", eigo:"外国語", hoken:"保健" };
+const MAP_OK = 80;
+function goMap(sid){ state.view = "map"; state.mapSub = sid || state.mapSub || "kokugo"; render(); window.scrollTo(0,0); }
+function mapUnits(sid){
+  const d = DATA[sid]; if(!d) return [];
+  return d.units.filter(u => !(sid==="kokugo" && (u.id==="kanji" || u.kind==="kanken")) && ((u.questions && u.questions.length) || (u.levels && u.levels.length) || (u.items && u.items.length)));
+}
+function mapInfo(){
+  const stats = loadStats().units; const ub = unitBestLoad();
+  const pass = {}; loadCycle().history.forEach(h=>{ if(h && h.chk && h.chk.done && h.chk.ok >= GC_CHK_PASS) pass[h.subjectId+":"+h.unitId] = 1; });
+  const wl = {}; loadWrongList().forEach(it=>{ if(it.subjectId && it.unitId){ const k = it.subjectId+":"+it.unitId; wl[k] = (wl[k]||0) + 1; } });
+  return { stats, ub, pass, wl };
+}
+function mapUnitState(sid, u, I){
+  const k = sid + ":" + u.id;
+  let best = -1, tried = false;
+  Object.keys(I.ub).forEach(x=>{ if(x===k || x.indexOf(k+":")===0){ best = Math.max(best, Number(I.ub[x])||0); tried = true; } });
+  Object.keys(I.stats).forEach(x=>{ if(x===k || x.indexOf(k+":")===0){ const s = I.stats[x]; if(s.total>0){ tried = true; if(best<0 && s.total>=5) best = Math.max(best, Math.round(s.correct/s.total*100)); } } });
+  if(best<0 && tried){ Object.keys(I.stats).forEach(x=>{ if(x===k || x.indexOf(k+":")===0){ const s = I.stats[x]; if(s.total>0) best = Math.max(best, Math.round(s.correct/s.total*100)); } }); }
+  const st = I.pass[k] ? "star" : (best >= MAP_OK ? "ok" : (tried ? "mid" : "none"));
+  return { st, best, wrong: I.wl[k]||0 };
+}
+const MAP_LBL = { star:["🌟","身についた"], ok:["🟩","できた"], mid:["🟨","とちゅう"], none:["⬜","まだ"] };
+function renderMap(){
+  const I = mapInfo(); const sid = MAP_SUBJ.includes(state.mapSub) ? state.mapSub : "kokugo";
+  const tabs = MAP_SUBJ.map(id=>{
+    const us = mapUnits(id); const n = us.filter(u=>{ const x = mapUnitState(id,u,I).st; return x==="ok"||x==="star"; }).length;
+    return `<button class="map-tab ${id===sid?'on':''}" onclick="goMap('${id}')">${MAP_NAME[id] || subjectMeta(id).kanji}<small>${n}/${us.length}</small></button>`;
+  }).join("");
+  const us = mapUnits(sid); const cnt = { star:0, ok:0, mid:0, none:0 };
+  const tiles = us.map(u=>{
+    const x = mapUnitState(sid,u,I); cnt[x.st]++;
+    const todo = x.st==="none" ? "まずはテストしてみよう" : x.st==="mid" ? "80%をめざして復習しよう" : x.st==="ok" ? "サイクル＋たしかめで🌟に" : "このまま、ときどき復習しよう";
+    return `<button class="map-tile ${x.st}" onclick="goToRecommendedUnit('${sid}','${u.id}')">
+      <span class="map-ic">${MAP_LBL[x.st][0]}</span>
+      <span class="map-nm">${u.name}</span>
+      <span class="map-sub">${MAP_LBL[x.st][1]}${x.best>=0 ? `・いちばん ${x.best}%` : ""}${x.wrong ? `<span class="map-wl">📝${x.wrong}</span>` : ""}</span>
+      <span class="map-todo">${todo}</span>
+    </button>`;
+  }).join("");
+  const tot = us.length || 1;
+  const bar = ["star","ok","mid","none"].map(k=>cnt[k] ? `<span class="map-bar-${k}" style="width:${cnt[k]/tot*100}%"></span>` : "").join("");
+  screenEl.innerHTML = `
+    <h1 class="page-title">🗺 習得マップ</h1>
+    <p class="hm-note">教科の単元が、どこまで身についたかを色で見られるよ。単元をおすと、その単元のテストに進むよ。</p>
+    <div class="map-tabs">${tabs}</div>
+    <div class="map-sum">
+      <div class="map-bar">${bar}</div>
+      <div class="map-legend">🌟 身についた ${cnt.star}　🟩 できた ${cnt.ok}　🟨 とちゅう ${cnt.mid}　⬜ まだ ${cnt.none}</div>
+      <details class="cyh"><summary>💡 色の見方</summary><div class="cyh-b">
+        🟨 とちゅう … テストはしたけれど、いちばんよい点がまだ${MAP_OK}%にとどいていない<br>
+        🟩 できた … テストで${MAP_OK}%以上とれた<br>
+        🌟 身についた … その単元のサイクルを終えて、次の日以降の「たしかめ」で${GC_CHK_PASS}問以上正解できた（時間がたっても分かっている）<br>
+        📝 … 復習リストに入っている、その単元の問題の数
+      </div></details>
+    </div>
+    <div class="map-grid">${tiles}</div>
+    <div class="btn-row" style="margin-top:14px;"><button class="btn ghost" style="flex:1;" onclick="goRecords()">きろくへもどる</button></div>`;
+}
 function goUnits(subjectId){
   if(isChuSubject(subjectId)){ goChu(); return; }
   state.view="units"; state.subjectId=subjectId; state.unitId=null; state.levelId=null;
@@ -25947,6 +26028,7 @@ function render(){
   if(state.view==="chu") return renderChu();
   if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
+  if(state.view==="map") return renderMap();
   if(state.view==="review") return renderReview();
   if(state.view==="kokugo_kind") return renderKokugoKind();
   if(state.view==="shakai_kind") return renderShakaiKind();
@@ -26337,6 +26419,7 @@ function renderCrumb(){
   if(state.view==="peer"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>もんだいづくり</span>`; return; }
   if(state.view==="kanji"){ crumbEl.innerHTML = KJ.tab==="menu" ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>漢字ガチ練習</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="kjGo('menu')">漢字ガチ練習</button>`; return; }
   if(isPeerQuiz()){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goPeer('menu')">もんだいづくり</button> <span>›</span> <span>みんなの問題</span>`; return; }
+  if(state.view==="map"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <span>習得マップ</span>`; return; }
   if(state.view==="records"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>きろく</span>`; return; }
   if(state.view==="cycle_pick"||state.view==="cycle_done"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>自主学習サイクル</span>`; return; }
   if(state.view==="share"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <span>先生にわたす</span>`; return; }
@@ -26413,6 +26496,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
+  { date:"2026-12-24", text:"「きろく」に「🗺 習得マップ」ができたよ。教科の単元が、まだ⬜・とちゅう🟨・できた🟩・身についた🌟の色でわかるよ。🟩の単元は、サイクルとたしかめで🌟にしよう！" },
   { date:"2026-12-24", text:"星のルールが少し変わったよ。サイクル完了の星は⭐10こになって、そのかわり、次の日以降の「サイクルのたしかめ」で2問以上正解すると⭐5こもらえるよ。合わせると今までと同じ⭐15こ。時間がたっても分かっていることが、いちばん大事だからね。" },
   { date:"2026-12-24", text:"問題に答える前に「🤔 自信がない」をおせるようになったよ。当てずっぽうで正解した問題も、あしたの「きょうの復習」でもう一度出るから、ほんとうに分かるまで練習できるよ。" },
   { date:"2026-12-24", text:"自主学習サイクルを終えた次の日から、ホームに「🗓 サイクルのたしかめ」（3問）が出るようになったよ。時間をおいても分かるかを確かめて、ほんとうに身についたかを見てみよう。" },
@@ -26767,6 +26851,7 @@ function renderRecords(){
   );
   screenEl.innerHTML = `
     <h1 class="page-title">📈 きろく</h1>
+    <button class="map-entry" onclick="goMap()">🗺 <b>習得マップ</b>　どの単元が身についたかを色で見る<span>›</span></button>
     <div class="rc-cols"><div class="rc-a">
 
     ${continuationDays>=2 ? `<div class="continuation-badge">🔥 ${continuationDays}日連続で挑戦中！</div>` : ""}
