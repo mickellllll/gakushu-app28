@@ -21633,7 +21633,9 @@ function startMockExam(){
 /* ===================== 教科まとめ（実力チェックテストの教科別版）：2026年12月追加 =====================
    実力チェックテストの入口からメニューを開き、「4教科ミックス」か「教科まとめ」をえらぶ。
    教科まとめは、A：その教科のぜんぶの単元から／B：範囲（なかま）をえらぶ／自分で単元をえらぶ の3通り。
-   記録のあつかいは実力チェックテストと同じ（isMockExam）。範囲の区切りは小学校学習指導要領（平成29年告示）の内容の区分による。 */
+   記録のあつかいは実力チェックテストと同じ（isMockExam）。範囲の区切りは小学校学習指導要領（平成29年告示）の内容の区分による。
+   2026-12-24：算数・理科・社会に「1学期の単元」「2学期の単元」を追加（児童の要望）。区切りは東京書籍の単元の順番をもとにした目安。
+   3学期の単元は、まだ習っていないので入れていない。実際の進み方とちがうときは、下の ids を入れかえる。 */
 const MATOME_LENGTH = 20;
 const MATOME_RANGES = {
   kokugo: [
@@ -21641,18 +21643,24 @@ const MATOME_RANGES = {
     { label:"言葉", sub:"言葉の意味・和語・漢語・外来語・ことわざ・慣用句", ids:["kotoba","wago_fukugo","goku_kotowaza","goku_kanyouku"] }
   ],
   sansu: [
+    { label:"🌸 1学期の単元", sub:"対称な図形・文字と式・分数のかけ算・分数のわり算", ids:["taisho","moji","bunsuu_kake","bunsuu_wari"] },
+    { label:"🍁 2学期の単元", sub:"比・拡大図と縮図・円の面積・角柱と円柱の体積・およその面積と体積・比例と反比例", ids:["hi","kakudai","en","taiseki","oyoso","hirei"] },
     { label:"数と計算", sub:"文字と式・分数のかけ算・分数のわり算", ids:["moji","bunsuu_kake","bunsuu_wari"] },
     { label:"図形", sub:"対称な図形・拡大図と縮図・円の面積・角柱と円柱の体積・およその面積と体積", ids:["taisho","kakudai","en","taiseki","oyoso"] },
     { label:"変化と関係", sub:"比・比例と反比例", ids:["hi","hirei"] },
     { label:"データの活用", sub:"並べ方と組み合わせ方・データの調べ方", ids:["narabekata","data"] }
   ],
   rika: [
+    { label:"🌸 1学期の単元", sub:"ものの燃え方・体のつくり・植物のつくり（日光・水との関わり）・生物どうしの関わり", ids:["moekata","karada","shokubutsu","nikko","mizu_kanwari","seibutsu_kakawari"] },
+    { label:"🍁 2学期の単元", sub:"月と太陽・土地のつくり・てこ・電気の性質・生活と電気", ids:["tsuki_taiyo","tochi_henka","teko","denki","seikatsu_denki"] },
     { label:"エネルギー", sub:"てこ・電気", ids:["teko","denki","seikatsu_denki"] },
     { label:"粒子", sub:"ものの燃え方・水よう液", ids:["moekata","mizuyoeki"] },
     { label:"生命", sub:"植物・体のつくり・生物と環境", ids:["shokubutsu","nikko","mizu_kanwari","karada","seibutsu_kakawari","chikyu_kankyo"] },
     { label:"地球", sub:"土地のつくり・月と太陽", ids:["tochi_henka","tsuki_taiyo"] }
   ],
   shakai: [
+    { label:"🌸 1学期の単元", sub:"くらしと政治・年代の表し方・縄文〜平安時代", ids:["kurashi_seiji","nendai_jidai","jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai"] },
+    { label:"🍁 2学期の単元", sub:"鎌倉時代〜昭和（戦後の改革）", ids:["kamakura_jidai","muromachi_jidai","azuchimomoyama_jidai","edo_jidai_bakuhan","edo_jidai_bunka_gakumon","bakumatsu_ishin","meiji_kindaika","meiji_kenpou_kokkai","kokusaiteki_chii","showa_senso","showa_sengo"] },
     { label:"政治", sub:"くらしと政治", ids:["kurashi_seiji"] },
     { label:"国際", sub:"日本とつながりの深い国々・世界の未来と日本の役割", ids:["sekai_kuniguni","sekai_mirai"] },
     { label:"歴史①　縄文〜平安", sub:"年代の表し方・縄文〜平安時代", ids:["nendai_jidai","jomon_yayoi_kofun","asuka_jidai","nara_jidai","heian_jidai"] },
@@ -26182,6 +26190,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-24", text:"実力チェックテストの「教科まとめ」で、算数・理科・社会の「1学期の単元」「2学期の単元」をまとめてためせるようになったよ。いけんボックスの意見から生まれたよ！" },
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
   { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが36こふえて、全部で39こになったよ！ 国語・算数・社会・理科・外国語・家庭科・保健の、計算ドリルや実験室、しわけゲームがあるよ。一度やったアプリには「✔ チャレンジ済み」の印がつくよ。テストの正答率が低めの単元があると「🎯 あなたへのおすすめ」も出るよ。" },
   { date:"2026-12-24", text:"中学準備ゾーンの数学に「変化と対応」「平面図形」「空間図形」「データの活用」の4つの章がふえたよ。中学1年の数学がひととおりそろったよ。" },
