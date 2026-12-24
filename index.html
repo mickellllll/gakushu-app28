@@ -1153,6 +1153,9 @@ body:has(#ghRoot:not(.hidden)) #cl-chip{display:none;}
   .mv-tinfo{ margin:10px 0; } .mv-tinfo summary{ cursor:pointer; font-weight:700; font-size:14px; }
   .mv-tbox{ margin-top:12px; padding:10px 12px; border:2px dashed #3B6FD8; border-radius:12px; } .mv-tbox p{ margin:6px 0; font-size:14px; }
   @media (max-width:640px){ .mv-steps{ flex-direction:column; } .mv-arr{ transform:rotate(90deg); } }
+  .sr-tag{ display:inline-block; margin-left:8px; padding:0 8px; border-radius:999px; background:#EEF2F7; color:#4A5568; font-size:11px; font-weight:700; } .sr-tag.due{ background:#FFE8CC; color:#B35C00; }
+  .sr-res{ margin:8px 0; padding:8px 12px; border-radius:12px; background:#EAF7EE; font-size:14px; font-weight:700; line-height:1.6; }
+  .hm-sr{ border-color:#E8890C !important; }
   .jh-banner{ background:#EAF2FF; border:2px solid #3B6FD8; border-radius:12px; padding:8px 12px; margin:6px 0 10px; font-size:14px; line-height:1.6; }
   .jh-b-btn{ margin-left:8px; font:inherit; font-size:13px; font-weight:700; border:2px solid #3B6FD8; color:#3B6FD8; background:#fff; border-radius:999px; padding:2px 10px; cursor:pointer; }
   .mv-card{ background:#fff; border:2px solid var(--ink,#211C3F); border-radius:14px; padding:12px 14px; margin:10px 0; box-shadow:2px 2px 0 var(--ink,#211C3F); }
@@ -19469,15 +19472,43 @@ function loadWrongList(){
 function saveWrongList(list){
   try{ localStorage.setItem(WRONG_LIST_KEY, JSON.stringify(list)); }catch(e){ /* 保存できなくても致命的ではない */ }
 }
-/* クイズ1回分の解答から、まちがえた問題を復習リストに追加・更新し、正解できた問題はリストから外す */
+/* ===== 間をあけた復習（2026-12-24） =====
+   まちがえた問題は、1日後・3日後・7日後・14日後に「きょうの復習」として出す（分散学習・テスト効果）。
+   ・まちがえたら：だんかい0にもどり、次の日に出す
+   ・復習の日（due）がきた問題に正解したら：次のだんかいへ。4回続けて正解したら「おぼえた！」でリストから卒業
+   ・復習の日より前に正解しても、だんかいは進めない（すぐ後の正解は、まだ覚えたとは言えないため）
+   item.sr = { b:だんかい(0〜3), due:"YYYY-MM-DD" } */
+const SR_DAYS = [1, 3, 7, 14];
+function srDay(offset){ const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function srOf(item){
+  if(item && item.sr && typeof item.sr.due === "string") return item.sr;
+  const t = new Date((item && (item.lastMissedAt || item.addedAt)) || Date.now()); t.setDate(t.getDate() + 1);
+  return { b:0, due:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}` };
+}
+function srIsDue(item){ return srOf(item).due <= todayKey(); }
+function srDueList(){ return loadWrongList().filter(srIsDue); }
+function srLabel(item){
+  const sr = srOf(item), t = todayKey();
+  if(sr.due <= t) return "きょう復習";
+  const days = Math.round((Date.parse(sr.due + "T12:00:00") - Date.parse(t + "T12:00:00")) / 86400000);
+  return days === 1 ? "あした復習" : `${days}日後に復習`;
+}
+function srDots(item){ const b = srOf(item).b; return SR_DAYS.map((_,i)=>i < b ? "●" : "○").join(""); }
+/* クイズ1回分の解答から、復習リストを更新する。戻り値：{ up:だんかいが進んだ数, grad:おぼえた！で卒業した数 } */
 function recordWrongList(answers){
   let list = loadWrongList();
+  const res = { up:0, grad:0 }, today = todayKey();
   answers.forEach(a=>{
     const q = a.qRef;
     if(!q) return;
     const existingIdx = list.findIndex(item=>item.qText===q.q);
     if(a.correct){
-      if(existingIdx>=0) list.splice(existingIdx,1);
+      if(existingIdx < 0) return;
+      const item = list[existingIdx], sr = srOf(item);
+      if(sr.due > today) { item.sr = sr; return; }   // 復習の日より前の正解は数えない
+      const nb = sr.b + 1;
+      if(nb >= SR_DAYS.length){ list.splice(existingIdx, 1); res.grad++; }
+      else { item.sr = { b:nb, due:srDay(SR_DAYS[nb]) }; item.lastOkAt = Date.now(); res.up++; }
       return;
     }
     const correctText = q.choices[q.answerIndex];
@@ -19491,6 +19522,7 @@ function recordWrongList(answers){
       item.wrongChoices.push(wrongChoiceText);
       if(item.wrongChoices.length>5) item.wrongChoices = item.wrongChoices.slice(-5);
       item.lastMissedAt = Date.now();
+      item.sr = { b:0, due:srDay(SR_DAYS[0]) };
       if(genH){ item.mh = item.mh || {}; item.mh[mhNorm(wrongChoiceText)] = genH; }
     } else {
       list.push({
@@ -19499,11 +19531,13 @@ function recordWrongList(answers){
         choices: q.choices.slice(), correctText,
         wrongChoices: [wrongChoiceText],
         missCount: 1, addedAt: Date.now(), lastMissedAt: Date.now(),
+        sr: { b:0, due:srDay(SR_DAYS[0]) },
         mh: genH ? { [mhNorm(wrongChoiceText)]: genH } : undefined
       });
     }
   });
   saveWrongList(list);
+  return res;
 }
 
 /* 直近n日分の {dateKey, label, stars, quizzes} を古い→新しい順で返す（未挑戦の日も0で含む） */
@@ -20664,7 +20698,7 @@ function finishQuiz(){
   state.isNewBestStreak = state.streak > prevBest;
   state.progressAfter = recordResult(stars, state.streak, isPerfect);
   recordUnitAndCatStats(state.answers);
-  if(!chu) recordWrongList(state.answers);
+  state.srRes = chu ? null : recordWrongList(state.answers);
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId+(state.levelId ? ":"+state.levelId : "") : "");
@@ -20711,10 +20745,18 @@ function retryWrongOnly(){
 }
 
 /* 復習リストにたまった「まちがえた問題」から、指定した件数ぶんクイズを組み立てて出題する */
-function startReviewQuiz(limit){
-  const list = loadWrongList();
+function startDueReview(){
+  const due = srDueList(); if(!due.length) return;
+  state.isSrQuiz = true;
+  startReviewQuiz(Math.min(10, due.length), true);
+}
+function startReviewQuiz(limit, dueOnly){
+  if(!dueOnly) state.isSrQuiz = false;
+  const list = dueOnly ? srDueList() : loadWrongList();
   if(list.length===0) return;
-  const source = shuffle(list.slice()).slice(0, limit || list.length);
+  /* きょう復習の問題を先に、そのあと残りから */
+  const due = shuffle(list.filter(srIsDue)), rest = shuffle(list.filter(it=>!srIsDue(it)));
+  const source = due.concat(rest).slice(0, limit || list.length);
   const quizItems = source.map(item=>{
     const order = shuffle(item.choices.map((c,i)=>i));
     const newChoices = order.map(i=>item.choices[i]);
@@ -26228,6 +26270,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
   { date:"2026-12-24", text:"実力チェックテストの「教科まとめ」で、算数・理科・社会の「1学期の単元」「2学期の単元」をまとめてためせるようになったよ。いけんボックスの意見から生まれたよ！" },
   { date:"2026-12-24", text:"テストの結果画面に「🎯 もっと練習したいときは」が出るようになったよ。その単元に合った特訓アプリに、すぐ行けるよ。" },
   { date:"2026-12-24", text:"個別単元特訓ゾーンに、新しいアプリが36こふえて、全部で39こになったよ！ 国語・算数・社会・理科・外国語・家庭科・保健の、計算ドリルや実験室、しわけゲームがあるよ。一度やったアプリには「✔ チャレンジ済み」の印がつくよ。テストの正答率が低めの単元があると「🎯 あなたへのおすすめ」も出るよ。" },
@@ -26313,6 +26356,11 @@ function renderHome(){
 
     <div class="hm-sec">① 自主学習</div>
     ${renderCycleCard("home")}
+    ${(()=>{ const dn = srDueList().length; return dn ? `
+      <div class="hm-reco hm-sr">
+        <div class="hm-reco-t"><span class="hm-reco-l">🔁 きょうの復習</span><b>前にまちがえた問題 ${dn}問</b></div>
+        <button class="btn primary hm-reco-b" onclick="startDueReview()">復習する</button>
+      </div>` : ""; })()}
     ${recommended ? `
       <div class="hm-reco">
         <div class="hm-reco-t"><span class="hm-reco-l">🎯 きょうのおすすめ</span><b>${subjectMeta(recommended.subjectId).kanji}：${recommended.name}</b></div>
@@ -26487,10 +26535,13 @@ function mostFrequent(arr){
 
 function renderReview(){
   const list = loadWrongList();
-  const sorted = list.slice().sort((a,b)=> (b.missCount||1) - (a.missCount||1));
+  const dueN = list.filter(srIsDue).length;
+  /* きょう復習の問題を上に、そのあと復習の日が近い順 */
+  const sorted = list.slice().sort((a,b)=> (srOf(a).due < srOf(b).due ? -1 : srOf(a).due > srOf(b).due ? 1 : (b.missCount||1) - (a.missCount||1)));
   screenEl.innerHTML = `
     <h1 class="page-title">📝 復習リスト</h1>
-    <div class="note">これまでにまちがえた問題が、正解するまでここにたまります。正解するとリストから自動的に消えます。</div>
+    <div class="note">まちがえた問題は、<b>1日後・3日後・1週間後・2週間後</b>に「きょうの復習」としてもう一度出てきます。<br>
+      時間をあけて思い出すと、わすれにくくなるよ。復習の日に4回つづけて正解すると「🎓 おぼえた！」で、リストから卒業します。</div>
     ${sorted.length===0 ? `
       <div class="score-card" style="margin-top:16px;">
         <div class="big">🎉</div>
@@ -26499,12 +26550,19 @@ function renderReview(){
     ` : `
       <div class="records-stats-grid" style="margin-top:14px;">
         <div class="records-stat-box">
+          <div class="big">${dueN}</div>
+          <div class="label">きょう復習する問題</div>
+        </div>
+        <div class="records-stat-box">
           <div class="big">${sorted.length}</div>
           <div class="label">復習リストの問題数</div>
         </div>
       </div>
       <div class="btn-row" style="margin-top:14px;">
-        <button class="btn primary" onclick="startReviewQuiz(${Math.min(10, sorted.length)})">この中から${Math.min(10, sorted.length)}問れんしゅうする</button>
+        ${dueN ? `<button class="btn primary" onclick="startDueReview()">🔁 きょうの復習をする（${Math.min(10, dueN)}問）</button>` : `<div class="note" style="flex:1;">きょう復習する問題は、もうないよ。つぎの復習の日を待とう。</div>`}
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" onclick="startReviewQuiz(${Math.min(10, sorted.length)})">リスト全体から${Math.min(10, sorted.length)}問れんしゅうする</button>
       </div>
       ${sorted.length>10 ? `
       <div class="btn-row">
@@ -26520,7 +26578,7 @@ function renderReview(){
               <div class="review-head">
                 <div class="stamp ng">✕</div>
                 <div class="review-q-wrap">
-                  <div class="review-cat">${item.unitName||""}${item.cat?`　${item.cat}`:""}</div>
+                  <div class="review-cat">${item.unitName||""}${item.cat?`　${item.cat}`:""}<span class="sr-tag ${srIsDue(item)?'due':''}">${srLabel(item)}　${srDots(item)}</span></div>
                   <div class="review-q">${item.qText}</div>
                 </div>
               </div>
@@ -26978,8 +27036,9 @@ function renderResult(){
         <button class="btn primary" onclick="vtTargetQuiz(state.vtTargetId)">もう一度ねらいうち</button>
       </div>
       ` : state.isReviewQuiz ? `
+      ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
       <div class="btn-row">
-        <button class="btn ghost" onclick="goRecords()">きろくへもどる</button>
+        <button class="btn ghost" onclick="goHome()">ホームへ</button>
         <button class="btn primary" onclick="goReview()">復習リストへもどる</button>
       </div>
       ` : (state.isMockExam && state.matome) ? `
