@@ -1998,6 +1998,9 @@ body.lay-wide .rs-l, body.lay-wide .rs-m, body.lay-wide .rs-r{ height:100%; over
 body.lay-wide .rs-l{ display:flex; flex-direction:column; gap:10px; }
 body.lay-wide .rs-l > *{ margin:0 !important; }
 body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section-title:first-child{ margin-top:4px; margin-bottom:10px; }
+.cyh{ margin:6px 0 2px; } .cyh summary{ cursor:pointer; font-size:.85rem; color:#7a5c00; font-weight:700; }
+.cyh-b{ margin-top:6px; padding:8px 10px; background:#fffdf3; border:1px dashed #d9c27a; border-radius:10px; font-size:.85rem; line-height:1.6; }
+.cyh-ng{ color:#a0463a; } .cyh-ok{ color:#2f7a3a; font-weight:700; } .cyh-ex{ margin:4px 0; padding-left:6px; border-left:3px solid #e6cf7a; }
 .cf-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
 .cf-btn{ border:2px dashed #b8a37a; background:#fffaf0; color:#6b5a3a; border-radius:999px; padding:5px 14px; font-weight:700; font-size:.92rem; cursor:pointer; font-family:inherit; }
 .cf-btn.on{ border-style:solid; border-color:#e08a1e; background:#ffe7c2; color:#8a4b00; }
@@ -21333,7 +21336,7 @@ function renderCycleCard(ctx){
           <li>日づけ・教科・単元の名前</li>
           <li>（${last.no}回目）${last.correct}/${last.total}点</li>
           <li>つまずいたところ（自分の言葉で）${cats.length? `<br>${cats.map(x=>`<span class="cycle-chip">${x}</span>`).join("")}`:`<br><span class="rec-reason">全問正解でした！「もっとのばしたいところ」を考えてみよう。</span>`}</li>
-          <li><b>めあて</b>（次はどんなことができるようになりたい？）</li>
+          <li><b>めあて</b>（次はどんなことができるようになりたい？）${cycGoalHint(c, last)}</li>
           <li><b>復習</b>（アプリの復習問題を、ノートに書いて解く）</li>
           ${c.subjectId==="eigo" ? `<li><b>英語の復習のしかた</b>：まちがえた単語や表現を🔊で聞いて、声に出して3回言う → 4線にていねいに2回書く → 日本語の意味を横に書く</li>` : ""}
         </ul>
@@ -21352,7 +21355,7 @@ function renderCycleCard(ctx){
       <div class="ttl">${c.noNote ? '💭 頭の中でたしかめよう（ノートに書かなくてもOK）' : '📓 ノートに書こう'}</div>
       <ul>
         <li>（${last.no}回目）${last.correct}/${last.total}点</li>
-        <li><b>ふりかえり</b>（成長できたか？ もうひと頑張りか？）</li>
+        <li><b>ふりかえり</b>（成長できたか？ もうひと頑張りか？）${cycReflectHint(c)}</li>
       </ul>
     </div>
     ${c.noNote ? `<div class="cycle-nonote">✏️ ノートに書かずに進めるサイクルだよ。1回目と再テストの点をくらべて、ふりかえってみよう。</div>` : `<label class="cycle-check"><input type="checkbox" id="cyReflect" ${c.noteReflect?'checked':''} onchange="cycleOnCheck()"> ノートに「ふりかえり」を書いた</label>`}
@@ -21360,6 +21363,45 @@ function renderCycleCard(ctx){
     <div class="btn-row"><button class="btn ghost" style="flex:1;" onclick="cycleAgain()">もう一度復習して、再テストする</button></div>
     ${ctx==="result"?`<div class="btn-row"><button class="btn ghost" style="flex:1;" onclick="goHome()">ホームにもどる（あとで書く）</button></div>`:""}
   </div>`;
+}
+/* ===== めあて・ふりかえりの書き方ヒント（2026-12-24） =====
+   入力はさせない（ノートに書く）。「がんばる」だけの、見直しようがないめあてにならないよう、
+   つまずいた観点を入れた「〜を…できるようにする」の形の例と、点数の変化に合わせたふりかえりの書き出しを見せる。 */
+function cycGoalHint(c, last){
+  const cats = (last.missedCats||[]).slice(0,2);
+  const cat = cats[0];
+  const verb = c.subjectId==="sansu" ? "式と答えを正しく出せる" : c.subjectId==="eigo" ? "聞いて意味が分かり、書ける" : (c.subjectId==="kokugo" && /漢字|読み|書き/.test(cat||"")) ? "正しく読み書きできる" : "理由まで説明できる";
+  const ex = cat
+    ? [`「${cat}」の問題を、${verb}ようにする。`, `「${cat}」でまちがえた問題の解説をノートにまとめ、自分の言葉で言えるようにする。`]
+    : [`全問正解をたもちながら、むずかしいレベルや入試レベルにもちょうせんする。`, `解説を読んで、正解の理由を友だちに説明できるようにする。`];
+  return `<details class="cyh"><summary>💡 めあての書き方のヒント</summary>
+    <div class="cyh-b">
+      <div class="cyh-ng">✕「がんばる」「まちがえないようにする」 … 何ができたらよいか分からず、ふりかえりにくい</div>
+      <div class="cyh-ok">○「（どこ）を（どうできる）ようにする」の形で書こう</div>
+      <div class="cyh-ex">${ex.map(x=>`<div>例）${x}</div>`).join("")}</div>
+    </div></details>`;
+}
+function cycReflectHint(c){
+  const att = c.attempts||[]; if(att.length<2) return "";
+  const a = att[0], b = att[att.length-1], d = b.correct - a.correct;
+  const weak = (a.missedCats||[])[0];
+  const still = (b.missedCats||[]);
+  const fixed = weak && !still.includes(weak);
+  const lead = d>0 ? `1回目${a.correct}点 → 再テスト${b.correct}点で、${d}点のびた。`
+    : d===0 ? `1回目も再テストも${b.correct}点で、点数は同じだった。`
+    : `1回目${a.correct}点 → 再テスト${b.correct}点で、${-d}点下がった。`;
+  const why = weak ? (fixed ? `1回目にまちがえた「${weak}」は、再テストでは正解できた。` : `1回目にまちがえた「${weak}」は、再テストでもまちがえた。`) : "";
+  return `<details class="cyh"><summary>💡 ふりかえりの書き方のヒント</summary>
+    <div class="cyh-b">
+      <div class="cyh-ok">○ ①けっか → ②めあてはどうだったか → ③その理由 → ④次にすること　の順で書こう</div>
+      <div class="cyh-ex">
+        <div>① ${lead}</div>
+        <div>② ${why}めあては（できた／まだできていない）。</div>
+        <div>③ それは、（復習で〜したから／〜がまだあいまいだから）だと思う。</div>
+        <div>④ 次は、${still.length ? `「${still[0]}」をもう一度復習する` : `ほかの単元やむずかしいレベルにちょうせんする`}。</div>
+      </div>
+      <div class="cyh-ng">✕「楽しかった」「がんばった」だけ … 何が分かったのかが書けていない</div>
+    </div></details>`;
 }
 function renderCycleHistory(){
   const store = loadCycle();
