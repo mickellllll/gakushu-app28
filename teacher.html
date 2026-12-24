@@ -95,6 +95,9 @@ const NGS = { list:null, loading:false, imgs:{}, imgBusy:{} };   // みんなの
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
 function setBtn(on){ try{ if(on) localStorage.setItem("mc_teacher_btn","1"); else localStorage.removeItem("mc_teacher_btn"); }catch(e){} S.msg = on ? "この端末のホームに「先生用ページ」ボタンを出すようにしました。" : "この端末のホームから「先生用ページ」ボタンを消しました。"; render(); }
+/* 卒業の引っこし（2026-12-24）：この端末のまなびチェックのホームに「🎓 卒業の引っこし」ボタンを出す（3月1日より前にためすとき） */
+function mvOn(){ try{ return localStorage.getItem("manabi_mv_show_v1")==="1"; }catch(e){ return false; } }
+function setMv(on){ try{ if(on) localStorage.setItem("manabi_mv_show_v1","1"); else localStorage.removeItem("manabi_mv_show_v1"); }catch(e){} S.msg = on ? "この端末のまなびチェックのホームに「🎓 卒業の引っこし」ボタンを出すようにしました（「③ ほかにもあるよ」の中）。" : "この端末のホームの「🎓 卒業の引っこし」ボタンを出さないようにしました（2027年3月1日からは、全員のホームに出ます）。"; render(); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 async function api(op, extra){
   const body = JSON.stringify(Object.assign({ type:"admin", pass:PASS, op }, extra||{}));
@@ -474,6 +477,7 @@ function render(){
       <a class="btn" href="index.html" style="text-decoration:none;color:inherit">← まなびチェック</a>
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin:-8px 0 12px"><input type="checkbox" ${mvOn()?"checked":""} onchange="setMv(this.checked)"> この端末のまなびチェックのホームに「🎓 卒業の引っこし」ボタンを出す（ためすとき用。2027年3月1日からは全員のホームに出ます）</label>
     <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
     <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="ng" ? "「まだのもの」＝まだ掲示していない年賀状" : S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
