@@ -52,7 +52,7 @@
   .qs .c b{ color:var(--ok); }
   .msg{ padding:8px 12px; border-radius:10px; margin-bottom:10px; font-size:14px; }
   .msg.ok{ background:#E5F4EC; color:var(--ok); } .msg.ng{ background:#FDECEA; color:var(--ng); }
-  .pill{ display:inline-block; padding:1px 9px; border-radius:999px; background:#EEF0F4; font-size:12px; font-weight:700; } .pill.on{ background:#E5F4EC; color:var(--ok); }
+  .pill{ display:inline-block; padding:1px 9px; border-radius:999px; background:#EEF0F4; font-size:12px; font-weight:700; } .pill.on{ background:#E5F4EC; color:var(--ok); } .pill.warn{ background:#FDEEE6; color:#B5502F; }
   .empty{ color:var(--soft); text-align:center; padding:30px 0; }
   .note{ font-size:12px; color:var(--soft); line-height:1.6; }
   table.act{ border-collapse:collapse; width:100%; font-size:13px; }
@@ -82,6 +82,7 @@ const TABS = [
   { key:"q",    name:"✏️ もんだいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"w",    name:"🧩 まちがいづくり", flag:"承認", on:"承認ずみ", off:"未承認", doOn:"承認する", doOff:"承認を取り消す" },
   { key:"rep",  name:"🚩 問題の報告", flag:"対応済み", on:"対応済み", off:"未対応", doOn:"対応済みにする", doOff:"未対応にもどす" },
+  { key:"qc",   name:"🔍 問題の点検", flag:"", readonly:true },
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
   { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
   { key:"vt",   name:"📝 まとめテスト", flag:"", readonly:true },
@@ -93,6 +94,7 @@ const HIDE = ["ID","問題キー","問題データ","先生メモ","先生から
 let PASS = null;          // メモリの中だけ
 const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
 const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false, view:"list", ana:null, anaLoading:false, anaErr:"" };
+const QCS = { list:null, loading:false, filter:"todo", memo:{} };   // 問題の点検（2026-12-24・タブを開いたときに読みこむ）
 const NGS = { list:null, loading:false, imgs:{}, imgBusy:{} };   // みんなの年賀状（タブを開いたときに読みこむ・1月3日まで）   // まとめテストの記録（タブを開いたときに読みこむ）
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
@@ -120,7 +122,7 @@ function errText(e){
 function touch(){ S.lastAct = Date.now(); }
 setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
 document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
-function logout(m){ PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ana = null; VTS.view = "list"; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
+function logout(m){ QCS.list = null; PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ana = null; VTS.view = "list"; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
 
 async function login(){
   const el = document.getElementById("pw"); const v = el ? el.value : "";
@@ -300,6 +302,58 @@ function learnHTML(rows, cur, num){
     </table></div></details></div>`;
 }
 /* ---------- まとめテストの記録（消す） ---------- */
+/* ---------- 問題の点検（2026-12-24） ----------
+   「問題別正答率」で「要確認」になった問題（正答率が低い／誤答が1つに集中）を一覧にし、問題ない／直したい／直した を記録する。
+   記録は受け取りシートの「問題の点検」シート。「直したい」にした問題は、まとめて写して Claude にわたせる。 */
+async function qcLoad(m){
+  QCS.loading = true; render();
+  const r = await api("qclist"); QCS.loading = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  if(!Array.isArray(r.list)){ S.err = "受け取りスクリプトが、まだ新しい版になっていないようです（問題の点検を読めませんでした）。"; QCS.list = null; render(); return; }
+  QCS.list = r.list; S.err = ""; if(m) S.msg = m; render();
+}
+function qcTab(){ S.tab = "qc"; S.msg = ""; S.err = ""; if(!QCS.list) qcLoad(); else render(); }
+function qcTodo(o){ return !o.verdict || o.again; }
+async function qcSet(i, verdict){
+  const o = (QCS.list||[])[i]; if(!o || S.busy) return;
+  const el = document.getElementById("qcm"+i); const memo = el ? el.value : (o.memo||"");
+  S.busy = true; render();
+  const r = await api("qcset", { key:o.key, verdict, memo, n:o.n, pct:o.pct }); S.busy = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  o.verdict = verdict; o.memo = memo; o.again = false; o.judgedN = o.n;
+  S.msg = ({ ok:"「問題ない」にしました。", fix:"「直したい」にしました。下の「Claude にわたす一覧」に入ります。", fixed:"「直した」にしました。", "":"判定を取り消しました。" })[verdict] || ""; S.err = "";
+  render();
+}
+function qcExport(){
+  const fx = (QCS.list||[]).filter(o=>o.verdict==="fix");
+  return fx.map((o,k)=>`${k+1}. 【${o.sid}｜${o.unit}】${o.q}\n   正解：${o.a}／正答率 ${o.pct}%（${o.n}回）／いちばん多い誤答「${o.top}」${o.topN}回${o.flag?`／${o.flag}`:""}${o.memo?`\n   先生メモ：${o.memo}`:""}\n   問題キー：${o.key}`).join("\n");
+}
+function qcCopy(){ const t = document.getElementById("qcx"); if(!t) return; t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand("copy"); }catch(e2){} } S.msg = "コピーしました。Claude に「問題の点検で直したい問題です」と貼りつけてください。"; render(); }
+function qcHTML(){
+  if(QCS.loading && !QCS.list) return `<div class="card empty">読みこみ中…</div>`;
+  if(!QCS.list) return `<div class="card empty"><button class="btn" onclick="qcLoad()">問題の点検を読みこむ</button></div>`;
+  const L = QCS.list;
+  const repN = S.data && S.data.rep ? S.data.rep.rows.filter(r=>isTodo("rep",r)).length : 0;
+  const cnt = { todo:L.filter(qcTodo).length, fix:L.filter(o=>o.verdict==="fix").length, ok:L.filter(o=>o.verdict==="ok").length, fixed:L.filter(o=>o.verdict==="fixed").length };
+  const show = L.map((o,i)=>({o,i})).filter(x=> QCS.filter==="all" ? true : QCS.filter==="fix" ? x.o.verdict==="fix" : qcTodo(x.o));
+  const ex = qcExport();
+  const vl = { ok:["問題ない","on"], fix:["直したい","warn"], fixed:["直した","on"] };
+  return `<div class="card"><div class="note">「問題別正答率」で<b>要確認</b>になった問題です（10回以上答えられて正答率が40%未満、または誤答の7割以上が同じ答え）。問題文・正解・選択肢にまちがいがないかを見て、判定を押してください。
+    「問題ない」にした問題も、そのあと20回以上答えられてまだ要確認なら、もう一度ここに出ます。</div>
+    <div class="lq" style="margin-top:8px"><div class="lq-b"><div class="lq-v">${cnt.todo}</div><div class="lq-t">まだ見ていない</div></div><div class="lq-b"><div class="lq-v">${cnt.fix}</div><div class="lq-t">直したい</div></div><div class="lq-b"><div class="lq-v">${cnt.ok}</div><div class="lq-t">問題ない</div></div><div class="lq-b"><div class="lq-v">${cnt.fixed}</div><div class="lq-t">直した</div></div>
+    <div class="lq-b"><div class="lq-v">${repN}</div><div class="lq-t">🚩 児童の報告（未対応）</div>${repN?`<div class="lq-n"><a href="#" onclick="S.tab='rep';S.msg='';render();return false">報告を見る →</a></div>`:""}</div></div></div>
+    <div class="bar"><div class="seg"><button class="${QCS.filter==='todo'?'on':''}" onclick="QCS.filter='todo';render()">まだ見ていない</button><button class="${QCS.filter==='fix'?'on':''}" onclick="QCS.filter='fix';render()">直したい</button><button class="${QCS.filter==='all'?'on':''}" onclick="QCS.filter='all';render()">すべて</button></div><span class="sp"></span><button class="btn" ${QCS.loading?"disabled":""} onclick="qcLoad('最新の状態にしました。')">🔄 読みこみ直す</button></div>
+    ${cnt.fix ? `<div class="card"><b>Claude にわたす一覧（直したい ${cnt.fix}問）</b><textarea id="qcx" readonly style="width:100%;height:120px;margin-top:6px;font-size:12px">${esc(ex)}</textarea><div style="margin-top:6px"><button class="btn pri" onclick="qcCopy()">📋 コピーする</button> <span class="note">直してもらったら、それぞれ「直した」を押してください。</span></div></div>` : ""}
+    ${show.length ? show.map(({o,i})=>{
+      const tot = (o.dist||[]).reduce((a,x)=>a+x[1],0) || 1;
+      return `<div class="card"><div class="bar" style="margin:0"><span class="note">${esc(o.sid)}｜${esc(o.unit)}</span><span class="sp"></span>${o.again?`<span class="pill warn">再確認</span>`:""}${o.verdict&&vl[o.verdict]?`<span class="pill ${vl[o.verdict][1]}">${vl[o.verdict][0]}</span>`:""}<span class="pill warn">${esc(o.flag)}</span></div>
+        <div style="margin:6px 0;font-weight:700">${esc(o.q)}</div>
+        <div>正解：<b>${esc(o.a)}</b>　正答率 <b>${o.pct}%</b>（${o.n}回）</div>
+        ${(o.dist||[]).length ? `<div class="note" style="margin-top:4px">まちがえた答え：</div>${o.dist.map(x=>`<div style="display:flex;gap:6px;align-items:center;font-size:13px"><span style="flex:0 0 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x[0])}</span><span style="flex:1;background:#F1EEF8;border-radius:4px;height:10px"><span style="display:block;height:10px;border-radius:4px;background:#E07A5F;width:${Math.round(x[1]/tot*100)}%"></span></span><span style="width:3em;text-align:right">${x[1]}</span></div>`).join("")}` : ""}
+        <input id="qcm${i}" maxlength="100" placeholder="メモ（どこがおかしいか。なくてもよい）" value="${esc(o.memo||"")}" style="width:100%;margin-top:8px">
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn ok" ${S.busy?"disabled":""} onclick="qcSet(${i},'ok')">✓ 問題ない</button><button class="btn" ${S.busy?"disabled":""} onclick="qcSet(${i},'fix')">✏️ 直したい</button>${o.verdict==="fix"?`<button class="btn ok" ${S.busy?"disabled":""} onclick="qcSet(${i},'fixed')">✅ 直した</button>`:""}${o.verdict?`<button class="btn" ${S.busy?"disabled":""} onclick="qcSet(${i},'')">取り消す</button>`:""}<span class="note" style="align-self:center">問題キー：${esc(o.key)}</span></div></div>`; }).join("")
+      : `<div class="card empty">${QCS.filter==="todo" ? "まだ見ていない問題はありません。" : QCS.filter==="fix" ? "「直したい」にした問題はありません。" : "要確認の問題はまだありません（答えた回数がたまると出てきます）。"}</div>`}`;
+}
 async function vtLoadList(m){
   VTS.loading = true; render();
   const r = await api("vtlist"); VTS.loading = false;
@@ -499,8 +553,8 @@ function render(){
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-8px 0 12px"><input type="checkbox" ${mvOn()?"checked":""} onchange="setMv(this.checked)"> この端末のまなびチェックのホームに「🎓 卒業の引っこし」ボタンを出す（ためすとき用。2027年3月1日からは全員のホームに出ます）</label>
-    <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
-    <div class="bar" style="${S.tab==='act'||S.tab==='vt'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
+    <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='qc'?'qcTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
+    <div class="bar" style="${S.tab==='act'||S.tab==='vt'||S.tab==='qc'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="ng" ? "「まだのもの」＝まだ掲示していない年賀状" : S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${inboxNote()}
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
@@ -508,7 +562,7 @@ function render(){
       <button class="btn ok" ${S.busy?"disabled":""} onclick="bulkApprove('${S.tab}')">✓ 未承認の ${bulkTargets(S.tab).length}件 をまとめて承認</button>
       <span class="note">承認したあとも、児童の「🚩 問題のまちがいを知らせる」で、ちがう子2人以上から報告が来たものは自動で非公開になります（「🚩 問題の報告」タブで確認）。</span></div>` : ""}
     ${S.tab==="rep" ? `<div class="note" style="margin:0 0 10px">児童が結果画面から送った報告です。アプリの問題のまちがいは、Claude に「問題の報告を直して」と頼むと直せます。直したら「対応済みにする」を押してください。</div>` : ""}
-    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : S.tab==="ng" ? ngHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : S.tab==="qc" ? qcHTML() : S.tab==="ng" ? ngHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
 }
