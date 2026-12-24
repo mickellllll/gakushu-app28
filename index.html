@@ -9122,7 +9122,7 @@ const DATA = {
     const {choices,answer} = makeChoicesFromWrongPool(correct, wrongPool, v=>v);
     const HM = {[`${num}/${den}`]:"約分していません。分子と分母を最大公約数でわりましょう。", [`${rn+1}/${rd}`]:"分子どうしのかけ算を確かめましょう。", [`${rn}/${rd+1}`]:"分母どうしのかけ算を確かめましょう。", [`${rd}/${rn}`]:"分子と分母が反対です。"};
     return {
-      q: `${a}/${b} × ${c}/${d} を<ruby>計算<rt>けいさん</rt></ruby>しましょう。`,
+      q: `${a}/${b} × ${c}/${d} を<ruby>計算<rt>けいさん</rt></ruby>しましょう。（<ruby>約分<rt>やくぶん</rt></ruby>して<ruby>答<rt>こた</rt></ruby>えましょう）`,
       choices, answer, mhl: choices.map((c,i)=>i===answer?null:(HM[c]||null)),
       explain: `<ruby>分子<rt>ぶんし</rt></ruby>どうし・<ruby>分母<rt>ぶんぼ</rt></ruby>どうしをかけると、（${a}×${c}）/（${b}×${d}）＝${num}/${den}です。${g>1?`<ruby>約分<rt>やくぶん</rt></ruby>すると<ruby>最大公約数<rt>さいだいこうやくすう</rt></ruby>${g}でわって${correct}になります。`:`これ以上<ruby>約分<rt>やくぶん</rt></ruby>できないので${correct}のままです。`}`
     };
@@ -9231,7 +9231,7 @@ const DATA = {
 {cat:"計算", q:"8 × 9/14 を計算しましょう。", choices:["36/7","9/112","5/14","36/14"], answer:0,
  explain:"8×9/14＝72/14です。約分すると72と14の最大公約数2でわって36/7になります。"},
 {cat:"計算", q:"5/12 × 8/15 を計算しましょう。", choices:["2/9","25/32","13/27","4/9"], answer:0,
- explain:"5×8/12×15＝40/180です。約分すると40と180の最大公約数20でわって2/9になります。"},
+ explain:"（5×8）/（12×15）＝40/180です。約分すると40と180の最大公約数20でわって2/9になります。"},
 {cat:"3口の分数のかけ算", q:"1/2 × 2/3 × 3/4 を計算しましょう。", choices:["1/4","4/9","1/2","3/4"], answer:0,
  explain:"3つの分数を1つの式にまとめてから約分します。1×2×3/2×3×4＝6/24で、約分すると1/4になります。"},
 {cat:"式に表す（速さ）", q:"時速4/5kmで歩く人が、3/2時間歩いたときに進む道のりを求める式はどれですか。", choices:["4/5×3/2","4/5÷3/2","3/2÷4/5","4/5+3/2"], answer:0,
@@ -9614,7 +9614,7 @@ const DATA = {
                               },
                               {
                                     "cat": "単位換算",
-                                    "q": "8/12<ruby>時間<rt>じかん</rt></ruby>は<ruby>何<rt>なん</rt></ruby>分ですか。",
+                                    "q": "2/3<ruby>時間<rt>じかん</rt></ruby>は<ruby>何<rt>なん</rt></ruby>分ですか。",
                                     "choices": [
                                           "40分",
                                           "60分",
@@ -9622,7 +9622,7 @@ const DATA = {
                                           "12分"
                                     ],
                                     "answer": 0,
-                                    "explain": "1<ruby>時間<rt>じかん</rt></ruby>＝60分なので、60×8/12＝40分です。<ruby>時間<rt>じかん</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>を分にそろえてから<ruby>分数<rt>ぶんすう</rt></ruby>をかけましょう。"
+                                    "explain": "1<ruby>時間<rt>じかん</rt></ruby>＝60分なので、60×2/3＝40分です。<ruby>時間<rt>じかん</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>を分にそろえてから<ruby>分数<rt>ぶんすう</rt></ruby>をかけましょう。"
                               },
 {cat:"計算", q:"8 ÷ 4/9 を計算しましょう。", choices:["18","32/9","2/9","36"], answer:0,
  explain:"整数÷分数は、わる数の逆数をかけます。8÷4/9＝8×9/4＝72/4＝18です。"},
@@ -14896,7 +14896,7 @@ KANJI_UNITS.forEach(ku=>{
     const a=randInt(1,5), b=randInt(a+1,8), c=randInt(2,9), d=randInt(2,5);
     const ans=fk(a*c,b*d); const nn=a*c, dd=b*d;
     const r=out(ans,[W(fk(a*d,b*c),`わり算（逆数をかける）になっています。重さ＝1mの重さ×長さです。`),W(fk(a+c,b+d),`たし算になっています。分数のかけ算は、分子どうし・分母どうしをかけます。`),W(fk(a*c+1,dd),`かけ算を確かめましょう。`),W(fk(a*b,c*d),`かけ方がちがいます。分数のかけ算は、分子どうし・分母どうしをかけます。`),W(`${nn}/${dd}`,`約分していません。分子と分母を同じ数でわりましょう。`)],v=>v);
-    return {q:`1 m の重さが ${a}/${b} kg の ぼうが あります。この ぼう ${c}/${d} m の重さは何 kg ですか。`,...r,
+    return {q:`1 m の重さが ${a}/${b} kg の ぼうが あります。この ぼう ${c}/${d} m の重さは何 kg ですか。（${rb('約分','やくぶん')}して${rb('答','こた')}えましょう）`,...r,
       explain:`（1 m の重さ）×（長さ）で もとめます。${a}/${b} × ${c}/${d}＝${nn}/${dd}。${rb('約分','やくぶん')}して ${ans}（kg）です。`};
   }));
   add('bunsuu_kake','jump','q',mk('x_bk_j1','分数のかけ算（ランダム）',()=>{
@@ -20177,9 +20177,24 @@ function e8Term(q, rawQ){
 /*E8T_END*/
 
 
+/* ランダム問題の問題文に、約分できる分数（4/6 など）が出たら作り直す。教科書の問題は、約分した形の分数で出すため */
+function tplHasReducible(raw){
+  try{
+    let t = String(raw && raw.q || "").replace(/<rt>[^<]*<\/rt>/g,"").replace(/<[^>]+>/g,"");
+    if(/約分しましょう|約分すると|約分した|等しい分数/.test(t)) return false;
+    if(/と計算し/.test(t) && t.indexOf("を")>0) t = t.slice(0, t.indexOf("を")); /* まちがい見つけ：もとの問題の分数だけを見る（まちがった答えは約分前のままでよい） */
+    const g=(a,b)=>b?g(b,a%b):a;
+    return (t.match(/(?<![\d.])\d+\/\d+(?![\d.])/g)||[]).some(f=>{ const [n,d]=f.split("/").map(Number); return d>0 && g(n,d)>1; });
+  }catch(e){ return false; }
+}
+function tplGenerate(q){
+  let raw = q.generate();
+  for(let i=0;i<40 && tplHasReducible(raw);i++) raw = q.generate();
+  return raw;
+}
 function materializeQuestion(q){
   if(q.isTemplate && typeof q.generate === "function"){
-    const raw = q.generate(); const rawCh = raw && Array.isArray(raw.choices) ? raw.choices.slice() : [];
+    const raw = tplGenerate(q); const rawCh = raw && Array.isArray(raw.choices) ? raw.choices.slice() : [];
     const generated = tplSanitize(raw);
     try{ if(raw && Array.isArray(raw.mhl)) mhRegList(generated.q, generated.choices, raw.mhl, rawCh); }catch(e){}
     return { cat: generated.cat || q.cat, q: generated.q, choices: generated.choices, answer: generated.answer, explain: generated.explain };
