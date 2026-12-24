@@ -1999,6 +1999,15 @@ body.lay-wide .rs-l, body.lay-wide .rs-m, body.lay-wide .rs-r{ height:100%; over
 body.lay-wide .rs-l{ display:flex; flex-direction:column; gap:10px; }
 body.lay-wide .rs-l > *{ margin:0 !important; }
 body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section-title:first-child{ margin-top:4px; margin-bottom:10px; }
+.hs-goal{ border:1.5px solid #C0392B; background:#fff; color:#8a2a1c; border-radius:999px; padding:1px 10px; font-family:inherit; font-size:12.5px; cursor:pointer; }
+.hs-goal.new{ border-style:dashed; }
+.hb-card{ background:#fff; border:2px solid #2a2440; border-radius:14px; padding:10px 12px; margin:10px 0; }
+.hb-q{ font-weight:800; margin-bottom:6px; } .hb-tip{ font-size:.82rem; color:#6b6480; margin-top:6px; }
+.hb-opts{ display:flex; flex-wrap:wrap; gap:6px; }
+.hb-opt{ border:2px solid #2a2440; background:#fff; border-radius:12px; padding:6px 12px; font-family:inherit; font-weight:700; cursor:pointer; }
+.hb-opt.on{ background:#2a2440; color:#fff; }
+.hb-week{ display:flex; gap:6px; } .hb-d{ flex:1; text-align:center; border:1.5px solid #ccc; border-radius:10px; padding:4px 0; font-size:.85rem; line-height:1.4; }
+.hb-d.on{ background:#ffe1c7; border-color:#C0392B; color:#8a2a1c; font-weight:800; } .hb-d.today{ box-shadow:0 0 0 2px #2a2440 inset; }
 .map-entry{ display:flex; align-items:center; gap:8px; width:100%; margin:4px 0 6px; padding:10px 14px; border:2px solid #2a2440; border-radius:14px; background:#eafbea; font-family:inherit; font-size:.95rem; cursor:pointer; text-align:left; box-shadow:0 3px 0 #2a2440; }
 .map-entry span{ margin-left:auto; font-weight:700; }
 .map-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
@@ -19606,17 +19615,92 @@ function getBestContinuation(progress){
   days.forEach(k=>{ const t = Date.parse(k + "T12:00:00"); run = (prev !== null && Math.round((t - prev)/86400000) === 1) ? run + 1 : 1; prev = t; if(run > best) best = run; });
   return best;
 }
-/* ホームの「れんぞく学習」（2026-12-21・いけんボックスの意見から） */
+/* ===================== 習慣化のしかけ（2026-12-24） =====================
+   ① 今週の目標（週に何日やるか：3〜7日）… 毎日でなくてよい。できそうな日数を自分で決める
+   ② 自学タイム（いつやるか）… 「〜したら、まなびチェックをひらく」と、ふだんの行動のあとにつなげて決めておく
+   ③ おやすみの日 … 1週間（月〜日）に1日だけ、学習しない日があっても「れんぞく」は切れない（2日続けて休むと切れる）。
+      1日休んだだけで記録が0にもどり、やる気をなくすのをふせぐため。
+   記録は manabi_check_habit_v1（クラウドほぞんに入る）。入力は選ぶだけ（文は書かせない）。 */
+const HB_KEY = "manabi_check_habit_v1";
+const HB_WHEN = [
+  ["home","学校から帰って、手をあらったら","帰って手をあらったら"],["snack","おやつを食べ終わったら","おやつのあと"],["homework","宿題が終わったら","宿題のあと"],
+  ["dinner","夕ごはんを食べ終わったら","夕ごはんのあと"],["bath","おふろから出たら","おふろのあと"],["morning","朝、学校に着いたら","朝、学校に着いたら"],["free","自分で決めた時間に","自分で決めた時間"]
+];
+function hbLoad(){ try{ const o = JSON.parse(localStorage.getItem(HB_KEY)); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+function hbSave(o){ try{ localStorage.setItem(HB_KEY, JSON.stringify(o)); }catch(e){} }
+function hbDayKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function hbMonday(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; }
+function hbStudied(progress, key){ const r = progress.dailyLog[key]; return !!(r && r.quizzes > 0); }
+function hbWeek(progress, offset){
+  const m = hbMonday(new Date()); m.setDate(m.getDate() + 7*(offset||0));
+  const days = []; for(let i=0;i<7;i++){ const d = new Date(m); d.setDate(m.getDate()+i); days.push({ key: hbDayKey(d), done: hbStudied(progress, hbDayKey(d)), future: d > new Date() && hbDayKey(d) !== todayKey() }); }
+  return { days, n: days.filter(x=>x.done).length };
+}
+/* おやすみの日をふくめた「れんぞく」。ホームときろくの表示に使う（チケットの連続学習ボーナスは、これまでどおりの数え方） */
+function hbStreak(progress){
+  let n = 0, prevRest = false, restYesterday = false, restPend = false; const used = {};
+  const now = new Date();
+  for(let i=0;i<3650;i++){
+    const d = new Date(now); d.setDate(d.getDate()-i); const key = hbDayKey(d);
+    if(hbStudied(progress, key)){ n++; if(prevRest && restPend) restYesterday = true; prevRest = false; continue; }
+    if(i===0) continue;
+    const wk = hbDayKey(hbMonday(d));
+    if(n>0 && !prevRest && !used[wk]){ used[wk] = 1; prevRest = true; if(i===1) restPend = true; continue; }
+    if(n===0 && i===1 && !used[wk]){
+      /* きょうもきのうもまだ：おととい以前が続いていれば、きのうをおやすみにできる */
+      const d2 = new Date(now); d2.setDate(d2.getDate()-2);
+      if(hbStudied(progress, hbDayKey(d2))){ used[wk] = 1; prevRest = true; restPend = true; continue; }
+    }
+    break;
+  }
+  return { n, restYesterday };
+}
+function goHabit(){ state.view = "habit"; render(); window.scrollTo(0,0); }
+function hbSet(k, v){ const o = hbLoad(); o[k] = v; o.setAt = Date.now(); hbSave(o); render(); }
+function renderHabit(){
+  const o = hbLoad(); const pr = loadProgress(); const w = hbWeek(pr, 0), lw = hbWeek(pr, -1);
+  const dayBtns = [3,4,5,6,7].map(n=>`<button class="hb-opt ${o.days===n?'on':''}" onclick="hbSet('days',${n})">週${n}日${n===7?'（毎日）':''}</button>`).join("");
+  const whenBtns = HB_WHEN.map(([id,t,sh])=>`<button class="hb-opt ${o.when===id?'on':''}" onclick="hbSet('when','${id}')">${t}</button>`).join("");
+  const wl = ["月","火","水","木","金","土","日"];
+  screenEl.innerHTML = `
+    <h1 class="page-title">🎯 自学のやくそく</h1>
+    <p class="hm-note">「いつやるか」を決めておくと、自主学習が習慣になりやすいよ。決めたことは、ホームに出るよ。</p>
+    <div class="hb-card">
+      <div class="hb-q">① 1週間に何日、まなびチェックで自主学習をする？</div>
+      <div class="hb-opts">${dayBtns}</div>
+      <div class="hb-tip">毎日でなくてOK。少しがんばればできそうな日数にしよう。</div>
+    </div>
+    <div class="hb-card">
+      <div class="hb-q">② いつやる？（「〜したら、まなびチェックをひらく」）</div>
+      <div class="hb-opts">${whenBtns}</div>
+      <div class="hb-tip">毎日かならずすることのあとに決めると、わすれにくいよ。</div>
+    </div>
+    <div class="hb-card">
+      <div class="hb-q">📅 今週のようす（${w.n}日${o.days ? ` / 目標${o.days}日` : ""}）</div>
+      <div class="hb-week">${w.days.map((x,i)=>`<span class="hb-d ${x.done?'on':''} ${x.key===todayKey()?'today':''}">${wl[i]}<br>${x.done?'●':(x.future?'・':'○')}</span>`).join("")}</div>
+      <div class="hb-tip">先週は ${lw.n}日${o.days ? (lw.n >= o.days ? "。目標を達成できたね！" : `（目標${o.days}日）`) : ""}</div>
+    </div>
+    <div class="hb-card hb-rest">
+      <div class="hb-q">😴 おやすみの日</div>
+      <div class="hb-tip" style="font-size:.9rem;">1週間（月〜日）に1日だけなら、学習しない日があっても「れんぞく学習」は切れないよ。2日続けて休むと切れるので気をつけよう。</div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;"><button class="btn primary" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>`;
+}
+/* ホームの「れんぞく学習」（2026-12-21・いけんボックスの意見から。2026-12-24 目標・自学タイム・おやすみの日を追加） */
 function renderStreakStrip(progress, todayRec){
   if(!progress.totalQuizzes) return "";
-  const n = getContinuationStreak(progress), best = Math.max(n, getBestContinuation(progress));
+  const hs = hbStreak(progress); const n = hs.n, best = Math.max(n, getBestContinuation(progress));
   const doneToday = (todayRec.quizzes||0) > 0;
   const fire = n >= 7 ? "🔥🔥" : (n >= 1 ? "🔥" : "🌱");
   const sub = doneToday ? (n >= 2 ? "きょうも できたね！ この調子！" : "きょうは できたね！ 明日もやると 2日れんぞく！")
                         : (n >= 1 ? `きょう テストをすると <b>${n+1}日</b> れんぞくに！` : "きょう テストをすると 1日目のスタート！");
+  const o = hbLoad(); const w = hbWeek(progress, 0);
+  const when = HB_WHEN.find(x=>x[0]===o.when);
+  const goal = o.days ? `<button class="hs-goal" onclick="goHabit()">🎯 今週 <b>${w.n}</b>/${o.days}日${w.n>=o.days?' 達成！':''}${when && when[0]!=='free' ? `・${when[2]}` : ''}</button>`
+                      : `<button class="hs-goal new" onclick="goHabit()">🎯 自学のやくそくを決める</button>`;
   return `<div class="hm-streak ${doneToday?'done':''}">
     <div class="hs-main"><span class="hs-fire">${fire}</span>${n ? `<span class="hs-num">${n}</span><span class="hs-unit">日れんぞく学習中</span>` : `<span class="hs-unit">れんぞく学習を はじめよう</span>`}</div>
-    <div class="hs-sub">${sub}${best >= 2 ? `<span class="hs-best">さいこう記録 ${best}日</span>` : ""}</div>
+    <div class="hs-sub">${sub}${hs.restYesterday ? `<span class="hs-best">😴 きのうは おやすみの日</span>` : ""}${best >= 2 ? `<span class="hs-best">さいこう記録 ${best}日</span>` : ""}${goal}</div>
   </div>`;
 }
 function getContinuationStreak(progress){
@@ -26031,6 +26115,7 @@ function render(){
   if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
   if(state.view==="map") return renderMap();
+  if(state.view==="habit") return renderHabit();
   if(state.view==="review") return renderReview();
   if(state.view==="kokugo_kind") return renderKokugoKind();
   if(state.view==="shakai_kind") return renderShakaiKind();
@@ -26421,6 +26506,7 @@ function renderCrumb(){
   if(state.view==="peer"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>もんだいづくり</span>`; return; }
   if(state.view==="kanji"){ crumbEl.innerHTML = KJ.tab==="menu" ? `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>漢字ガチ練習</span>` : `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="kjGo('menu')">漢字ガチ練習</button>`; return; }
   if(isPeerQuiz()){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goPeer('menu')">もんだいづくり</button> <span>›</span> <span>みんなの問題</span>`; return; }
+  if(state.view==="habit"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>自学のやくそく</span>`; return; }
   if(state.view==="map"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goRecords()">きろく</button> <span>›</span> <span>習得マップ</span>`; return; }
   if(state.view==="records"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>きろく</span>`; return; }
   if(state.view==="cycle_pick"||state.view==="cycle_done"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>自主学習サイクル</span>`; return; }
@@ -26498,6 +26584,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
+  { date:"2026-12-24", text:"ホームの「れんぞく学習」から「🎯 自学のやくそく」を決められるようになったよ。週に何日やるか・いつやるかを決めよう。それと、1週間に1日だけなら休んでも「れんぞく」は切れない「😴 おやすみの日」ができたよ。" },
   { date:"2026-12-24", text:"「きろく」に「🗺 習得マップ」ができたよ。教科の単元が、まだ⬜・とちゅう🟨・できた🟩・身についた🌟の色でわかるよ。🟩の単元は、サイクルとたしかめで🌟にしよう！" },
   { date:"2026-12-24", text:"星のルールが少し変わったよ。サイクル完了の星は⭐10こになって、そのかわり、次の日以降の「サイクルのたしかめ」で2問以上正解すると⭐5こもらえるよ。合わせると今までと同じ⭐15こ。時間がたっても分かっていることが、いちばん大事だからね。" },
   { date:"2026-12-24", text:"問題に答える前に「🤔 自信がない」をおせるようになったよ。当てずっぽうで正解した問題も、あしたの「きょうの復習」でもう一度出るから、ほんとうに分かるまで練習できるよ。" },
@@ -26836,7 +26923,7 @@ function renderReview(){
 function renderRecords(){
   const progress = loadProgress();
   const days14 = getRecentDays(progress, 14);
-  const continuationDays = getContinuationStreak(progress);
+  const continuationDays = hbStreak(progress).n;
   const wrongCount = loadWrongList().length;
   const statsData = loadStats();
   const unitStatsSorted = Object.values(statsData.units)
