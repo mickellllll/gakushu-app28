@@ -27050,12 +27050,7 @@ function renderHome(){
     ${renderPigNews()}
     ${typeof evHomeBanner==="function" ? evHomeBanner().replace('class="ev-banner"','class="ev-banner ev-b-tall"') : ""}
     ${renderSendBar()}
-    <div class="mascot-row">
-      <div class="mascot-emoji">🦉</div>
-      <div class="mascot-bubble">${greeting} ${hasHistory ? `きょうは <b>${todayRec.quizzes}回</b>・⭐<b>${todayRec.stars}こ</b>。ぜんぶで⭐<b>${progress.totalStars}こ</b>！` : "きょうもいっしょにがんばろう！"}</div>
-    </div>
     ${renderStreakStrip(progress, todayRec)}
-    ${renderTitleStrip()}
 
     <div class="hm-sec">① 自主学習</div>
     ${renderCycleCard("home")}
@@ -27074,6 +27069,11 @@ function renderHome(){
         <div class="hm-reco-t"><span class="hm-reco-l">🎯 きょうのおすすめ</span><b>${subjectMeta(recommended.subjectId).kanji}：${recommended.name}</b></div>
         <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}')">やってみる</button>
       </div>` : ""}
+    <div class="mascot-row">
+      <div class="mascot-emoji">🦉</div>
+      <div class="mascot-bubble">${greeting} ${hasHistory ? `きょうは <b>${todayRec.quizzes}回</b>・⭐<b>${todayRec.stars}こ</b>。ぜんぶで⭐<b>${progress.totalStars}こ</b>！` : "きょうもいっしょにがんばろう！"}</div>
+    </div>
+    ${renderTitleStrip()}
 
     </div><div class="hm-col">
     ${typeof evHomeBanner==="function" ? evHomeBanner().replace('class="ev-banner"','class="ev-banner ev-b-wide"') : ""}
@@ -27092,19 +27092,27 @@ function renderHome(){
     </div>
 
     <div class="hm-sec">③ ほかにもあるよ</div>
-    <div class="hm-mini-grid">
-      ${mvHomeBtnHTML()}
+    <div class="hm-grps">
+      <div class="hm-grp hm-grp-full"><div class="hm-grp-t">📝 テストで力をたしかめる</div><div class="hm-mini-grid">
       <button class="hm-mini hm-vtest" onclick="goVtest()"><span class="e">📝</span><span class="t"><b>まとめテスト</b><small>${(()=>{ const v = vtLoad(); const nd = VT_FORMS.filter(f=>v.done[f.id]).length; return v.cur ? "とちゅうから続けられるよ" : (nd ? `${nd}回 受けたよ` : "先生の合図で受けよう"); })()}</small></span></button>
+      ${hasHistory ? `<button class="hm-mini hm-mock" onclick="goMockMenu()"><span class="e">📝</span><span class="t"><b>実力チェックテスト</b><small>4教科ミックス・教科まとめ</small></span></button>` : ""}
       <button class="hm-mini hm-ctest" onclick="goCtest()"><span class="e">🏆</span><span class="t"><b>挑戦テスト</b><small>つくって みんなと競おう</small></span></button>
-      ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
-      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); if(typeof evOtoOpen==="function" && evOtoOpen() && !evOtoUsed()) return "🎍 期間限定ガチャ開催中！"; return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
-      <button class="hm-mini hm-meter" onclick="goMeter()"><span class="e">📊</span><span class="t"><b>みんなのまなび</b><small>学級の今週の取り組み</small></span></button>
+      ${mvHomeBtnHTML()}
+      </div></div>
+      <div class="hm-grp"><div class="hm-grp-t">✏️ 練習する・つくる</div><div class="hm-mini-grid">
       <button class="hm-mini hm-kanji" onclick="goKanji()"><span class="e">🖋</span><span class="t"><b>漢字ガチ練習</b><small>${kjDue?`わすれそうな漢字 ${kjDue}こ`:"ノートに書いて おぼえよう"}</small></span></button>
       <button class="hm-mini hm-peer" onclick="goPeer()"><span class="e">✏️</span><span class="t"><b>もんだいづくり</b><small>${peerN?`みんなの問題 ${peerN}問`:"つくって しょうごうUP"}</small></span></button>
-      ${hasHistory ? `<button class="hm-mini hm-mock" onclick="goMockMenu()"><span class="e">📝</span><span class="t"><b>実力チェックテスト</b><small>4教科ミックス・教科まとめ</small></span></button>` : ""}
+      </div></div>
+      <div class="hm-grp"><div class="hm-grp-t">👥 クラス</div><div class="hm-mini-grid">
+      <button class="hm-mini hm-meter" onclick="goMeter()"><span class="e">📊</span><span class="t"><b>みんなのまなび</b><small>学級の今週の取り組み</small></span></button>
+      <button class="hm-mini hm-idea" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>先生に送ろう</small></span></button>
+      ${(()=>{ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } })() ? `<a class="hm-mini hm-teacher" href="teacher.html"><span class="e">👩‍🏫</span><span class="t"><b>先生用ページ</b><small>この端末だけに出ています</small></span></a>` : ""}
+      </div></div>
+      <div class="hm-grp"><div class="hm-grp-t">🎁 ごほうび</div><div class="hm-mini-grid">
+      <button class="hm-mini hm-gacha" onclick="goGacha()"><span class="e">🎰</span><span class="t"><b>ほしガチャ</b><small>${(()=>{ const g = gcLoad(); if(typeof evOtoOpen==="function" && evOtoOpen() && !evOtoUsed()) return "🎍 期間限定ガチャ開催中！"; return g.init ? `使える星 ⭐${g.stars}こ` : "ためた星でキャラ集め"; })()}</small></span></button>
       <button class="hm-mini hm-reward ${gameState.ticketBalance>=1?'':'locked'}" onclick="goGame()"><span class="e">🎫</span><span class="t"><b>ご褒美学習アプリ♡</b><small>チケット ${gameState.ticketBalance}枚</small></span></button>
+      </div></div>
     </div>
-    <button class="hm-mini hm-idea hm-idea-big" onclick="goIdea()"><span class="e">💬</span><span class="t"><b>いけんボックス</b><small>「こんな問題がほしい！」「ここがこまる」を先生に送ろう</small></span><span class="go">→</span></button>
 
     ${hasHistory ? `
       <button class="records-link hm-records" onclick="goRecords()">
@@ -30327,6 +30335,13 @@ body.lay-wide .app[data-view="home"] .hm-mini .e{ font-size:17px !important; }
 body.lay-wide .app[data-view="home"] .hm-mini b{ font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
 body.lay-wide .app[data-view="home"] .hm-mini small{ font-size:10px !important; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 body.lay-wide .app[data-view="home"] .hm-records{ padding:6px 14px !important; }
+
+.hm-grps{ display:flex; flex-direction:column; gap:10px; }
+.hm-grp-t{ font-size:12px; font-weight:800; color:var(--ink-soft); margin:0 2px 5px; }
+body.lay-wide .app[data-view="home"] .hm-grps{ display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+body.lay-wide .app[data-view="home"] .hm-grp-full{ grid-column:1 / -1; }
+body.lay-wide .app[data-view="home"] .hm-grp:not(.hm-grp-full) .hm-mini-grid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+body.lay-wide .app[data-view="home"] .hm-grp-t{ font-size:11px; margin-bottom:3px; }
 </style>
 </body>
 </html>
