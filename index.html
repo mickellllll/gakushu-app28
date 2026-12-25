@@ -29930,7 +29930,7 @@ function evSugoHTML(s){
   let status;
   if(today < EV.sugoFrom) status = `すごろくは、終業式の<b>12月24日</b>からはじまるよ。`;
   else if(pos >= EV.goal) status = s.goal ? `ゴールしたよ！「${c.name}」は、もう受けとったよ。` : `ゴール！ おめでとう！`;
-  else if(today > EV.sugoTo) status = `すごろくは1月5日でおしまい。${pos}マス進んだよ。よくがんばったね！`;
+  else if(today > EV.sugoTo) status = pos > 0 ? `すごろくは1月5日でおしまい。${pos}マス進んだよ。よくがんばったね！` : `すごろくは1月5日でおしまい。`;
   else status = doneToday ? `きょうはもう1マス進んだよ！ また明日、サイクルを1回やろう。` : `きょう<b>サイクル（ノートを使った自主学習）を1回</b>終えると、1マス進むよ。`;
   return `<div class="ev-box ev-sugo">
     <div class="ev-h">🎲 冬休みすごろく<small>12月24日 〜 1月5日（13日間）</small></div>
@@ -30044,9 +30044,12 @@ function evHomeBanner(){
   if(!evActive()) return "";
   const r = evRaid(); let pct = "";
   if(r){ const left = Math.max(0, Number(r.hp) - Number(r.dmg)); pct = left <= 0 ? "レイドボスをしずめた！" : `レイドボス HP のこり ${mtNum(left)}`; }
-  const oto = evOtoOpen() && !evOtoUsed();
+  const d = evToday();
+  const oto = EV.otoDays.indexOf(d) >= 0 && evOtoOpen() && !evOtoUsed();   /* 先生も、お正月の3日間だけ案内する */
+  const sub = d > EV.raidTo ? "1月12日まで：レイドボスとすごろくの結果を見よう"
+    : (pct || (d > EV.otoDays[EV.otoDays.length-1] ? "レイドボス・すごろく（1月5日まで）" : "レイドボス・すごろく・お正月限定ガチャ"));
   if(!evPublic()) return `<button class="ev-banner" onclick="goEvent()"><span class="e">🎍</span><span class="t"><b>冬休みイベント（先生だけ表示中）</b><small>児童には 12月24日 から表示されます</small></span><span class="arrow">→</span></button>`;
-  return `<button class="ev-banner" onclick="${oto ? "goGachaLim()" : "goEvent()"}"><span class="e">🎍</span><span class="t"><b>冬休みイベント</b><small>${oto ? "🎍 お正月限定ガチャが回せるよ！（ほしガチャへ）" : (pct || "レイドボス・すごろく・お正月限定ガチャ")}</small></span><span class="arrow">→</span></button>`;
+  return `<button class="ev-banner" onclick="${oto ? "goGachaLim()" : "goEvent()"}"><span class="e">🎍</span><span class="t"><b>冬休みイベント</b><small>${oto ? "🎍 お正月限定ガチャが回せるよ！（ほしガチャへ）" : sub}</small></span><span class="arrow">→</span></button>`;
 }
 
 /* お正月限定ガチャを1回まわす（星は使わない・1日の回数にも数えない） */
