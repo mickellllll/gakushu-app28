@@ -2029,6 +2029,37 @@ body.lay-wide .rs-m > .section-title:first-child, body.lay-wide .rs-r > .section
 .cf-btn{ border:2px dashed #b8a37a; background:#fffaf0; color:#6b5a3a; border-radius:999px; padding:5px 14px; font-weight:700; font-size:.92rem; cursor:pointer; font-family:inherit; }
 .cf-btn.on{ border-style:solid; border-color:#e08a1e; background:#ffe7c2; color:#8a4b00; }
 .cf-btn:disabled{ opacity:.75; cursor:default; }
+.mk-row{ gap:6px; }
+.mk-lbl{ font-weight:700; color:#6b5a3a; font-size:.9rem; }
+.mk-btn{ border:2px solid #d9cfb8; background:#fffaf0; color:#6b5a3a; border-radius:999px; padding:4px 11px; font-weight:700; font-size:.88rem; cursor:pointer; font-family:inherit; }
+.mk-btn.on{ border-color:#e08a1e; background:#ffe7c2; color:#8a4b00; }
+.mk-done{ font-weight:700; color:#8a4b00; font-size:.9rem; }
+.mk-pt{ font-weight:800; font-size:.9rem; color:#666; }
+.mk-pt.up{ color:#1f8a4c; } .mk-pt.down{ color:#c0392b; }
+.mk-rule{ margin-top:4px; font-size:.85rem; } .mk-rule summary{ cursor:pointer; color:#8a6d3b; }
+.gst-row{ background:#f4f1fb; border:1px solid #dcd3f3; border-radius:10px; padding:4px 10px; margin:4px 0 6px; font-size:.85rem; }
+.gst-line{ display:flex; align-items:center; gap:8px; }
+.gst-who{ width:7.2em; font-weight:700; color:#5b4a8b; white-space:nowrap; }
+.gst-dots{ display:flex; gap:4px; flex:1; }
+.gst-dots i{ width:14px; height:14px; border-radius:50%; background:#e3def0; display:inline-block; }
+.gst-dots i.o{ background:#2f9e5b; } .gst-dots i.x{ background:#d9534f; }
+.gst-n{ font-weight:700; color:#5b4a8b; white-space:nowrap; }
+.pig-card{ border:2px dashed #e7a3b6 !important; background:#fff5f8 !important; }
+.sp-card{ border:2px dashed #7fc1cf !important; background:#f0fafc !important; }
+.pig-q{ margin-bottom:6px; }
+.pig-sol{ background:#fff8fa; border:2px solid #f3c6d3; border-radius:10px; padding:6px 12px; font-size:.98em; }
+.pig-l{ padding:3px 0; border-bottom:1px dashed #f0d5dd; } .pig-l:last-child{ border-bottom:none; }
+.pig-l b{ color:#c2557a; margin-right:4px; }
+.pig-ask{ margin-top:6px; font-size:.9em; color:#7a4a5a; font-weight:700; }
+.sp-ja{ font-size:2rem; font-weight:800; text-align:center; margin:18px 0 4px; color:#1F4E5A; }
+.sp-sub{ text-align:center; color:#4a6b73; margin-bottom:14px; }
+.sp-mic{ display:flex; justify-content:center; margin:10px 0; }
+.sp-btn{ font-size:1.15rem; padding:14px 26px; }
+.sp-btn.on{ background:#e05a5a !important; }
+.sp-heard{ text-align:center; margin:8px 0; font-size:1.05rem; }
+.sp-ans{ text-align:center; margin:10px 0; font-size:1.1rem; display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; }
+.sp-note{ font-size:.8rem; color:#777; margin-top:14px; }
+
 .cf-note{ font-size:.8rem; color:#8a7b62; }
 .cf-tag{ display:inline-block; margin-left:8px; font-size:.78rem; background:#ffe7c2; color:#8a4b00; border-radius:6px; padding:1px 6px; }
 body.lay-wide .rs-pager{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
@@ -20763,7 +20794,7 @@ function startQuiz(unitId, levelId){
   state.ticketsEarnedThisQuiz = 0;
   state.lastTicketWasLazy = false;
   state.isReviewQuiz = false; state.isTargetQuiz = false;
-  state.isMockExam = false;
+  state.isMockExam = false; state.pigQuiz = false; state.mkRes = null; state.ghRes = null;
   state.repWarn = gcRepNote(state.subjectId + ":" + unitId + (levelId ? ":" + levelId : ""));
   if(state.cyclePick){
     // 自主学習サイクルの「1回目のテスト」として開始する（従来のチケット用カウントには入れない）
@@ -20788,17 +20819,352 @@ let autoAdvanceToken = 0;
 function cfOn(){
   return state.view === "quiz" && !state.isMockExam && !isPeerQuiz() && !gkActive() && !isChuSubject(state.subjectId) && !state.isReviewQuiz;
 }
-function toggleUnsure(){
+function toggleUnsure(){ setConf(state.conf===1 ? 2 : 1); }
+/* ===== 自信メーター（見きわめ力）2026-12-25 =====
+   答える前に、自信を「🤔ない・🙂ふつう・😎ある」からえらぶ（えらばなければ「ふつう」）。
+   当たり外れで「見きわめポイント」が増えたり減ったりする。ごほうびの星とは別もの。
+   点のつけ方：自信ある 正解+3／まちがい−3、ふつう +2／−1、自信ない +1／0。
+   こうしておくと、正直に自信をえらんだときにいちばん点が高くなる（分かっている度を正しく見きわめる力が育つ）。
+   「自信ない」は、これまでの「自信がない」と同じあつかい（正解でも、あした「きょうの復習」に出る）。 */
+const MK_KEY = "manabi_check_mikiwame_v1";
+const MK_PT = { 1:[1,0], 2:[2,-1], 3:[3,-3] };
+const MK_LABEL = { 1:"🤔 自信ない", 2:"🙂 ふつう", 3:"😎 自信ある" };
+function mkLoad(){ try{ const o = JSON.parse(localStorage.getItem(MK_KEY)||"null"); if(o && typeof o==="object") return Object.assign({pts:0,n:0,hiN:0,hiOk:0,loN:0,loOk:0},o); }catch(e){} return {pts:0,n:0,hiN:0,hiOk:0,loN:0,loOk:0}; }
+function mkSave(o){ try{ localStorage.setItem(MK_KEY, JSON.stringify(o)); }catch(e){} }
+function mkPt(conf, correct){ const p = MK_PT[conf||2]; return correct ? p[0] : p[1]; }
+function setConf(n){
   if(state.locked) return;
-  state.unsure = !state.unsure;
-  const b = document.getElementById("cfBtn");
-  if(b){ b.classList.toggle("on", state.unsure); b.textContent = "🤔 自信がない" + (state.unsure ? "（ON）" : ""); }
+  state.conf = n; state.unsure = (n===1);
+  document.querySelectorAll(".mk-btn").forEach(b=>b.classList.toggle("on", +b.dataset.c===n));
 }
+/* 1回のテストの結果を、見きわめの記録にたす */
+function mkRecord(answers){
+  const list = answers.filter(a=>a.conf);
+  if(!list.length) return null;
+  const o = mkLoad();
+  let pts = 0;
+  list.forEach(a=>{ pts += mkPt(a.conf, a.correct); o.n++; if(a.conf===3){ o.hiN++; if(a.correct) o.hiOk++; } if(a.conf===1){ o.loN++; if(a.correct) o.loOk++; } });
+  o.pts += pts; mkSave(o);
+  return { pts, total:o.pts, list };
+}
+function mkRowHTML(locked){
+  const c = state.conf || 2;
+  if(locked){
+    const a = state.answers[state.answers.length-1];
+    const p = a && a.conf ? mkPt(a.conf, a.correct) : 0;
+    return `<div class="cf-row mk-row"><span class="mk-done">${MK_LABEL[c]}</span><span class="mk-pt ${p>0?'up':p<0?'down':''}">🎯 見きわめ ${p>0?'+':''}${p}</span>${a && a.conf===1 && a.correct ? `<span class="cf-note">自信がなかった問題は、あした「きょうの復習」で出るよ</span>` : ""}</div>`;
+  }
+  return `<div class="cf-row mk-row"><span class="mk-lbl">自信は？</span>${[1,2,3].map(n=>`<button type="button" class="mk-btn ${c===n?'on':''}" data-c="${n}" onclick="setConf(${n})">${MK_LABEL[n]}</button>`).join("")}</div>`;
+}
+function mkResultHTML(){
+  const r = state.mkRes; if(!r) return "";
+  const hi = r.list.filter(a=>a.conf===3), lo = r.list.filter(a=>a.conf===1);
+  const hiOk = hi.filter(a=>a.correct).length, loOk = lo.filter(a=>a.correct).length;
+  let tip = "";
+  if(hi.length && hi.length - hiOk >= 2) tip = "「自信ある」でまちがえた問題があるね。思いこみに気をつけて、解説で理由を確かめよう。";
+  else if(lo.length && loOk >= 2 && loOk === lo.length) tip = "「自信ない」でも全部正解！ もっと自分を信じていいよ。";
+  else if(hi.length && hiOk === hi.length && hi.length >= 3) tip = "「自信ある」は全部正解。自分の分かっている度を、正しく見きわめられているね。";
+  else tip = "自信を正直にえらぶほど、見きわめポイントはたまりやすくなるよ。";
+  return `<div class="sr-res mk-res"><b>🎯 見きわめポイント ${r.pts>0?'+':''}${r.pts}</b>（これまでの合計 ${r.total}）<br>
+    <small>😎 自信ある：${hi.length}問中 ${hiOk}問正解　🤔 自信ない：${lo.length}問中 ${loOk}問正解</small><br>${tip}
+    ${lo.length && loOk ? `<br><small>自信がなかったのに正解した問題は、あした「きょうの復習」でもう一度出るよ。</small>` : ""}
+    <details class="mk-rule"><summary>点のつけ方</summary>😎 自信ある：正解 +3／まちがい −3　🙂 ふつう：+2／−1　🤔 自信ない：+1／0<br>本当に分かっているときは「自信ある」、まよったら「自信ない」をえらぶと、いちばん点が高くなるよ。</details></div>`;
+}
+
+/* ===== 過去の自分とゴーストバトル 2026-12-25 =====
+   同じ単元（レベル）を前にやったときの自分が「ゴースト」になって、いっしょに進む。
+   勝ち負けは、まず正解の数。同じなら時間で決める（速さより正確さが先）。
+   友だちとはくらべない。くらべるのは、前の自分だけ。 */
+const GH_KEY = "manabi_check_ghost_v1";
+function ghLoadAll(){ try{ const o = JSON.parse(localStorage.getItem(GH_KEY)||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+function ghKey(){ return state.subjectId + ":" + state.unitId + (state.levelId ? ":" + state.levelId : ""); }
+function ghOn(){
+  return state.view==="quiz" && !!state.subjectId && !!state.unitId && !state.isMockExam && !state.isReviewQuiz && !state.isTargetQuiz && !isPeerQuiz() && !gkActive() && !state.pigQuiz;
+}
+let ghTimer = null;
+function ghInit(){
+  state.ghStart = Date.now(); state.ghRes = null;
+  if(!ghOn()){ state.ghost = null; return; }
+  const g = ghLoadAll()[ghKey()];
+  state.ghost = (g && Array.isArray(g.ts) && g.ts.length === state.quiz.length) ? g : null;
+}
+function ghTimerOn(){ if(state.ghost && !ghTimer) ghTimer = setInterval(ghTick, 400); }
+function ghTick(){
+  const el = document.getElementById("gstRow");
+  if(state.view!=="quiz" || !el || !state.ghost){ clearInterval(ghTimer); ghTimer = null; return; }
+  el.innerHTML = gstRowInner();
+}
+function gstRowInner(){
+  const g = state.ghost, t = Date.now() - (state.ghStart||Date.now());
+  let gn = 0; while(gn < g.ts.length && g.ts[gn] <= t) gn++;
+  const gok = g.cs.slice(0,gn).filter(x=>x).length;
+  const me = state.answers, mok = me.filter(a=>a.correct).length;
+  const dots = (arr,n,len)=>Array.from({length:len},(_,i)=>i<n ? `<i class="${arr[i]?'o':'x'}"></i>` : `<i></i>`).join("");
+  return `<div class="gst-line"><span class="gst-who">👻 前回のきみ</span><span class="gst-dots">${dots(g.cs,gn,g.ts.length)}</span><span class="gst-n">正解 ${gok}</span></div>
+          <div class="gst-line"><span class="gst-who">🧒 いまのきみ</span><span class="gst-dots">${dots(me.map(a=>a.correct),me.length,state.quiz.length)}</span><span class="gst-n">正解 ${mok}</span></div>`;
+}
+function gstRowHTML(){ return state.ghost ? `<div class="gst-row" id="gstRow">${gstRowInner()}</div>` : ""; }
+/* テストが終わったら、前回と勝負して、今回の自分を次のゴーストにする */
+function ghFinish(){
+  state.ghRes = null;
+  if(!state.subjectId || !state.unitId || state.isMockExam || state.isReviewQuiz || state.isTargetQuiz || state.pigQuiz) return;
+  if(!state.ghStart || state.answers.length !== state.quiz.length) return;
+  const ts = state.answers.map(a=>a.gt||0), cs = state.answers.map(a=>a.correct?1:0);
+  const all = ghLoadAll(), k = ghKey(), prev = state.ghost;
+  const ok = cs.reduce((s,x)=>s+x,0), time = ts[ts.length-1]||0;
+  if(prev){
+    const pok = prev.cs.reduce((s,x)=>s+x,0), ptime = prev.ts[prev.ts.length-1]||0;
+    let res = ok>pok ? "win" : ok<pok ? "lose" : (time < ptime - 2000 ? "winT" : time > ptime + 2000 ? "loseT" : "draw");
+    state.ghRes = { res, ok, pok, time, ptime, n: cs.length };
+  } else state.ghRes = { res:"first" };
+  all[k] = { d: new Date().toISOString().slice(0,10), ts, cs };
+  try{ localStorage.setItem(GH_KEY, JSON.stringify(all)); }catch(e){}
+}
+function ghResultHTML(){
+  const r = state.ghRes; if(!r) return "";
+  const mmss = ms=>{ const s = Math.round(ms/1000); return `${Math.floor(s/60)}分${String(s%60).padStart(2,"0")}秒`; };
+  if(r.res==="first") return `<div class="sr-res gst-res">👻 次にこの単元をやるときは、今回のきみが「ゴースト」になっていっしょに走るよ。前の自分に勝てるかな？</div>`;
+  const head = { win:"🏆 前回のきみに勝った！", lose:"👻 前回のきみの勝ち…", winT:"🏆 正解の数は同じ。時間で前回のきみに勝った！", loseT:"👻 正解の数は同じ。時間で前回のきみの勝ち", draw:"🤝 前回のきみと引き分け" }[r.res];
+  const tail = (r.res==="win"||r.res==="winT") ? "前の自分より、たしかに伸びているよ。" : r.res==="draw" ? "前と同じ力は、ちゃんと残っているね。" : "まちがえた問題をノートでふくしゅうして、もう一度ちょうせんしよう。";
+  return `<div class="sr-res gst-res"><b>${head}</b><br><small>正解：いまのきみ ${r.ok}問 ／ 前回 ${r.pok}問　時間：${mmss(r.time)} ／ ${mmss(r.ptime)}</small><br>${tail}<br><small>勝ち負けは、まず正解の数で決まるよ。速さより、ていねいさ！</small></div>`;
+}
+
+/* ===== ぶたちゃんのまちがいを直せ（算数）2026-12-25 =====
+   ぶたちゃんが途中の式を書いて問題を解く。どこか1行だけがまちがっているので、その行を見つける。
+   答えを当てるのではなく、考え方の正しさを見る問題（説明する力・見直す力を育てる）。
+   問題は毎回その場で作る（数がかわる）。まちがいの行より後は、まちがった値のまま計算が続く（本当にありそうなまちがい方）。 */
+const PIG_N = 7;
+function pigGcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function pigFrac(n,d){ const g = pigGcd(n,d); n/=g; d/=g; return d===1 ? String(n) : `${n}/${d}`; }
+function pigPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function pigNum(x){ return Number.isInteger(x) ? String(x) : String(Math.round(x*1000)/1000); }
+const PIG_GENS = [
+  /* 速さ：時速と分 */
+  function(){
+    let v,t; do{ v = pigPick([30,36,40,48,54,60,72,90]); t = pigPick([10,15,20,25,30,40,45,50]); }while((v*t)%60);
+    const D = v*t/60, k = pigPick([0,1,3]);
+    const T  = k===0 ? `${t}/100` : `${t}/60`;
+    const Tv = k===0 ? t/100 : t/60;
+    const l1 = k===0 ? `${t}分 ＝ ${t}/100 時間` : `${t}分 ＝ ${t}/60 時間 ＝ ${pigFrac(t,60)} 時間`;
+    const l2 = k===1 ? `道のり ＝ 時間 ÷ 速さ` : `道のり ＝ 速さ × 時間`;
+    const l3 = k===1 ? `＝ ${pigFrac(t,60)} ÷ ${v}` : `＝ ${v} × ${k===0 ? T : pigFrac(t,60)}`;
+    const val = k===1 ? pigFrac(t, 60*v) : k===3 ? pigNum(D + pigPick([10,-6,6])) : pigNum(v*Tv);
+    return { cat:"速さ", prob:`時速 ${v} km で ${t}分 進むと、何 km 進みますか。`, lines:[l1,l2,l3,`＝ ${val} km`], k,
+      why:[`1時間は100分ではなく60分です。${t}分は ${t}/60時間（${pigFrac(t,60)}時間）です。`,
+           `道のりは「速さ × 時間」で求めます。「時間 ÷ 速さ」では道のりは出ません。`, "",
+           `${v} × ${pigFrac(t,60)} の計算がちがいます。`][k], ans:`${D} km` };
+  },
+  /* 円の面積：直径から */
+  function(){
+    const r = pigPick([3,4,5,6,7,8,10]), d = r*2, A = Math.round(r*r*314)/100, k = pigPick([0,1,3]);
+    const rr = k===0 ? d*2 : r;
+    const l1 = k===0 ? `半径 ＝ ${d} × 2 ＝ ${d*2} cm` : `半径 ＝ ${d} ÷ 2 ＝ ${r} cm`;
+    const l2 = k===1 ? `円の面積 ＝ 半径 × 2 × 3.14` : `円の面積 ＝ 半径 × 半径 × 3.14`;
+    const l3 = k===1 ? `＝ ${r} × 2 × 3.14` : `＝ ${rr} × ${rr} × 3.14`;
+    const val = k===1 ? Math.round(r*2*314)/100 : k===3 ? Math.round(r*2*314)/100 : Math.round(rr*rr*314)/100;
+    return { cat:"円の面積", prob:`直径 ${d} cm の円の面積は何 cm² ですか。`, lines:[l1,l2,l3,`＝ ${pigNum(val)} cm²`], k,
+      why:[`半径は、直径の半分です。${d} ÷ 2 ＝ ${r} cm です。`,
+           `円の面積は「半径 × 半径 × 3.14」です。「半径 × 2 × 3.14」は円周の長さの式です。`, "",
+           `${r} × ${r} を ${r} × 2 と計算してしまっています。${r} × ${r} ＝ ${r*r} です。`][k], ans:`${pigNum(A)} cm²` };
+  },
+  /* 分数÷分数 */
+  function(){
+    let a,b,c,d; do{ b = pigPick([3,4,5,6,7,8,9]); a = 1+Math.floor(Math.random()*(b-1)); d = pigPick([3,4,5,6,7,8,9]); c = 1+Math.floor(Math.random()*(d-1)); }
+      while(pigGcd(a,b)>1 || pigGcd(c,d)>1 || pigGcd(a*d,b*c)===1 || a*d===b*c);
+    const k = pigPick([0,1,2,3]), N = a*d, M = b*c;
+    const l1 = k===0 ? `${a}/${b} ÷ ${c}/${d} ＝ ${b}/${a} × ${c}/${d}` : `${a}/${b} ÷ ${c}/${d} ＝ ${a}/${b} × ${d}/${c}`;
+    const n2 = k===0 ? b*c : N, m2 = k===0 ? a*d : M;
+    const l2 = k===0 ? `＝ (${b}×${c})/(${a}×${d})` : k===1 ? `＝ (${a}+${d})/(${b}+${c})` : `＝ (${a}×${d})/(${b}×${c})`;
+    const n3 = k===1 ? a+d : k===2 ? N+pigPick([1,2]) : n2, m3 = k===1 ? b+c : m2;
+    const g = pigGcd(n3,m3);
+    const l4 = k===3 ? `＝ ${N/pigGcd(N,M)}/${M}` : `＝ ${pigFrac(n3,m3)}`;
+    return { cat:"分数のわり算", prob:`${a}/${b} ÷ ${c}/${d} を計算しましょう。`, lines:[l1,l2,`＝ ${n3}/${m3}`,l4], k,
+      why:[`わり算は、わる数（後ろの ${c}/${d}）を逆数の ${d}/${c} にしてかけます。わられる数を逆数にしてはいけません。`,
+           `分数のかけ算は、分母どうし・分子どうしを「かけ」ます。たしてはいけません。`,
+           `${a}×${d} ＝ ${N} です。かけ算の答えがちがいます。`,
+           `約分は、分母と分子を同じ数でわります。分子だけをわってはいけません。`][k], ans: pigFrac(N,M) };
+  },
+  /* 比 */
+  function(){
+    let x,y,m; do{ x = pigPick([2,3,4,5]); y = pigPick([3,4,5,6,7,8,9]); m = pigPick([2,3,4,5,6]); }while(x===y || pigGcd(x,y)>1);
+    const X = x*m, k = pigPick([0,1,3]), dlt = X - x;
+    const l1 = k===0 ? `${x} → ${X} は、${X} − ${x} ＝ ${dlt} ふえている` : `${x} → ${X} は、${X} ÷ ${x} ＝ ${m} 倍`;
+    const l2 = k===0 ? `だから、${y} にも ${dlt} をたす` : k===1 ? `だから、${y} に ${m} をたす` : `だから、${y} も ${m} 倍する`;
+    const l3 = k===0 ? `□ ＝ ${y} ＋ ${dlt}` : k===1 ? `□ ＝ ${y} ＋ ${m}` : `□ ＝ ${y} × ${m}`;
+    const val = k===0 ? y+dlt : k===1 ? y+m : k===3 ? y*m + pigPick([1,-1,2]) : y*m;
+    return { cat:"比", prob:`${x} : ${y} ＝ ${X} : □ の □ にあてはまる数を求めましょう。`, lines:[l1,l2,l3,`＝ ${val}`], k,
+      why:[`等しい比では、前の数と後ろの数に「同じ数をかけ」ます。ひき算で「いくつふえたか」を考えてはいけません。`,
+           `${x} を ${m} 倍したので、${y} も ${m} 倍します。たしてはいけません。`, "",
+           `${y} × ${m} ＝ ${y*m} です。かけ算の答えがちがいます。`][k], ans: String(y*m) };
+  },
+  /* 文字と式 */
+  function(){
+    const a = pigPick([3,4,5,6,7,8]), x = pigPick([4,5,6,7,8,9,12]), b = pigPick([5,8,10,12,15,20]), c = a*x + b;
+    const k = pigPick([0,1,2,3]);
+    const r1 = k===0 ? c+b : c-b;
+    const l1 = k===0 ? `x × ${a} ＝ ${c} ＋ ${b}` : `x × ${a} ＝ ${c} − ${b}`;
+    const r2 = k===1 ? r1 + pigPick([10,-10]) : r1;
+    const l3 = k===2 ? `x ＝ ${r2} × ${a}` : `x ＝ ${r2} ÷ ${a}`;
+    const v4 = k===2 ? r2*a : k===3 ? x + pigPick([1,-1,2]) : r2/a;
+    return { cat:"文字と式", prob:`x × ${a} ＋ ${b} ＝ ${c} の x を求めましょう。`, lines:[l1,`x × ${a} ＝ ${r2}`,l3,`x ＝ ${pigNum(v4)}`], k,
+      why:[`${b} をたす前の数を考えるので、${c} から ${b} を「ひき」ます。`,
+           `${c} − ${b} ＝ ${c-b} です。ひき算の答えがちがいます。`,
+           `${a} をかける前の数を考えるので、${a} で「わり」ます。`,
+           `${c-b} ÷ ${a} ＝ ${x} です。わり算の答えがちがいます。`][k], ans:`x ＝ ${x}` };
+  },
+  /* 比例 */
+  function(){
+    const kk = pigPick([3,4,5,6,8]), p = pigPick([2,3,4,5,6]), r = pigPick([7,8,9,10,12,15]), q = kk*p, k = pigPick([0,1,3]);
+    const K = k===0 ? q - p : kk;
+    const l1 = k===0 ? `決まった数 ＝ ${q} − ${p} ＝ ${K}` : `決まった数 ＝ y ÷ x ＝ ${q} ÷ ${p} ＝ ${kk}`;
+    const l2 = k===1 ? `y ＝ ${kk} ＋ x` : `y ＝ ${K} × x`;
+    const l3 = k===1 ? `x が ${r} のとき、y ＝ ${kk} ＋ ${r}` : `x が ${r} のとき、y ＝ ${K} × ${r}`;
+    const val = k===1 ? kk + r : k===3 ? kk*r + pigPick([2,-2,10]) : K*r;
+    return { cat:"比例", prob:`y は x に比例し、x が ${p} のとき y は ${q} です。x が ${r} のときの y を求めましょう。`, lines:[l1,l2,l3,`y ＝ ${val}`], k,
+      why:[`比例の決まった数は「y ÷ x」で求めます。${q} ÷ ${p} ＝ ${kk} です。`,
+           `比例の式は「y ＝ 決まった数 × x」です。たし算の式ではありません。`, "",
+           `${kk} × ${r} ＝ ${kk*r} です。かけ算の答えがちがいます。`][k], ans:`y ＝ ${kk*r}` };
+  },
+  /* 三角柱の体積 */
+  function(){
+    const a = pigPick([4,6,8,10]), h = pigPick([3,5,6,7]), H = pigPick([5,8,10,12]), S = a*h/2, k = pigPick([0,1,3]);
+    const SS = k===0 ? a*h : S;
+    const l1 = k===0 ? `底面積 ＝ ${a} × ${h} ＝ ${a*h} cm²` : `底面積 ＝ ${a} × ${h} ÷ 2 ＝ ${S} cm²`;
+    const l2 = k===1 ? `角柱の体積 ＝ 底面積 ＋ 高さ` : `角柱の体積 ＝ 底面積 × 高さ`;
+    const l3 = k===1 ? `＝ ${S} ＋ ${H}` : `＝ ${SS} × ${H}`;
+    const val = k===1 ? S+H : k===3 ? S*H + pigPick([10,-10,5]) : SS*H;
+    return { cat:"角柱の体積", prob:`底面が、底辺 ${a} cm・高さ ${h} cm の三角形で、高さが ${H} cm の三角柱の体積は何 cm³ ですか。`, lines:[l1,l2,l3,`＝ ${val} cm³`], k,
+      why:[`三角形の面積は「底辺 × 高さ ÷ 2」です。÷ 2 をわすれています。`,
+           `角柱の体積は「底面積 × 高さ」です。たしてはいけません。`, "",
+           `${S} × ${H} ＝ ${S*H} です。かけ算の答えがちがいます。`][k], ans:`${S*H} cm³` };
+  }
+];
+const PIG_MARK = ["①","②","③","④"];
+function pigMakeQ(gen){
+  const g = gen();
+  const sol = g.lines.map((l,i)=>`<div class="pig-l"><b>${PIG_MARK[i]}</b> ${l}</div>`).join("");
+  return {
+    cat: "ぶたちゃんのまちがい（" + g.cat + "）",
+    q: `<div class="pig-q">🐷 ぶたちゃんがこの問題を解きました。<br><b>${g.prob}</b></div><div class="pig-sol">${sol}</div><div class="pig-ask">①〜④のうち、まちがいがあるのは何行目かな？（まちがいは1か所だけ）</div>`,
+    choices: PIG_MARK.map(m=>m+"の行"),
+    answerIndex: g.k,
+    explain: `まちがいは ${PIG_MARK[g.k]} の行です。${g.why}　正しく計算すると、答えは ${g.ans} になります。${g.k<3 ? `（${PIG_MARK[g.k]}より後の行は、まちがった数のまま計算が続いています。）` : ""}`,
+    _meta: { subjectId:"sansu", unitId:null, levelId:null, unitName:"ぶたちゃんのまちがいを直せ" }
+  };
+}
+function startPigQuiz(){
+  const gens = shuffle(PIG_GENS.slice());
+  const qs = [];
+  for(let i=0;i<PIG_N;i++) qs.push(pigMakeQ(gens[i % gens.length]));
+  state.quiz = qs;
+  state.subjectId = "sansu"; state.unitId = null; state.levelId = null;
+  state.qIndex = 0; state.answers = []; state.streak = 0; state.locked = false;
+  state.ticketsEarnedThisQuiz = 0; state.lastTicketWasLazy = false;
+  state.isReviewQuiz = false; state.isTargetQuiz = false; state.isMockExam = false; state.isSrQuiz = false;
+  state.cycleMode = null; state.cyclePick = false; state.chkId = null; state.chkRes = null;
+  state.pigQuiz = true;
+  state.view = "quiz"; render(); window.scrollTo(0,0);
+}
+function pigEntryHTML(){
+  return `<button class="unit-card pig-card" onclick="startPigQuiz()"><div><div class="name">🐷 ぶたちゃんのまちがいを直せ</div><div class="meta">ぶたちゃんの途中の式から、まちがっている1行を見つけよう（毎回ちがう問題・${PIG_N}問）</div></div><div class="arrow">→</div></button>`;
+}
+
+/* ===== 話して答える英語（ためし）2026-12-25 =====
+   日本語を見て、英語を声に出して答える。Chrome の音声認識を使う（使えない端末では、その旨を出す）。
+   練習用なので、星やきろくには入れない。 */
+const SP = { list:[], i:0, tries:0, heard:"", judge:"", ok:0, listening:false, err:"" };
+function spSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function spPool(){
+  const pl = s=>String(s||"").replace(/<rt>[^<]*<\/rt>/g,"").replace(/<[^>]+>/g,"").replace(/\{([^|{}]+)\|[^{}]+\}/g,"$1");
+  const out = [], seen = new Set();
+  (DATA.eigo && DATA.eigo.units || []).forEach(u=>(u.levels||[]).forEach(l=>(l.questions||[]).forEach(q=>{
+    if(!q || q.isTemplate || !q.choices) return;
+    const t = pl(q.q), m = t.match(/「([^」]+)」(?:を英語で(?:言う|書く)と|はどれかな|を表す英語はどれかな|の正しい英語はどれかな|に合う英語はどれかな)/);
+    if(!m) return;
+    const ans = pl(q.choices[q.answer]).trim();
+    if(!/^[A-Za-z][A-Za-z ,.'’!?~-]*$/.test(ans) || /~/.test(ans)) return;
+    const key = ans.toLowerCase(); if(seen.has(key)) return; seen.add(key);
+    out.push({ ja: m[1], en: ans });
+  })));
+  return out;
+}
+function spNorm(s){
+  let t = String(s||"").toLowerCase().replace(/[’`]/g,"'");
+  const ex = { "i'm":"i am","you're":"you are","it's":"it is","what's":"what is","don't":"do not","can't":"can not","cannot":"can not","i'd":"i would","let's":"let us","that's":"that is","he's":"he is","she's":"she is","isn't":"is not","didn't":"did not","doesn't":"does not","mt.":"mount" };
+  t = t.replace(/[.,!?]/g," ").split(/\s+/).filter(Boolean).map(w=>ex[w]||w).join(" ");
+  return t.replace(/\bmt\b/g,"mount").trim();
+}
+function spJudge(heardList, target){
+  const T = spNorm(target);
+  for(const h of heardList){ const H = spNorm(h); if(H===T || (" "+H+" ").includes(" "+T+" ")) return "ok"; }
+  const tw = T.split(" "), best = Math.max(0, ...heardList.map(h=>{ const hw = spNorm(h).split(" "); return tw.filter(w=>hw.includes(w)).length / tw.length; }));
+  return best >= 0.6 ? "close" : "ng";
+}
+function startSpeak(){
+  const pool = spPool();
+  Object.assign(SP, { list: shuffle(pool).slice(0, 5), i:0, tries:0, heard:"", judge:"", ok:0, listening:false, err:"" });
+  state.view = "speak"; render(); window.scrollTo(0,0);
+}
+function spListen(){
+  if(SP.listening) return;
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R){ SP.err = "この端末（ブラウザ）では、音声で答える機能が使えません。"; render(); return; }
+  const rec = new R(); rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 5;
+  SP.listening = true; SP.err = ""; render();
+  let got = false;
+  rec.onresult = ev=>{
+    got = true;
+    const alts = []; const r = ev.results[0]; for(let i=0;i<r.length;i++) alts.push(r[i].transcript);
+    SP.heard = alts[0] || ""; SP.tries++;
+    const cur = SP.list[SP.i];
+    SP.judge = spJudge(alts, cur.en);
+    if(SP.judge==="ok") SP.ok++;
+  };
+  rec.onerror = ev=>{
+    SP.err = ev.error==="not-allowed" || ev.error==="service-not-allowed" ? "マイクが使えない設定になっています（先生に聞いてね）。"
+           : ev.error==="no-speech" ? "声が聞こえなかったよ。マイクに近づいて、もう一度言ってみよう。"
+           : ev.error==="network" ? "音声のしくみにつながりませんでした。インターネットにつながっているか確かめてね。"
+           : "うまく聞き取れなかったよ。もう一度ためしてね。";
+  };
+  rec.onend = ()=>{ SP.listening = false; if(state.view==="speak") render(); };
+  try{ rec.start(); }catch(e){ SP.listening = false; SP.err = "音声で答える機能を始められませんでした。"; render(); }
+}
+function spNext(){
+  SP.i++; SP.tries = 0; SP.heard = ""; SP.judge = ""; SP.err = "";
+  render(); window.scrollTo(0,0);
+}
+function renderSpeak(){
+  const done = SP.i >= SP.list.length;
+  const cur = SP.list[SP.i];
+  const finished = !done && (SP.judge==="ok" || SP.tries>=2);
+  screenEl.style.setProperty('--accent','#1F7A8C'); screenEl.style.setProperty('--accent-soft','#E0F2F5');
+  screenEl.innerHTML = `
+    <h1 class="page-title">🎤 話して答えよう（ためし）</h1>
+    ${!spSupported() ? `<div class="sr-res">この端末（ブラウザ）では、音声で答える機能が使えません。</div><button class="btn" onclick="goUnits('eigo')">もどる</button>` :
+      done ? `<div class="score-card"><div class="big">${SP.ok}<span> / ${SP.list.length}問</span></div><div class="label">声に出して言えた数</div><div class="score-msg">${SP.ok===SP.list.length ? "全部言えた！すばらしい！" : "お手本を聞いて、まねして言ってみよう。"}</div></div>
+        <div class="btn-row"><button class="btn primary" onclick="startSpeak()">もう一度</button><button class="btn" onclick="goUnits('eigo')">外国語にもどる</button></div>` : `
+      <div class="q-num">もんだい ${SP.i+1} / ${SP.list.length}</div>
+      <div class="sp-ja">「${cur.ja}」</div>
+      <div class="sp-sub">を英語で言ってみよう</div>
+      <div class="sp-mic">
+        ${finished ? "" : `<button class="btn primary sp-btn ${SP.listening?'on':''}" onclick="spListen()" ${SP.listening?'disabled':''}>${SP.listening ? "🎙 聞いているよ…話してね" : SP.tries ? "🎤 もう一度言う" : "🎤 おしてから言う"}</button>`}
+      </div>
+      ${SP.err ? `<div class="sr-res">${SP.err}</div>` : ""}
+      ${SP.heard ? `<div class="sp-heard">聞こえた英語：<b>${String(SP.heard).replace(/[<>&]/g,"")}</b></div>` : ""}
+      ${SP.judge==="ok" ? `<div class="feedback-banner ok"><span class="fb-emoji">🎉</span><span>ばっちり言えたね！</span></div>`
+        : SP.judge==="close" ? `<div class="feedback-banner ng"><span class="fb-emoji">👂</span><span>おしい！${SP.tries<2 ? "もう一度言ってみよう。" : ""}</span></div>`
+        : SP.judge==="ng" ? `<div class="feedback-banner ng"><span class="fb-emoji">💪</span><span>${SP.tries<2 ? "もう一度言ってみよう。" : "お手本を聞いてみよう。"}</span></div>` : ""}
+      ${(finished || SP.tries) ? `<div class="sp-ans">答え：<b>${cur.en}</b> <button type="button" class="btn sp-say" data-say="${cur.en.replace(/"/g,"")}" onclick="sayEn(this)">🔊 お手本</button></div>` : ""}
+      ${finished ? `<div class="btn-row"><button class="btn primary" onclick="spNext()">${SP.i<SP.list.length-1 ? "つぎへ" : "けっかを見る"}</button></div>` : `<div class="btn-row"><button class="btn ghost" onclick="spNext()">とばす</button></div>`}
+      <p class="sp-note">※ 声は、ブラウザ（Chrome）の音声認識で文字にしています。星やきろくには入りません。</p>`}
+  `;
+}
+
 function answerQuestion(choiceIdx){
   if(state.locked) return; // フィードバック表示中の二重クリックを防ぐ
   const cur = state.quiz[state.qIndex];
   const correct = choiceIdx===cur.answerIndex;
-  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null, unsure: cfOn() && !!state.unsure });
+  state.answers.push({ chosen: choiceIdx, correct, cat: cur.cat, qRef: cur, dt: state.qShownAt ? Date.now() - state.qShownAt : null, unsure: cfOn() && state.conf===1, conf: cfOn() ? (state.conf||2) : null, gt: state.ghStart ? Date.now() - state.ghStart : null });
   if(correct && !state.cycleMode && !isPeerQuiz() && !gkActive() && !isChuSubject(state.subjectId)) recordCorrectForTicket();
   state.streak = correct ? state.streak+1 : 0;
   state.locked = true;
@@ -20896,6 +21262,8 @@ function finishQuiz(){
   state.srRes = chu ? null : recordWrongList(state.answers);
   if(!chu){ const un = state.answers.filter(a=>a.unsure); lvAdd({ cf: un.length, cfo: un.filter(a=>a.correct).length, gr: (state.srRes && state.srRes.grad) || 0 }); }
   if(state.chkId) chkRecord(); else state.chkRes = null;
+  try{ state.mkRes = mkRecord(state.answers); }catch(e){ state.mkRes = null; }
+  try{ ghFinish(); }catch(e){ state.ghRes = null; }
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId+(state.levelId ? ":"+state.levelId : "") : "");
@@ -20912,7 +21280,7 @@ function finishQuiz(){
   state.view = "result";
   render();
 }
-function retrySameUnit(){ startQuiz(state.unitId, state.levelId); }
+function retrySameUnit(){ if(state.pigQuiz) return startPigQuiz(); startQuiz(state.unitId, state.levelId); }
 function retryWrongOnly(){
   const wrongQuestions = state.quiz.filter((q,i)=>state.answers[i] && !state.answers[i].correct);
   if(wrongQuestions.length===0) return;
@@ -20949,6 +21317,7 @@ function startDueReview(){
 }
 function startReviewQuiz(limit, dueOnly){
   if(!dueOnly) state.isSrQuiz = false;
+  state.pigQuiz = false; state.mkRes = null; state.ghRes = null;
   state.chkId = null; state.chkRes = null;
   const list = dueOnly ? srDueList() : loadWrongList();
   if(list.length===0) return;
@@ -26150,6 +26519,7 @@ function render(){
   if(state.view==="ctest") return renderCtest();
   if(state.view==="gacha") return renderGacha();
   if(state.view==="kknote") return renderKkNote();
+  if(state.view==="speak") return renderSpeak();
 }
 
 
@@ -26594,6 +26964,10 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-25", text:"外国語に「🎤 話して答えよう（ためし）」ができたよ。日本語を見て、英語を声に出して答えてみよう。お手本の🔊も聞けるよ。" },
+  { date:"2026-12-25", text:"算数に「🐷 ぶたちゃんのまちがいを直せ」ができたよ。ぼくの途中の式の、どこがまちがっているか見つけてね。毎回ちがう問題が出るよ！" },
+  { date:"2026-12-25", text:"同じ単元を2回目にやると、前回のきみが「👻 ゴースト」になっていっしょに進むよ。勝ち負けは、まず正解の数。前の自分に勝てるかな？" },
+  { date:"2026-12-25", text:"答える前に「自信は？」をえらべるようになったよ（🤔ない・🙂ふつう・😎ある）。自信と結果が合うと「🎯 見きわめポイント」がたまるよ。正直にえらぶのがいちばんのコツ！" },
   { date:"2026-12-24", text:"まちがえた問題が、1日後・3日後・1週間後・2週間後に「🔁 きょうの復習」としてホームに出てくるようになったよ。時間をあけて思い出すと、わすれにくくなるんだ。4回つづけて正解すると「🎓 おぼえた！」で卒業だよ。" },
   { date:"2026-12-24", text:"ホームの「れんぞく学習」から「🎯 自学のやくそく」を決められるようになったよ。週に何日やるか（6日か毎日）・いつやるかを決めよう。それと、1週間に1日だけなら休んでも「れんぞく」は切れない「😴 おやすみの日」ができたよ。" },
   { date:"2026-12-24", text:"「きろく」に「🗺 習得マップ」ができたよ。教科の単元が、まだ⬜・とちゅう🟨・できた🟩・身についた🌟の色でわかるよ。🟩の単元は、サイクルとたしかめで🌟にしよう！" },
@@ -27112,6 +27486,8 @@ function renderUnits(){
     ${state.cyclePick ? `<div class="cycle-banner">🔁 自主学習サイクル：えらんだ単元で「1回目のテスト」をします。</div>` : ""}
     <h1 class="page-title">${title}</h1>
     <div class="unit-list" style="--accent-color:var(--${s.color})">
+      ${s.id==="sansu" && !state.cyclePick ? pigEntryHTML() : ""}
+      ${s.id==="eigo" && !state.cyclePick ? `<button class="unit-card sp-card" onclick="startSpeak()"><div><div class="name">🎤 話して答えよう（ためし）</div><div class="meta">日本語を見て、英語を声に出して答えよう（5問）</div></div><div class="arrow">→</div></button>` : ""}
       ${units.map(u=>{
         const onclick = u.levels ? `goLevels('${u.id}')` : `startQuiz('${u.id}')`;
         const meta = u.levels
@@ -27160,7 +27536,8 @@ function renderQuiz(){
   const s = subjectMeta(state.subjectId);
   const cur = state.quiz[state.qIndex];
   /* 問題が表示された時刻（答えるまでの時間を測る）。新しいテストの1問目で、連打の記録もリセット */
-  if(!state.locked && state._shownQ !== cur){ state._shownQ = cur; state.qShownAt = Date.now(); state.unsure = false; if(state.qIndex === 0){ state._taps = []; state._burst = false; } }
+  if(!state.locked && state._shownQ !== cur){ state._shownQ = cur; state.qShownAt = Date.now(); state.unsure = false; state.conf = 2; if(state.qIndex === 0){ state._taps = []; state._burst = false; } }
+  if(state._ghInit !== state.quiz){ state._ghInit = state.quiz; ghInit(); }
   const letters = ["ア","イ","ウ","エ","オ","カ","キ","ク"];
   const showMemo = s.id === "sansu";
   const locked = state.locked;
@@ -27179,11 +27556,12 @@ function renderQuiz(){
         ${state.quiz.map((_,i)=>`<div class="progress-dot ${i<state.qIndex?'done':(i===state.qIndex?'current':'')}"></div>`).join("")}
       </div>
       <div class="q-num">もんだい ${state.qIndex+1} / ${state.quiz.length}${streakShown?`<span class="streak-badge">🔥 ${state.streak}れんぞく正解</span>`:""}</div>
+      ${gstRowHTML()}
       ${cur._peer ? `<div class="q-cat">✏️ ${pEsc(cur._by)}番さんがつくった問題</div>` : catLeaks(cur.cat, cur.choices, cur.answerIndex) ? "" : `<div class="q-cat">観点：${cur.cat}</div>`}
       <div class="qz-cols">
       <div class="q-text">${cur.q}</div>
       <div class="qz-r">
-      ${cfOn() ? `<div class="cf-row"><button type="button" id="cfBtn" class="cf-btn ${state.unsure?'on':''}" ${locked?'disabled':''} onclick="toggleUnsure()">🤔 自信がない${state.unsure?'（ON）':''}</button><span class="cf-note">${locked ? (state.unsure ? (lastCorrect ? '自信がなかった問題は、あした「きょうの復習」で出るよ' : '') : '') : '自信がないときは、先にここをおしてから答えよう'}</span></div>` : ""}
+      ${cfOn() ? mkRowHTML(locked) : ""}
       <div class="choices ${cur.choices.length>4?'eight':''}">
         ${cur.choices.map((c,i)=>{
           let cls = "choice-btn";
@@ -27227,6 +27605,7 @@ function renderQuiz(){
     </div>
   `;
   if(showMemo) initMemoCanvas();
+  ghTimerOn();
 }
 
 /* 横長表示の結果画面：ふりかえりを1問ずつ切りかえて見る */
@@ -27268,8 +27647,8 @@ function renderResult(){
       </div>
 
       ${state.cycleMode ? renderCycleCard("result") : ""}
-      ${(()=>{ const u = state.answers.filter(a=>a.unsure); if(!u.length) return ""; const uo = u.filter(a=>a.correct).length;
-        return `<div class="sr-res cf-res">🤔 自信がなかった問題：${u.length}問（そのうち正解 ${uo}問）。${uo ? "正解でも、自信がなかった問題は、あした「きょうの復習」でもう一度出るよ。解説を読んで、なぜその答えになるのかを確かめよう。" : "解説を読んで、なぜその答えになるのかを確かめよう。"}<br><small>自信を持って答えられた問題：${state.answers.filter(a=>!a.unsure&&a.correct).length} / ${state.answers.length}問</small></div>`; })()}
+      ${state.mkRes ? mkResultHTML() : ""}
+      ${ghResultHTML()}
       ${state.isReviewQuiz ? `
       ${state.chkRes ? `<div class="sr-res">${state.chkRes.star ? `<b>⭐ たしかめボーナス +${state.chkRes.star}</b><br>` : (state.chkRes.could && state.chkRes.ok < GC_CHK_PASS ? `<small>（${GC_CHK_PASS}問以上正解で、たしかめボーナスの星がもらえるよ）</small><br>` : "")}🗓 サイクルのたしかめ「${state.chkRes.unitName}」：${state.chkRes.ok} / ${state.chkRes.n}問 正解。${state.chkRes.ok===state.chkRes.n ? "時間をおいても分かっていたね。ほんとうに身についているよ！" : state.chkRes.ok>0 ? "少しわすれていたところがあるね。まちがえた問題は「きょうの復習」でまた出てくるよ。" : "時間がたつと、わすれてしまっていたね。ノートを見直して、もう一度サイクルにチャレンジしよう。"}</div>` : ""}
       ${state.srRes && (state.srRes.up || state.srRes.grad) ? `<div class="sr-res">${state.srRes.grad ? `🎓 <b>おぼえた！</b> ${state.srRes.grad}問がリストから卒業したよ。` : ""}${state.srRes.up ? `🔁 ${state.srRes.up}問が、次の復習のだんかいに進んだよ（次はもっと間をあけて出てくるよ）。` : ""}</div>` : ""}
@@ -27395,7 +27774,7 @@ function renderResult(){
       ` : `
       <div class="btn-row">
         <button class="btn ghost" onclick="goUnits('${state.subjectId}')">別の単元へ</button>
-        <button class="btn primary" onclick="retrySameUnit()">もう一度この単元</button>
+        <button class="btn primary" onclick="retrySameUnit()">${state.pigQuiz ? "もう一度（新しい問題）" : "もう一度この単元"}</button>
       </div>
       `}
       ${(correctCount<total && !state.cycleMode) ? `
