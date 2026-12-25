@@ -15951,6 +15951,650 @@ const RK=(function(){
   U.splice(hi<0 ? U.length : hi+1, 0, NEW_SANSU.kakudai); /* 「比」のあと */
 }catch(e){ console.warn('対称な図形・拡大図と縮図：追加に失敗', e); } })();
 
+/* ---- 算数「対称な図形」「拡大図と縮図」の問題を増やす（2026-12-26）
+   方眼の図は座標から計算してかき、答え（線対称・点対称、対応する点、拡大図かどうか）も座標から計算して決める。 */
+(function(){ try{
+  const UNITS = DATA.sansu.units, TAI = UNITS.find(u=>u.id==="taisho"), KAK = UNITS.find(u=>u.id==="kakudai");
+  if(!TAI || !KAK) return;
+  const LV = (u,id)=>u.levels.find(l=>l.id===id);
+  const ri = (a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick = a=>a[Math.floor(Math.random()*a.length)];
+  const shuf = a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const KN = "アイウエオカキクケコサシスセソ".split("");
+  const Q = (cat,q,ch,ex,mh)=>{ const o={cat,q,choices:ch,answer:0,explain:ex}; if(mh) o.mh=[null].concat(mh); return o; };
+  const T = (id,cat,gen)=>({id,isTemplate:true,cat,generate:gen});
+  /* 正解と、[値,ヒント]の候補から4択（テンプレート用） */
+  function mc4(correct, pool, fmt){
+    fmt = fmt || (v=>String(v)); const ct = fmt(correct), seen = new Set([ct]), ds = [];
+    for(const [v,h] of shuf(pool)){ const t = fmt(v); if(seen.has(t)) continue; seen.add(t); ds.push([t,h]); if(ds.length>=3) break; }
+    const all = shuf([[ct,null]].concat(ds));
+    return { choices: all.map(x=>x[0]), answer: all.findIndex(x=>x[0]===ct), mhl: all.map(x=>x[1]) };
+  }
+  /* 静的な問題：正解を先頭、残りをヒントつきで3つ */
+  function st(cat, q, correct, wrongs, ex){ return Q(cat, q, [correct].concat(wrongs.map(w=>w[0])), ex, wrongs.map(w=>w[1])); }
+
+  /* ===================== 方眼の図 ===================== */
+  const INK = "#1a1a2e", RED = "#e0457b", GRID = "#cfd8e3";
+  function svgBox(vw, vh, body, maxw){
+    const w = Math.min(maxw, vw), h = Math.round(w*vh/vw);
+    return `<br><svg viewBox="0 0 ${vw} ${vh}" width="${w}" height="${h}" style="display:block;margin:10px auto;max-width:100%;height:auto;font-family:sans-serif;">${body}</svg>`;
+  }
+  function gridLines(W, H, c, ox, oy){
+    let g = `<g stroke="${GRID}" stroke-width="1">`;
+    for(let x=0;x<=W;x++) g += `<line x1="${ox+x*c}" y1="${oy}" x2="${ox+x*c}" y2="${oy+H*c}"/>`;
+    for(let y=0;y<=H;y++) g += `<line x1="${ox}" y1="${oy+y*c}" x2="${ox+W*c}" y2="${oy+y*c}"/>`;
+    return g + `</g>`;
+  }
+  const fmtN = v => String(Math.round(v*100)/100);
+  /* 1つの図形を方眼にかく。opt: {labels:[文字], axis:"v"/"h"/"d"/"a", center:true, lines:[{k, off, lab}], dots:[[X2,Y2,lab]] } */
+  function shapeSvg(V, opt){
+    opt = opt || {}; const c = 24, m = 1;
+    const xs = V.map(p=>p[0]), ys = V.map(p=>p[1]);
+    const x0 = Math.min(...xs)-m, y0 = Math.min(...ys)-m, W = Math.max(...xs)-x0+m, H = Math.max(...ys)-y0+m;
+    const pad = 24, P = (x,y)=>[pad+(x-x0)*c, pad+(y-y0)*c];
+    let b = gridLines(W, H, c, pad, pad);
+    b += `<polygon points="${V.map(p=>P(p[0],p[1]).join(",")).join(" ")}" fill="${opt.fill||"#aee3f5"}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const cx2 = Math.min(...xs)+Math.max(...xs), cy2 = Math.min(...ys)+Math.max(...ys);   /* 真ん中（2倍の座標） */
+    const line = (k, off, color, dash, lab) => {   /* 真ん中を通る（off だけずらした）直線を方眼の中だけかく */
+      const cx = cx2/2 + (k==="v"?off:0), cy = cy2/2 + (k==="h"?off:0);
+      const d = {v:[0,1], h:[1,0], d:[1,1], a:[1,-1]}[k];
+      let ta = -1e9, tb = 1e9;
+      const lim = (p, dp, lo, hi)=>{ if(dp===0) return; let t1=(lo-p)/dp, t2=(hi-p)/dp; if(t1>t2) [t1,t2]=[t2,t1]; ta=Math.max(ta,t1); tb=Math.min(tb,t2); };
+      lim(cx, d[0], x0, x0+W); lim(cy, d[1], y0, y0+H);
+      const A = P(cx+d[0]*ta, cy+d[1]*ta), B = P(cx+d[0]*tb, cy+d[1]*tb);
+      let s = `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${color}" stroke-width="3" stroke-dasharray="${dash}"/>`;
+      if(lab){ const L = A[1] <= B[1] ? A : B; const dx = k==="h" ? -12 : (k==="a" ? 8 : (k==="d" ? -10 : 0)); const dy = k==="h" ? 5 : -5;
+        s += `<text x="${L[0]+dx}" y="${L[1]+dy}" text-anchor="middle" font-size="16" font-weight="bold" fill="${color}">${lab}</text>`; }
+      return s;
+    };
+    if(opt.axis) b += line(opt.axis, 0, RED, "9 6");
+    (opt.lines||[]).forEach(l=> b += line(l.k, l.off||0, l.color||"#3a6fd8", l.dash||"7 5", l.lab));
+    if(opt.center){ const C = P(cx2/2, cy2/2); b += `<circle cx="${C[0]}" cy="${C[1]}" r="5" fill="${RED}"/><text x="${C[0]+7}" y="${C[1]-6}" font-size="16" font-weight="bold" fill="${RED}">O</text>`; }
+    (opt.dots||[]).forEach(([X2,Y2,lab])=>{ const D = P(X2/2, Y2/2); b += `<circle cx="${D[0]}" cy="${D[1]}" r="5" fill="#3a6fd8"/><text x="${D[0]+6}" y="${D[1]-6}" font-size="15" font-weight="bold" fill="#3a6fd8">${lab}</text>`; });
+    if(opt.labels){
+      const gx = xs.reduce((a,b)=>a+b,0)/xs.length, gy = ys.reduce((a,b)=>a+b,0)/ys.length;
+      V.forEach((p,i)=>{ if(!opt.labels[i]) return;
+        /* 角の外側（となりの2辺の外向き）に文字を置く */
+        const pr = V[(i+V.length-1)%V.length], nx = V[(i+1)%V.length];
+        let ux = (p[0]-pr[0]) / (Math.hypot(p[0]-pr[0],p[1]-pr[1])||1) - (nx[0]-p[0]) / (Math.hypot(nx[0]-p[0],nx[1]-p[1])||1);
+        let uy = (p[1]-pr[1]) / (Math.hypot(p[0]-pr[0],p[1]-pr[1])||1) - (nx[1]-p[1]) / (Math.hypot(nx[0]-p[0],nx[1]-p[1])||1);
+        let n = Math.hypot(ux,uy); if(n < 0.01){ ux = p[0]-gx; uy = p[1]-gy; n = Math.hypot(ux,uy)||1; }
+        const inside = pointIn(V, p[0]+ux/n*0.3, p[1]+uy/n*0.3); if(inside){ ux=-ux; uy=-uy; }
+        const Pp = P(p[0],p[1]);
+        b += `<text x="${Pp[0]+ux/n*13}" y="${Pp[1]+uy/n*13+6}" text-anchor="middle" font-size="16" font-weight="bold" fill="${INK}">${opt.labels[i]}</text>`; });
+    }
+    return svgBox(pad*2+W*c, pad*2+H*c, b, opt.maxw || 260);
+  }
+  function pointIn(V, x, y){ let inn = false; for(let i=0,j=V.length-1;i<V.length;j=i++){ const [xi,yi]=V[i],[xj,yj]=V[j]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inn = !inn; } return inn; }
+
+  /* ---------- 対称の計算（2倍の座標で、整数だけで計算する） ---------- */
+  function symInfo(V){
+    const xs=V.map(p=>p[0]), ys=V.map(p=>p[1]); const C=Math.min(...xs)+Math.max(...xs), D=Math.min(...ys)+Math.max(...ys);
+    const key=(a,b)=>a+","+b, P2=V.map(p=>[2*p[0],2*p[1]]);
+    const vset=new Set(P2.map(p=>key(p[0],p[1])));
+    const ek=(a,b)=>[key(a[0],a[1]),key(b[0],b[1])].sort().join("|");
+    const eset=new Set(P2.map((p,i)=>ek(p,P2[(i+1)%P2.length])));
+    const TR={ v:(X,Y)=>[2*C-X,Y], h:(X,Y)=>[X,2*D-Y], d:(X,Y)=>[C+(Y-D),D+(X-C)], a:(X,Y)=>[C-(Y-D),D-(X-C)], r:(X,Y)=>[2*C-X,2*D-Y] };
+    const ok=f=>P2.every(p=>vset.has(key(...f(p[0],p[1])))) && P2.every((p,i)=>{ const q=P2[(i+1)%P2.length]; return eset.has(ek(f(p[0],p[1]),f(q[0],q[1]))); });
+    const map=f=>P2.map(p=>{ const t=f(p[0],p[1]); return P2.findIndex(q=>q[0]===t[0]&&q[1]===t[1]); });
+    return { axes:["v","h","d","a"].filter(k=>ok(TR[k])), point:ok(TR.r), C, D, TR, map, P2, ok };
+  }
+  const SYM4 = ["<ruby>線対称<rt>せんたいしょう</rt></ruby>でも<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある","<ruby>線対称<rt>せんたいしょう</rt></ruby>だけ","<ruby>点対称<rt>てんたいしょう</rt></ruby>だけ","どちらでもない"];
+  const symClass = s => (s.axes.length && s.point) ? 0 : s.axes.length ? 1 : s.point ? 2 : 3;
+  function symHint(actual, chosen){
+    const L = actual===0||actual===1, Pt = actual===0||actual===2;
+    const cL = chosen===0||chosen===1, cP = chosen===0||chosen===2;
+    const parts = [];
+    if(cL && !L) parts.push("どの<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても、<ruby>両側<rt>りょうがわ</rt></ruby>はぴったり<ruby>重<rt>かさ</rt></ruby>なりません。<ruby>線対称<rt>せんたいしょう</rt></ruby>ではありません。");
+    if(!cL && L) parts.push("<ruby>折<rt>お</rt></ruby>るとぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>直線<rt>ちょくせん</rt></ruby>（<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>）があります。<ruby>線対称<rt>せんたいしょう</rt></ruby>です。");
+    if(cP && !Pt) parts.push("<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと、もとの<ruby>形<rt>かたち</rt></ruby>と<ruby>重<rt>かさ</rt></ruby>なりません。<ruby>点対称<rt>てんたいしょう</rt></ruby>ではありません。");
+    if(!cP && Pt) parts.push("<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと、もとの<ruby>形<rt>かたち</rt></ruby>と<ruby>重<rt>かさ</rt></ruby>なります。<ruby>点対称<rt>てんたいしょう</rt></ruby>です。");
+    return parts.join("");
+  }
+  const AXN = { v:"たての<ruby>直線<rt>ちょくせん</rt></ruby>", h:"<ruby>横<rt>よこ</rt></ruby>の<ruby>直線<rt>ちょくせん</rt></ruby>", d:"ななめの<ruby>直線<rt>ちょくせん</rt></ruby>（<ruby>左上<rt>ひだりうえ</rt></ruby>から<ruby>右下<rt>みぎした</rt></ruby>）", a:"ななめの<ruby>直線<rt>ちょくせん</rt></ruby>（<ruby>右上<rt>みぎうえ</rt></ruby>から<ruby>左下<rt>ひだりした</rt></ruby>）" };
+  function symExplain(s, extra){
+    const k = symClass(s), ax = s.axes.map(a=>AXN[a]);
+    let t = k===0 ? `<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>通<rt>とお</rt></ruby>る${ax.join("・")}で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>なるので<ruby>線対称<rt>せんたいしょう</rt></ruby>で、<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なるので<ruby>点対称<rt>てんたいしょう</rt></ruby>でもあります。`
+      : k===1 ? `<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>通<rt>とお</rt></ruby>る${ax.join("・")}で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>なるので<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>形<rt>かたち</rt></ruby>が<ruby>重<rt>かさ</rt></ruby>ならないので<ruby>点対称<rt>てんたいしょう</rt></ruby>ではありません。`
+      : k===2 ? `どの<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>なりませんが、<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>重<rt>かさ</rt></ruby>なるので<ruby>点対称<rt>てんたいしょう</rt></ruby>です。`
+      : `どの<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>ならず、180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>ならないので、<ruby>線対称<rt>せんたいしょう</rt></ruby>でも<ruby>点対称<rt>てんたいしょう</rt></ruby>でもありません。`;
+    return t + (extra || "<ruby>方眼<rt>ほうがん</rt></ruby>のますを<ruby>数<rt>かぞ</rt></ruby>えて、<ruby>折<rt>お</rt></ruby>り<ruby>目<rt>め</rt></ruby>や<ruby>回<rt>まわ</rt></ruby>す<ruby>中心<rt>ちゅうしん</rt></ruby>をはさんだ<ruby>反対側<rt>はんたいがわ</rt></ruby>に、<ruby>同<rt>おな</rt></ruby>じ<ruby>形<rt>かたち</rt></ruby>があるかを<ruby>確<rt>たし</rt></ruby>かめましょう。");
+  }
+
+  /* ---------- 図形のライブラリ（方眼の座標・下向きがy） ---------- */
+  const SH = {
+    arrow:[[4,0],[7,3],[5,3],[5,7],[3,7],[3,3],[1,3]],
+    house:[[4,0],[8,3],[8,7],[0,7],[0,3]],
+    para:[[2,1],[8,1],[6,5],[0,5]],
+    trapI:[[2,1],[6,1],[8,5],[0,5]],
+    kite:[[4,0],[7,3],[4,7],[1,3]],
+    zz:[[0,0],[6,0],[6,2],[2,6],[6,6],[6,8],[0,8],[0,6],[4,2],[0,2]],
+    nn:[[0,0],[2,0],[5,3],[5,0],[7,0],[7,7],[5,7],[2,4],[2,7],[0,7]],
+    hh:[[0,0],[2,0],[2,3],[5,3],[5,0],[7,0],[7,7],[5,7],[5,4],[2,4],[2,7],[0,7]],
+    cross:[[2,0],[4,0],[4,2],[6,2],[6,4],[4,4],[4,6],[2,6],[2,4],[0,4],[0,2],[2,2]],
+    tt:[[0,0],[6,0],[6,2],[4,2],[4,6],[2,6],[2,2],[0,2]],
+    lEq:[[0,0],[2,0],[2,4],[6,4],[6,6],[0,6]],
+    irr:[[1,0],[6,1],[7,5],[3,6],[0,3]],
+    rect:[[0,1],[8,1],[8,5],[0,5]],
+    hexP:[[2,0],[6,0],[8,3],[6,6],[2,6],[0,3]],
+    rhom:[[4,0],[8,3],[4,6],[0,3]],
+    sqT:[[3,0],[6,3],[3,6],[0,3]],
+    rIso:[[0,0],[6,6],[0,6]],
+    hexC:[[0,0],[5,0],[7,2],[7,5],[2,5],[0,3]],
+    trapG:[[1,1],[5,1],[8,5],[0,5]],
+    rTri:[[0,0],[0,4],[6,4]],
+    lUn:[[0,0],[2,0],[2,5],[6,5],[6,7],[0,7]],
+    ee:[[0,0],[5,0],[5,2],[2,2],[2,3],[4,3],[4,4],[2,4],[2,5],[5,5],[5,7],[0,7]]
+  };
+  /* 風車の形：中心(3,3)のまわりに90°ずつ回した形（折っても重ならない） */
+  (function(){ const q=[[-1,-1],[-1,-3],[2,-3],[2,-2],[1,-2]]; let pts=[], cur=q;
+    for(let r=0;r<4;r++){ pts = pts.concat(cur); cur = cur.map(([dx,dy])=>[-dy,dx]); }
+    SH.pin = pts.map(([dx,dy])=>[dx+3,dy+3]); })();
+  const SHN = { arrow:"<ruby>矢印<rt>やじるし</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>", house:"<ruby>家<rt>いえ</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>", para:"<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>", trapI:"<ruby>台形<rt>だいけい</rt></ruby>", kite:"たこの<ruby>形<rt>かたち</rt></ruby>", zz:"Zの<ruby>形<rt>かたち</rt></ruby>", nn:"Nの<ruby>形<rt>かたち</rt></ruby>", hh:"Hの<ruby>形<rt>かたち</rt></ruby>", cross:"<ruby>十字<rt>じゅうじ</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>", tt:"Tの<ruby>形<rt>かたち</rt></ruby>", lEq:"Lの<ruby>形<rt>かたち</rt></ruby>", irr:"<ruby>五角形<rt>ごかっけい</rt></ruby>", rect:"<ruby>長方形<rt>ちょうほうけい</rt></ruby>", hexP:"<ruby>六角形<rt>ろっかっけい</rt></ruby>", rhom:"ひし<ruby>形<rt>かたち</rt></ruby>", sqT:"<ruby>正方形<rt>せいほうけい</rt></ruby>", rIso:"<ruby>直角三角形<rt>ちょっかくさんかっけい</rt></ruby>", hexC:"<ruby>六角形<rt>ろっかっけい</rt></ruby>", trapG:"<ruby>台形<rt>だいけい</rt></ruby>", rTri:"<ruby>直角三角形<rt>ちょっかくさんかっけい</rt></ruby>", lUn:"Lの<ruby>形<rt>かたち</rt></ruby>", ee:"Eの<ruby>形<rt>かたち</rt></ruby>", pin:"<ruby>風車<rt>かざぐるま</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>" };
+
+  /* ===== 問題A：方眼の図形は、線対称・点対称のどれか ===== */
+  function qSymClass(id, cat){
+    const V = SH[id], s = symInfo(V), k = symClass(s);
+    const order = [k].concat([0,1,2,3].filter(i=>i!==k));
+    return Q(cat || "<ruby>方眼<rt>ほうがん</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>", `<ruby>方眼<rt>ほうがん</rt></ruby>にかいた<ruby>下<rt>した</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>線対称<rt>せんたいしょう</rt></ruby>・<ruby>点対称<rt>てんたいしょう</rt></ruby>について、どれにあてはまりますか。` + shapeSvg(V),
+      order.map(i=>SYM4[i]), symExplain(s), order.slice(1).map(i=>symHint(k,i)));
+  }
+  /* ===== 問題B：対称の軸は何本か ===== */
+  function qAxisCount(id, cat){
+    const V = SH[id], s = symInfo(V), n = s.axes.length;
+    const fmt = v => v===0 ? "<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はない" : `${v}本`;
+    const cand = [0,1,2,4,3].filter(v=>v!==n).slice(0,3);
+    const hint = v => v===0 ? "<ruby>折<rt>お</rt></ruby>るとぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>直線<rt>ちょくせん</rt></ruby>があります。<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はあります。"
+      : v > n ? `<ruby>多<rt>おお</rt></ruby>すぎます。${v>=3?"ななめの<ruby>直線<rt>ちょくせん</rt></ruby>でも<ruby>折<rt>お</rt></ruby>ってみて、":""}<ruby>本当<rt>ほんとう</rt></ruby>に<ruby>重<rt>かさ</rt></ruby>なるかを1本ずつ<ruby>確<rt>たし</rt></ruby>かめましょう。` : "<ruby>数<rt>かぞ</rt></ruby>え<ruby>落<rt>お</rt></ruby>としがあります。たて・<ruby>横<rt>よこ</rt></ruby>だけでなく、ななめの<ruby>直線<rt>ちょくせん</rt></ruby>でも<ruby>折<rt>お</rt></ruby>って<ruby>重<rt>かさ</rt></ruby>なるかを<ruby>確<rt>たし</rt></ruby>かめましょう。";
+    const ex = n===0 ? "どの<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>両側<rt>りょうがわ</rt></ruby>が<ruby>重<rt>かさ</rt></ruby>ならないので、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はありません。180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>重<rt>かさ</rt></ruby>なるかどうか（<ruby>点対称<rt>てんたいしょう</rt></ruby>）とは<ruby>別<rt>べつ</rt></ruby>に<ruby>考<rt>かんが</rt></ruby>えましょう。"
+      : `<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は、${s.axes.map(a=>AXN[a]).join("・")}の${n}本です。たて・<ruby>横<rt>よこ</rt></ruby>だけでなく、ななめに<ruby>折<rt>お</rt></ruby>って<ruby>重<rt>かさ</rt></ruby>なるかどうかも<ruby>確<rt>たし</rt></ruby>かめることが<ruby>大切<rt>たいせつ</rt></ruby>です。`;
+    return Q(cat || "<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>数<rt>かず</rt></ruby>", `<ruby>方眼<rt>ほうがん</rt></ruby>にかいた<ruby>下<rt>した</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>には、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が<ruby>何本<rt>なんぼん</rt></ruby>ありますか。` + shapeSvg(V), [fmt(n)].concat(cand.map(fmt)), ex, cand.map(hint));
+  }
+  /* ===== 問題C：対応する点・辺・角 ===== */
+  function corr(id, mode, what, idx, cat){   /* mode: 軸の向き(v,h,d,a) か "r"(点対称)。what: "pt","edge","ang"。idx: たずねる頂点（辺は idx と idx+1） */
+    const V = SH[id], s = symInfo(V), n = V.length, f = s.TR[mode], M = s.map(f), lab = KN.slice(0,n);
+    if(M.some(j=>j<0)) throw new Error("<ruby>対応<rt>たいおう</rt></ruby>しない："+id+mode);
+    const isAxis = mode!=="r";
+    const fig = shapeSvg(V, { labels: lab, axis: isAxis ? mode : null, center: !isAxis });
+    const head = isAxis ? "<ruby>下<rt>した</rt></ruby>の<ruby>図<rt>ず</rt></ruby>は、<ruby>赤<rt>あか</rt></ruby>い<ruby>点<rt>てん</rt></ruby><ruby>線<rt>せん</rt></ruby>を<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>とする<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。" : "<ruby>下<rt>した</rt></ruby>の<ruby>図<rt>ず</rt></ruby>は、<ruby>点<rt>てん</rt></ruby>Oを<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>とする<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。";
+    const self = i => M[i]===i;
+    if(what === "pt" || what === "ang"){
+      const ans = M[idx]; const nm = what==="pt" ? "<ruby>点<rt>てん</rt></ruby>" : "<ruby>角<rt>かく</rt></ruby>";
+      const others = shuf(lab.map((_,i)=>i).filter(i=>i!==ans)).sort((a,b)=>{ const sc=i=>(i===idx?0:1)+(Math.abs(i-idx)===1||Math.abs(i-idx)===n-1?0:1); return sc(a)-sc(b); }).slice(0,3);
+      const hint = i => i===idx ? `${nm}${lab[i]}は、たずねている${nm}そのものです。${isAxis?"<ruby>軸<rt>じく</rt></ruby>で<ruby>折<rt>お</rt></ruby>ったとき":"180°<ruby>回<rt>まわ</rt></ruby>したとき"}に<ruby>重<rt>かさ</rt></ruby>なる${nm}をさがしましょう。`
+        : self(i) ? `${nm}${lab[i]}は${isAxis?"<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>":"<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>"}にあり、<ruby>自分<rt>じぶん</rt></ruby><ruby>自身<rt>じしん</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>します。`
+        : `${nm}${lab[i]}は、${nm}${lab[M[i]]}と<ruby>対応<rt>たいおう</rt></ruby>する${nm}です。`;
+      const ex = isAxis ? `<ruby>赤<rt>あか</rt></ruby>い<ruby>点<rt>てん</rt></ruby><ruby>線<rt>せん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると、${nm}${lab[idx]}は${nm}${lab[ans]}に<ruby>重<rt>かさ</rt></ruby>なります。<ruby>対応<rt>たいおう</rt></ruby>する${nm}は、<ruby>軸<rt>じく</rt></ruby>をはさんで<ruby>反対側<rt>はんたいがわ</rt></ruby>の、<ruby>軸<rt>じく</rt></ruby>から<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところにあります。${what==="ang"?"<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>等<rt>ひと</rt></ruby>しくなります。":""}`
+        : `<ruby>点<rt>てん</rt></ruby>Oのまわりに180°<ruby>回<rt>まわ</rt></ruby>すと、${nm}${lab[idx]}は${nm}${lab[ans]}に<ruby>重<rt>かさ</rt></ruby>なります。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>は、<ruby>点<rt>てん</rt></ruby>Oをはさんで<ruby>反対側<rt>はんたいがわ</rt></ruby>の、<ruby>点<rt>てん</rt></ruby>Oから<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところにあります。${what==="ang"?"<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>等<rt>ひと</rt></ruby>しくなります。":""}`;
+      return Q(cat || (isAxis?"<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>":"<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>"), `${head}${nm}${lab[idx]}に<ruby>対応<rt>たいおう</rt></ruby>する${nm}はどれですか。` + fig,
+        [nm+lab[ans]].concat(others.map(i=>nm+lab[i])), ex, others.map(hint));
+    }
+    /* 辺 */
+    const e = i => [i, (i+1)%n];
+    const ename = (a,b) => "<ruby>辺<rt>へん</rt></ruby>"+lab[a]+lab[b];
+    const [a,b] = e(idx), ta = M[a], tb = M[b];
+    const ans = ename(ta,tb);
+    const edges = lab.map((_,i)=>i).filter(i=>{ const [p,q]=e(i); const s1=[p,q].sort().join(), s2=[ta,tb].sort().join(); return s1!==s2; });
+    const others = shuf(edges).slice(0,3);
+    const hint = i => { const [p,q]=e(i); const s1=[p,q].sort().join(), s0=[a,b].sort().join(); if(s1===s0) return `${ename(p,q)}は、たずねている<ruby>辺<rt>へん</rt></ruby>そのものです。`;
+      const mp=M[p], mq=M[q]; if([mp,mq].sort().join()===s1) return `${ename(p,q)}は${isAxis?"<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>で2つに<ruby>分<rt>わ</rt></ruby>かれる":"<ruby>自分<rt>じぶん</rt></ruby><ruby>自身<rt>じしん</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>する"}<ruby>辺<rt>へん</rt></ruby>です。`; return `${ename(p,q)}は、${ename(mp,mq)}と<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>です。<ruby>点<rt>てん</rt></ruby>を1つずつ<ruby>対応<rt>たいおう</rt></ruby>させましょう。`; };
+    const ex = `<ruby>点<rt>てん</rt></ruby>${lab[a]}に<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>点<rt>てん</rt></ruby>${lab[ta]}、<ruby>点<rt>てん</rt></ruby>${lab[b]}に<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>点<rt>てん</rt></ruby>${lab[tb]}なので、<ruby>辺<rt>へん</rt></ruby>${lab[a]}${lab[b]}に<ruby>対応<rt>たいおう</rt></ruby>するのは${ans}です。<ruby>辺<rt>へん</rt></ruby>は、<ruby>両<rt>りょう</rt></ruby>はしの<ruby>点<rt>てん</rt></ruby>を1つずつ<ruby>対応<rt>たいおう</rt></ruby>させて<ruby>見<rt>み</rt></ruby>つけましょう。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。`;
+    return Q(cat || (isAxis?"<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>":"<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>"), `${head}<ruby>辺<rt>へん</rt></ruby>${lab[a]}${lab[b]}に<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>はどれですか。` + fig,
+      [ans].concat(others.map(i=>ename(...e(i)))), ex, others.map(hint));
+  }
+  /* ===== 問題D：対称の軸はどれか ===== */
+  function qWhichAxis(id, cat){
+    const V = SH[id], s = symInfo(V);
+    const cand = [];
+    ["v","h","d","a"].forEach(k=>cand.push({k, off:0, good: s.axes.indexOf(k)>=0}));
+    const t = s.axes[0];
+    if(t==="v"||t==="h") cand.push({k:t, off:1, good:false});
+    const good = cand.filter(c=>c.good)[0], bad = shuf(cand.filter(c=>!c.good)).slice(0,3);
+    const labs = shuf(["あ","い","う","え"]);
+    const all = [good].concat(bad).map((c,i)=>Object.assign({}, c, {lab: labs[i]}));
+    const fig = shapeSvg(V, { lines: all.map(c=>({k:c.k, off:c.off, lab:c.lab})) });
+    const hint = c => c.off ? `<ruby>直線<rt>ちょくせん</rt></ruby>${c.lab}は、<ruby>図形<rt>ずけい</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>からずれています。<ruby>折<rt>お</rt></ruby>っても<ruby>両側<rt>りょうがわ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがちがいます。` : `<ruby>直線<rt>ちょくせん</rt></ruby>${c.lab}で<ruby>折<rt>お</rt></ruby>っても、<ruby>両側<rt>りょうがわ</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>がぴったり<ruby>重<rt>かさ</rt></ruby>なりません。`;
+    return Q(cat || "<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>", `<ruby>下<rt>した</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。あ〜えの<ruby>直線<rt>ちょくせん</rt></ruby>のうち、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はどれですか。` + fig,
+      all.map(c=>"<ruby>直線<rt>ちょくせん</rt></ruby>"+c.lab), `<ruby>直線<rt>ちょくせん</rt></ruby>${all[0].lab}で<ruby>折<rt>お</rt></ruby>ると、<ruby>両側<rt>りょうがわ</rt></ruby>がぴったり<ruby>重<rt>かさ</rt></ruby>なるので、これが<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>です。<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は<ruby>図形<rt>ずけい</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>通<rt>とお</rt></ruby>ります。ほかの<ruby>直線<rt>ちょくせん</rt></ruby>は、<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>なりません。` , bad.map((c,i)=>hint(all[i+1])));
+  }
+  /* ===== 問題E：対称の中心はどれか ===== */
+  function qWhichCenter(id, cat){
+    const V = SH[id], s = symInfo(V);
+    const C = s.C, D = s.D;   /* 中心の2倍の座標 */
+    const cand = [[C,D,true],[C+4,D,false],[C,D+4,false],[C-4,D-4,false],[C-4,D,false],[C+4,D+4,false],[C,D-4,false]];
+    const isC = (X,Y)=>{ const f=(x,y)=>[2*X-x,2*Y-y]; return s.ok(f); };
+    const bad = shuf(cand.slice(1).filter(c=>!isC(c[0],c[1]))).slice(0,3);
+    const labs = shuf(["あ","い","う","え"]);
+    const all = [cand[0]].concat(bad).map((c,i)=>[c[0],c[1],labs[i]]);
+    if(!isC(C,D)) throw new Error("<ruby>中心<rt>ちゅうしん</rt></ruby>でない："+id);
+    return Q(cat || "<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>", `<ruby>下<rt>した</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>は<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。あ〜えの<ruby>点<rt>てん</rt></ruby>のうち、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>はどれですか。` + shapeSvg(V, {dots: all}),
+      all.map(c=>"<ruby>点<rt>てん</rt></ruby>"+c[2]), `<ruby>点<rt>てん</rt></ruby>${all[0][2]}のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと、もとの<ruby>形<rt>かたち</rt></ruby>にぴったり<ruby>重<rt>かさ</rt></ruby>なります。<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>（たとえば<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>頂点<rt>ちょうてん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>）が<ruby>交<rt>まじ</rt></ruby>わる<ruby>点<rt>てん</rt></ruby>で、<ruby>図形<rt>ずけい</rt></ruby>のちょうど<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>にあります。`,
+      all.slice(1).map(c=>`<ruby>点<rt>てん</rt></ruby>${c[2]}を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>すと、<ruby>図形<rt>ずけい</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>がずれてしまい、<ruby>重<rt>かさ</rt></ruby>なりません。`));
+  }
+
+  /* ===== 問題F：対応する点を方眼でさがす（ランダム） ===== */
+  function figPts(W, H, pts, opt){
+    const c = 30, pad = 22; let b = gridLines(W, H, c, pad, pad);
+    if(opt.axisX!=null) b += `<line x1="${pad+opt.axisX*c}" y1="${pad-6}" x2="${pad+opt.axisX*c}" y2="${pad+H*c+6}" stroke="${RED}" stroke-width="3" stroke-dasharray="9 6"/>`;
+    if(opt.axisY!=null) b += `<line x1="${pad-6}" y1="${pad+opt.axisY*c}" x2="${pad+W*c+6}" y2="${pad+opt.axisY*c}" stroke="${RED}" stroke-width="3" stroke-dasharray="9 6"/>`;
+    if(opt.O){ const [x,y]=opt.O; b += `<circle cx="${pad+x*c}" cy="${pad+y*c}" r="5" fill="${RED}"/><text x="${pad+x*c+7}" y="${pad+y*c-6}" font-size="16" font-weight="bold" fill="${RED}">O</text>`; }
+    pts.forEach(([x,y,lab,col])=>{ b += `<circle cx="${pad+x*c}" cy="${pad+y*c}" r="6" fill="${col||"#3a6fd8"}"/><text x="${pad+x*c}" y="${pad+y*c-10}" text-anchor="middle" font-size="16" font-weight="bold" fill="${col||"#3a6fd8"}">${lab}</text>`; });
+    return svgBox(pad*2+W*c, pad*2+H*c, b, 290);
+  }
+  const tplLinePt = T("tpl_taisho_pt_sen","<ruby>線対称<rt>せんたいしょう</rt></ruby>：<ruby>方眼<rt>ほうがん</rt></ruby>で<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>（ランダム）",()=>{
+    const W = 10, H = 7, ax = 5; const x = ri(1,3), y = ri(1,6);
+    const good = [10-x, y], c1 = [11-x, y], c2 = [9-x, y], c3 = [10-x, y<=3 ? y+2 : y-2];
+    const labs = shuf(["イ","ウ","エ","オ"]); const P = [good,c1,c2,c3].map((p,i)=>[p[0],p[1],labs[i]]);
+    const hints = [null, `<ruby>点<rt>てん</rt></ruby>${labs[1]}は、<ruby>軸<rt>じく</rt></ruby>からの<ruby>長<rt>なが</rt></ruby>さが<ruby>点<rt>てん</rt></ruby>アより1ます<ruby>長<rt>なが</rt></ruby>くなっています。`, `<ruby>点<rt>てん</rt></ruby>${labs[2]}は、<ruby>軸<rt>じく</rt></ruby>からの<ruby>長<rt>なが</rt></ruby>さが<ruby>点<rt>てん</rt></ruby>アより1ます<ruby>短<rt>みじか</rt></ruby>くなっています。`, `<ruby>点<rt>てん</rt></ruby>${labs[3]}は、<ruby>点<rt>てん</rt></ruby>アと<ruby>高<rt>たか</rt></ruby>さがちがいます。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>は、<ruby>軸<rt>じく</rt></ruby>と<ruby>垂直<rt>すいちょく</rt></ruby>に<ruby>交<rt>まじ</rt></ruby>わります。`];
+    const order = shuf([0,1,2,3]);
+    return { cat:"<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", q:`<ruby>赤<rt>あか</rt></ruby>い<ruby>点<rt>てん</rt></ruby><ruby>線<rt>せん</rt></ruby>を<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>とする<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>をかいています。<ruby>点<rt>てん</rt></ruby>アに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>はどれですか。` + figPts(W, H, [[x,y,"ア","#1a1a2e"]].concat(P), {axisX: ax}),
+      choices: order.map(i=>"<ruby>点<rt>てん</rt></ruby>"+P[i][2]), answer: order.indexOf(0), mhl: order.map(i=>hints[i]),
+      explain:`<ruby>点<rt>てん</rt></ruby>アは<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>から<ruby>左<rt>ひだり</rt></ruby>に${ax-x}ますのところにあるので、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>は、<ruby>同<rt>おな</rt></ruby>じ<ruby>高<rt>たか</rt></ruby>さで<ruby>軸<rt>じく</rt></ruby>から<ruby>右<rt>みぎ</rt></ruby>に${ax-x}ますのところにある<ruby>点<rt>てん</rt></ruby>${labs[0]}です。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>は<ruby>軸<rt>じく</rt></ruby>と<ruby>垂直<rt>すいちょく</rt></ruby>に<ruby>交<rt>まじ</rt></ruby>わり、<ruby>軸<rt>じく</rt></ruby>から<ruby>両側<rt>りょうがわ</rt></ruby>の<ruby>点<rt>てん</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。` };
+  });
+  const tplPointPt = T("tpl_taisho_pt_ten","<ruby>点対称<rt>てんたいしょう</rt></ruby>：<ruby>方眼<rt>ほうがん</rt></ruby>で<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>（ランダム）",()=>{
+    const W = 10, H = 8, O = [5,4]; let x = ri(2,4), y = ri(1,7); if(y===4) y = 2;
+    const good = [10-x, 8-y], c1 = [10-x, y], c2 = [12-x, 8-y], c3 = [9-x, 8-y];
+    const labs = shuf(["イ","ウ","エ","オ"]); const P = [good,c1,c2,c3].map((p,i)=>[p[0],p[1],labs[i]]);
+    const hints = [null, `<ruby>点<rt>てん</rt></ruby>${labs[1]}は、たての<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ったときに<ruby>重<rt>かさ</rt></ruby>なる<ruby>点<rt>てん</rt></ruby>（<ruby>線対称<rt>せんたいしょう</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>）です。<ruby>点対称<rt>てんたいしょう</rt></ruby>では、<ruby>点<rt>てん</rt></ruby>Oをはさんで<ruby>反対側<rt>はんたいがわ</rt></ruby>に<ruby>点<rt>てん</rt></ruby>をとります。`, `<ruby>点<rt>てん</rt></ruby>${labs[2]}は、<ruby>点<rt>てん</rt></ruby>Oと<ruby>点<rt>てん</rt></ruby>アを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にありません。`, `<ruby>点<rt>てん</rt></ruby>${labs[3]}は、<ruby>点<rt>てん</rt></ruby>Oからの<ruby>長<rt>なが</rt></ruby>さが<ruby>点<rt>てん</rt></ruby>アとちがいます。`];
+    const order = shuf([0,1,2,3]);
+    return { cat:"<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", q:`<ruby>点<rt>てん</rt></ruby>Oを<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>とする<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>をかいています。<ruby>点<rt>てん</rt></ruby>アに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>はどれですか。` + figPts(W, H, [[x,y,"ア","#1a1a2e"]].concat(P), {O}),
+      choices: order.map(i=>"<ruby>点<rt>てん</rt></ruby>"+P[i][2]), answer: order.indexOf(0), mhl: order.map(i=>hints[i]),
+      explain:`<ruby>点<rt>てん</rt></ruby>アは、<ruby>点<rt>てん</rt></ruby>Oから<ruby>左<rt>ひだり</rt></ruby>に${5-x}ます、${y<4?"<ruby>上<rt>うえ</rt></ruby>":"<ruby>下<rt>した</rt></ruby>"}に${Math.abs(4-y)}ますのところにあります。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>は、<ruby>点<rt>てん</rt></ruby>Oをはさんで<ruby>反対側<rt>はんたいがわ</rt></ruby>の、<ruby>右<rt>みぎ</rt></ruby>に${5-x}ます、${y<4?"<ruby>下<rt>した</rt></ruby>":"<ruby>上<rt>うえ</rt></ruby>"}に${Math.abs(4-y)}ますのところにある<ruby>点<rt>てん</rt></ruby>${labs[0]}です。<ruby>点<rt>てん</rt></ruby>アと<ruby>点<rt>てん</rt></ruby>Oを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>をのばし、<ruby>点<rt>てん</rt></ruby>Oから<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところにとると<ruby>考<rt>かんが</rt></ruby>えます。` };
+  });
+  const tplLineLen = T("tpl_taisho_len_hogan","<ruby>線対称<rt>せんたいしょう</rt></ruby>：<ruby>方眼<rt>ほうがん</rt></ruby>で<ruby>長<rt>なが</rt></ruby>さを<ruby>求<rt>もと</rt></ruby>める（ランダム）",()=>{
+    const W = 10, H = 6, ax = 5, x = ri(1,4), y = ri(1,5), d = ax - x;
+    const r = mc4(2*d, [[d,"それは<ruby>点<rt>てん</rt></ruby>アから<ruby>軸<rt>じく</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さです。<ruby>点<rt>てん</rt></ruby>アと<ruby>点<rt>てん</rt></ruby>イを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>は、その2<ruby>倍<rt>ばい</rt></ruby>です。"],[d+1,"<ruby>軸<rt>じく</rt></ruby>の<ruby>反対側<rt>はんたいがわ</rt></ruby>にも<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さがあります。2<ruby>倍<rt>ばい</rt></ruby>しましょう。"],[2*d+1,"ますを<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>しましょう。<ruby>軸<rt>じく</rt></ruby>から<ruby>点<rt>てん</rt></ruby>アまでは"+d+"ますです。"],[2*d-1,"ますを<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>しましょう。<ruby>軸<rt>じく</rt></ruby>から<ruby>点<rt>てん</rt></ruby>アまでは"+d+"ますです。"],[4*d,"4<ruby>倍<rt>ばい</rt></ruby>にしていませんか。<ruby>軸<rt>じく</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さの2<ruby>倍<rt>ばい</rt></ruby>です。"]], v=>`${v}cm`);
+    return { cat:"<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", q:`<ruby>方眼<rt>ほうがん</rt></ruby>の1ますの1<ruby>辺<rt>へん</rt></ruby>を1cmとします。<ruby>赤<rt>あか</rt></ruby>い<ruby>点<rt>てん</rt></ruby><ruby>線<rt>せん</rt></ruby>を<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>とする<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>で、<ruby>点<rt>てん</rt></ruby>アと<ruby>点<rt>てん</rt></ruby>イが<ruby>対応<rt>たいおう</rt></ruby>しています。<ruby>点<rt>てん</rt></ruby>アと<ruby>点<rt>てん</rt></ruby>イを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。` + figPts(W, H, [[x,y,"ア","#1a1a2e"],[10-x,y,"イ","#1a1a2e"]], {axisX: ax}),
+      choices:r.choices, answer:r.answer, mhl:r.mhl, explain:`<ruby>点<rt>てん</rt></ruby>アから<ruby>軸<rt>じく</rt></ruby>までは${d}ます（${d}cm）で、<ruby>軸<rt>じく</rt></ruby>から<ruby>点<rt>てん</rt></ruby>イまでも<ruby>同<rt>おな</rt></ruby>じ${d}cmです。だから、${d}×2＝${2*d}（cm）です。` };
+  });
+
+  /* ===================== 拡大図と縮図の図 ===================== */
+  /* 相似の判定（整数のまま）：辺の長さの2乗・となりの辺どうしの内積・外積が、同じ割合になっているか */
+  function similar(P, Qv){
+    const n = P.length; if(Qv.length !== n) return null;
+    const ev = A => A.map((p,i)=>[A[(i+1)%n][0]-p[0], A[(i+1)%n][1]-p[1]]);
+    const E = ev(P);
+    for(const rev of [false,true]) for(let sft=0;sft<n;sft++){
+      let B = Qv.slice(sft).concat(Qv.slice(0,sft)); if(rev) B = B.slice().reverse();
+      const F = ev(B); const l2 = v=>v[0]*v[0]+v[1]*v[1], dot=(u,v)=>u[0]*v[0]+u[1]*v[1], crs=(u,v)=>u[0]*v[1]-u[1]*v[0];
+      const a0 = l2(E[0]), b0 = l2(F[0]); let sg = 0, good = true;
+      for(let i=0;i<n && good;i++){ const j=(i+1)%n;
+        if(l2(F[i])*a0 !== l2(E[i])*b0) good=false;
+        else if(dot(F[i],F[j])*a0 !== dot(E[i],E[j])*b0) good=false;
+        else { const c1 = crs(F[i],F[j])*a0, c0 = crs(E[i],E[j])*b0; if(c0===0 && c1===0) continue; const s = c1===c0 ? 1 : (c1===-c0 ? -1 : 0); if(!s || (sg && s!==sg)) good=false; else sg = s; } }
+      if(good) return Math.sqrt(b0/a0);
+    }
+    return null;
+  }
+  function simplePoly(V){ const n=V.length; const crs=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ if(j===i+1 || (i===0 && j===n-1)) continue; const a=V[i],b=V[(i+1)%n],c=V[j],d=V[(j+1)%n];
+      const d1=crs(c,d,a), d2=crs(c,d,b), d3=crs(a,b,c), d4=crs(a,b,d); if(((d1>0&&d2<0)||(d1<0&&d2>0)) && ((d3>0&&d4<0)||(d3<0&&d4>0))) return false;
+      if(d1===0&&d2===0&&d3===0&&d4===0) return false; }
+    return V.every((p,i)=>crs(V[(i+n-1)%n],p,V[(i+1)%n])!==0) && new Set(V.map(p=>p+"")).size===n; }
+  const scaleV = (V,kx,ky)=>V.map(([x,y])=>[x*kx, y*(ky==null?kx:ky)]);
+  const normV = V=>{ const mx=Math.min(...V.map(p=>p[0])), my=Math.min(...V.map(p=>p[1])); return V.map(([x,y])=>[x-mx,y-my]); };
+  /* いくつかの図形を、1つの方眼に横にならべてかく */
+  function rowSvg(figs, cell){
+    const c = cell || 15, gap = 1, top = 2;
+    let x = 1; const placed = figs.map(f=>{ const V = normV(f.V); const w = Math.max(...V.map(p=>p[0])), h = Math.max(...V.map(p=>p[1])); const o = {V, w, h, x, lab:f.lab, fill:f.fill}; x += w + gap + 1; return o; });
+    const W = x, H = top + Math.max(...placed.map(p=>p.h)) + 1, pad = 6;
+    let b = gridLines(W, H, c, pad, pad);
+    placed.forEach(p=>{ b += `<polygon points="${p.V.map(([vx,vy])=>[pad+(p.x+vx)*c, pad+(top+vy)*c].join(",")).join(" ")}" fill="${p.fill||"#aee3f5"}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      b += `<text x="${pad+(p.x+p.w/2)*c}" y="${pad+1.45*c}" text-anchor="middle" font-size="${p.lab.length>2?13:17}" font-weight="bold" fill="${INK}">${p.lab}</text>`; });
+    return svgBox(pad*2+W*c, pad*2+H*c, b, 560);
+  }
+  /* ===== 問題H：方眼で、k倍の拡大図（縮図）をえらぶ ===== */
+  function qPickEnl(base, k, cat){
+    const K = k, kn = K>=1 ? `${K}<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>` : `1/${Math.round(1/K)}の<ruby>縮図<rt>しゅくず</rt></ruby>`;
+    const good = scaleV(base, K);
+    const dists = [];
+    const sx = scaleV(base, K, 1), sy = scaleV(base, 1, K);
+    if(similar(base, sx)===null) dists.push({V:sx, h:`<ruby>横<rt>よこ</rt></ruby>だけ${K>=1?K+"<ruby>倍<rt>ばい</rt></ruby>":"1/"+Math.round(1/K)}になっていて、たてはもとのままです。<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わっているので、${K>=1?"<ruby>拡大図<rt>かくだいず</rt></ruby>":"<ruby>縮図<rt>しゅくず</rt></ruby>"}ではありません。`});
+    if(similar(base, sy)===null) dists.push({V:sy, h:`たてだけ${K>=1?K+"<ruby>倍<rt>ばい</rt></ruby>":"1/"+Math.round(1/K)}になっていて、<ruby>横<rt>よこ</rt></ruby>はもとのままです。<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わっているので、${K>=1?"<ruby>拡大図<rt>かくだいず</rt></ruby>":"<ruby>縮図<rt>しゅくず</rt></ruby>"}ではありません。`});
+    /* 1つの頂点だけずらしたもの */
+    outer: for(let i=0;i<good.length;i++) for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const M = good.map((p,j)=>j===i ? [p[0]+dx,p[1]+dy] : p.slice());
+      if(M.some(p=>p[0]<0||p[1]<0)) continue;
+      if(simplePoly(M) && similar(base, M)===null){ dists.push({V:M, h:"いくつかの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さや<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさが、もとの<ruby>図<rt>ず</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>割合<rt>わりあい</rt></ruby>になっていません。どの<ruby>辺<rt>へん</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じ<ruby>割合<rt>わりあい</rt></ruby>か、ます<ruby>目<rt>め</rt></ruby>を<ruby>数<rt>かぞ</rt></ruby>えて<ruby>確<rt>たし</rt></ruby>かめましょう。"}); break outer; }
+    }
+    dists.push({V: base.map(p=>p.slice()), h:"もとの<ruby>図<rt>ず</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>大<rt>おお</rt></ruby>きさ（<ruby>合同<rt>ごうどう</rt></ruby>）です。<ruby>大<rt>おお</rt></ruby>きさが<ruby>変<rt>か</rt></ruby>わっていません。"});
+    if(dists.length < 3) throw new Error("まちがいの<ruby>図<rt>ず</rt></ruby>が<ruby>足<rt>た</rt></ruby>りない");
+    const bad = shuf(dists).slice(0,3);
+    const labs = shuf(["あ","い","う","え"]);
+    const cands = [{V:good, lab:labs[0]}].concat(bad.map((d,i)=>({V:d.V, lab:labs[i+1]})));
+    cands.forEach((c,i)=>{ const r = similar(base, c.V); if(i===0 ? Math.abs(r-K)>1e-9 : (r!==null && Math.abs(r-K)<1e-9)) throw new Error("判<ruby>定<rt>さだ</rt></ruby>がおかしい"); });
+    const fig = rowSvg([{V:base, lab:"もと", fill:"#ffe3a3"}].concat(shuf(cands)));
+    const bw = Math.max(...base.map(p=>p[0]))-Math.min(...base.map(p=>p[0])), bh = Math.max(...base.map(p=>p[1]))-Math.min(...base.map(p=>p[1]));
+    return Q(cat || "<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>", `<ruby>方眼<rt>ほうがん</rt></ruby>にかいた「もと」の<ruby>図<rt>ず</rt></ruby>の${kn}はどれですか。` + fig,
+      cands.map(c=>c.lab+"の<ruby>図<rt>ず</rt></ruby>"), `「もと」の<ruby>図<rt>ず</rt></ruby>は<ruby>横<rt>よこ</rt></ruby>${bw}ます・たて${bh}ますです。${kn}は、どの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さも${K>=1?K+"<ruby>倍<rt>ばい</rt></ruby>":"1/"+Math.round(1/K)}にした<ruby>図<rt>ず</rt></ruby>なので、<ruby>横<rt>よこ</rt></ruby>${fmtN(bw*K)}ます・たて${fmtN(bh*K)}ますで、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさはもとのままです。それは${labs[0]}の<ruby>図<rt>ず</rt></ruby>です。<ruby>横<rt>よこ</rt></ruby>やたての<ruby>一方<rt>いっぽう</rt></ruby>だけを${K>=1?"<ruby>大<rt>おお</rt></ruby>きく":"<ruby>小<rt>ちい</rt></ruby>さく"}すると、<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わってしまいます。`,
+      bad.map(d=>d.h));
+  }
+  /* ===== 方眼で「何倍の拡大図か」 ===== */
+  function qRatioGrid(base, k, cat){
+    const fig = rowSvg([{V:base, lab:"ア", fill:"#ffe3a3"}, {V:scaleV(base,k), lab:"イ"}], 15);
+    const big = k >= 1, kn = big ? `${k}<ruby>倍<rt>ばい</rt></ruby>` : `1/${Math.round(1/k)}`;
+    const bw = Math.max(...base.map(p=>p[0]))-Math.min(...base.map(p=>p[0]));
+    const opts = big ? [k, k+1, k*2, k-1, 1/k].filter((v,i,a)=>v>0 && v!==1 && a.indexOf(v)===i && (v!==k||i===0)) : [k, 1/k, 1/(Math.round(1/k)+1), k/2];
+    const fmt = v => v>=1 ? `${fmtN(v)}<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>` : `1/${Math.round(1/v)}の<ruby>縮図<rt>しゅくず</rt></ruby>`;
+    const wr = opts.filter(v=>Math.abs(v-k)>1e-9).slice(0,3);
+    const hint = v => (v>=1)!==big ? `${big?"イはアより<ruby>大<rt>おお</rt></ruby>きいので<ruby>拡大図<rt>かくだいず</rt></ruby>です。":"イはアより<ruby>小<rt>ちい</rt></ruby>さいので<ruby>縮図<rt>しゅくず</rt></ruby>です。"}` : "ます<ruby>目<rt>め</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>数<rt>かぞ</rt></ruby>えて、イの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さがアの<ruby>何倍<rt>なんばい</rt></ruby>になっているかを<ruby>確<rt>たし</rt></ruby>かめましょう。";
+    return Q(cat || "<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", `<ruby>方眼<rt>ほうがん</rt></ruby>にかいた<ruby>図形<rt>ずけい</rt></ruby>イは、<ruby>図形<rt>ずけい</rt></ruby>アの<ruby>拡大図<rt>かくだいず</rt></ruby>または<ruby>縮図<rt>しゅくず</rt></ruby>です。イはアの<ruby>何倍<rt>なんばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>、または<ruby>何分<rt>なんぶん</rt></ruby>の<ruby>一<rt>いち</rt></ruby>の<ruby>縮図<rt>しゅくず</rt></ruby>ですか。` + fig,
+      [fmt(k)].concat(wr.map(fmt)), `アの<ruby>横<rt>よこ</rt></ruby>は${bw}ます、イの<ruby>横<rt>よこ</rt></ruby>は${fmtN(bw*k)}ますです。${fmtN(bw*k)}÷${bw}＝${big?fmtN(k):"1/"+Math.round(1/k)}なので、イはアの${big?kn+"の<ruby>拡大図<rt>かくだいず</rt></ruby>":kn+"の<ruby>縮図<rt>しゅくず</rt></ruby>"}です。ほかの<ruby>辺<rt>へん</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じ<ruby>割合<rt>わりあい</rt></ruby>になっていることを<ruby>確<rt>たし</rt></ruby>かめましょう。`, wr.map(hint));
+  }
+
+  /* ===== 問題I：三角形の拡大図・縮図（辺と角に数がかいてある図） ===== */
+  function triPts(a, b, A){ const r = A*Math.PI/180; return [[0,0],[a,0],[b*Math.cos(r), -b*Math.sin(r)]]; }   /* ア(角A), イ, ウ */
+  function triPair(a, b, A, k, show){   /* show: {t1:[辺アイ,辺アウ,角ア], t2:[...]} の表示文字（null は出さない） */
+    const P1 = triPts(a,b,A), P2 = triPts(a*k,b*k,A);
+    const all = P1.concat(P2); const sc = Math.min(150/Math.max(a,a*k,b*k,b), 26);
+    const bb = V=>({x0:Math.min(...V.map(p=>p[0])), x1:Math.max(...V.map(p=>p[0])), y0:Math.min(...V.map(p=>p[1])), y1:Math.max(...V.map(p=>p[1]))});
+    const B1 = bb(P1), B2 = bb(P2), pad = 30, gap = 46;
+    const H = Math.max(B1.y1-B1.y0, B2.y1-B2.y0)*sc;
+    const place = (V,B,ox)=>V.map(([x,y])=>[ox+(x-B.x0)*sc, pad+H-(B.y1-y)*sc]);
+    const Q1 = place(P1,B1,pad), Q2 = place(P2,B2,pad+(B1.x1-B1.x0)*sc+gap);
+    const vw = pad*2+(B1.x1-B1.x0)*sc+gap+(B2.x1-B2.x0)*sc, vh = pad*2+H;
+    let s = "";
+    const tri = (Qs, labs, sh, fill)=>{
+      s += `<polygon points="${Qs.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      const g = [(Qs[0][0]+Qs[1][0]+Qs[2][0])/3, (Qs[0][1]+Qs[1][1]+Qs[2][1])/3];
+      Qs.forEach((p,i)=>{ const dx=p[0]-g[0], dy=p[1]-g[1], n=Math.hypot(dx,dy)||1; s += `<text x="${(p[0]+dx/n*14).toFixed(1)}" y="${(p[1]+dy/n*14+6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="bold" fill="${INK}">${labs[i]}</text>`; });
+      const side = (i,j,txt)=>{ if(txt==null) return; const m=[(Qs[i][0]+Qs[j][0])/2,(Qs[i][1]+Qs[j][1])/2]; const dx=m[0]-g[0], dy=m[1]-g[1], n=Math.hypot(dx,dy)||1;
+        s += `<text x="${(m[0]+dx/n*15).toFixed(1)}" y="${(m[1]+dy/n*15+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="bold" fill="${txt==="?"?RED:"#2a5bb8"}">${txt}</text>`; };
+      side(0,1,sh[0]); side(0,2,sh[1]);
+      if(sh[2]!=null){ const r=18, a1=Math.atan2(Qs[1][1]-Qs[0][1],Qs[1][0]-Qs[0][0]), a2=Math.atan2(Qs[2][1]-Qs[0][1],Qs[2][0]-Qs[0][0]);
+        const p1=[Qs[0][0]+r*Math.cos(a1),Qs[0][1]+r*Math.sin(a1)], p2=[Qs[0][0]+r*Math.cos(a2),Qs[0][1]+r*Math.sin(a2)];
+        s += `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${r} ${r} 0 0 0 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${sh[2]==="?"?RED:"#2a5bb8"}" stroke-width="2"/>`;
+        const am=(a1+a2)/2; s += `<text x="${(Qs[0][0]+34*Math.cos(am)).toFixed(1)}" y="${(Qs[0][1]+34*Math.sin(am)+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="bold" fill="${sh[2]==="?"?RED:"#2a5bb8"}">${sh[2]}</text>`; }
+    };
+    tri(Q1, ["ア","イ","ウ"], show.t1, "#ffe3a3"); tri(Q2, ["カ","キ","ク"], show.t2, "#aee3f5");
+    return svgBox(vw, vh, s, 420);
+  }
+  const kname = k => k>=1 ? `${fmtN(k)}<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>` : `1/${Math.round(1/k)}の<ruby>縮図<rt>しゅくず</rt></ruby>`;
+  function qTriSide(a, b, A, k, which, cat){   /* which: "a"（辺カキ）/"b"（辺カク） */
+    const v = which==="a" ? a : b, ans = v*k, sn = which==="a" ? ["アイ","カキ"] : ["アウ","カク"];
+    const show = { t1:[`${a}cm`, `${b}cm`, `${A}°`], t2:[which==="a"?"?":null, which==="b"?"?":null, null] };
+    const wr = [[v, "もとの<ruby>長<rt>なが</rt></ruby>さのままです。"+(k>=1?"<ruby>拡大図<rt>かくだいず</rt></ruby>なので<ruby>長<rt>なが</rt></ruby>くなります。":"<ruby>縮図<rt>しゅくず</rt></ruby>なので<ruby>短<rt>みじか</rt></ruby>くなります。")],
+      [k>=1 ? v+k : v-Math.round(1/k), k>=1 ? `${fmtN(k)}をたすのではありません。${fmtN(k)}<ruby>倍<rt>ばい</rt></ruby>は、かけ<ruby>算<rt>ざん</rt></ruby>です。` : `${Math.round(1/k)}をひくのではありません。1/${Math.round(1/k)}は、${Math.round(1/k)}でわります。`],
+      [(which==="a"?b:a)*k, `それは、<ruby>辺<rt>へん</rt></ruby>${which==="a"?"アウ":"アイ"}に<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さです。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>をまちがえないようにしましょう。`],
+      k>=1 ? [v*k*2, `${fmtN(k*2)}<ruby>倍<rt>ばい</rt></ruby>にしていませんか。`] : [v*Math.round(1/k), `<ruby>縮図<rt>しゅくず</rt></ruby>なので<ruby>小<rt>ちい</rt></ruby>さくなります。${Math.round(1/k)}<ruby>倍<rt>ばい</rt></ruby>ではなく、1/${Math.round(1/k)}にします。`]];
+    const seen = new Set([fmtN(ans)]); const w3 = wr.filter(x=>{ const t=fmtN(x[0]); if(x[0]<=0||seen.has(t)) return false; seen.add(t); return true; }).slice(0,3);
+    return Q(cat || "<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", `<ruby>三角形<rt>さんかっけい</rt></ruby>カキクは、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの${kname(k)}です。<ruby>辺<rt>へん</rt></ruby>${sn[1]}の<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。` + triPair(a,b,A,k,show),
+      [fmtN(ans)+"cm"].concat(w3.map(x=>fmtN(x[0])+"cm")), `<ruby>辺<rt>へん</rt></ruby>${sn[0]}に<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>辺<rt>へん</rt></ruby>${sn[1]}です。${kname(k)}では、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さをすべて${k>=1?fmtN(k)+"<ruby>倍<rt>ばい</rt></ruby>":"1/"+Math.round(1/k)}にするので、${k>=1?`${v}×${fmtN(k)}`:`${v}÷${Math.round(1/k)}`}＝${fmtN(ans)}（cm）です。`, w3.map(x=>x[1]));
+  }
+  function qTriAngle(a, b, A, k, cat){
+    const show = { t1:[`${a}cm`, `${b}cm`, `${A}°`], t2:[null, null, "?"] };
+    const wr = [[A*k, k>=1?`<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさを${fmtN(k)}<ruby>倍<rt>ばい</rt></ruby>にしていませんか。<ruby>拡大図<rt>かくだいず</rt></ruby>でも、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。`:`<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさを<ruby>小<rt>ちい</rt></ruby>さくしていませんか。<ruby>縮図<rt>しゅくず</rt></ruby>でも、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。`],[180-A, "180°からひく<ruby>必要<rt>ひつよう</rt></ruby>はありません。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>は<ruby>同<rt>おな</rt></ruby>じ<ruby>大<rt>おお</rt></ruby>きさです。"],[90, "<ruby>直角<rt>ちょっかく</rt></ruby>になるとはかぎりません。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>は<ruby>同<rt>おな</rt></ruby>じ<ruby>大<rt>おお</rt></ruby>きさです。"],[A/k, "<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。"]];
+    const seen = new Set([String(A)]); const w3 = wr.filter(x=>{ const t=fmtN(x[0]); if(x[0]<=0||x[0]>=180||seen.has(t)) return false; seen.add(t); return true; }).slice(0,3);
+    return Q(cat || "<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", `<ruby>三角形<rt>さんかっけい</rt></ruby>カキクは、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの${kname(k)}です。<ruby>角<rt>かく</rt></ruby>カの<ruby>大<rt>おお</rt></ruby>きさは<ruby>何度<rt>なんど</rt></ruby>ですか。` + triPair(a,b,A,k,show),
+      [A+"°"].concat(w3.map(x=>fmtN(x[0])+"°")), `<ruby>角<rt>かく</rt></ruby>アに<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>角<rt>かく</rt></ruby>カです。<ruby>拡大図<rt>かくだいず</rt></ruby>や<ruby>縮図<rt>しゅくず</rt></ruby>では、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>等<rt>ひと</rt></ruby>しいので、<ruby>角<rt>かく</rt></ruby>カは${A}°です。${fmtN(k)!=="1"?"<ruby>大<rt>おお</rt></ruby>きさが<ruby>変<rt>か</rt></ruby>わるのは<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さだけです。":""}`, w3.map(x=>x[1]));
+  }
+  function qTriRatio(a, b, A, k, cat){
+    const show = { t1:[`${a}cm`, null, `${A}°`], t2:[`${fmtN(a*k)}cm`, null, `${A}°`] };
+    const big = k >= 1;
+    const fmt = v => v>=1 ? `${fmtN(v)}<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>` : `1/${Math.round(1/v)}の<ruby>縮図<rt>しゅくず</rt></ruby>`;
+    const pool = big ? [[a*k-a,"ひき<ruby>算<rt>ざん</rt></ruby>をしていませんか。<ruby>何倍<rt>なんばい</rt></ruby>かは、わり<ruby>算<rt>ざん</rt></ruby>で<ruby>求<rt>もと</rt></ruby>めます。"],[k+1,"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"],[1/k,"わる<ruby>数<rt>かず</rt></ruby>とわられる<ruby>数<rt>かず</rt></ruby>が<ruby>反対<rt>はんたい</rt></ruby>です。"],[k*2,"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"],[k+0.5,"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"],[a*a*k,"かけ<ruby>算<rt>ざん</rt></ruby>ではなく、わり<ruby>算<rt>ざん</rt></ruby>で<ruby>求<rt>もと</rt></ruby>めます。"]]
+      : [[1/k,"カキクはアイウより<ruby>小<rt>ちい</rt></ruby>さいので、<ruby>縮図<rt>しゅくず</rt></ruby>です。"],[k/2,"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"],[2*k,"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"],[1/(Math.round(1/k)+1),"わり<ruby>算<rt>ざん</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめましょう。"]];
+    const seen = new Set([fmt(k)]); const w3 = pool.filter(x=>{ if(x[0]<=0 || Math.abs(x[0]-1)<1e-9) return false; const t=fmt(x[0]); if(seen.has(t) || (x[0]<1 && Math.abs(1/x[0]-Math.round(1/x[0]))>1e-9)) return false; seen.add(t); return true; }).slice(0,3);
+    return Q(cat || "<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>", `<ruby>三角形<rt>さんかっけい</rt></ruby>アイウと<ruby>三角形<rt>さんかっけい</rt></ruby>カキクは、<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>になっています。<ruby>三角形<rt>さんかっけい</rt></ruby>カキクは、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>何倍<rt>なんばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>、または<ruby>何分<rt>なんぶん</rt></ruby>の<ruby>一<rt>いち</rt></ruby>の<ruby>縮図<rt>しゅくず</rt></ruby>ですか。` + triPair(a,b,A,k,show),
+      [fmt(k)].concat(w3.map(x=>fmt(x[0]))), `<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>アイと<ruby>辺<rt>へん</rt></ruby>カキの<ruby>長<rt>なが</rt></ruby>さを<ruby>比<rt>ひ</rt></ruby>べます。${fmtN(a*k)}÷${a}＝${big?fmtN(k):"1/"+Math.round(1/k)}なので、${big?fmtN(k)+"<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>":"1/"+Math.round(1/k)+"の<ruby>縮図<rt>しゅくず</rt></ruby>"}です。<ruby>何倍<rt>なんばい</rt></ruby>かは、ひき<ruby>算<rt>ざん</rt></ruby>ではなくわり<ruby>算<rt>ざん</rt></ruby>で<ruby>求<rt>もと</rt></ruby>めます。`, w3.map(x=>x[1]));
+  }
+
+  /* ===== 問題L：1つの点を中心にした拡大図 ===== */
+  function centerFig(k, show){   /* 三角形アイウと、アを中心にした拡大図アエオ */
+    const P = [[0,0],[3,0],[1.2,-2]]; const sc = 150/(3*k);
+    const pts = { ア:P[0], イ:P[1], ウ:P[2], エ:[P[1][0]*k,P[1][1]*k], オ:[P[2][0]*k,P[2][1]*k] };
+    const pad = 30, H = 2*k*sc, tx = ([x,y])=>[pad+x*sc, pad+H+y*sc];
+    const vw = pad*2+3*k*sc, vh = pad*2+H+40;
+    let s = `<polygon points="${["ア","エ","オ"].map(n=>tx(pts[n]).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="#aee3f5" stroke="${INK}" stroke-width="2.5"/>`;
+    s += `<polygon points="${["ア","イ","ウ"].map(n=>tx(pts[n]).map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="#ffe3a3" stroke="${INK}" stroke-width="2.5"/>`;
+    const off = { ア:[-20,6], イ:[-4,22], ウ:[-18,-4], エ:[6,20], オ:[-4,-10] };
+    Object.keys(pts).forEach(n=>{ const p = tx(pts[n]); s += `<text x="${(p[0]+off[n][0]).toFixed(1)}" y="${(p[1]+off[n][1]).toFixed(1)}" font-size="16" font-weight="bold" fill="${INK}">${n}</text>`; });
+    (show||[]).forEach(([n1,n2,txt,dy])=>{ const a=tx(pts[n1]), b=tx(pts[n2]);
+      if(dy){ const yy = a[1]+dy-14, col = txt==="?"?RED:"#2a5bb8"; s += `<line x1="${a[0].toFixed(1)}" y1="${yy}" x2="${b[0].toFixed(1)}" y2="${yy}" stroke="${col}" stroke-width="1.5"/><line x1="${a[0].toFixed(1)}" y1="${yy-5}" x2="${a[0].toFixed(1)}" y2="${yy+5}" stroke="${col}" stroke-width="1.5"/><line x1="${b[0].toFixed(1)}" y1="${yy-5}" x2="${b[0].toFixed(1)}" y2="${yy+5}" stroke="${col}" stroke-width="1.5"/>`; }
+      s += `<text x="${((a[0]+b[0])/2).toFixed(1)}" y="${((a[1]+b[1])/2+(dy||16)).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="bold" fill="${txt==="?"?RED:"#2a5bb8"}">${txt}</text>`; });
+    return svgBox(vw, vh, s, 330);
+  }
+
+  /* ===== 問題M：縮図を使って高さを求める図 ===== */
+  function heightFig(distTxt, eyeTxt, bld){
+    const vw = 320, vh = 190, gx = 40, gy = 168, tx = 270;
+    let s = `<line x1="20" y1="${gy}" x2="300" y2="${gy}" stroke="${INK}" stroke-width="2"/>`;
+    s += bld ? `<rect x="${tx}" y="22" width="34" height="${gy-22}" fill="#e8e1d2" stroke="${INK}" stroke-width="2"/>` + [0,1,2,3].map(i=>`<rect x="${tx+8}" y="${36+i*32}" width="18" height="14" fill="#aee3f5" stroke="${INK}" stroke-width="1"/>`).join("")
+      : `<line x1="${tx}" y1="${gy}" x2="${tx}" y2="22" stroke="#2f8a4a" stroke-width="6"/><circle cx="${tx}" cy="34" r="20" fill="#7cc48a" stroke="#2f8a4a" stroke-width="2"/>`;
+    s += `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-36}" stroke="${INK}" stroke-width="3"/><circle cx="${gx}" cy="${gy-42}" r="7" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
+    s += `<line x1="${gx+6}" y1="${gy-42}" x2="${tx}" y2="22" stroke="${RED}" stroke-width="2" stroke-dasharray="6 5"/><line x1="${gx+6}" y1="${gy-42}" x2="${tx}" y2="${gy-42}" stroke="#2a5bb8" stroke-width="2" stroke-dasharray="4 4"/>`;
+    s += `<text x="${(gx+tx)/2}" y="${gy+18}" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a5bb8">${distTxt}</text>`;
+    s += `<text x="${gx-8}" y="${gy-14}" text-anchor="end" font-size="13" font-weight="bold" fill="#2a5bb8">${eyeTxt}</text>`;
+    s += `<text x="${bld?tx-14:tx+12}" y="${(22+gy)/2}" font-size="16" font-weight="bold" fill="${RED}">?</text>`;
+    return svgBox(vw, vh+6, s, 300);
+  }
+  /* ===== 目もりで表した縮尺 ===== */
+  function barFig(step, unit, n){
+    const c = 50, pad = 20; let s = `<rect x="${pad}" y="20" width="${c*n}" height="10" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+    for(let i=0;i<n;i++) if(i%2===0) s += `<rect x="${pad+c*i}" y="20" width="${c}" height="10" fill="${INK}"/>`;
+    for(let i=0;i<=n;i++) s += `<text x="${pad+c*i}" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="${INK}">${i*step}${i===n?unit:""}</text>`;
+    return svgBox(pad*2+c*n+16, 60, s, 260);
+  }
+
+  /* ===================================================================== */
+  /*                         ここから問題をつくる                           */
+  /* ===================================================================== */
+  const add = (u, lv, arr, hard) => { const L = LV(u, lv); if(hard) L.hardQuestions = (L.hardQuestions||[]).concat(arr); else L.questions = L.questions.concat(arr); };
+
+  /* ---------- 対称な図形：ホップ ---------- */
+  add(TAI, "hop", ["arrow","house","para","hh","tt","rect","cross","trapI"].map(id=>qSymClass(id)).concat([
+    tplLinePt, tplLineLen,
+    st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>を<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>どうしはどうなりますか。","ぴったり<ruby>重<rt>かさ</rt></ruby>なる",
+      [["<ruby>軸<rt>じく</rt></ruby>から<ruby>遠<rt>とお</rt></ruby>ざかる","<ruby>折<rt>お</rt></ruby>ると、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>どうしは<ruby>重<rt>かさ</rt></ruby>なります。"],["<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>に<ruby>集<rt>あつ</rt></ruby>まる","<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にくるのは、もともと<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にある<ruby>点<rt>てん</rt></ruby>だけです。"],["180°<ruby>回<rt>まわ</rt></ruby>った<ruby>位置<rt>いち</rt></ruby>にくる","180°<ruby>回<rt>まわ</rt></ruby>すのは、<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>です。"]],
+      "<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると<ruby>両側<rt>りょうがわ</rt></ruby>がぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>図形<rt>ずけい</rt></ruby>なので、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>どうしも<ruby>重<rt>かさ</rt></ruby>なります。だから、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>から<ruby>軸<rt>じく</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。"),
+    st("<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>次<rt>つぎ</rt></ruby>のうち、<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>はどれですか。","<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>",
+      [["<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>","<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なりません。"],["<ruby>正三角形<rt>せいさんかっけい</rt></ruby>","<ruby>正三角形<rt>せいさんかっけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なりません。"],["<ruby>正五角形<rt>せいごかっけい</rt></ruby>","<ruby>正五角形<rt>せいごかっけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>奇数<rt>きすう</rt></ruby>なので180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なりません。"]],
+      "<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>は、2本の<ruby>対角線<rt>たいかくせん</rt></ruby>が<ruby>交<rt>まじ</rt></ruby>わる<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>重<rt>かさ</rt></ruby>なるので<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。<ruby>三角形<rt>さんかっけい</rt></ruby>や<ruby>正五角形<rt>せいごかっけい</rt></ruby>は、180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なりません。"),
+    st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>次<rt>つぎ</rt></ruby>のうち、<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>ではないものはどれですか。","<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>（<ruby>長方形<rt>ちょうほうけい</rt></ruby>やひし<ruby>形<rt>かたち</rt></ruby>でないもの）",
+      [["<ruby>正方形<rt>せいほうけい</rt></ruby>","<ruby>正方形<rt>せいほうけい</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が4本ある<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。"],["<ruby>円<rt>えん</rt></ruby>","<ruby>円<rt>えん</rt></ruby>は、<ruby>中心<rt>ちゅうしん</rt></ruby>を<ruby>通<rt>とお</rt></ruby>る<ruby>直線<rt>ちょくせん</rt></ruby>なら、どれで<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>なります。"],["<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>","<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>は、<ruby>頂点<rt>ちょうてん</rt></ruby>から<ruby>底辺<rt>ていへん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>いた<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>なります。"]],
+      "<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>は、どの<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>ならないので<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>ではありません（<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>ではあります）。<ruby>正方形<rt>せいほうけい</rt></ruby>・<ruby>円<rt>えん</rt></ruby>・<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>は、どれも<ruby>線対称<rt>せんたいしょう</rt></ruby>です。"),
+    st("<ruby>線対称<rt>せんたいしょう</rt></ruby>と<ruby>点対称<rt>てんたいしょう</rt></ruby>","<ruby>次<rt>つぎ</rt></ruby>のうち、<ruby>線対称<rt>せんたいしょう</rt></ruby>でも<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある<ruby>図形<rt>ずけい</rt></ruby>はどれですか。","<ruby>長方形<rt>ちょうほうけい</rt></ruby>",
+      [["<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>","<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>は<ruby>点対称<rt>てんたいしょう</rt></ruby>ですが、<ruby>線対称<rt>せんたいしょう</rt></ruby>ではありません。"],["<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>","<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、<ruby>点対称<rt>てんたいしょう</rt></ruby>ではありません。"],["<ruby>正五角形<rt>せいごかっけい</rt></ruby>","<ruby>正五角形<rt>せいごかっけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>ですが、<ruby>点対称<rt>てんたいしょう</rt></ruby>ではありません。"]],
+      "<ruby>長方形<rt>ちょうほうけい</rt></ruby>は、<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>どうしを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>なり、<ruby>対角線<rt>たいかくせん</rt></ruby>の<ruby>交<rt>まじ</rt></ruby>わる<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なるので、<ruby>線対称<rt>せんたいしょう</rt></ruby>でも<ruby>点対称<rt>てんたいしょう</rt></ruby>でもあります。"),
+    st("<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>円<rt>えん</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>はどこですか。","<ruby>円<rt>えん</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>",
+      [["<ruby>円周<rt>えんしゅう</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の1つの<ruby>点<rt>てん</rt></ruby>","<ruby>円周<rt>えんしゅう</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>点<rt>てん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと、<ruby>円<rt>えん</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>がずれてしまいます。"],["<ruby>直径<rt>ちょっけい</rt></ruby>のはしの<ruby>点<rt>てん</rt></ruby>","<ruby>直径<rt>ちょっけい</rt></ruby>のはしの<ruby>点<rt>てん</rt></ruby>は<ruby>円周<rt>えんしゅう</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>点<rt>てん</rt></ruby>です。そこを<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>回<rt>まわ</rt></ruby>すと、<ruby>位置<rt>いち</rt></ruby>がずれます。"],["<ruby>円<rt>えん</rt></ruby>には<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>はない","<ruby>円<rt>えん</rt></ruby>は、<ruby>中心<rt>ちゅうしん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>重<rt>かさ</rt></ruby>なる<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。"]],
+      "<ruby>円<rt>えん</rt></ruby>は、<ruby>円<rt>えん</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すとぴったり<ruby>重<rt>かさ</rt></ruby>なるので<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>で、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は<ruby>円<rt>えん</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>です。<ruby>円<rt>えん</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>でもあります。"),
+    st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>数<rt>かず</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>図形<rt>ずけい</rt></ruby>によって、1本のものも2本<ruby>以上<rt>いじょう</rt></ruby>のものもある",
+      [["どの<ruby>図形<rt>ずけい</rt></ruby>も<ruby>必<rt>かなら</rt></ruby>ず1本","<ruby>正方形<rt>せいほうけい</rt></ruby>には4本、<ruby>長方形<rt>ちょうほうけい</rt></ruby>には2本の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>があります。"],["どの<ruby>図形<rt>ずけい</rt></ruby>も<ruby>必<rt>かなら</rt></ruby>ず2本","<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は1本です。"],["どの<ruby>図形<rt>ずけい</rt></ruby>も<ruby>必<rt>かなら</rt></ruby>ず4本","4本あるのは<ruby>正方形<rt>せいほうけい</rt></ruby>などです。<ruby>図形<rt>ずけい</rt></ruby>によってちがいます。"]],
+      "<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は<ruby>図形<rt>ずけい</rt></ruby>によってちがいます。<ruby>二等辺三角形<rt>にとうへんさんかっけい</rt></ruby>は1本、<ruby>長方形<rt>ちょうほうけい</rt></ruby>は2本、<ruby>正方形<rt>せいほうけい</rt></ruby>は4本、<ruby>円<rt>えん</rt></ruby>は<ruby>数<rt>かぞ</rt></ruby>えきれないほどあります。"),
+    st("<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>","<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>で、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>はいくつありますか。","1つ",
+      [["2つ","<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>がすべて<ruby>交<rt>まじ</rt></ruby>わる1つの<ruby>点<rt>てん</rt></ruby>です。"],["<ruby>図形<rt>ずけい</rt></ruby>の<ruby>頂点<rt>ちょうてん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>だけある","<ruby>頂点<rt>ちょうてん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>しても、<ruby>図形<rt>ずけい</rt></ruby>は<ruby>重<rt>かさ</rt></ruby>なりません。"],["<ruby>数<rt>かぞ</rt></ruby>えきれないほどある","<ruby>数<rt>かぞ</rt></ruby>えきれないほどあるのは、<ruby>円<rt>えん</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>です。"]],
+      "<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>で、180°<ruby>回<rt>まわ</rt></ruby>すと<ruby>重<rt>かさ</rt></ruby>なる<ruby>中心<rt>ちゅうしん</rt></ruby>の<ruby>点<rt>てん</rt></ruby>は1つだけです。<ruby>数<rt>かぞ</rt></ruby>えきれないほどあるのは、<ruby>円<rt>えん</rt></ruby>の「<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>」なので<ruby>区別<rt>くべつ</rt></ruby>しましょう。"),
+    st("<ruby>対称<rt>たいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>見分<rt>みわ</rt></ruby>け<ruby>方<rt>かた</rt></ruby>","<ruby>図形<rt>ずけい</rt></ruby>が<ruby>点対称<rt>てんたいしょう</rt></ruby>かどうかを<ruby>確<rt>たし</rt></ruby>かめる<ruby>方法<rt>ほうほう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>して、もとの<ruby>形<rt>かたち</rt></ruby>と<ruby>重<rt>かさ</rt></ruby>なるかを<ruby>見<rt>み</rt></ruby>る",
+      [["<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>って、<ruby>両側<rt>りょうがわ</rt></ruby>が<ruby>重<rt>かさ</rt></ruby>なるかを<ruby>見<rt>み</rt></ruby>る","それは、<ruby>線対称<rt>せんたいしょう</rt></ruby>かどうかを<ruby>確<rt>たし</rt></ruby>かめる<ruby>方法<rt>ほうほう</rt></ruby>です。"],["<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に90°<ruby>回<rt>まわ</rt></ruby>して、<ruby>重<rt>かさ</rt></ruby>なるかを<ruby>見<rt>み</rt></ruby>る","<ruby>点対称<rt>てんたいしょう</rt></ruby>は、90°ではなく180°<ruby>回<rt>まわ</rt></ruby>して<ruby>重<rt>かさ</rt></ruby>なるかで<ruby>確<rt>たし</rt></ruby>かめます。"],["2つの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>等<rt>ひと</rt></ruby>しいかを<ruby>見<rt>み</rt></ruby>る","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>等<rt>ひと</rt></ruby>しいだけでは、<ruby>点対称<rt>てんたいしょう</rt></ruby>かどうかはわかりません。"]],
+      "<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>のまわりに180°<ruby>回<rt>まわ</rt></ruby>すともとの<ruby>形<rt>かたち</rt></ruby>にぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>図形<rt>ずけい</rt></ruby>です。<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>って<ruby>重<rt>かさ</rt></ruby>なるかを<ruby>見<rt>み</rt></ruby>るのは、<ruby>線対称<rt>せんたいしょう</rt></ruby>かどうかを<ruby>確<rt>たし</rt></ruby>かめる<ruby>方法<rt>ほうほう</rt></ruby>です。")
+  ]));
+  /* ---------- 対称な図形：ステップ ---------- */
+  add(TAI, "step", ["zz","nn","kite","ee","trapG","rTri","rhom","hexC","lUn"].map(id=>qSymClass(id)).concat(
+    ["hh","rhom","ee","kite","house","hexP"].map(id=>qAxisCount(id)),
+    [ corr("arrow","v","pt",1), corr("arrow","v","edge",1), corr("house","v","pt",4), corr("kite","v","ang",1), corr("tt","v","edge",2),
+      corr("para","r","pt",0), corr("para","r","edge",0), corr("hexC","r","edge",1) ],
+    [ tplPointPt,
+      st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","ひし<ruby>形<rt>かたち</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はどれですか。","2本の<ruby>対角線<rt>たいかくせん</rt></ruby>",
+        [["<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>どうしを<ruby>結<rt>むす</rt></ruby>ぶ2本の<ruby>直線<rt>ちょくせん</rt></ruby>","それは<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>です。ひし<ruby>形<rt>かたち</rt></ruby>はその<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>なりません。"],["4つの<ruby>辺<rt>へん</rt></ruby>","<ruby>辺<rt>へん</rt></ruby>は<ruby>図形<rt>ずけい</rt></ruby>のまわりの<ruby>線<rt>せん</rt></ruby>です。<ruby>折<rt>お</rt></ruby>り<ruby>目<rt>め</rt></ruby>にはなりません。"],["1本の<ruby>対角線<rt>たいかくせん</rt></ruby>だけ","ひし<ruby>形<rt>かたち</rt></ruby>は、どちらの<ruby>対角線<rt>たいかくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>重<rt>かさ</rt></ruby>なります。"]],
+        "ひし<ruby>形<rt>かたち</rt></ruby>は4つの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>等<rt>ひと</rt></ruby>しいので、どちらの<ruby>対角線<rt>たいかくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても<ruby>両側<rt>りょうがわ</rt></ruby>がぴったり<ruby>重<rt>かさ</rt></ruby>なります。<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は2本の<ruby>対角線<rt>たいかくせん</rt></ruby>です。<ruby>長方形<rt>ちょうほうけい</rt></ruby>（<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>どうしを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>が<ruby>軸<rt>じく</rt></ruby>）と<ruby>区別<rt>くべつ</rt></ruby>しましょう。"),
+      st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>長方形<rt>ちょうほうけい</rt></ruby>（<ruby>正方形<rt>せいほうけい</rt></ruby>でないもの）の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はどれですか。","<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>どうしを<ruby>結<rt>むす</rt></ruby>ぶ2本の<ruby>直線<rt>ちょくせん</rt></ruby>",
+        [["2本の<ruby>対角線<rt>たいかくせん</rt></ruby>","<ruby>長方形<rt>ちょうほうけい</rt></ruby>を<ruby>対角線<rt>たいかくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても、<ruby>両側<rt>りょうがわ</rt></ruby>は<ruby>重<rt>かさ</rt></ruby>なりません。"],["1本の<ruby>対角線<rt>たいかくせん</rt></ruby>","<ruby>長方形<rt>ちょうほうけい</rt></ruby>を<ruby>対角線<rt>たいかくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>っても、<ruby>両側<rt>りょうがわ</rt></ruby>は<ruby>重<rt>かさ</rt></ruby>なりません。"],["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はない","<ruby>長方形<rt>ちょうほうけい</rt></ruby>は<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>です。"]],
+        "<ruby>長方形<rt>ちょうほうけい</rt></ruby>は、<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>どうしを<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>なります。<ruby>対角線<rt>たいかくせん</rt></ruby>で<ruby>折<rt>お</rt></ruby>ると<ruby>重<rt>かさ</rt></ruby>ならないので、<ruby>対角線<rt>たいかくせん</rt></ruby>は<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>ではありません。<ruby>紙<rt>かみ</rt></ruby>を<ruby>折<rt>お</rt></ruby>って<ruby>確<rt>たし</rt></ruby>かめてみましょう。"),
+      st("<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>のかき<ruby>方<rt>かた</rt></ruby>","<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>をかくとき、<ruby>点<rt>てん</rt></ruby>アに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>の<ruby>見<rt>み</rt></ruby>つけ<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>点<rt>てん</rt></ruby>アから<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>に<ruby>垂直<rt>すいちょく</rt></ruby>な<ruby>直線<rt>ちょくせん</rt></ruby>をひき、<ruby>軸<rt>じく</rt></ruby>から<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところに<ruby>点<rt>てん</rt></ruby>をとる",
+        [["<ruby>点<rt>てん</rt></ruby>アから<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>にななめの<ruby>直線<rt>ちょくせん</rt></ruby>をひき、<ruby>軸<rt>じく</rt></ruby>から<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところに<ruby>点<rt>てん</rt></ruby>をとる","<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>は、<ruby>軸<rt>じく</rt></ruby>と<ruby>垂直<rt>すいちょく</rt></ruby>に<ruby>交<rt>まじ</rt></ruby>わります。"],["<ruby>点<rt>てん</rt></ruby>アから<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>に<ruby>垂直<rt>すいちょく</rt></ruby>な<ruby>直線<rt>ちょくせん</rt></ruby>をひき、<ruby>軸<rt>じく</rt></ruby>から2<ruby>倍<rt>ばい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さのところに<ruby>点<rt>てん</rt></ruby>をとる","<ruby>軸<rt>じく</rt></ruby>から<ruby>両側<rt>りょうがわ</rt></ruby>の<ruby>点<rt>てん</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。2<ruby>倍<rt>ばい</rt></ruby>ではありません。"],["<ruby>点<rt>てん</rt></ruby>アと<ruby>図形<rt>ずけい</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>をのばし、<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さのところに<ruby>点<rt>てん</rt></ruby>をとる","それは、<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>のかき<ruby>方<rt>かた</rt></ruby>です。"]],
+        "<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>では、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>は<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>と<ruby>垂直<rt>すいちょく</rt></ruby>に<ruby>交<rt>まじ</rt></ruby>わり、<ruby>軸<rt>じく</rt></ruby>から<ruby>両側<rt>りょうがわ</rt></ruby>の<ruby>点<rt>てん</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。この2つを<ruby>使<rt>つか</rt></ruby>って<ruby>点<rt>てん</rt></ruby>をとります。")
+    ]));
+  /* ---------- 対称な図形：ジャンプ ---------- */
+  add(TAI, "jump", ["cross","sqT","para"].map(id=>qAxisCount(id)).concat(
+    [ corr("trapI","v","pt",0), corr("rect","v","pt",0), corr("hexC","r","pt",1), corr("rect","r","edge",0) ],
+    ["arrow","house","tt","kite","ee"].map(id=>qWhichAxis(id)),
+    ["para","zz","hexC","nn"].map(id=>qWhichCenter(id)),
+    [ st("<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>で、<ruby>対応<rt>たいおう</rt></ruby>する2つの<ruby>辺<rt>へん</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>平行<rt>へいこう</rt></ruby>で、<ruby>長<rt>なが</rt></ruby>さが<ruby>等<rt>ひと</rt></ruby>しい",
+        [["<ruby>垂直<rt>すいちょく</rt></ruby>に<ruby>交<rt>まじ</rt></ruby>わり、<ruby>長<rt>なが</rt></ruby>さが<ruby>等<rt>ひと</rt></ruby>しい","180°<ruby>回<rt>まわ</rt></ruby>すと、<ruby>辺<rt>へん</rt></ruby>の<ruby>向<rt>む</rt></ruby>きは<ruby>反対<rt>はんたい</rt></ruby><ruby>向<rt>む</rt></ruby>きになるだけです。<ruby>垂直<rt>すいちょく</rt></ruby>にはなりません。"],["<ruby>平行<rt>へいこう</rt></ruby>で、<ruby>一方<rt>いっぽう</rt></ruby>がもう<ruby>一方<rt>いっぽう</rt></ruby>の2<ruby>倍<rt>ばい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ","<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>は<ruby>重<rt>かさ</rt></ruby>なるので、<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。"],["<ruby>必<rt>かなら</rt></ruby>ず<ruby>同<rt>おな</rt></ruby>じ<ruby>直線<rt>ちょくせん</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にある","<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>をはさんで<ruby>反対側<rt>はんたいがわ</rt></ruby>にあります。"]],
+        "<ruby>点対称<rt>てんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>を180°<ruby>回<rt>まわ</rt></ruby>すと、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>はぴったり<ruby>重<rt>かさ</rt></ruby>なります。180°<ruby>回<rt>まわ</rt></ruby>した<ruby>辺<rt>へん</rt></ruby>は<ruby>向<rt>む</rt></ruby>きが<ruby>反対<rt>はんたい</rt></ruby>になるだけなので、もとの<ruby>辺<rt>へん</rt></ruby>と<ruby>平行<rt>へいこう</rt></ruby>になり、<ruby>長<rt>なが</rt></ruby>さは<ruby>等<rt>ひと</rt></ruby>しくなります。<ruby>平行四辺形<rt>へいこうしへんけい</rt></ruby>の<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめてみましょう。"),
+      st("<ruby>線対称<rt>せんたいしょう</rt></ruby>と<ruby>点対称<rt>てんたいしょう</rt></ruby>","<ruby>線対称<rt>せんたいしょう</rt></ruby>でも<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある<ruby>図形<rt>ずけい</rt></ruby>で、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にある",
+        [["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>から<ruby>必<rt>かなら</rt></ruby>ずはなれている","<ruby>正方形<rt>せいほうけい</rt></ruby>や<ruby>長方形<rt>ちょうほうけい</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめると、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にあります。"],["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は、<ruby>図形<rt>ずけい</rt></ruby>の<ruby>頂点<rt>ちょうてん</rt></ruby>にある","<ruby>頂点<rt>ちょうてん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に180°<ruby>回<rt>まわ</rt></ruby>しても、<ruby>図形<rt>ずけい</rt></ruby>は<ruby>重<rt>かさ</rt></ruby>なりません。"],["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は<ruby>関係<rt>かんけい</rt></ruby>がない","<ruby>正方形<rt>せいほうけい</rt></ruby>・<ruby>長方形<rt>ちょうほうけい</rt></ruby>・ひし<ruby>形<rt>かたち</rt></ruby>では、どの<ruby>軸<rt>じく</rt></ruby>も<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>を<ruby>通<rt>とお</rt></ruby>ります。"]],
+        "<ruby>長方形<rt>ちょうほうけい</rt></ruby>・ひし<ruby>形<rt>かたち</rt></ruby>・<ruby>正方形<rt>せいほうけい</rt></ruby>などでは、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>はどれも<ruby>図形<rt>ずけい</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>通<rt>とお</rt></ruby>り、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>はその<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>の<ruby>点<rt>てん</rt></ruby>です。だから、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>は<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>にあります。")
+    ]));
+  /* ---------- 対称な図形：発展 ---------- */
+  add(TAI, "jump", [ qSymClass("lEq","<ruby>方眼<rt>ほうがん</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"), qSymClass("pin","<ruby>方眼<rt>ほうがん</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"), qSymClass("rIso","<ruby>方眼<rt>ほうがん</rt></ruby>の<ruby>図形<rt>ずけい</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"),
+    qAxisCount("lEq","<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>数<rt>かず</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"), qWhichAxis("rIso","<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"), corr("lEq","a","pt",1,"<ruby>線対称<rt>せんたいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"),
+    st("<ruby>正多角形<rt>せいたかっけい</rt></ruby>と<ruby>対称<rt>たいしょう</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>正六角形<rt>せいろっかっけい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が6本あり、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある",
+      [["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が3本あり、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある","3本は、<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>頂点<rt>ちょうてん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>軸<rt>じく</rt></ruby>だけです。<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>軸<rt>じく</rt></ruby>も3本あります。"],["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が6本あるが、<ruby>点対称<rt>てんたいしょう</rt></ruby>ではない","<ruby>正六角形<rt>せいろっかっけい</rt></ruby>は<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>偶数<rt>ぐうすう</rt></ruby>なので、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもあります。"],["<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>が12本あり、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある","12本は<ruby>多<rt>おお</rt></ruby>すぎます。<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じです。"]],
+      "<ruby>正六角形<rt>せいろっかっけい</rt></ruby>の<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>は、<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>頂点<rt>ちょうてん</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>3本と、<ruby>向<rt>む</rt></ruby>かい<ruby>合<rt>あ</rt></ruby>う<ruby>辺<rt>へん</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>を<ruby>結<rt>むす</rt></ruby>ぶ<ruby>直線<rt>ちょくせん</rt></ruby>3本の、<ruby>合<rt>あ</rt></ruby>わせて6本です。<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>偶数<rt>ぐうすう</rt></ruby>なので<ruby>点対称<rt>てんたいしょう</rt></ruby>でもあります。"),
+    st("<ruby>対称<rt>たいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>正方形<rt>せいほうけい</rt></ruby>を、<ruby>対称<rt>たいしょう</rt></ruby>の<ruby>中心<rt>ちゅうしん</rt></ruby>のまわりに90°<ruby>回<rt>まわ</rt></ruby>すとどうなりますか。また、<ruby>正方形<rt>せいほうけい</rt></ruby>は<ruby>点対称<rt>てんたいしょう</rt></ruby>ですか。","90°でも<ruby>重<rt>かさ</rt></ruby>なり、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもある",
+      [["90°では<ruby>重<rt>かさ</rt></ruby>ならないが、<ruby>点対称<rt>てんたいしょう</rt></ruby>である","<ruby>正方形<rt>せいほうけい</rt></ruby>は、90°<ruby>回<rt>まわ</rt></ruby>してももとの<ruby>形<rt>かたち</rt></ruby>と<ruby>重<rt>かさ</rt></ruby>なります。"],["90°で<ruby>重<rt>かさ</rt></ruby>なるので、<ruby>点対称<rt>てんたいしょう</rt></ruby>ではない","90°で<ruby>重<rt>かさ</rt></ruby>なっても、180°で<ruby>重<rt>かさ</rt></ruby>なれば<ruby>点対称<rt>てんたいしょう</rt></ruby>です。<ruby>正方形<rt>せいほうけい</rt></ruby>は180°でも<ruby>重<rt>かさ</rt></ruby>なります。"],["90°でも180°でも<ruby>重<rt>かさ</rt></ruby>ならない","<ruby>正方形<rt>せいほうけい</rt></ruby>は、90°でも180°でも<ruby>重<rt>かさ</rt></ruby>なります。"]],
+      "<ruby>正方形<rt>せいほうけい</rt></ruby>は90°<ruby>回<rt>まわ</rt></ruby>しても<ruby>重<rt>かさ</rt></ruby>なります。90°<ruby>回<rt>まわ</rt></ruby>して<ruby>重<rt>かさ</rt></ruby>なる<ruby>図形<rt>ずけい</rt></ruby>は、さらに90°<ruby>回<rt>まわ</rt></ruby>した180°でも<ruby>重<rt>かさ</rt></ruby>なるので、<ruby>点対称<rt>てんたいしょう</rt></ruby>でもあります。<ruby>点対称<rt>てんたいしょう</rt></ruby>かどうかは、180°<ruby>回<rt>まわ</rt></ruby>して<ruby>重<rt>かさ</rt></ruby>なるかで<ruby>決<rt>き</rt></ruby>まります。")
+  ], true);
+
+  /* ---------- 拡大図と縮図：ホップ ---------- */
+  const B = {
+    tri:[[0,0],[0,2],[3,2]], trap:[[1,0],[2,0],[3,2],[0,2]], ll:[[0,0],[1,0],[1,2],[3,2],[3,3],[0,3]], par:[[1,0],[3,0],[2,2],[0,2]], tri2:[[1,0],[3,2],[0,2]], pent:[[1,0],[2,1],[2,3],[0,3],[0,1]],
+    hA:[[0,0],[4,0],[4,2],[2,4],[0,4]], hB:[[2,0],[6,4],[0,4]], hT:[[0,0],[6,0],[6,2],[4,2],[4,4],[2,4],[2,2],[0,2]], hR:[[0,0],[6,0],[6,2],[0,2]], hP:[[2,0],[6,0],[4,4],[0,4]],
+    t3:[[0,0],[2,0],[0,1]], t3b:[[1,0],[2,1],[0,1]]
+  };
+  add(KAK, "hop", [ qPickEnl(B.tri,2), qPickEnl(B.trap,2), qPickEnl(B.ll,2), qPickEnl(B.par,2), qPickEnl(B.hA,0.5), qPickEnl(B.hB,0.5), qPickEnl(B.hT,0.5), qPickEnl(B.tri2,2),
+    qRatioGrid(B.tri,2), qRatioGrid(B.t3,3), qRatioGrid(B.hA,0.5), qRatioGrid(B.pent,2),
+    qTriSide(3,4,50,2,"a"), qTriSide(3,4,50,2,"b"), qTriAngle(3,4,50,2), qTriSide(6,4,40,0.5,"a"), qTriAngle(6,4,40,0.5), qTriSide(2,3,70,3,"b"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>","<ruby>合同<rt>ごうどう</rt></ruby>な2つの<ruby>図形<rt>ずけい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>形<rt>かたち</rt></ruby>も<ruby>大<rt>おお</rt></ruby>きさも<ruby>同<rt>おな</rt></ruby>じで、<ruby>拡大図<rt>かくだいず</rt></ruby>や<ruby>縮図<rt>しゅくず</rt></ruby>ではない",
+      [["<ruby>形<rt>かたち</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じで<ruby>大<rt>おお</rt></ruby>きさがちがうので、<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>である","<ruby>合同<rt>ごうどう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>大<rt>おお</rt></ruby>きさも<ruby>同<rt>おな</rt></ruby>じです。"],["<ruby>形<rt>かたち</rt></ruby>がちがうので、<ruby>拡大図<rt>かくだいず</rt></ruby>にも<ruby>縮図<rt>しゅくず</rt></ruby>にもならない","<ruby>合同<rt>ごうどう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>形<rt>かたち</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じです。"],["<ruby>必<rt>かなら</rt></ruby>ず、<ruby>一方<rt>いっぽう</rt></ruby>がもう<ruby>一方<rt>いっぽう</rt></ruby>の2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>になっている","<ruby>合同<rt>ごうどう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、ぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>同<rt>おな</rt></ruby>じ<ruby>大<rt>おお</rt></ruby>きさの<ruby>図形<rt>ずけい</rt></ruby>です。"]],
+      "<ruby>合同<rt>ごうどう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>は、<ruby>形<rt>かたち</rt></ruby>も<ruby>大<rt>おお</rt></ruby>きさも<ruby>同<rt>おな</rt></ruby>じでぴったり<ruby>重<rt>かさ</rt></ruby>なる<ruby>図形<rt>ずけい</rt></ruby>です。<ruby>拡大図<rt>かくだいず</rt></ruby>・<ruby>縮図<rt>しゅくず</rt></ruby>は、<ruby>形<rt>かたち</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じで<ruby>大<rt>おお</rt></ruby>きさがちがう<ruby>図<rt>ず</rt></ruby>なので、<ruby>合同<rt>ごうどう</rt></ruby>とは<ruby>区別<rt>くべつ</rt></ruby>します。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","1/3の<ruby>縮図<rt>しゅくず</rt></ruby>をかくとき、<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さはすべて1/3にし、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>えない",
+      [["<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さも<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさも、すべて1/3にする","<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさを<ruby>変<rt>か</rt></ruby>えると、<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わってしまいます。"],["<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさだけを1/3にし、<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>変<rt>か</rt></ruby>えない","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを<ruby>変<rt>か</rt></ruby>えないと、<ruby>小<rt>ちい</rt></ruby>さくなりません。"],["<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さをすべて3cmずつ<ruby>短<rt>みじか</rt></ruby>くする","「1/3」は、<ruby>長<rt>なが</rt></ruby>さを3でわることです。ひき<ruby>算<rt>ざん</rt></ruby>ではありません。"]],
+      "1/3の<ruby>縮図<rt>しゅくず</rt></ruby>は、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さをすべて1/3にし、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさはもとのままにしてかきます。<ruby>縮図<rt>しゅくず</rt></ruby>でも、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>で、もとの<ruby>図<rt>ず</rt></ruby>の<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さとの<ruby>関係<rt>かんけい</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。","どの<ruby>辺<rt>へん</rt></ruby>も、もとの<ruby>辺<rt>へん</rt></ruby>の2<ruby>倍<rt>ばい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さになる",
+      [["<ruby>長<rt>なが</rt></ruby>い<ruby>辺<rt>へん</rt></ruby>だけが2<ruby>倍<rt>ばい</rt></ruby>になる","どの<ruby>辺<rt>へん</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じ<ruby>割合<rt>わりあい</rt></ruby>で<ruby>大<rt>おお</rt></ruby>きくしないと、<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わってしまいます。"],["どの<ruby>辺<rt>へん</rt></ruby>も、もとの<ruby>辺<rt>へん</rt></ruby>より2cm<ruby>長<rt>なが</rt></ruby>くなる","2<ruby>倍<rt>ばい</rt></ruby>は、2cmたすことではありません。かけ<ruby>算<rt>ざん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>えます。"],["どの<ruby>辺<rt>へん</rt></ruby>も、もとの<ruby>辺<rt>へん</rt></ruby>の4<ruby>倍<rt>ばい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さになる","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは2<ruby>倍<rt>ばい</rt></ruby>です。4<ruby>倍<rt>ばい</rt></ruby>になるのは<ruby>面積<rt>めんせき</rt></ruby>です。"]],
+      "2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>では、<ruby>対応<rt>たいおう</rt></ruby>するどの<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さも2<ruby>倍<rt>ばい</rt></ruby>になり、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。「2cmたす」と<ruby>考<rt>かんが</rt></ruby>えると、<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わってしまうので<ruby>注意<rt>ちゅうい</rt></ruby>しましょう。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>が1：100の<ruby>図<rt>ず</rt></ruby>では、<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の1cmは<ruby>実際<rt>じっさい</rt></ruby>には<ruby>何<rt>なん</rt></ruby>mですか。","1m",
+      [["100m","1cmの100<ruby>倍<rt>ばい</rt></ruby>は100cmです。100cm＝1mです。"],["10m","1cmの100<ruby>倍<rt>ばい</rt></ruby>は100cmです。100cm＝1mです。"],["0.1m","1cmの100<ruby>倍<rt>ばい</rt></ruby>は100cmです。100cm＝1mです。"]],
+      "1：100は、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを1/100に<ruby>縮<rt>ちぢ</rt></ruby>めているという<ruby>意味<rt>いみ</rt></ruby>です。<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の1cmは、<ruby>実際<rt>じっさい</rt></ruby>には1×100＝100（cm）＝1mです。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>が1：1000の<ruby>地図<rt>ちず</rt></ruby>で、<ruby>地図上<rt>ちずじょう</rt></ruby>の3cmは<ruby>実際<rt>じっさい</rt></ruby>には<ruby>何<rt>なん</rt></ruby>mですか。","30m",
+      [["3000m","3×1000＝3000はcmで<ruby>表<rt>あらわ</rt></ruby>した<ruby>長<rt>なが</rt></ruby>さです。mに<ruby>直<rt>なお</rt></ruby>しましょう。"],["300m","3000cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"],["3m","3000cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、3×1000＝3000（cm）です。3000cm＝30mです。cmのまま<ruby>計算<rt>けいさん</rt></ruby>してから、mに<ruby>直<rt>なお</rt></ruby>しましょう。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>が1：500の<ruby>図<rt>ず</rt></ruby>で、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが10mのところは、<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>で<ruby>何<rt>なん</rt></ruby>cmになりますか。","2cm",
+      [["20cm","10mをcmに<ruby>直<rt>なお</rt></ruby>すと1000cmです。1000÷500を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["0.2cm","10mをcmに<ruby>直<rt>なお</rt></ruby>すと1000cmです。1000÷500を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["5000cm","<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを1/500にします。500<ruby>倍<rt>ばい</rt></ruby>ではありません。"]],
+      "10m＝1000cmです。<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>実際<rt>じっさい</rt></ruby>の1/500なので、1000÷500＝2（cm）です。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さをcmに<ruby>直<rt>なお</rt></ruby>してからわりましょう。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>拡大図<rt>かくだいず</rt></ruby>や<ruby>縮図<rt>しゅくず</rt></ruby>で、<ruby>変<rt>か</rt></ruby>わらないものはどれですか。","<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさ",
+      [["<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、<ruby>何倍<rt>なんばい</rt></ruby>（<ruby>何分<rt>なんぶん</rt></ruby>の<ruby>一<rt>いち</rt></ruby>）かに<ruby>変<rt>か</rt></ruby>わります。"],["まわりの<ruby>長<rt>なが</rt></ruby>さ","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>変<rt>か</rt></ruby>わるので、まわりの<ruby>長<rt>なが</rt></ruby>さも<ruby>変<rt>か</rt></ruby>わります。"],["<ruby>面積<rt>めんせき</rt></ruby>","<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>変<rt>か</rt></ruby>わるので、<ruby>面積<rt>めんせき</rt></ruby>も<ruby>変<rt>か</rt></ruby>わります。"]],
+      "<ruby>拡大図<rt>かくだいず</rt></ruby>や<ruby>縮図<rt>しゅくず</rt></ruby>では、<ruby>対応<rt>たいおう</rt></ruby>する<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさは<ruby>変<rt>か</rt></ruby>わりません。<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ・まわりの<ruby>長<rt>なが</rt></ruby>さ・<ruby>面積<rt>めんせき</rt></ruby>は<ruby>変<rt>か</rt></ruby>わります。<ruby>角<rt>かく</rt></ruby>が<ruby>変<rt>か</rt></ruby>わらないので、<ruby>形<rt>かたち</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じになります。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>","<ruby>次<rt>つぎ</rt></ruby>のうち、<ruby>縮図<rt>しゅくず</rt></ruby>を<ruby>使<rt>つか</rt></ruby>っているものとして<ruby>最<rt>もっと</rt></ruby>も<ruby>適切<rt>てきせつ</rt></ruby>なものはどれですか。","<ruby>地図<rt>ちず</rt></ruby>",
+      [["<ruby>時計<rt>とけい</rt></ruby>","<ruby>時計<rt>とけい</rt></ruby>は<ruby>時<rt>じ</rt></ruby>こくを<ruby>表<rt>あらわ</rt></ruby>す<ruby>道具<rt>どうぐ</rt></ruby>です。<ruby>実際<rt>じっさい</rt></ruby>のものを<ruby>縮<rt>ちぢ</rt></ruby>めて<ruby>表<rt>あらわ</rt></ruby>したものではありません。"],["<ruby>温度計<rt>おんどけい</rt></ruby>","<ruby>温度計<rt>おんどけい</rt></ruby>は<ruby>温度<rt>おんど</rt></ruby>をはかる<ruby>道具<rt>どうぐ</rt></ruby>です。"],["カレンダー","カレンダーは<ruby>日付<rt>ひづけ</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>したものです。"]],
+      "<ruby>地図<rt>ちず</rt></ruby>は、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>土地<rt>とち</rt></ruby>のようすを、<ruby>形<rt>かたち</rt></ruby>を<ruby>変<rt>か</rt></ruby>えずに<ruby>小<rt>ちい</rt></ruby>さく<ruby>表<rt>あらわ</rt></ruby>した<ruby>縮図<rt>しゅくず</rt></ruby>です。<ruby>地図<rt>ちず</rt></ruby>には、どれだけ<ruby>縮<rt>ちぢ</rt></ruby>めたかを<ruby>表<rt>あらわ</rt></ruby>す<ruby>縮尺<rt>しゅくしゃく</rt></ruby>がかいてあります。")
+  ]);
+  /* ---------- 拡大図と縮図：ステップ ---------- */
+  add(KAK, "step", [ qTriSide(4,6,45,1.5,"a"), qTriSide(4,6,45,1.5,"b"), qTriSide(6,9,60,1/3,"b"), qTriAngle(4,5,35,2.5), qTriRatio(4,3,60,2.5), qTriRatio(6,4,50,0.5), qTriRatio(3,5,75,3), qTriSide(8,6,55,0.5,"b"),
+    qPickEnl(B.t3,3), qPickEnl(B.hP,0.5),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>","<ruby>三角形<rt>さんかっけい</rt></ruby>アエオは、<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にしてかいた、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>辺<rt>へん</rt></ruby>アイが3cmのとき、<ruby>辺<rt>へん</rt></ruby>アエは<ruby>何<rt>なん</rt></ruby>cmですか。" + centerFig(2, [["ア","イ","3cm"],["ア","エ","?",40]]),"6cm",
+      [["3cm","それは<ruby>辺<rt>へん</rt></ruby>アイの<ruby>長<rt>なが</rt></ruby>さです。2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>なので、アエはアイの2<ruby>倍<rt>ばい</rt></ruby>です。"],["5cm","2<ruby>倍<rt>ばい</rt></ruby>は、2cmたすことではありません。"],["9cm","3<ruby>倍<rt>ばい</rt></ruby>にしていませんか。"]],
+      "<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にした2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>では、<ruby>点<rt>てん</rt></ruby>エは<ruby>直線<rt>ちょくせん</rt></ruby>アイをのばした<ruby>上<rt>うえ</rt></ruby>の、アイの2<ruby>倍<rt>ばい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さのところにあります。3×2＝6（cm）です。"),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>","<ruby>三角形<rt>さんかっけい</rt></ruby>アエオは、<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にしてかいた、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの2<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>辺<rt>へん</rt></ruby>アイが3cmのとき、イエの<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。" + centerFig(2, [["ア","イ","3cm"],["イ","エ","?"]]),"3cm",
+      [["6cm","6cmは<ruby>辺<rt>へん</rt></ruby>アエの<ruby>長<rt>なが</rt></ruby>さです。イエは、アエからアイをひいた<ruby>長<rt>なが</rt></ruby>さです。"],["9cm","アエ（6cm）とアイ（3cm）をたしていませんか。"],["1.5cm","アイの<ruby>半分<rt>はんぶん</rt></ruby>ではありません。アエ（6cm）からアイ（3cm）をひきます。"]],
+      "アエはアイの2<ruby>倍<rt>ばい</rt></ruby>なので6cmです。イエは、アエからアイをひいた<ruby>長<rt>なが</rt></ruby>さなので、6−3＝3（cm）です。アエの<ruby>長<rt>なが</rt></ruby>さとイエの<ruby>長<rt>なが</rt></ruby>さを<ruby>取<rt>と</rt></ruby>りちがえないようにしましょう。"),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>","<ruby>三角形<rt>さんかっけい</rt></ruby>アエオは、<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にしてかいた、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>点<rt>てん</rt></ruby>ウに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>はどれですか。" + centerFig(2.5, []),"<ruby>点<rt>てん</rt></ruby>オ",
+      [["<ruby>点<rt>てん</rt></ruby>エ","<ruby>点<rt>てん</rt></ruby>エは、<ruby>点<rt>てん</rt></ruby>イに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>です。"],["<ruby>点<rt>てん</rt></ruby>ア","<ruby>点<rt>てん</rt></ruby>アは<ruby>中心<rt>ちゅうしん</rt></ruby>で、<ruby>自分<rt>じぶん</rt></ruby><ruby>自身<rt>じしん</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>します。"],["<ruby>点<rt>てん</rt></ruby>イ","<ruby>点<rt>てん</rt></ruby>イは、もとの<ruby>図<rt>ず</rt></ruby>の<ruby>点<rt>てん</rt></ruby>です。<ruby>点<rt>てん</rt></ruby>エと<ruby>対応<rt>たいおう</rt></ruby>します。"]],
+      "<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>では、<ruby>点<rt>てん</rt></ruby>ウに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>点<rt>てん</rt></ruby>は、<ruby>直線<rt>ちょくせん</rt></ruby>アウをのばした<ruby>上<rt>うえ</rt></ruby>にあります。それは<ruby>点<rt>てん</rt></ruby>オです。<ruby>点<rt>てん</rt></ruby>イに<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>点<rt>てん</rt></ruby>エです。"),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>","<ruby>三角形<rt>さんかっけい</rt></ruby>アエオは、<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にしてかいた、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>辺<rt>へん</rt></ruby>イウに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>はどれですか。" + centerFig(2, []),"<ruby>辺<rt>へん</rt></ruby>エオ",
+      [["<ruby>辺<rt>へん</rt></ruby>アエ","<ruby>辺<rt>へん</rt></ruby>アエは、<ruby>辺<rt>へん</rt></ruby>アイに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>です。"],["<ruby>辺<rt>へん</rt></ruby>アオ","<ruby>辺<rt>へん</rt></ruby>アオは、<ruby>辺<rt>へん</rt></ruby>アウに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>です。"],["<ruby>辺<rt>へん</rt></ruby>イエ","イエは<ruby>三角形<rt>さんかっけい</rt></ruby>の<ruby>辺<rt>へん</rt></ruby>ではありません。"]],
+      "<ruby>点<rt>てん</rt></ruby>イに<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>点<rt>てん</rt></ruby>エ、<ruby>点<rt>てん</rt></ruby>ウに<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>点<rt>てん</rt></ruby>オなので、<ruby>辺<rt>へん</rt></ruby>イウに<ruby>対応<rt>たいおう</rt></ruby>するのは<ruby>辺<rt>へん</rt></ruby>エオです。<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>は、<ruby>両<rt>りょう</rt></ruby>はしの<ruby>点<rt>てん</rt></ruby>を1つずつ<ruby>対応<rt>たいおう</rt></ruby>させて<ruby>見<rt>み</rt></ruby>つけましょう。"),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>","<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にして、<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>拡大図<rt>かくだいず</rt></ruby>アエオをかきました。アイが4cm、アエが10cmのとき、<ruby>何倍<rt>なんばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>ですか。" + centerFig(2.5, [["ア","イ","4cm"],["ア","エ","10cm",40]]),"2.5<ruby>倍<rt>ばい</rt></ruby>",
+      [["6<ruby>倍<rt>ばい</rt></ruby>","10−4＝6とひき<ruby>算<rt>ざん</rt></ruby>をしていませんか。<ruby>何倍<rt>なんばい</rt></ruby>かは、わり<ruby>算<rt>ざん</rt></ruby>で<ruby>求<rt>もと</rt></ruby>めます。"],["2<ruby>倍<rt>ばい</rt></ruby>","10÷4をもう<ruby>一度<rt>いちど</rt></ruby><ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["0.4<ruby>倍<rt>ばい</rt></ruby>","4÷10と、わる<ruby>数<rt>かず</rt></ruby>とわられる<ruby>数<rt>かず</rt></ruby>が<ruby>反対<rt>はんたい</rt></ruby>になっています。"]],
+      "<ruby>何倍<rt>なんばい</rt></ruby>かは、<ruby>拡大図<rt>かくだいず</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ÷もとの<ruby>長<rt>なが</rt></ruby>さで<ruby>求<rt>もと</rt></ruby>めます。10÷4＝2.5なので、2.5<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>下<rt>した</rt></ruby>の<ruby>目<rt>め</rt></ruby>もりは、ある<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>しています。<ruby>目<rt>め</rt></ruby>もりの0から100mまでの<ruby>長<rt>なが</rt></ruby>さは1cmです。この<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>を、1：□の<ruby>形<rt>かたち</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>したものはどれですか。" + barFig(100,"m",3),"1：10000",
+      [["1：100","100mをcmに<ruby>直<rt>なお</rt></ruby>すと10000cmです。"],["1：1000","100mをcmに<ruby>直<rt>なお</rt></ruby>すと10000cmです。"],["1：100000","100mをcmに<ruby>直<rt>なお</rt></ruby>すと10000cmです。0の<ruby>数<rt>かず</rt></ruby>を<ruby>確<rt>たし</rt></ruby>かめましょう。"]],
+      "<ruby>地図上<rt>ちずじょう</rt></ruby>の1cmが、<ruby>実際<rt>じっさい</rt></ruby>の100m＝10000cmにあたるので、<ruby>縮尺<rt>しゅくしゃく</rt></ruby>は1：10000です。<ruby>目<rt>め</rt></ruby>もりで<ruby>表<rt>あらわ</rt></ruby>した<ruby>縮尺<rt>しゅくしゃく</rt></ruby>も、cmにそろえると<ruby>比<rt>ひ</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>せます。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>下<rt>した</rt></ruby>の<ruby>目<rt>め</rt></ruby>もりは、ある<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>しています。<ruby>目<rt>め</rt></ruby>もりの0から100mまでの<ruby>長<rt>なが</rt></ruby>さは1cmです。この<ruby>地図<rt>ちず</rt></ruby>で4cmの<ruby>長<rt>なが</rt></ruby>さは、<ruby>実際<rt>じっさい</rt></ruby>には<ruby>何<rt>なん</rt></ruby>mですか。" + barFig(100,"m",3),"400m",
+      [["40m","<ruby>地図<rt>ちず</rt></ruby>の1cmが100mなので、4cmは100mの4<ruby>倍<rt>ばい</rt></ruby>です。"],["4000m","<ruby>地図<rt>ちず</rt></ruby>の1cmが100mなので、4cmは100mの4<ruby>倍<rt>ばい</rt></ruby>です。"],["104m","100mに4をたすのではありません。4<ruby>倍<rt>ばい</rt></ruby>です。"]],
+      "<ruby>地図上<rt>ちずじょう</rt></ruby>の1cmが<ruby>実際<rt>じっさい</rt></ruby>の100mを<ruby>表<rt>あらわ</rt></ruby>しているので、4cmは100×4＝400（m）です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>下<rt>した</rt></ruby>の<ruby>目<rt>め</rt></ruby>もりは、ある<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>しています。<ruby>目<rt>め</rt></ruby>もりの0から1kmまでの<ruby>長<rt>なが</rt></ruby>さは2cmです。この<ruby>地図<rt>ちず</rt></ruby>で、<ruby>実際<rt>じっさい</rt></ruby>に3kmの<ruby>道<rt>みち</rt></ruby>のりは、<ruby>地図上<rt>ちずじょう</rt></ruby>で<ruby>何<rt>なん</rt></ruby>cmですか。" + barFig(1,"km",3),"6cm",
+      [["3cm","<ruby>目<rt>め</rt></ruby>もりを<ruby>見<rt>み</rt></ruby>ると、1kmが2cmです。1cmが1kmではありません。"],["1.5cm","1kmが2cmなので、3kmは2cmの3<ruby>倍<rt>ばい</rt></ruby>です。"],["5cm","1kmが2cmなので、3kmは2cmの3<ruby>倍<rt>ばい</rt></ruby>です。"]],
+      "<ruby>目<rt>め</rt></ruby>もりでは、<ruby>実際<rt>じっさい</rt></ruby>の1kmが<ruby>地図上<rt>ちずじょう</rt></ruby>の2cmにあたります。3kmはその3<ruby>倍<rt>ばい</rt></ruby>なので、2×3＝6（cm）です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：2000の<ruby>地図<rt>ちず</rt></ruby>で、<ruby>学校<rt>がっこう</rt></ruby>から<ruby>駅<rt>えき</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さをはかると7cmでした。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>道<rt>みち</rt></ruby>のりは<ruby>何<rt>なん</rt></ruby>mですか。","140m",
+      [["14000m","7×2000＝14000はcmで<ruby>表<rt>あらわ</rt></ruby>した<ruby>長<rt>なが</rt></ruby>さです。mに<ruby>直<rt>なお</rt></ruby>しましょう。"],["1400m","14000cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"],["14m","14000cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、7×2000＝14000（cm）です。14000cm＝140mです。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：50000の<ruby>地図<rt>ちず</rt></ruby>で、2<ruby>地点<rt>ちてん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが3cmでした。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>kmですか。","1.5km",
+      [["15km","3×50000＝150000（cm）です。150000cmは1500m、つまり1.5kmです。"],["150km","150000cmを、そのままkmにしていませんか。100cm＝1m、1000m＝1kmです。"],["0.15km","150000cmは1500mです。1000m＝1kmで<ruby>直<rt>なお</rt></ruby>しましょう。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは3×50000＝150000（cm）＝1500m＝1.5kmです。cm→m→kmと<ruby>順<rt>じゅん</rt></ruby>に<ruby>直<rt>なお</rt></ruby>しましょう。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが2kmの<ruby>道<rt>みち</rt></ruby>のりは、<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：25000の<ruby>地図<rt>ちず</rt></ruby>では<ruby>何<rt>なん</rt></ruby>cmになりますか。","8cm",
+      [["80cm","2kmをcmに<ruby>直<rt>なお</rt></ruby>すと200000cmです。200000÷25000を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["0.8cm","2kmをcmに<ruby>直<rt>なお</rt></ruby>すと200000cmです。200000÷25000を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["12.5cm","25000÷2000のように、わる<ruby>数<rt>かず</rt></ruby>とわられる<ruby>数<rt>かず</rt></ruby>を<ruby>逆<rt>ぎゃく</rt></ruby>にしていませんか。"]],
+      "2km＝2000m＝200000cmです。<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>実際<rt>じっさい</rt></ruby>の1/25000なので、200000÷25000＝8（cm）です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：200の<ruby>図<rt>ず</rt></ruby>で、<ruby>教室<rt>きょうしつ</rt></ruby>のたての<ruby>長<rt>なが</rt></ruby>さ8mは、<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>で<ruby>何<rt>なん</rt></ruby>cmになりますか。","4cm",
+      [["40cm","8mをcmに<ruby>直<rt>なお</rt></ruby>すと800cmです。800÷200を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["0.4cm","8mをcmに<ruby>直<rt>なお</rt></ruby>すと800cmです。800÷200を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["1600cm","<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを1/200にします。200<ruby>倍<rt>ばい</rt></ruby>ではありません。"]],
+      "8m＝800cmです。<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>実際<rt>じっさい</rt></ruby>の1/200なので、800÷200＝4（cm）です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：5000の<ruby>地図<rt>ちず</rt></ruby>で、2.5cmの<ruby>長<rt>なが</rt></ruby>さは<ruby>実際<rt>じっさい</rt></ruby>には<ruby>何<rt>なん</rt></ruby>mですか。","125m",
+      [["12500m","2.5×5000＝12500はcmで<ruby>表<rt>あらわ</rt></ruby>した<ruby>長<rt>なが</rt></ruby>さです。mに<ruby>直<rt>なお</rt></ruby>しましょう。"],["1250m","12500cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"],["12.5m","12500cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは2.5×5000＝12500（cm）です。12500cm＝125mです。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>の<ruby>表<rt>あらわ</rt></ruby>し<ruby>方<rt>かた</rt></ruby>について、1：2000と<ruby>同<rt>おな</rt></ruby>じ<ruby>縮尺<rt>しゅくしゃく</rt></ruby>はどれですか。","1/2000",
+      [["2000<ruby>倍<rt>ばい</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>は、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを<ruby>縮<rt>ちぢ</rt></ruby>めた<ruby>割合<rt>わりあい</rt></ruby>です。2000<ruby>倍<rt>ばい</rt></ruby>ではありません。"],["1/200","0の<ruby>数<rt>かず</rt></ruby>を<ruby>確<rt>たし</rt></ruby>かめましょう。"],["1/20000","0の<ruby>数<rt>かず</rt></ruby>を<ruby>確<rt>たし</rt></ruby>かめましょう。"]],
+      "<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：2000は、<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さが<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さの1/2000であることを<ruby>表<rt>あらわ</rt></ruby>しています。<ruby>比<rt>ひ</rt></ruby>でも<ruby>分数<rt>ぶんすう</rt></ruby>でも<ruby>表<rt>あらわ</rt></ruby>せます。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>縦<rt>たて</rt></ruby>3cm、<ruby>横<rt>よこ</rt></ruby>5cmの<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>で、<ruby>横<rt>よこ</rt></ruby>を15cmにしました。<ruby>縦<rt>たて</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cmにすればよいですか。","9cm",
+      [["13cm","<ruby>横<rt>よこ</rt></ruby>がふえた10cmを<ruby>縦<rt>たて</rt></ruby>にたしていませんか。<ruby>拡大図<rt>かくだいず</rt></ruby>は「<ruby>何倍<rt>なんばい</rt></ruby>か」で<ruby>考<rt>かんが</rt></ruby>えます。"],["15cm","<ruby>縦<rt>たて</rt></ruby>と<ruby>横<rt>よこ</rt></ruby>を<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さにすると、<ruby>形<rt>かたち</rt></ruby>が<ruby>変<rt>か</rt></ruby>わってしまいます。"],["5cm","<ruby>横<rt>よこ</rt></ruby>が<ruby>何倍<rt>なんばい</rt></ruby>になったかを<ruby>考<rt>かんが</rt></ruby>えて、<ruby>縦<rt>たて</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じ<ruby>倍<rt>ばい</rt></ruby>にしましょう。"]],
+      "<ruby>横<rt>よこ</rt></ruby>が5cmから15cmになったので、15÷5＝3（<ruby>倍<rt>ばい</rt></ruby>）の<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>縦<rt>たて</rt></ruby>も3<ruby>倍<rt>ばい</rt></ruby>にして、3×3＝9（cm）です。")
+  ]);
+  /* ---------- 拡大図と縮図：ジャンプ ---------- */
+  add(KAK, "jump", [
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","<ruby>木<rt>き</rt></ruby>から12mはなれたところで、<ruby>木<rt>き</rt></ruby>の<ruby>先<rt>さき</rt></ruby>を<ruby>見上<rt>みあ</rt></ruby>げた<ruby>様子<rt>ようす</rt></ruby>を1/300の<ruby>縮図<rt>しゅくず</rt></ruby>にかくと、<ruby>縮図<rt>しゅくず</rt></ruby>での<ruby>木<rt>き</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ（<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さより<ruby>上<rt>うえ</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>）は3cmでした。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さを1.3mとすると、<ruby>木<rt>き</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>mですか。" + heightFig("12m","1.3m"),"10.3m",
+      [["9m","9mは<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さより<ruby>上<rt>うえ</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>です。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ1.3mをたしましょう。"],["4.3m","3cmをそのまま3mとしていませんか。300<ruby>倍<rt>ばい</rt></ruby>してから<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さをたしましょう。"],["7.7m","<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さはひくのではなく、たします。"]],
+      "<ruby>縮図<rt>しゅくず</rt></ruby>の3cmは、<ruby>実際<rt>じっさい</rt></ruby>には3×300＝900（cm）＝9mです。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ1.3mをたして、9＋1.3＝10.3（m）です。"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","<ruby>校舎<rt>こうしゃ</rt></ruby>から15mはなれたところで<ruby>屋上<rt>おくじょう</rt></ruby>を<ruby>見上<rt>みあ</rt></ruby>げた<ruby>様子<rt>ようす</rt></ruby>を、1/500の<ruby>縮図<rt>しゅくず</rt></ruby>にかくと、<ruby>縮図<rt>しゅくず</rt></ruby>での<ruby>校舎<rt>こうしゃ</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ（<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さより<ruby>上<rt>うえ</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>）は2.4cmでした。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さを1.4mとすると、<ruby>校舎<rt>こうしゃ</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>mですか。" + heightFig("15m","1.4m",true),"13.4m",
+      [["12m","12mは<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さより<ruby>上<rt>うえ</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>です。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ1.4mをたしましょう。"],["3.8m","2.4cmをそのまま2.4mとしていませんか。500<ruby>倍<rt>ばい</rt></ruby>してから<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さをたしましょう。"],["10.6m","<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さはひくのではなく、たします。"]],
+      "<ruby>縮図<rt>しゅくず</rt></ruby>の2.4cmは、<ruby>実際<rt>じっさい</rt></ruby>には2.4×500＝1200（cm）＝12mです。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ1.4mをたして、12＋1.4＝13.4（m）です。"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","<ruby>木<rt>き</rt></ruby>を<ruby>見上<rt>みあ</rt></ruby>げた<ruby>様子<rt>ようす</rt></ruby>を<ruby>縮図<rt>しゅくず</rt></ruby>にかいて<ruby>木<rt>き</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さを<ruby>求<rt>もと</rt></ruby>めるとき、<ruby>最後<rt>さいご</rt></ruby>に<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さをたすのはなぜですか。","<ruby>縮図<rt>しゅくず</rt></ruby>にかいたのは、<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さより<ruby>上<rt>うえ</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>だから",
+      [["<ruby>縮図<rt>しゅくず</rt></ruby>は<ruby>実際<rt>じっさい</rt></ruby>より<ruby>小<rt>ちい</rt></ruby>さいから","<ruby>小<rt>ちい</rt></ruby>さいことは、<ruby>何倍<rt>なんばい</rt></ruby>かして<ruby>直<rt>なお</rt></ruby>します。<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さをたす<ruby>理由<rt>りゆう</rt></ruby>ではありません。"],["<ruby>木<rt>き</rt></ruby>の<ruby>根<rt>ね</rt></ruby>もとは<ruby>地面<rt>じめん</rt></ruby>より<ruby>低<rt>ひく</rt></ruby>いから","<ruby>地面<rt>じめん</rt></ruby>から<ruby>木<rt>き</rt></ruby>の<ruby>先<rt>さき</rt></ruby>までの<ruby>高<rt>たか</rt></ruby>さを<ruby>求<rt>もと</rt></ruby>めています。"],["<ruby>縮尺<rt>しゅくしゃく</rt></ruby>を2<ruby>倍<rt>ばい</rt></ruby>にするため","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>とは<ruby>関係<rt>かんけい</rt></ruby>がありません。"]],
+      "<ruby>見上<rt>みあ</rt></ruby>げた<ruby>様子<rt>ようす</rt></ruby>を<ruby>縮図<rt>しゅくず</rt></ruby>にかくと、<ruby>目<rt>め</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>から<ruby>木<rt>き</rt></ruby>の<ruby>先<rt>さき</rt></ruby>までの<ruby>高<rt>たか</rt></ruby>さが<ruby>求<rt>もと</rt></ruby>められます。<ruby>地面<rt>じめん</rt></ruby>からの<ruby>高<rt>たか</rt></ruby>さにするには、<ruby>目<rt>め</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さをたす<ruby>必要<rt>ひつよう</rt></ruby>があります。"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","<ruby>池<rt>いけ</rt></ruby>のはしからはしまでの<ruby>長<rt>なが</rt></ruby>さを<ruby>調<rt>しら</rt></ruby>べるために、1/1000の<ruby>縮図<rt>しゅくず</rt></ruby>をかきました。<ruby>縮図<rt>しゅくず</rt></ruby>での<ruby>長<rt>なが</rt></ruby>さは4.5cmでした。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>mですか。","45m",
+      [["4500m","4.5×1000＝4500はcmで<ruby>表<rt>あらわ</rt></ruby>した<ruby>長<rt>なが</rt></ruby>さです。mに<ruby>直<rt>なお</rt></ruby>しましょう。"],["450m","4500cmをmに<ruby>直<rt>なお</rt></ruby>すときは、100でわります。"],["4.5m","1000<ruby>倍<rt>ばい</rt></ruby>するのをわすれていませんか。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは4.5×1000＝4500（cm）です。4500cm＝45mです。<ruby>直接<rt>ちょくせつ</rt></ruby>はかれない<ruby>長<rt>なが</rt></ruby>さも、<ruby>縮図<rt>しゅくず</rt></ruby>をかくと<ruby>求<rt>もと</rt></ruby>められます。"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","たて40m、<ruby>横<rt>よこ</rt></ruby>60mの<ruby>公園<rt>こうえん</rt></ruby>を、1/2000の<ruby>縮図<rt>しゅくず</rt></ruby>にかきます。<ruby>縮図<rt>しゅくず</rt></ruby>で<ruby>横<rt>よこ</rt></ruby>は<ruby>何<rt>なん</rt></ruby>cmにすればよいですか。","3cm",
+      [["30cm","60mをcmに<ruby>直<rt>なお</rt></ruby>すと6000cmです。6000÷2000を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["0.3cm","60mをcmに<ruby>直<rt>なお</rt></ruby>すと6000cmです。6000÷2000を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["2cm","2cmは、たて（40m）の<ruby>長<rt>なが</rt></ruby>さです。"]],
+      "60m＝6000cmです。<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>実際<rt>じっさい</rt></ruby>の1/2000なので、6000÷2000＝3（cm）です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さ300mを、<ruby>地図上<rt>ちずじょう</rt></ruby>で6cmに<ruby>表<rt>あらわ</rt></ruby>している<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>はどれですか。","1：5000",
+      [["1：50","mとcmのまま<ruby>比<rt>ひ</rt></ruby>べていませんか。300mをcmに<ruby>直<rt>なお</rt></ruby>すと30000cmです。"],["1：500","300mは30000cmです。30000÷6を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["1：50000","300mは30000cmです。30000÷6を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"]],
+      "300m＝30000cmです。<ruby>地図上<rt>ちずじょう</rt></ruby>の6cmが<ruby>実際<rt>じっさい</rt></ruby>の30000cmなので、6：30000＝1：5000です。<ruby>単位<rt>たんい</rt></ruby>をcmにそろえてから<ruby>比<rt>ひ</rt></ruby>を<ruby>簡単<rt>かんたん</rt></ruby>にしましょう。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>地図上<rt>ちずじょう</rt></ruby>で8cmの<ruby>長<rt>なが</rt></ruby>さが、<ruby>実際<rt>じっさい</rt></ruby>には2kmです。この<ruby>地図<rt>ちず</rt></ruby>の<ruby>縮尺<rt>しゅくしゃく</rt></ruby>はどれですか。","1：25000",
+      [["1：250","2kmをcmに<ruby>直<rt>なお</rt></ruby>すと200000cmです。"],["1：2500","2kmは200000cmです。200000÷8を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["1：250000","200000÷8をもう<ruby>一度<rt>いちど</rt></ruby><ruby>計算<rt>けいさん</rt></ruby>しましょう。"]],
+      "2km＝200000cmです。8：200000＝1：25000です。<ruby>単位<rt>たんい</rt></ruby>をcmにそろえることが<ruby>大切<rt>たいせつ</rt></ruby>です。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：25000の<ruby>地図<rt>ちず</rt></ruby>で、A<ruby>地点<rt>ちてん</rt></ruby>からB<ruby>地点<rt>ちてん</rt></ruby>までは4cm、B<ruby>地点<rt>ちてん</rt></ruby>からC<ruby>地点<rt>ちてん</rt></ruby>までは6cmでした。A<ruby>地点<rt>ちてん</rt></ruby>からB<ruby>地点<rt>ちてん</rt></ruby>を<ruby>通<rt>とお</rt></ruby>ってC<ruby>地点<rt>ちてん</rt></ruby>まで<ruby>行<rt>い</rt></ruby>く<ruby>道<rt>みち</rt></ruby>のりは、<ruby>実際<rt>じっさい</rt></ruby>には<ruby>何<rt>なん</rt></ruby>kmですか。","2.5km",
+      [["25km","4＋6＝10（cm）、10×25000＝250000（cm）です。250000cmは2500m、つまり2.5kmです。"],["1km","それはA<ruby>地点<rt>ちてん</rt></ruby>からB<ruby>地点<rt>ちてん</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さです。B<ruby>地点<rt>ちてん</rt></ruby>からC<ruby>地点<rt>ちてん</rt></ruby>までもたしましょう。"],["1.5km","それはB<ruby>地点<rt>ちてん</rt></ruby>からC<ruby>地点<rt>ちてん</rt></ruby>までの<ruby>長<rt>なが</rt></ruby>さです。A<ruby>地点<rt>ちてん</rt></ruby>からB<ruby>地点<rt>ちてん</rt></ruby>までもたしましょう。"]],
+      "<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>道<rt>みち</rt></ruby>のりは4＋6＝10（cm）です。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは10×25000＝250000（cm）＝2500m＝2.5kmです。"),
+    qTriRatio(5,4,65,1.5), qTriSide(9,6,50,1/3,"a"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>辺<rt>へん</rt></ruby>アイが6cm、<ruby>辺<rt>へん</rt></ruby>イウが8cmです。<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの<ruby>拡大図<rt>かくだいず</rt></ruby>カキクで、<ruby>辺<rt>へん</rt></ruby>アイに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>カキが9cmのとき、<ruby>辺<rt>へん</rt></ruby>イウに<ruby>対応<rt>たいおう</rt></ruby>する<ruby>辺<rt>へん</rt></ruby>キクは<ruby>何<rt>なん</rt></ruby>cmですか。","12cm",
+      [["11cm","9−6＝3cmを8cmにたしていませんか。<ruby>拡大図<rt>かくだいず</rt></ruby>は「<ruby>何倍<rt>なんばい</rt></ruby>か」で<ruby>考<rt>かんが</rt></ruby>えます。"],["16cm","2<ruby>倍<rt>ばい</rt></ruby>にしていませんか。9÷6を<ruby>計算<rt>けいさん</rt></ruby>して、<ruby>何倍<rt>なんばい</rt></ruby>かを<ruby>求<rt>もと</rt></ruby>めましょう。"],["10.5cm","9÷6＝1.5（<ruby>倍<rt>ばい</rt></ruby>）です。8×1.5を<ruby>計算<rt>けいさん</rt></ruby>し<ruby>直<rt>なお</rt></ruby>しましょう。"]],
+      "<ruby>辺<rt>へん</rt></ruby>アイの6cmが<ruby>辺<rt>へん</rt></ruby>カキでは9cmなので、9÷6＝1.5（<ruby>倍<rt>ばい</rt></ruby>）の<ruby>拡大図<rt>かくだいず</rt></ruby>です。<ruby>辺<rt>へん</rt></ruby>キクも1.5<ruby>倍<rt>ばい</rt></ruby>で、8×1.5＝12（cm）です。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>","<ruby>四角形<rt>しかっけい</rt></ruby>アイウエの1/4の<ruby>縮図<rt>しゅくず</rt></ruby>をかきました。もとの<ruby>四角形<rt>しかっけい</rt></ruby>のまわりの<ruby>長<rt>なが</rt></ruby>さが36cmのとき、<ruby>縮図<rt>しゅくず</rt></ruby>のまわりの<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。","9cm",
+      [["32cm","4cmひくのではありません。1/4は、4でわります。"],["144cm","4<ruby>倍<rt>ばい</rt></ruby>にしていませんか。<ruby>縮図<rt>しゅくず</rt></ruby>なので<ruby>小<rt>ちい</rt></ruby>さくなります。"],["2.25cm","4でわるのは1<ruby>回<rt>まわ</rt></ruby>だけです。どの<ruby>辺<rt>へん</rt></ruby>も1/4なので、まわりの<ruby>長<rt>なが</rt></ruby>さも1/4です。"]],
+      "<ruby>縮図<rt>しゅくず</rt></ruby>では、どの<ruby>辺<rt>へん</rt></ruby>も1/4になるので、<ruby>辺<rt>へん</rt></ruby>をたしたまわりの<ruby>長<rt>なが</rt></ruby>さも1/4になります。36÷4＝9（cm）です。"),
+    qPickEnl(B.pent,2,"<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>"), qPickEnl(B.hR,0.5,"<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：500の<ruby>図<rt>ず</rt></ruby>で、たて4cm、<ruby>横<rt>よこ</rt></ruby>6cmの<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>花<rt>はな</rt></ruby>だんがあります。<ruby>花<rt>はな</rt></ruby>だんの<ruby>実際<rt>じっさい</rt></ruby>のまわりの<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>mですか。","100m",
+      [["50m","たてと<ruby>横<rt>よこ</rt></ruby>を1<ruby>回<rt>まわ</rt></ruby>ずつたしただけです。<ruby>長方形<rt>ちょうほうけい</rt></ruby>のまわりは、（たて＋<ruby>横<rt>よこ</rt></ruby>）×2です。"],["10m","<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>のまわりは20cmです。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは、その500<ruby>倍<rt>ばい</rt></ruby>です。"],["1000m","20×500＝10000（cm）です。10000cmは100mです。"]],
+      "<ruby>図<rt>ず</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>のまわりの<ruby>長<rt>なが</rt></ruby>さは（4＋6）×2＝20（cm）です。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは20×500＝10000（cm）＝100mです。")
+  ]);
+  /* ---------- 拡大図と縮図：発展 ---------- */
+  add(KAK, "jump", [
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>三角形<rt>さんかっけい</rt></ruby>の3<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>をかきました。<ruby>拡大図<rt>かくだいず</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は、もとの<ruby>三角形<rt>さんかっけい</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>の<ruby>何倍<rt>なんばい</rt></ruby>ですか。","9<ruby>倍<rt>ばい</rt></ruby>",
+      [["3<ruby>倍<rt>ばい</rt></ruby>","3<ruby>倍<rt>ばい</rt></ruby>になるのは<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さです。<ruby>底辺<rt>ていへん</rt></ruby>も<ruby>高<rt>たか</rt></ruby>さも3<ruby>倍<rt>ばい</rt></ruby>になるので、<ruby>面積<rt>めんせき</rt></ruby>は3×3<ruby>倍<rt>ばい</rt></ruby>です。"],["6<ruby>倍<rt>ばい</rt></ruby>","<ruby>底辺<rt>ていへん</rt></ruby>も<ruby>高<rt>たか</rt></ruby>さも3<ruby>倍<rt>ばい</rt></ruby>になるので、<ruby>面積<rt>めんせき</rt></ruby>は3×3<ruby>倍<rt>ばい</rt></ruby>です。たし<ruby>算<rt>ざん</rt></ruby>ではありません。"],["27<ruby>倍<rt>ばい</rt></ruby>","27<ruby>倍<rt>ばい</rt></ruby>は、<ruby>立体<rt>りったい</rt></ruby>の<ruby>体積<rt>たいせき</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えるときです。<ruby>三角形<rt>さんかっけい</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は<ruby>底辺<rt>ていへん</rt></ruby>と<ruby>高<rt>たか</rt></ruby>さの2つで<ruby>決<rt>き</rt></ruby>まります。"]],
+      "3<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>では、<ruby>底辺<rt>ていへん</rt></ruby>も<ruby>高<rt>たか</rt></ruby>さも3<ruby>倍<rt>ばい</rt></ruby>になるので、<ruby>面積<rt>めんせき</rt></ruby>は3×3＝9（<ruby>倍<rt>ばい</rt></ruby>）になります。<ruby>辺<rt>へん</rt></ruby>の<ruby>倍<rt>ばい</rt></ruby>（3<ruby>倍<rt>ばい</rt></ruby>）と<ruby>同<rt>おな</rt></ruby>じにならないことに<ruby>注意<rt>ちゅうい</rt></ruby>しましょう。"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>長方形<rt>ちょうほうけい</rt></ruby>の1/2の<ruby>縮図<rt>しゅくず</rt></ruby>をかきました。<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は、もとの<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>の<ruby>何分<rt>なんぶん</rt></ruby>の<ruby>一<rt>いち</rt></ruby>ですか。","1/4",
+      [["1/2","1/2になるのは<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さです。<ruby>縦<rt>たて</rt></ruby>も<ruby>横<rt>よこ</rt></ruby>も1/2なので、<ruby>面積<rt>めんせき</rt></ruby>は1/2×1/2です。"],["1/8","<ruby>縦<rt>たて</rt></ruby>と<ruby>横<rt>よこ</rt></ruby>の2つだけを<ruby>考<rt>かんが</rt></ruby>えます。1/2×1/2です。"],["2<ruby>倍<rt>ばい</rt></ruby>","<ruby>縮図<rt>しゅくず</rt></ruby>なので、<ruby>面積<rt>めんせき</rt></ruby>は<ruby>小<rt>ちい</rt></ruby>さくなります。"]],
+      "<ruby>縦<rt>たて</rt></ruby>も<ruby>横<rt>よこ</rt></ruby>も1/2になるので、<ruby>面積<rt>めんせき</rt></ruby>は1/2×1/2＝1/4になります。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：10000の<ruby>地図<rt>ちず</rt></ruby>で、たて3cm、<ruby>横<rt>よこ</rt></ruby>4cmの<ruby>長方形<rt>ちょうほうけい</rt></ruby>の<ruby>土地<rt>とち</rt></ruby>があります。この<ruby>土地<rt>とち</rt></ruby>の<ruby>実際<rt>じっさい</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は<ruby>何<rt>なん</rt></ruby>m²ですか。","120000m²",
+      [["12m²","<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>の<ruby>数<rt>かず</rt></ruby>のままです。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さに<ruby>直<rt>なお</rt></ruby>してから<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["1200m²","<ruby>実際<rt>じっさい</rt></ruby>の<ruby>縦<rt>たて</rt></ruby>は300m、<ruby>横<rt>よこ</rt></ruby>は400mです。300×400を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"],["120000000m²","<ruby>単位<rt>たんい</rt></ruby>をそろえましょう。<ruby>縦<rt>たて</rt></ruby>3cmは<ruby>実際<rt>じっさい</rt></ruby>には300mです。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>縦<rt>たて</rt></ruby>は3×10000＝30000（cm）＝300m、<ruby>横<rt>よこ</rt></ruby>は4×10000＝40000（cm）＝400mです。<ruby>面積<rt>めんせき</rt></ruby>は300×400＝120000（m²）です。<ruby>先<rt>さき</rt></ruby>に<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さに<ruby>直<rt>なお</rt></ruby>してから<ruby>面積<rt>めんせき</rt></ruby>を<ruby>求<rt>もと</rt></ruby>めましょう。"),
+    st("1つの<ruby>点<rt>てん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にした<ruby>拡大図<rt>かくだいず</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>三角形<rt>さんかっけい</rt></ruby>アエオは、<ruby>点<rt>てん</rt></ruby>アを<ruby>中心<rt>ちゅうしん</rt></ruby>にしてかいた<ruby>三角形<rt>さんかっけい</rt></ruby>アイウの3<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>です。アイが2cmのとき、イエの<ruby>長<rt>なが</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>cmですか。" + centerFig(3, [["ア","イ","2cm"],["イ","エ","?"]]),"4cm",
+      [["6cm","6cmは<ruby>辺<rt>へん</rt></ruby>アエの<ruby>長<rt>なが</rt></ruby>さです。イエは、アエからアイをひいた<ruby>長<rt>なが</rt></ruby>さです。"],["2cm","アイとイエは<ruby>同<rt>おな</rt></ruby>じ<ruby>長<rt>なが</rt></ruby>さではありません。アエ（6cm）からアイ（2cm）をひきます。"],["8cm","アエ（6cm）とアイ（2cm）をたしていませんか。"]],
+      "3<ruby>倍<rt>ばい</rt></ruby>の<ruby>拡大図<rt>かくだいず</rt></ruby>なので、アエはアイの3<ruby>倍<rt>ばい</rt></ruby>で2×3＝6（cm）です。イエは、6−2＝4（cm）です。"),
+    st("<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>性質<rt>せいしつ</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>次<rt>つぎ</rt></ruby>のうち、どれも<ruby>大<rt>おお</rt></ruby>きさがちがっても<ruby>必<rt>かなら</rt></ruby>ず<ruby>拡大図<rt>かくだいず</rt></ruby>・<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>になるものの<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせはどれですか。","<ruby>正方形<rt>せいほうけい</rt></ruby>どうし、<ruby>正六角形<rt>せいろっかっけい</rt></ruby>どうし",
+      [["<ruby>長方形<rt>ちょうほうけい</rt></ruby>どうし、<ruby>正方形<rt>せいほうけい</rt></ruby>どうし","<ruby>長方形<rt>ちょうほうけい</rt></ruby>は、<ruby>縦<rt>たて</rt></ruby>と<ruby>横<rt>よこ</rt></ruby>の<ruby>比<rt>ひ</rt></ruby>がちがうと<ruby>形<rt>かたち</rt></ruby>がちがいます。"],["ひし<ruby>形<rt>かたち</rt></ruby>どうし、<ruby>正三角形<rt>せいさんかっけい</rt></ruby>どうし","ひし<ruby>形<rt>かたち</rt></ruby>は、<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがちがうと<ruby>形<rt>かたち</rt></ruby>がちがいます。"],["<ruby>直角三角形<rt>ちょっかくさんかっけい</rt></ruby>どうし、<ruby>円<rt>えん</rt></ruby>どうし","<ruby>直角三角形<rt>ちょっかくさんかっけい</rt></ruby>は、<ruby>直角<rt>ちょっかく</rt></ruby>でない<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがちがうと<ruby>形<rt>かたち</rt></ruby>がちがいます。"]],
+      "<ruby>正多角形<rt>せいたかっけい</rt></ruby>は、<ruby>同<rt>おな</rt></ruby>じ<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>なら<ruby>角<rt>かく</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがすべて<ruby>同<rt>おな</rt></ruby>じで、<ruby>辺<rt>へん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さもすべて<ruby>等<rt>ひと</rt></ruby>しいので、<ruby>大<rt>おお</rt></ruby>きさがちがっても<ruby>必<rt>かなら</rt></ruby>ず<ruby>拡大図<rt>かくだいず</rt></ruby>・<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>になります。<ruby>長方形<rt>ちょうほうけい</rt></ruby>・ひし<ruby>形<rt>かたち</rt></ruby>・<ruby>直角三角形<rt>ちょっかくさんかっけい</rt></ruby>は<ruby>形<rt>かたち</rt></ruby>がちがうことがあります。"),
+    st("<ruby>縮尺<rt>しゅくしゃく</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：20000の<ruby>地図<rt>ちず</rt></ruby>で4cmの<ruby>道<rt>みち</rt></ruby>のりは、<ruby>縮尺<rt>しゅくしゃく</rt></ruby>1：50000の<ruby>地図<rt>ちず</rt></ruby>では<ruby>何<rt>なん</rt></ruby>cmになりますか。","1.6cm",
+      [["10cm","1：50000のほうが<ruby>小<rt>ちい</rt></ruby>さく<ruby>縮<rt>ちぢ</rt></ruby>めているので、<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>短<rt>みじか</rt></ruby>くなります。"],["4cm","<ruby>縮尺<rt>しゅくしゃく</rt></ruby>がちがうので、<ruby>地図上<rt>ちずじょう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さもちがいます。"],["2cm","まず<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さを<ruby>求<rt>もと</rt></ruby>めましょう。4×20000＝80000（cm）です。"]],
+      "<ruby>実際<rt>じっさい</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは4×20000＝80000（cm）です。1：50000の<ruby>地図<rt>ちず</rt></ruby>では、80000÷50000＝1.6（cm）になります。"),
+    qPickEnl(B.hT,0.5,"<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）"),
+    st("<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>利用<rt>りよう</rt></ruby>（<ruby>発展<rt>はってん</rt></ruby>）","<ruby>高<rt>たか</rt></ruby>さ1.5mの<ruby>棒<rt>ぼう</rt></ruby>のかげの<ruby>長<rt>なが</rt></ruby>さが2mのとき、<ruby>同<rt>おな</rt></ruby>じ<ruby>時<rt>じ</rt></ruby>こくに、かげの<ruby>長<rt>なが</rt></ruby>さが12mの<ruby>木<rt>き</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さは<ruby>何<rt>なん</rt></ruby>mですか。（<ruby>棒<rt>ぼう</rt></ruby>とかげ、<ruby>木<rt>き</rt></ruby>とかげは、<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>にあります）","9m",
+      [["11.5m","12−2＝10mを1.5mにたしていませんか。<ruby>何倍<rt>なんばい</rt></ruby>かで<ruby>考<rt>かんが</rt></ruby>えます。"],["16m","かげの<ruby>長<rt>なが</rt></ruby>さと<ruby>高<rt>たか</rt></ruby>さを<ruby>取<rt>と</rt></ruby>りちがえていませんか。"],["8m","12÷2＝6（<ruby>倍<rt>ばい</rt></ruby>）です。1.5×6を<ruby>計算<rt>けいさん</rt></ruby>しましょう。"]],
+      "<ruby>木<rt>き</rt></ruby>のかげは<ruby>棒<rt>ぼう</rt></ruby>のかげの12÷2＝6（<ruby>倍<rt>ばい</rt></ruby>）なので、<ruby>木<rt>き</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さも<ruby>棒<rt>ぼう</rt></ruby>の6<ruby>倍<rt>ばい</rt></ruby>で、1.5×6＝9（m）です。")
+  ], true);
+}catch(e){ console.warn("<ruby>対称<rt>たいしょう</rt></ruby>な<ruby>図形<rt>ずけい</rt></ruby>・<ruby>拡大図<rt>かくだいず</rt></ruby>と<ruby>縮図<rt>しゅくず</rt></ruby>：<ruby>問題<rt>もんだい</rt></ruby>の<ruby>追加<rt>ついか</rt></ruby>に<ruby>失敗<rt>しっぱい</rt></ruby>", e); } })();
+
 /* ---- てこのはたらき ---- */
 RK.rm('teko',[
  "てこには「支点」「力点」「作用点」の3つの点がある。",
@@ -26989,6 +27633,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
   { date:"2026-12-26", text:"「🐷 ぶたちゃんのまちがいを直せ」が、理科・社会・国語（語句）にもできたよ。実験のまとめや歴史の流れ、敬語の考え方の中から、ぼくのまちがいを見つけてね！" },
   { date:"2026-12-25", text:"外国語に「🎤 話して答えよう（ためし）」ができたよ。日本語を見て、英語を声に出して答えてみよう。お手本の🔊も聞けるよ。" },
   { date:"2026-12-25", text:"算数に「🐷 ぶたちゃんのまちがいを直せ」ができたよ。ぼくの途中の式の、どこがまちがっているか見つけてね。毎回ちがう問題が出るよ！" },
