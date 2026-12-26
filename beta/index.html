@@ -16983,8 +16983,11 @@ function getRecommendedUnit(){
   }
   return null;
 }
-function goToRecommendedUnit(subjectId, unitId){
+function goToRecommendedUnit(subjectId, unitId, asCycle){
   state.subjectId = subjectId;
+  /* ホームの「きょうのおすすめ」から（asCycle）：サイクルのとちゅうでなければ、その単元で「サイクルの1回目のテスト」をはじめる（2026-12-26） */
+  let noCycle = false; if(asCycle){ try{ noCycle = !loadCycle().active; }catch(e){} }
+  state.cyclePick = noCycle;
   const unit = DATA[subjectId].units.find(u=>u.id===unitId);
   if(unit && unit.levels){
     goLevels(unitId);
@@ -21246,6 +21249,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },
   { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
   { date:"2026-12-26", text:"「🐷 ぶたちゃんのまちがいを直せ」が、理科・社会・国語（語句）にもできたよ。実験のまとめや歴史の流れ、敬語の考え方の中から、ぼくのまちがいを見つけてね！" },
   { date:"2026-12-25", text:"外国語に「🎤 話して答えよう（ためし）」ができたよ。日本語を見て、英語を声に出して答えてみよう。お手本の🔊も聞けるよ。" },
@@ -21351,7 +21355,7 @@ function renderHome(){
     ${recommended ? `
       <div class="hm-reco">
         <div class="hm-reco-t"><span class="hm-reco-l">🎯 きょうのおすすめ</span><b>${subjectMeta(recommended.subjectId).kanji}：${recommended.name}</b></div>
-        <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}')">やってみる</button>
+        <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}',true)">${(()=>{ try{ return loadCycle().active ? "やってみる" : "サイクルではじめる"; }catch(e){ return "やってみる"; } })()}</button>
       </div>` : ""}
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
