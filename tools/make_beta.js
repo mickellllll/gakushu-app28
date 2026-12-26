@@ -19,6 +19,8 @@ for (const f of ['index.html', 'teacher.html']) {
   s = s.replace(/var MH_FILE = "miss_hints\.js"/, 'var MH_FILE = "beta/miss_hints.js"');
   // 問題データ（2026-12-26 別ファイル）：ためし版は beta/q_data.js を読む
   s = s.replace(/src="q_data\.js\?/, 'src="beta/q_data.js?');
+  // 学年のゾーン（2026-12-26 data/ フォルダ）：ためし版は beta/data/ を読む
+  s = s.replace(/var ZONE_FILE = \{ g5:"data\/g5\.js", jh:"data\/jh\.js" \};/, 'var ZONE_FILE = { g5:"beta/data/g5.js", jh:"beta/data/jh.js" };');
   fs.writeFileSync(path.join(root, 'beta', f), s);
   console.log('beta/' + f + ' をつくりました（' + Math.round(s.length / 1024) + 'KB）');
 }
@@ -26,3 +28,5 @@ fs.copyFileSync(path.join(root, 'miss_hints.js'), path.join(root, 'beta', 'miss_
 console.log('beta/miss_hints.js をつくりました');
 fs.copyFileSync(path.join(root, 'q_data.js'), path.join(root, 'beta', 'q_data.js'));
 console.log('beta/q_data.js をつくりました');
+fs.mkdirSync(path.join(root, 'beta', 'data'), { recursive: true });
+for (const z of fs.readdirSync(path.join(root, 'data')).filter(x => /\.js$/.test(x))) { fs.copyFileSync(path.join(root, 'data', z), path.join(root, 'beta', 'data', z)); console.log('beta/data/' + z + ' をつくりました'); }

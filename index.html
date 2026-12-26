@@ -13768,6 +13768,84 @@ DATA.chu_kokugo = QD.L20127;
   [[DATA.chu_sugaku,AM],[DATA.chu_kokugo,AK]].forEach(([D,A])=>{ if(!D) return; D.units.forEach(u=>{ if(A[u.id]) u.questions = u.questions.concat(A[u.id]); }); });
 }catch(e){ console.warn('中学準備の追加に失敗', e); } })();
 /*EXT_END:chu2026*/
+/*ZONE_BEGIN*/
+/* ===================== 学年をひろげる土台（2026-12-26） =====================
+   ・小5のふり返り（g5）と中学（jh・岡山県の公立高校入試に向けた5教科）のデータは、data/ の別ファイルに入れ、その教科を開いたときだけ読みこむ。
+   ・別ファイルの中身は mcZoneData("g5", { g5_sansu:{ units:[…] }, … }) を呼ぶだけ（教科のIDは下の ZONE_SUBJECTS と同じにする）。
+   ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
+   ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
+   ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
+var ZONE_VER = {"g5":"e1e32941fc","jh":"2cd082a7cd"};
+var ZONE_FILE = { g5:"data/g5.js", jh:"data/jh.js" };
+var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
+const ZONE_SUBJECTS = [
+  { id:"g5_kokugo", kanji:"5年の国語", yomi:"5ねんのこくご", color:"kokugo", emoji:"📗", zone:"g5", base:"kokugo" },
+  { id:"g5_sansu",  kanji:"5年の算数", yomi:"5ねんのさんすう", color:"sansu", emoji:"📗", zone:"g5", base:"sansu" },
+  { id:"g5_rika",   kanji:"5年の理科", yomi:"5ねんのりか", color:"rika", emoji:"📗", zone:"g5", base:"rika" },
+  { id:"g5_shakai", kanji:"5年の社会", yomi:"5ねんのしゃかい", color:"shakai", emoji:"📗", zone:"g5", base:"shakai" },
+  { id:"jh_eigo",   kanji:"中学英語", yomi:"ちゅうがくえいご", color:"eigo", emoji:"🔤", zone:"jh" },
+  { id:"jh_kokugo", kanji:"中学国語（入試）", yomi:"ちゅうがくこくご", color:"kokugo", emoji:"📘", zone:"jh" },
+  { id:"jh_sugaku", kanji:"中学数学（入試）", yomi:"ちゅうがくすうがく", color:"sansu", emoji:"📐", zone:"jh" },
+  { id:"jh_rika",   kanji:"中学理科", yomi:"ちゅうがくりか", color:"rika", emoji:"🔬", zone:"jh" },
+  { id:"jh_shakai", kanji:"中学社会", yomi:"ちゅうがくしゃかい", color:"shakai", emoji:"🌏", zone:"jh" }
+];
+ZONE_SUBJECTS.forEach(function(z){ SUBJECTS.splice(SUBJECTS.findIndex(function(s){ return s.id==="nyushi"; }), 0, z); if(!DATA[z.id]) DATA[z.id] = { units:[] }; });
+function zoneOf(sid){ var m = SUBJECTS.find(function(s){ return s.id===sid; }); return (m && m.zone) || ""; }
+function zoneReady(sid){ var m = SUBJECTS.find(function(s){ return s.id===sid; }); return !!(m && m.zone && m.ready); }
+/* 別ファイルから呼ばれる：データを DATA に入れる */
+function mcZoneData(z, obj){
+  try{
+    Object.keys(obj||{}).forEach(function(sid){
+      if(zoneOf(sid) !== z || !obj[sid] || !Array.isArray(obj[sid].units)) return;
+      DATA[sid] = obj[sid];
+      try{ mhFixReg(obj[sid].units); }catch(e){}
+    });
+    ZONE_STATE[z] = "ok";
+  }catch(e){ ZONE_STATE[z] = "fail"; }
+}
+/* ゾーンのデータを読みこむ（読みこみずみなら、すぐ終わる）。失敗したら1回だけやり直す */
+function zoneLoad(z){
+  return new Promise(function(res){
+    if(ZONE_STATE[z]==="ok") return res(true);
+    if(!ZONE_FILE[z]) return res(false);
+    var tries = 0;
+    (function go(){
+      tries++; ZONE_STATE[z] = "loading";
+      var sc = document.createElement("script");
+      sc.src = ZONE_FILE[z] + "?v=" + (ZONE_VER[z]||"0") + (tries > 1 ? "&r=" + Date.now() : "");
+      sc.onload = function(){ if(ZONE_STATE[z]==="loading") ZONE_STATE[z] = "fail"; res(ZONE_STATE[z]==="ok"); };
+      sc.onerror = function(){ sc.remove(); if(tries < 2) setTimeout(go, 800); else { ZONE_STATE[z] = "fail"; res(false); } };
+      document.head.appendChild(sc);
+    })();
+  });
+}
+/* ゾーンの教科を開く（データを読みこんでから、単元の一覧へ） */
+async function goZoneSubject(sid){
+  var z = zoneOf(sid); if(!z) return goUnits(sid);
+  if(ZONE_STATE[z] !== "ok"){
+    state.view = "zone_wait"; state.zoneWait = sid; render();
+    var ok = await zoneLoad(z);
+    if(state.view !== "zone_wait" || state.zoneWait !== sid) return;   // 待っているあいだに、ほかの画面へ移った
+    if(!ok){ state.view = "zone_fail"; render(); return; }
+  }
+  var keep = state.cyclePick;
+  state.view = "units"; state.subjectId = sid; state.unitId = null; state.levelId = null; state.cyclePick = keep;
+  render(); window.scrollTo(0,0);
+}
+function renderZoneWait(fail){
+  var m = subjectMeta(state.zoneWait || "");
+  screenEl.innerHTML = fail
+    ? `<h1 class="page-title">${m.emoji||""} ${m.kanji||""}</h1><div class="cycle-banner">問題のデータを読みこめませんでした。ネットにつながっているか確かめて、もう一度ためしてね。</div>
+       <div class="btn-row"><button class="btn primary" style="flex:1;" onclick="goZoneSubject('${state.zoneWait||""}')">もう一度読みこむ</button><button class="btn ghost" style="flex:1;" onclick="goHome()">ホームへ</button></div>`
+    : `<h1 class="page-title">${m.emoji||""} ${m.kanji||""}</h1><div class="cycle-banner">問題を読みこんでいます…</div>`;
+}
+/* 6年の教科の単元一覧に出す「📗 5年のふり返り」（中身ができた教科だけ） */
+function g5EntryHTML(sid){
+  var z = ZONE_SUBJECTS.find(function(x){ return x.zone==="g5" && x.base===sid; });
+  if(!z || !zoneReady(z.id)) return "";
+  return `<button class="unit-card g5-card" onclick="goZoneSubject('${z.id}')"><div><div class="name">📗 5年のふり返り</div><div class="meta">6年の学習につながる5年の内容を、たしかめよう</div></div><div class="arrow">→</div></button>`;
+}
+/*ZONE_END*/
 /*EXT_BEGIN:nyushi2027*/
 /* ===== 入試レベル：追加問題（2026-12-16）=====
    2026年度の中学入試の出題傾向（米騒動・憲法80年・関税・万博・丙午・ノーベル賞、逆算・周期算・水位・道順・重なり など）を参考に、新しく作った問題。
@@ -14855,7 +14933,7 @@ const UNIT_BEST_KEY = "manabi_check_unitbest_v1";
 function unitBestLoad(){ try{ const o = JSON.parse(localStorage.getItem(UNIT_BEST_KEY)); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
 function unitBestSet(key, pct){ try{ const o = unitBestLoad(); if(!(o[key] >= pct)){ o[key] = pct; localStorage.setItem(UNIT_BEST_KEY, JSON.stringify(o)); } }catch(e){} }
 function unitBestOf(key){ const o = unitBestLoad(); let b = -1; Object.keys(o).forEach(k=>{ if(k===key || k.indexOf(key+":")===0) b = Math.max(b, Number(o[k])||0); }); return b; }
-function isChuSubject(id){ return id==="chu_sugaku" || id==="chu_kokugo"; }
+function isChuSubject(id){ return id==="chu_sugaku" || id==="chu_kokugo" || (typeof zoneOf==="function" && zoneOf(id)==="jh"); }
 function registerUnitStudied(unitKey){
   if(!unitKey || !FREE_PRACTICE_EARNS_TICKET) return;
   const g = loadGameState();
@@ -15096,6 +15174,7 @@ function renderMap(){
     <div class="btn-row" style="margin-top:14px;"><button class="btn ghost" style="flex:1;" onclick="goRecords()">きろくへもどる</button></div>`;
 }
 function goUnits(subjectId){
+  if(typeof zoneOf==="function" && zoneOf(subjectId)){ goZoneSubject(subjectId); return; }
   if(isChuSubject(subjectId)){ goChu(); return; }
   state.view="units"; state.subjectId=subjectId; state.unitId=null; state.levelId=null;
   render();
@@ -15843,7 +15922,7 @@ function renderCyclePick(){
     <h1 class="page-title">🔁 サイクルをはじめよう</h1>
     <div class="cycle-banner">自分で「いまの自分に必要な学び」をえらぼう。えらんだ単元で、まず1回目のテストをします。</div>
     <div class="subject-grid">
-      ${SUBJECTS.filter(s=>!s.chu).map(s=>`
+      ${SUBJECTS.filter(s=>!s.chu && !s.zone).map(s=>`
         <button class="tile ${s.color}" onclick="pickSubjectForCycle('${s.id}')">
           <span class="emoji">${s.emoji}</span>
           <div class="kanji">${s.kanji}</div>
@@ -20845,6 +20924,8 @@ function render(){
   if(state.view==="tokkun") return renderTokkun();
   if(state.view==="move") return renderMove();
   if(state.view==="chu") return renderChu();
+  if(state.view==="zone_wait") return renderZoneWait(false);
+  if(state.view==="zone_fail") return renderZoneWait(true);
   if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
   if(state.view==="map") return renderMap();
@@ -21160,7 +21241,7 @@ function renderCtMake(){
       <div class="ct-box">
         <div class="ct-sub">📚 アプリの問題から入れる</div>
         <div class="ct-row">
-          <select class="ct-in" onchange="ctPickSet('s',this.value)"><option value="">教科</option>${SUBJECTS.filter(s=>!s.chu).map(s=>`<option value="${s.id}" ${CT.pick.s===s.id?"selected":""}>${s.id==="nyushi"?"入試レベル":s.kanji}</option>`).join("")}</select>
+          <select class="ct-in" onchange="ctPickSet('s',this.value)"><option value="">教科</option>${SUBJECTS.filter(s=>!s.chu && !s.zone).map(s=>`<option value="${s.id}" ${CT.pick.s===s.id?"selected":""}>${s.id==="nyushi"?"入試レベル":s.kanji}</option>`).join("")}</select>
           <select class="ct-in ct-wide" onchange="ctPickSet('u',this.value)" ${CT.pick.s?"":"disabled"}><option value="">単元</option>${units.map(u=>`<option value="${u.key}" ${CT.pick.u===u.key?"selected":""}>${pEsc(u.name)}</option>`).join("")}</select>
           <select class="ct-in" onchange="CT.pick.n=+this.value">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+CT.pick.n===n?"selected":""}>${n}問</option>`).join("")}</select>
           <button class="btn primary" onclick="ctAddFromApp()">くわえる</button>
@@ -21305,6 +21386,7 @@ function renderCrumb(){
       }
     }
   } else {
+    if(s.zone==="g5" && s.base){ const b = subjectMeta(s.base); html += ` <span>›</span> <button onclick="${s.base==="kokugo"?"goKokugoKind()":s.base==="shakai"?"goShakaiKind()":`goUnits('${s.base}')`}">${b.kanji}</button>`; }
     if(state.view!=="units"){
       html += ` <span>›</span> <button onclick="goUnits('${state.subjectId}')">${s.kanji}</button>`;
     } else {
@@ -21396,7 +21478,7 @@ function renderHome(){
   const recommended = getRecommendedUnit();
   let kjDue = 0; try{ kjDue = kjDueItems(kjLoad()).length; }catch(e){}
   let peerN = 0; try{ peerN = loadPeer().cache.items.length; }catch(e){}
-  const mainSubjects = SUBJECTS.filter(s=>s.id!=="nyushi" && !s.chu);
+  const mainSubjects = SUBJECTS.filter(s=>s.id!=="nyushi" && !s.chu && !s.zone);
   const nyushi = SUBJECTS.find(s=>s.id==="nyushi");
   const subjOnclick = s => s.id==="kokugo" ? `goKokugoKind()` : (s.id==="shakai" ? `goShakaiKind()` : `goUnits('${s.id}')`);
 
@@ -21854,6 +21936,7 @@ function renderUnits(){
     <h1 class="page-title">${title}</h1>
     <div class="unit-list" style="--accent-color:var(--${s.color})">
       ${!state.cyclePick && (s.id==="sansu" || s.id==="rika" || s.id==="shakai" || (s.id==="kokugo" && state.kokugoKind==="goku")) ? pigEntryHTML(s.id) : ""}
+      ${g5EntryHTML(s.id)}
       ${s.id==="eigo" && !state.cyclePick ? `<button class="unit-card sp-card" onclick="startSpeak()"><div><div class="name">🎤 話して答えよう（ためし）</div><div class="meta">日本語を見て、英語を声に出して答えよう（5問）</div></div><div class="arrow">→</div></button>` : ""}
       ${units.map(u=>{
         const onclick = u.levels ? `goLevels('${u.id}')` : `startQuiz('${u.id}')`;

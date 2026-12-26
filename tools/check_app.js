@@ -37,6 +37,17 @@ while ((m = re.exec(html))) { i++; try { new Function(m[1]); } catch (e) { error
       if (qv !== qm[2]) errors.push(`問題データの版のしるし（v=${qm[2]}）が、ファイルの中身（${qv}）と合っていない。node tools/data_ver.js を実行する`);
       try { new Function(buf.toString('utf8')); } catch (e) { errors.push('q_data.js の文法の誤り：' + e.message); }
       if (buf.length > 12 * MB) warns.push(`q_data.js が ${(buf.length / MB).toFixed(1)}MB になった。データをさらに分けることを考える`); } } }
+// 2d) 学年のゾーン（data/*.js・2026-12-26）：ファイルがあるか・版のしるし・文法・大きさ
+{ const MB = 1024 * 1024, zm = html.match(/var ZONE_VER = (\{[^}]*\});/), fm = html.match(/var ZONE_FILE = (\{[^}]*\});/);
+  const base = /<base href="\.\.\/">/.test(html) ? path.join(path.dirname(file), '..') : path.dirname(file);
+  if (zm && fm) { const zv = JSON.parse(zm[1]); const zf = Function('return ' + fm[1])();
+    for (const z of Object.keys(zv)) { const zfile = path.join(base, zf[z] || '');
+      if (!zf[z] || !fs.existsSync(zfile)) { errors.push('学年のゾーン ' + z + ' のファイル（' + zf[z] + '）がない'); continue; }
+      const zb = fs.readFileSync(zfile); const h = require('crypto').createHash('sha1').update(zb).digest('hex').slice(0, 10);
+      if (zv[z] !== h) errors.push('data/' + z + '.js の版のしるしが古い（node tools/data_ver.js を実行する）');
+      try { new Function(zb.toString('utf8')); } catch (e) { errors.push('data/' + z + '.js の文法の誤り：' + e.message); }
+      console.log(`学年のゾーン ${z}：${(zb.length / 1024).toFixed(0)}KB`);
+      if (zb.length > 8 * MB) warns.push(`data/${z}.js が ${(zb.length / MB).toFixed(1)}MB になった。教科ごとに分けることを考える`); } } }
 if (errors.length) { report(); process.exit(1); }
 (async () => {
   const { chromium } = require(PW);
@@ -46,6 +57,8 @@ if (errors.length) { report(); process.exit(1); }
   p.on('pageerror', e => errors.push('ページを開いたときのエラー：' + e.message));
   await p.goto('file://' + file); await p.waitForTimeout(2000);
   if (!(await p.evaluate(() => !!window.QD))) errors.push('問題データ（q_data.js）を読みこめなかった');
+  { const zr = await p.evaluate(async () => { if (typeof ZONE_FILE === 'undefined') return null; const out = {}; for (const z of Object.keys(ZONE_FILE)) out[z] = await zoneLoad(z); return out; });
+    if (zr) Object.keys(zr).forEach(z => { if (!zr[z]) errors.push('学年のゾーン ' + z + ' を読みこめなかった'); }); }
   { const mh = await p.evaluate(() => typeof MH_STATE === 'undefined' ? null : [MH_STATE, Object.keys(MISS_HINTS).length]);
     if (mh) { if (mh[0] !== 'ok') errors.push('まちがい別ヒントのファイルを読みこめなかった（' + mh[0] + '）'); else console.log('まちがい別ヒント：' + mh[1] + '問分を読みこみ'); } }
   const res = await p.evaluate(() => {
