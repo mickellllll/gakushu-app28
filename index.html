@@ -15159,6 +15159,7 @@ function startQuiz(unitId, levelId){
   } else {
     state.cycleMode = null;
     if(!isChuSubject(state.subjectId)) registerUnitStudied(state.subjectId + ":" + unitId);
+    state.quiz._free = true;   /* 教科えらびから受けたテスト（結果画面で、サイクルの1回目にできる） */
   }
   state.chuNoNote = false;
   state.view = "quiz";
@@ -15789,6 +15790,36 @@ function cycleRecordAttempt(){
   c.noteGoal = false; c.noteReview = false; c.noteReflect = false;
   if(c.step==="review") cycleBuildReview(c);
   saveCycle(store);
+}
+/* ===== 教科えらびのテストを、サイクルの1回目にする（2026-12-26） =====
+   教科えらびから受けたテストで1問でもまちがえたら、結果画面に「この結果でサイクルをはじめる」を出す。
+   押さなければ、これまでどおり（くり返し練習の手軽さはそのまま）。押すと、このテストをサイクルの1回目として記録し、めあて→復習→再テストへ進む。 */
+function cycleAdoptOk(){
+  try{
+    if(state.view !== "result" || state.cycleMode || !state.quiz || !state.quiz._free || !state.quiz.length) return false;
+    if(state.isReviewQuiz || state.isTargetQuiz || state.isMockExam || state.pigQuiz || state.isSrQuiz || state.chkId) return false;
+    if(isPeerQuiz() || gkActive() || isChuSubject(state.subjectId)) return false;
+    if(!state.answers || state.answers.length < state.quiz.length) return false;
+    if(state.answers.every(a=>a && a.correct)) return false;
+    return !loadCycle().active;
+  }catch(e){ return false; }
+}
+function cycleAdoptHTML(){
+  if(!cycleAdoptOk()) return "";
+  return `<div class="cycle-card cy-adopt">
+    <div class="rec-label">🔁 自主学習サイクルにする？</div>
+    <div class="rec-reason">まちがえた問題があったね。この結果を「1回目のテスト」にして、ノートにめあてを書いて復習 → 再テストで、できるようにしよう。</div>
+    <div class="btn-row" style="margin-top:6px;"><button class="btn primary" style="flex:1;" onclick="cycleAdoptFree()">この結果でサイクルをはじめる</button></div>
+  </div>`;
+}
+function cycleAdoptFree(){
+  if(!cycleAdoptOk()) return;
+  const meta = state.quiz[0]._meta || { subjectId: state.subjectId, unitId: state.unitId, levelId: state.levelId||null, unitName: "" };
+  cycleBegin(meta);
+  state.cycleMode = "first";
+  state.quiz._free = false;
+  cycleRecordAttempt();
+  render();
 }
 function goCyclePick(){ state.view = "cycle_pick"; state.cyclePick = false; render(); }
 function pickSubjectForCycle(id){
@@ -21247,6 +21278,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-26", text:"教科をえらんで受けたテストで1問でもまちがえたら、結果画面から「この結果でサイクルをはじめる」をえらべるようになったよ。まちがえたところを、ノートでめあて→復習→再テストして、できるようにしよう！" },
   { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },
   { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
   { date:"2026-12-26", text:"「🐷 ぶたちゃんのまちがいを直せ」が、理科・社会・国語（語句）にもできたよ。実験のまとめや歴史の流れ、敬語の考え方の中から、ぼくのまちがいを見つけてね！" },
@@ -21940,7 +21972,7 @@ function renderResult(){
         <div class="score-msg">${msg}</div>
       </div>
 
-      ${state.cycleMode ? renderCycleCard("result") : ""}
+      ${state.cycleMode ? renderCycleCard("result") : cycleAdoptHTML()}
       ${state.mkRes ? mkResultHTML() : ""}
       ${ghResultHTML()}
       ${state.isReviewQuiz ? `
