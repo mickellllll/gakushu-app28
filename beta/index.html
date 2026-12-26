@@ -1941,6 +1941,8 @@ body.lay-wide .hm-reco-b{ padding:7px 14px !important; }
 .jhz-e{ font-size:22px; } .jhz-n{ font-weight:900; font-size:16px; } .jhz-s{ font-size:11px; }
 .lv-best{ display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:#EEF2F7; color:#445; margin-left:4px; vertical-align:middle; }
 .lv-best.full{ background:#FFF2C6; color:#8A5A00; }
+.jhw-bar{ height:6px; border-radius:99px; background:#E6EAF0; margin:4px 0 3px; overflow:hidden; }
+.jhw-bar i{ display:block; height:100%; background:#2BB673; border-radius:99px; }
 .jh-en{ font-family:"Segoe UI",Arial,sans-serif; font-size:1.25em; letter-spacing:.02em; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco){ display:flex; gap:8px; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) > .hm-reco{ flex:1 1 0; min-width:0; gap:8px; padding:6px 8px 6px 10px !important; }
@@ -13788,7 +13790,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"e1e32941fc","jh":"4c24e03be9"};
+var ZONE_VER = {"g5":"e1e32941fc","jh":"2361694a1a"};
 var ZONE_FILE = { g5:"beta/data/g5.js", jh:"beta/data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -15241,6 +15243,36 @@ function goLevels(unitId){
 function selectLevel(levelId){
   startQuiz(state.unitId, levelId);
 }
+/* ===== 中学の単語・熟語の「身につけ」記録（2026-12-27） =====
+   問題ごとに、さいごに答えたときに正解なら1、まちがいなら0を残す（この端末だけ）。
+   レベル一覧に「✅ ◯／◯問」を出し、テストではまちがえたままの問題を優先して出す（まちがえた語がなくなるまで出る）。 */
+const JHW_KEY = "manabi_check_jhword_v1";
+function jhwLoad(){ try{ const o = JSON.parse(localStorage.getItem(JHW_KEY)||"null"); if(o && typeof o==="object") return o; }catch(e){} return {}; }
+function jhwSave(o){ try{ localStorage.setItem(JHW_KEY, JSON.stringify(o)); }catch(e){} }
+function jhwLevel(){
+  try{ const u = DATA[state.subjectId].units.find(x=>x.id===state.unitId); const l = u && state.levelId ? u.levels.find(x=>x.id===state.levelId) : null; return l && l.master ? l : null; }catch(e){ return null; }
+}
+function jhwStat(lv){ const st = jhwLoad(); let ok = 0, ng = 0; lv.questions.forEach(q=>{ const v = st[q.id]; if(v===1) ok++; else if(v===0) ng++; }); return { ok, ng, total: lv.questions.length }; }
+function jhwRecord(answers){
+  if(!jhwLevel()) return;
+  const st = jhwLoad();
+  answers.forEach(a=>{ const k = a.qRef && a.qRef._key; if(k && /^jh[wi]:/.test(k)) st[k] = a.correct ? 1 : 0; });
+  jhwSave(st);
+}
+/* まちがえたままの問題を、最大4問までテストに入れる（正解ずみの問題と入れかえる） */
+function jhwPrefer(quiz, lv){
+  const st = jhwLoad();
+  const have = new Set(quiz.map(q=>q._key));
+  const wrong = shuffle(lv.questions.filter(q=>st[q.id]===0 && !have.has(q.id))).slice(0,4);
+  if(!wrong.length) return quiz;
+  const slots = quiz.map((q,i)=>i).filter(i=>st[quiz[i]._key]===1).concat(quiz.map((q,i)=>i).filter(i=>st[quiz[i]._key]!==1 && st[quiz[i]._key]!==0));
+  wrong.forEach((raw,j)=>{
+    const i = slots[j]; if(i==null) return;
+    const order = shuffle(raw.choices.map((c,k)=>k));
+    quiz[i] = { cat: raw.cat, q: raw.q, explain: raw.explain, choices: order.map(k=>raw.choices[k]), answerIndex: order.indexOf(raw.answer), _key: raw.id, _tpl: null };
+  });
+  return shuffle(quiz);
+}
 function startQuiz(unitId, levelId){
   const subject = DATA[state.subjectId];
   const unit = subject.units.find(u=>u.id===unitId);
@@ -15259,6 +15291,7 @@ function startQuiz(unitId, levelId){
   // 単元（＋レベル）ごとに出題履歴を分けて管理するための一意なキー
   const bagKeyPrefix = state.subjectId + ":" + unitId + (levelId ? (":"+levelId) : "");
   state.quiz = pickQuestions(questionSource, bagKeyPrefix);
+  if(levelId){ const lvM = unit.levels.find(l=>l.id===levelId); if(lvM && lvM.master){ try{ state.quiz = jhwPrefer(state.quiz, lvM); }catch(e){} } }
   const meta = { subjectId: state.subjectId, unitId, levelId: levelId||null, unitName: unit.name + (levelName?`（${levelName}）`:"") };
   state.quiz.forEach(q=>{ q._meta = meta; });
   state.qIndex = 0;
@@ -15742,6 +15775,7 @@ function finishQuiz(){
   if(isPeerQuiz()){ peerFinish(); return; }
   if(gkActive()){ gkFinish(); return; }
   try{ qstatSend(state.answers); }catch(e){}
+  try{ jhwRecord(state.answers); }catch(e){}
   const total = state.quiz.length;
   const correctCount = state.answers.filter(a=>a.correct).length;
   const pct = Math.round((correctCount/total)*100);
@@ -21435,7 +21469,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
-  { date:"2026-12-27", text:"🎒「中学ゾーン」ができたよ！まずは「中学英語」の英単語（中1〜中3）と英熟語。50語ずつの区切りで、英語→日本語・日本語→英語の両方から練習できるよ。中学校の先取りにチャレンジしてみよう！（星はもらえないよ）" },
+  { date:"2026-12-27", text:"🎒「中学ゾーン」ができたよ！まずは「中学英語」の英単語（中1〜中3で約2000語）と英熟語（約300こ）。50語ずつの区切りで、英語→日本語・日本語→英語の両方から練習できるよ。まちがえた語は次のテストで先に出て、「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
   { date:"2026-12-26", text:"教科をえらんで受けたテストで1問でもまちがえたら、結果画面から「この結果でサイクルをはじめる」をえらべるようになったよ。まちがえたところを、ノートでめあて→復習→再テストして、できるようにしよう！" },
   { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },
   { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
@@ -22009,8 +22043,8 @@ function renderLevels(){
         return `
         <button class="unit-card" style="--accent:var(--${s.color})" onclick="selectLevel('${lv.id}')">
           <div>
-            <div class="name">${lv.name}${lvBest>=0?` <span class="lv-best ${lvBest>=100?'full':''}">${lvBest>=100?'🌟 ':''}さいこう ${lvBest}%</span>`:''}</div>
-            <div class="meta">${lv.note ? lv.note+"　" : ""}全${poolSize}問の中からランダムに${Math.min(QUIZ_LENGTH,poolSize)}問</div>
+            <div class="name">${lv.name}${lvBest>=0 && !lv.master?` <span class="lv-best ${lvBest>=100?'full':''}">${lvBest>=100?'🌟 ':''}さいこう ${lvBest}%</span>`:''}</div>
+            ${lv.master ? (()=>{ const m = jhwStat(lv); return `<div class="jhw-bar"><i style="width:${Math.round(m.ok/m.total*100)}%"></i></div><div class="meta">${m.ok>=m.total?'🌟 ぜんぶ身についた！':`✅ ${m.ok}／${m.total}問`}${m.ng?`　❌ まちがえたまま ${m.ng}問（先に出るよ）`:''}${lv.note?'<br>'+lv.note:''}</div>`; })() : `<div class="meta">${lv.note ? lv.note+"　" : ""}全${poolSize}問の中からランダムに${Math.min(QUIZ_LENGTH,poolSize)}問</div>`}
           </div>
           <div class="arrow">→</div>
         </button>

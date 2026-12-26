@@ -19,7 +19,29 @@ for g,lst in ((1,w1),(2,w2),(3,w3)):
         if k in seen: print('dup removed',g,p[0],p[1]); continue
         seen.add(k); keep.append(l)
     W[g]=keep
+ik=set(); idd=[]
+for l in idi:
+    p=l.split('|'); assert len(p)==3 and p[0] in '123',l
+    if p[1] in ik: print('idiom dup removed',l); continue
+    ik.add(p[1]); idd.append(l)
+idi=idd
 print({g:len(v) for g,v in W.items()}, 'idioms',len(idi))
+def lev(a,b):
+    a=a.lower(); b=b.lower(); prev=list(range(len(b)+1))
+    for i,ca in enumerate(a,1):
+        cur=[i]
+        for j,cb in enumerate(b,1): cur.append(min(prev[j]+1,cur[j-1]+1,prev[j-1]+(ca!=cb)))
+        prev=cur
+    return prev[-1]
+allw=[l.split('|') for g in (1,2,3) for l in W[g]]
+SIM={}
+for p in allw:
+    w=p[0]
+    for o in allw:
+        if o[0].lower()==w.lower() or len(o[0])<3 or len(w)<3 or ' ' in o[0] or ' ' in w or not o[0].islower() or not w.islower() or abs(len(o[0])-len(w))>2: continue
+        d=lev(o[0],w)
+        if (d==1 and min(len(w),len(o[0]))>=4) or (d==2 and min(len(w),len(o[0]))>=7 and o[0][0]==w[0]) or ((o[0].startswith(w) or w.startswith(o[0])) and min(len(w),len(o[0]))>=4 and abs(len(o[0])-len(w))<=3):
+            SIM[w]=[o[0],o[2]]; break
 js=open('jh_template.js',encoding='utf-8').read()
-js=js.replace('/*W1*/',json.dumps('\n'.join(W[1]),ensure_ascii=False)).replace('/*W2*/',json.dumps('\n'.join(W[2]),ensure_ascii=False)).replace('/*W3*/',json.dumps('\n'.join(W[3]),ensure_ascii=False)).replace('/*ID*/',json.dumps('\n'.join(idi),ensure_ascii=False))
+js=js.replace('/*W1*/',json.dumps('\n'.join(W[1]),ensure_ascii=False)).replace('/*W2*/',json.dumps('\n'.join(W[2]),ensure_ascii=False)).replace('/*W3*/',json.dumps('\n'.join(W[3]),ensure_ascii=False)).replace('/*SIM*/',json.dumps(SIM,ensure_ascii=False)).replace('/*ID*/',json.dumps('\n'.join(idi),ensure_ascii=False))
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data','jh.js'),'w',encoding='utf-8').write(js)

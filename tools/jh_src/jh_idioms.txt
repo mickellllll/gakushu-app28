@@ -146,3 +146,154 @@
 3|Why don't you 〜?|〜してはどうですか
 3|Shall we 〜?|（いっしょに）〜しましょうか
 3|Would you like 〜?|〜はいかがですか
+# 追加
+1|look around|見回す
+1|go out|外出する
+1|go home|家に帰る
+1|get home|家に着く
+1|come in|中に入る
+1|wake up|目を覚ます
+1|have breakfast|朝食を食べる
+1|take a bath|ふろに入る
+1|do one's homework|宿題をする
+1|watch TV|テレビを見る
+1|play the piano|ピアノをひく
+1|on foot|歩いて
+1|by bus|バスで
+1|at school|学校で
+1|in the afternoon|午後に
+1|every morning|毎朝
+1|last week|先週
+1|next year|来年
+1|this morning|今朝
+1|a cup of 〜|カップ1杯の〜
+1|a glass of 〜|コップ1杯の〜
+1|all day|1日中
+1|very much|とても
+1|What time 〜?|何時に〜ですか
+1|How many 〜?|いくつの〜ですか
+1|How much 〜?|〜はいくらですか
+1|How old 〜?|〜は何歳ですか
+1|Excuse me.|すみません（呼びかけ）
+1|You're welcome.|どういたしまして
+1|See you.|またね
+1|Nice to meet you.|はじめまして
+1|Here you are.|はい、どうぞ（手わたすとき）
+1|I see.|なるほど
+1|That's right.|そのとおりです
+2|be good for 〜|〜に役立つ・〜によい
+2|be busy with 〜|〜でいそがしい
+2|be glad to 〜|〜してうれしい
+2|be sure to 〜|きっと〜する
+2|be careful about 〜|〜に気をつける
+2|be known as 〜|〜として知られている
+2|be excited about 〜|〜にわくわくしている
+2|be happy to 〜|〜してうれしい・喜んで〜する
+2|be sorry for 〜|〜を気の毒に思う
+2|be popular among 〜|〜の間で人気がある
+2|belong to 〜|〜に所属する
+2|come from 〜|〜の出身である・〜から来る
+2|get angry|おこる
+2|get well|（病気が）よくなる
+2|get married|結婚する
+2|get lost|道に迷う
+2|go on a trip|旅行に行く
+2|go abroad|外国へ行く
+2|have a cold|かぜをひいている
+2|have a fever|熱がある
+2|laugh at 〜|〜を笑う
+2|look up|見上げる・（辞書で）調べる
+2|look after 〜|〜の世話をする
+2|look into 〜|〜をのぞきこむ・調べる
+2|move to 〜|〜に引っこす
+2|run after 〜|〜を追いかける
+2|say hello to 〜|〜によろしくと言う
+2|show 人 around 〜|人に〜を案内する
+2|stay with 〜|〜の家に泊まる
+2|take a walk|散歩する
+2|take a rest|休けいする
+2|take a seat|すわる（席につく）
+2|talk to 〜|〜に話しかける
+2|think of 〜|〜を思いつく
+2|wait a minute|ちょっと待つ
+2|write to 〜|〜に手紙を書く
+2|after a while|しばらくして
+2|all the time|いつも・その間ずっと
+2|around the world|世界中で
+2|as well|〜もまた
+2|at once|すぐに
+2|for a while|しばらくの間
+2|for the future|将来のために
+2|from A to B|AからBまで
+2|in the end|最後には
+2|in time|間に合って
+2|on time|時間どおりに
+2|out of 〜|〜から外へ
+2|right away|すぐに
+2|the other day|先日
+2|these days|このごろ
+2|this way|こちらへ・このように
+2|What's wrong?|どうしたの
+2|Could you 〜?|〜していただけませんか
+2|Will you 〜?|〜してくれませんか
+2|May I 〜?|〜してもよいですか
+2|Shall I 〜?|（私が）〜しましょうか
+2|I'm afraid 〜|残念ながら〜だと思う
+2|Why not?|もちろん・いいとも
+2|Sounds good.|いいですね
+3|be about to 〜|まさに〜しようとしている
+3|be against 〜|〜に反対である
+3|be aware of 〜|〜に気づいている
+3|be based on 〜|〜にもとづいている
+3|be crowded with 〜|〜で混雑している
+3|be familiar with 〜|〜をよく知っている
+3|be responsible for 〜|〜に責任がある
+3|be similar to 〜|〜に似ている
+3|be in danger|危険な状態にある
+3|bring back 〜|〜を持ち帰る・思い出させる
+3|call back|電話をかけ直す
+3|carry out 〜|〜を実行する
+3|come up with 〜|〜を思いつく
+3|cut down 〜|〜を切りたおす
+3|deal with 〜|〜をあつかう・〜に対処する
+3|fall down|たおれる
+3|get along with 〜|〜と仲よくやっていく
+3|get over 〜|〜を乗りこえる
+3|get rid of 〜|〜を取りのぞく
+3|give 〜 a hand|〜を手伝う
+3|go through 〜|〜を経験する・通りぬける
+3|hand in 〜|〜を提出する
+3|hold on|（電話を切らずに）待つ
+3|keep in touch|連絡を取り合う
+3|lead to 〜|〜につながる
+3|make sense|意味が通じる
+3|make use of 〜|〜を利用する
+3|pass away|亡くなる
+3|put off 〜|〜を延期する
+3|run out of 〜|〜を使い果たす
+3|set up 〜|〜を設立する・準備する
+3|stand for 〜|〜を表す
+3|take action|行動を起こす
+3|take place|行われる・起こる
+3|try on 〜|〜を試着する
+3|turn down 〜|〜を断る・（音を）小さくする
+3|work on 〜|〜に取り組む
+3|worry about 〜|〜のことを心配する
+3|all of a sudden|突然
+3|as a matter of fact|実際は
+3|as long as 〜|〜するかぎりは
+3|at the same time|同時に
+3|by oneself|ひとりで
+3|for free|無料で
+3|for oneself|自分のために・自分の力で
+3|in addition|さらに
+3|in the past|昔は
+3|more than 〜|〜より多く
+3|no longer|もはや〜ない
+3|not 〜 at all|まったく〜ない
+3|on the other hand|一方では
+3|one of 〜|〜のうちの1つ
+3|the number of 〜|〜の数
+3|What do you think of 〜?|〜をどう思いますか
+3|I wish I could 〜|〜できたらいいのに
+3|It takes 〜 to …|…するのに〜（時間）がかかる

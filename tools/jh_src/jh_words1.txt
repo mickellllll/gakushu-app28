@@ -275,3 +275,457 @@ and|接|そして・〜と…
 but|接|しかし
 or|接|または
 so|接|だから
+# 中1 ― 追加：小学校のふりかえりと基本の名詞
+dog|名|犬
+cat|名|ねこ
+horse|名|馬
+cow|名|牛
+pig|名|ぶた
+rabbit|名|うさぎ
+monkey|名|さる
+bear|名|くま
+lion|名|ライオン
+tiger|名|トラ
+elephant|名|ゾウ
+mouse|名|ネズミ|複数形は mice
+sheep|名|ヒツジ|複数形も sheep
+insect|名|昆虫
+apple|名|リンゴ
+orange|名|オレンジ
+banana|名|バナナ
+grape|名|ブドウ
+strawberry|名|イチゴ
+peach|名|モモ
+lemon|名|レモン
+potato|名|ジャガイモ
+tomato|名|トマト
+carrot|名|ニンジン
+onion|名|タマネギ
+milk|名|牛乳
+tea|名|お茶・紅茶
+coffee|名|コーヒー
+juice|名|ジュース
+meat|名|肉
+chicken|名|とり肉・ニワトリ
+beef|名|牛肉
+pork|名|ぶた肉
+soup|名|スープ
+salad|名|サラダ
+sandwich|名|サンドイッチ
+cake|名|ケーキ
+ice cream|名|アイスクリーム
+candy|名|あめ・キャンディー
+sugar|名|砂糖
+salt|名|塩
+head|名|頭
+face|名|顔
+hair|名|かみの毛
+nose|名|鼻
+ear|名|耳
+tooth|名|歯|複数形は teeth
+arm|名|うで
+leg|名|あし（足首から上）
+foot|名|足（足首から下）|複数形は feet
+finger|名|指
+shoulder|名|かた
+knee|名|ひざ
+cap|名|（ふちのない）ぼうし
+hat|名|（ふちのある）ぼうし
+shirt|名|シャツ
+shoe|名|くつ（片方）
+bag|名|かばん
+box|名|箱
+ball|名|ボール
+pen|名|ペン
+pencil|名|えんぴつ
+eraser|名|消しゴム
+ruler|名|定規
+textbook|名|教科書
+calendar|名|カレンダー
+clock|名|置き時計・かけ時計
+watch|名|うで時計
+phone|名|電話
+computer|名|コンピューター
+camera|名|カメラ
+television|名|テレビ
+radio|名|ラジオ
+table|名|テーブル
+bed|名|ベッド
+door|名|ドア
+window|名|窓
+wall|名|かべ
+floor|名|ゆか・（建物の）階
+bath|名|入浴・ふろ
+bathroom|名|浴室・トイレ
+toilet|名|トイレ（便器）
+cup|名|カップ・茶わん
+glass|名|コップ・ガラス
+plate|名|皿（取り皿）
+knife|名|ナイフ
+key|名|かぎ
+umbrella|名|かさ
+toy|名|おもちゃ
+doll|名|人形
+piano|名|ピアノ
+guitar|名|ギター
+violin|名|バイオリン
+drum|名|太鼓・ドラム
+soccer|名|サッカー
+baseball|名|野球
+basketball|名|バスケットボール
+tennis|名|テニス
+volleyball|名|バレーボール
+swimming|名|水泳
+cooking|名|料理（すること）
+shopping|名|買い物
+dancing|名|ダンス（おどること）
+English|名|英語
+Japanese|名|日本語
+Chinese|名|中国語
+Japan|名|日本
+America|名|アメリカ
+Australia|名|オーストラリア
+Canada|名|カナダ
+China|名|中国
+India|名|インド
+France|名|フランス
+Korea|名|韓国・朝鮮
+restaurant|名|レストラン
+supermarket|名|スーパーマーケット
+bookstore|名|書店
+bakery|名|パン屋
+post office|名|郵便局
+police station|名|警察署
+fire station|名|消防署
+bank|名|銀行
+farm|名|農場
+beach|名|浜辺
+lake|名|湖
+island|名|島
+forest|名|森
+village|名|村
+street|名|通り
+bridge|名|橋
+corner|名|角（かど）
+sun|名|太陽
+moon|名|月（天体の）
+star|名|星
+cloud|名|雲
+wind|名|風
+nurse|名|看護師
+cook|名|料理人
+farmer|名|農家の人
+pilot|名|パイロット
+singer|名|歌手
+artist|名|芸術家・画家
+writer|名|作家
+dentist|名|歯医者
+police officer|名|警察官
+firefighter|名|消防士
+vet|名|獣医
+uncle|名|おじ
+aunt|名|おば
+cousin|名|いとこ
+son|名|むすこ
+daughter|名|むすめ
+husband|名|夫
+wife|名|妻
+dad|名|お父さん
+mom|名|お母さん
+classmate|名|同級生
+hobby|名|趣味
+dream|名|夢
+idea|名|考え・アイデア
+fun|名|楽しみ・おもしろいこと
+thing|名|もの・こと
+place|名|場所
+time|名|時間・時刻・〜回
+day|名|日・昼間
+today|名|今日
+tomorrow|名|明日
+yesterday|名|きのう
+hundred|名|100
+thousand|名|1000
+# 中1 ― 追加：動詞
+jump|動|とぶ・はねる
+ride|動|（乗り物に）乗る|過去形は rode
+fly|動|飛ぶ|過去形は flew
+fish|動|魚つりをする
+skate|動|スケートをする
+ski|動|スキーをする
+throw|動|投げる|過去形は threw
+kick|動|ける
+hit|動|打つ・たたく|過去形も hit
+push|動|押す
+pull|動|引く
+cut|動|切る|過去形も cut
+turn|動|曲がる・回す
+stop|動|止まる・止める
+move|動|動く・動かす・引っこす
+live|動|住む・生きる
+smile|動|ほほえむ
+laugh|動|（声を出して）笑う
+cry|動|泣く・さけぶ
+hope|動|望む
+wish|動|願う
+like|動|好きである
+want|動|ほしい
+sell|動|売る|過去形は sold
+send|動|送る|過去形は sent
+borrow|動|借りる
+lend|動|貸す|過去形は lent
+wear|動|身につけている|過去形は wore
+grow|動|育つ・育てる|過去形は grew
+plant|動|植える
+paint|動|（絵の具で）かく・ペンキをぬる
+check|動|確かめる
+count|動|数える
+answer|動|答える
+spell|動|つづる
+repeat|動|くり返す
+enter|動|入る
+arrive|動|到着する
+miss|動|のがす・いなくてさびしく思う
+win|動|勝つ|過去形は won
+lose|動|負ける・失う|過去形は lost
+fall|動|落ちる・たおれる|過去形は fell
+feel|動|感じる|過去形は felt
+look|動|見る（目を向ける）
+become|動|〜になる|過去形は became
+mean|動|意味する|過去形は meant
+# 中1 ― 追加：形容詞
+red|形|赤い
+blue|形|青い
+yellow|形|黄色い
+green|形|緑色の
+white|形|白い
+black|形|黒い
+brown|形|茶色の
+pink|形|ピンクの
+purple|形|むらさき色の
+little|形|小さい・少しの
+large|形|大きい・広い
+nice|形|すてきな
+great|形|すばらしい・偉大な
+wonderful|形|すばらしい（おどろくほどの）
+fine|形|元気な・晴れた
+sunny|形|晴れた
+cloudy|形|くもった
+rainy|形|雨の
+snowy|形|雪の
+windy|形|風の強い
+delicious|形|とてもおいしい
+sweet|形|あまい
+hard|形|かたい・難しい・熱心な
+soft|形|やわらかい
+heavy|形|重い
+light|形|軽い・明るい
+dark|形|暗い
+clean|形|きれいな（よごれていない）
+dirty|形|よごれた
+quiet|形|静かな
+noisy|形|うるさい
+rich|形|金持ちの・豊かな
+poor|形|貧しい・かわいそうな
+sick|形|病気の
+sleepy|形|ねむい
+thirsty|形|のどがかわいた
+angry|形|おこった
+afraid|形|こわがって
+sure|形|確信して
+ready|形|準備ができて
+fun|形|楽しい
+cool|形|すずしい・かっこいい
+first|形|1番目の・最初の
+second|形|2番目の
+third|形|3番目の
+last|形|最後の・この前の
+next|形|次の
+# 中1 ― 追加：副詞・前置詞・代名詞
+well|副|じょうずに・よく
+too|副|〜もまた・〜すぎる
+much|副|とても・ずっと
+just|副|ちょうど・ただ〜だけ
+still|副|まだ・今でも
+home|副|家へ・家に
+early|副|早く
+late|副|おそく
+fast|副|速く
+up|副|上へ
+down|副|下へ
+out|副|外へ
+back|副|もとへ・後ろへ
+ago|副|〜前に
+by|前|〜のそばに・〜までに・〜によって
+for|前|〜のために・〜の間
+to|前|〜へ・〜まで
+of|前|〜の
+into|前|〜の中へ
+behind|前|〜の後ろに
+around|前|〜のまわりに
+across|前|〜を横切って
+along|前|〜に沿って
+through|前|〜を通りぬけて
+without|前|〜なしで
+everyone|代|みんな
+something|代|何か
+anything|代|（疑問文で）何か・（否定文で）何も
+nothing|代|何も〜ない
+someone|代|だれか
+everything|代|すべてのもの
+# 中1 ― 追加2
+one|名|1
+two|名|2
+three|名|3
+four|名|4
+five|名|5
+six|名|6
+seven|名|7
+eight|名|8
+nine|名|9
+ten|名|10
+eleven|名|11
+twelve|名|12
+thirteen|名|13
+fourteen|名|14
+fifteen|名|15
+twenty|名|20
+thirty|名|30
+forty|名|40
+fifty|名|50
+ninety|名|90
+o'clock|副|〜時（ちょうど）
+noon|名|正午
+tonight|名|今夜
+week|名|週
+life|名|生活・生命・人生
+holiday|名|休日・祝日
+picnic|名|ピクニック
+camp|名|キャンプ
+trip|名|旅行
+concert|名|演奏会・コンサート
+zoo|名|動物園
+aquarium|名|水族館
+amusement park|名|遊園地
+stadium|名|競技場
+gym|名|体育館
+playground|名|運動場・遊び場
+school trip|名|修学旅行
+sports day|名|運動会
+club activity|名|部活動
+brass band|名|吹奏楽部
+dining room|名|食堂（家の）
+living room|名|居間
+neighbor|名|となりの人・近所の人
+pet|名|ペット
+fox|名|キツネ
+frog|名|カエル
+snake|名|ヘビ
+turtle|名|カメ
+whale|名|クジラ
+dolphin|名|イルカ
+penguin|名|ペンギン
+panda|名|パンダ
+koala|名|コアラ
+duck|名|アヒル・カモ
+cherry|名|サクラ・サクランボ
+rose|名|バラ
+corn|名|トウモロコシ
+noodle|名|めん類
+pizza|名|ピザ
+hamburger|名|ハンバーガー
+steak|名|ステーキ
+curry|名|カレー
+breakfast|名|朝食
+pie|名|パイ
+cookie|名|クッキー
+dessert|名|デザート
+spoon|名|スプーン
+fork|名|フォーク
+chopsticks|名|はし（食事用）
+bowl|名|わん・どんぶり
+towel|名|タオル
+sweater|名|セーター
+coat|名|コート
+skirt|名|スカート
+pants|名|ズボン
+dress|名|ドレス・ワンピース
+socks|名|くつ下
+boots|名|ブーツ
+glasses|名|めがね
+racket|名|ラケット
+bat|名|バット・コウモリ
+goal|名|目標・ゴール
+fan|名|ファン・せんぷうき
+cap|名|（ふちのない）ぼうし
+comic|名|まんが
+newspaper|名|新聞
+magazine|名|雑誌
+card|名|カード
+stamp|名|切手
+ticket|名|切符・チケット
+map|名|地図
+#
+show|動|見せる・示す
+open|動|開ける
+close|動|閉める
+bring|動|持ってくる・連れてくる
+forget|動|忘れる|過去形は forgot
+remember|動|覚えている・思い出す
+begin|動|始まる・始める|過去形は began
+build|動|建てる|過去形は built
+break|動|こわす|過去形は broke
+choose|動|選ぶ|過去形は chose
+join|動|参加する・加わる
+invite|動|招待する
+introduce|動|紹介する
+worry|動|心配する
+understand|動|理解する|過去形は understood
+spend|動|（時間・お金を）使う・過ごす|過去形は spent
+believe|動|信じる
+travel|動|旅行する
+# 中1 ― 追加3
+book|名|本
+talk|動|話す（会話する）
+clothes|名|衣服
+bicycle|名|自転車
+plane|名|飛行機
+police|名|警察
+hello|名|こんにちは（あいさつ）
+zero|名|0
+half|名|半分
+front|名|前の部分・正面
+bottom|名|底
+butterfly|名|チョウ
+bee|名|ミツバチ
+cheese|名|チーズ
+butter|名|バター
+bean|名|豆
+neck|名|首
+skin|名|皮ふ・皮
+tongue|名|舌
+lip|名|くちびる
+tail|名|しっぽ
+kid|名|子ども（くだけた言い方）
+lady|名|女の人（ていねいな言い方）
+prince|名|王子
+princess|名|王女
+dollar|名|ドル
+square|名|正方形・広場
+circle|名|円
+tent|名|テント
+note|名|メモ・注意書き
+touch|動|さわる
+brush|動|みがく（ブラシで）
+all|代|すべて・全員
+both|代|両方
+some|形|いくつかの・いくらかの
+any|形|（疑問文で）いくつかの・（否定文で）少しも
+each|形|それぞれの
+another|形|もう1つの・別の
+more|形|もっと多くの
+most|形|最も多くの・たいていの
+better|形|よりよい
+best|形|最もよい
+can|助|〜できる
+please|副|どうぞ・どうか
