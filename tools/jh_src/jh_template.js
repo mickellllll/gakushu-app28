@@ -10,6 +10,8 @@
   var IDIOMS = /*ID*/;
   var BUNPO = /*BP*/;
   var NARABE = /*NB*/;
+  var KANJI = /*KJ*/;
+  var GOKU = /*GK*/;
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = /*SIM*/;
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
@@ -199,9 +201,96 @@
     units.push({ id: "jh_kobun" + g, name: "重要構文・並べかえ（中" + g + "）", levelNote: (levels.length-1) + "つの文法事項と並べかえ（日本語の意味に合う語句を選ぶ）", levels: levels });
   });
 
+  // ======== 中学国語 ========
+  var kunits = [];
+  var GC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
+  function hk(s){ return String(s).replace(/[ぁ-ゖ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); }); }
+  function kTrap(x){
+    var i = x.w.indexOf(x.k), sg = x.seg[i] || "";
+    var onTxt = x.on.length ? "音読みは「" + x.on.join("・") + "」" : "";
+    var kunTxt = x.kun.length ? "、訓読みは「" + x.kun.join("・") + "」" : "";
+    var t = "「" + x.k + "」は中学で習う漢字。" + onTxt + kunTxt + "。";
+    var sp = "";
+    x.seg.forEach(function(g, j){ if(/っ$/.test(g)) sp = "「" + x.w.charAt(j) + "」は、ここでは小さい「っ」になって「" + g + "」と読む。"; });
+    if(!sp){ x.seg.forEach(function(g, j){ if(j>0 && /^[がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ]/.test(g)) sp = "「" + x.w.charAt(j) + "」は、ここでは濁って「" + g + "」と読む。"; }); }
+    return t + (sp ? "まちがえやすい点：" + sp : "まちがえやすい点：同じ字でも熟語によって読み方がかわる。一字ずつの読みをつなげて「" + x.seg.join("＋") + "」と読む。");
+  }
+  function kLevels(kind){
+    var out = [];
+    [1,2,3].forEach(function(g){
+      var list = KANJI.filter(function(x){ return x.g===g; });
+      chunks(list, 50).forEach(function(ch, ci){
+        var qs = ch.map(function(x){
+          if(kind==="yomi"){
+            return { id:"jhk:y:" + x.w, cat:"中" + g + " 漢字の読み", q:"――線の漢字の読みは？<br><span class=\"jh-kj\"><u>" + x.w + "</u></span>",
+              choices:[x.r].concat(x.rw.slice(0,7)), answer:0,
+              explain:"「" + x.w + "」は「" + x.r + "」と読む。" + kTrap(x) };
+          }
+          return { id:"jhk:k:" + x.w, cat:"中" + g + " 漢字の書き", q:"カタカナを漢字に直すと？<br><span class=\"jh-kj\">" + hk(x.r) + "</span>",
+            choices:[x.w].concat(x.ww.slice(0,7)), answer:0,
+            explain:"「" + hk(x.r) + "」は「" + x.w + "」と書く。ほかの選択肢は、同じ読みをもつ別の漢字を使ったまちがい。「" + x.k + "」（" + (x.kun.length ? "訓読み：" + x.kun[0] : "音読み：" + x.on.join("・")) + "）の字の形と意味をセットで覚えよう。" };
+        });
+        out.push({ id:"k" + kind + g + "_" + (ci+1), name:"中" + g + "の目安 " + GC.charAt(ci) + "（" + ch.length + "語）", master:true, questions:qs });
+      });
+    });
+    return out;
+  }
+  kunits.push({ id:"jhk_yomi", name:"漢字の読み（中学で習う漢字）", levelNote:KANJI.length + "語・中学で習う漢字を1字ずつ使った熟語（学年はよく使われる順の目安）", levels:kLevels("yomi") });
+  kunits.push({ id:"jhk_kaki", name:"漢字の書き（中学で習う漢字）", levelNote:KANJI.length + "語・同じ読みの別の漢字とまちがえないように", levels:kLevels("kaki") });
+  // ---- 語句 ----
+  var GK = { 慣:[], こ:[], 四:[], 故:[] }, RUI = [], TAI = [];
+  GOKU.split("\n").forEach(function(l){
+    if(!l || l.charAt(0)==="#") return;
+    var p = l.split("|");
+    if(p[0]==="類") RUI.push({ g:Number(p[1]), ws:p[2].split(",") });
+    else if(p[0]==="対") TAI.push({ g:Number(p[1]), a:p[2], b:p[3] });
+    else GK[p[0]].push({ g:Number(p[1]), w:p[2], m:p[3] });
+  });
+  var GKSYN = [["猿も木から落ちる","弘法にも筆の誤り"],["二兎を追う者は一兎をも得ず","あぶはち取らず"],["ぬかにくぎ","のれんに腕押し","焼け石に水"],["歯が立たない","手が出ない","手を焼く"],["石の上にも三年","七転び八起き"],["十人十色","千差万別"],["右往左往","東奔西走"],["ぬれ手で粟","漁夫の利"],["頭が下がる","一目置く"],["図に乗る","鼻が高い"],["舌を巻く","息をのむ","耳を疑う"],["さじを投げる","音を上げる"],["目に余る","言語道断"],["五十歩百歩","月とすっぽん"]];
+  function gkSyn(a, b){ return GKSYN.some(function(g){ return g.indexOf(a)>=0 && g.indexOf(b)>=0; }); }
+  var GKNAME = { 慣:"慣用句", こ:"ことわざ", 四:"四字熟語", 故:"故事成語" };
+  function gkPick(it, pool, n){
+    var c = shuffle(pool.filter(function(o){ return o.w!==it.w && !gkSyn(o.w, it.w) && !overlap(o.m, it.m); })), out = [];
+    for(var i=0;i<c.length && out.length<n;i++){ if(!out.some(function(o){ return gkSyn(o.w, c[i].w); })) out.push(c[i]); }
+    return out;
+  }
+  Object.keys(GKNAME).forEach(function(key){
+    var all = GK[key], nm = GKNAME[key];
+    var levels = [1,2,3].map(function(g){
+      var qs = [];
+      all.filter(function(x){ return x.g===g; }).forEach(function(x){
+        var mate = null; GKSYN.forEach(function(gr){ if(gr.indexOf(x.w)>=0) gr.forEach(function(w){ if(w!==x.w && !mate){ [].concat(GK.慣,GK.こ,GK.四,GK.故).forEach(function(o){ if(o.w===w) mate = o; }); } }); });
+        var trap = mate ? "にた意味の「" + mate.w + "」（" + mate.m + "）もいっしょに覚えよう。" : "言葉の表面の意味（文字どおりの意味）ではなく、全体で表す意味をつかもう。";
+        var d1 = gkPick(x, all, 3), d2 = gkPick(x, all, 3);
+        if(d1.length===3) qs.push({ id:"jhgk:" + key + ":" + x.w + ":m", cat:"中" + g + " " + nm, q:"「" + x.w + "」の意味として正しいものは？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0,
+          explain:"「" + x.w + "」は「" + x.m + "」という意味の" + nm + "。まちがえやすい点：" + trap });
+        if(d2.length===3) qs.push({ id:"jhgk:" + key + ":" + x.w + ":w", cat:"中" + g + " " + nm, q:"「" + x.m + "」という意味の" + nm + "は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0,
+          explain:"「" + x.w + "」は「" + x.m + "」という意味。まちがえやすい点：" + trap });
+      });
+      return { id:"gk_" + key + g, name:"中" + g + "の目安", questions:qs };
+    }).filter(function(l){ return l.questions.length >= 8; });
+    kunits.push({ id:"jhgk_" + key, name:nm, levelNote:all.length + "こ（意味を選ぶ／言葉を選ぶ）", levels:levels });
+  });
+  // 類義語・対義語（8択）
+  (function(){
+    var words = []; RUI.forEach(function(r){ words = words.concat(r.ws); }); TAI.forEach(function(t){ words.push(t.a, t.b); });
+    words = words.filter(function(w, i){ return words.indexOf(w)===i; });
+    function related(a, b){ return RUI.some(function(r){ return r.ws.indexOf(a)>=0 && r.ws.indexOf(b)>=0; }) || TAI.some(function(t){ return (t.a===a&&t.b===b)||(t.a===b&&t.b===a); }); }
+    function shareK(a, b){ for(var i=0;i<a.length;i++) if(b.indexOf(a.charAt(i))>=0) return true; return false; }
+    function dist(target, ans){ return shuffle(words.filter(function(w){ return w!==target && w!==ans && !related(w, target) && !related(w, ans); })).slice(0,7); }
+    var rq = [], tq = [];
+    RUI.forEach(function(r){ r.ws.forEach(function(a){ r.ws.forEach(function(b){ if(a===b) return;
+      var d = dist(a, b); rq.push({ id:"jhgk:rui:" + a + ":" + b, cat:"中" + r.g + " 類義語", q:"「" + a + "」の類義語（にた意味の言葉）は？", choices:[b].concat(d), answer:0,
+        explain:"「" + a + "」と「" + b + "」は、にた意味の言葉（類義語）。まちがえやすい点：反対の意味の言葉（対義語）と取りちがえないようにしよう。" }); }); }); });
+    TAI.forEach(function(t){ [[t.a,t.b],[t.b,t.a]].forEach(function(p){
+      var d = dist(p[0], p[1]); tq.push({ id:"jhgk:tai:" + p[0], cat:"中" + t.g + " 対義語", q:"「" + p[0] + "」の対義語（反対の意味の言葉）は？", choices:[p[1]].concat(d), answer:0,
+        explain:"「" + p[0] + "」と「" + p[1] + "」は、反対の意味の言葉（対義語）。" + (shareK(p[0], p[1]) ? "同じ漢字をふくむ組み合わせ（" + p[0] + "・" + p[1] + "）。" : "") + "まちがえやすい点：一字ずつ反対の意味の漢字になっていることが多い。にた意味の言葉（類義語）と取りちがえないようにしよう。" }); }); });
+    kunits.push({ id:"jhgk_ruitai", name:"類義語・対義語", levelNote:"にた意味の言葉と、反対の意味の言葉", levels:[ { id:"gk_rui", name:"類義語", questions:rq }, { id:"gk_tai", name:"対義語", questions:tq } ] });
+  })();
+
   mcZoneData("jh", {
     jh_eigo:   { units: units },
-    jh_kokugo: { units: [] },
+    jh_kokugo: { units: kunits },
     jh_sugaku: { units: [] },
     jh_rika:   { units: [] },
     jh_shakai: { units: [] }
