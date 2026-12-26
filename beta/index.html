@@ -1931,6 +1931,17 @@ body.lay-wide .hm-reco{ padding:6px 8px 6px 12px !important; }
 body.lay-wide .hm-reco-b{ padding:7px 14px !important; }
 /* 横長：「きょうの復習（たしかめ）」と「きょうのおすすめ」が両方あるときは、横にならべて1段にする（2026-12-26・ホームを1画面に収めるため） */
 .hm-recos{ display:contents; }
+/* 中学ゾーン（2026-12-27） */
+.jhz-sec{ margin:0 0 16px; }
+.jhz-h{ font-weight:900; font-size:17px; margin:0 0 6px; }
+.jhz-note{ font-size:13px; color:#555; margin:0 0 8px; line-height:1.6; }
+.jhz-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.jhz-tile{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:74px; padding:10px 12px !important; text-align:left; }
+.jhz-tile.off{ opacity:.45; cursor:default; filter:grayscale(.4); }
+.jhz-e{ font-size:22px; } .jhz-n{ font-weight:900; font-size:16px; } .jhz-s{ font-size:11px; }
+.lv-best{ display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:#EEF2F7; color:#445; margin-left:4px; vertical-align:middle; }
+.lv-best.full{ background:#FFF2C6; color:#8A5A00; }
+.jh-en{ font-family:"Segoe UI",Arial,sans-serif; font-size:1.25em; letter-spacing:.02em; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco){ display:flex; gap:8px; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) > .hm-reco{ flex:1 1 0; min-width:0; gap:8px; padding:6px 8px 6px 10px !important; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) .hm-reco-t{ font-size:12.5px; }
@@ -13777,7 +13788,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"e1e32941fc","jh":"2cd082a7cd"};
+var ZONE_VER = {"g5":"e1e32941fc","jh":"4c24e03be9"};
 var ZONE_FILE = { g5:"beta/data/g5.js", jh:"beta/data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -13785,7 +13796,7 @@ const ZONE_SUBJECTS = [
   { id:"g5_sansu",  kanji:"5年の算数", yomi:"5ねんのさんすう", color:"sansu", emoji:"📗", zone:"g5", base:"sansu" },
   { id:"g5_rika",   kanji:"5年の理科", yomi:"5ねんのりか", color:"rika", emoji:"📗", zone:"g5", base:"rika" },
   { id:"g5_shakai", kanji:"5年の社会", yomi:"5ねんのしゃかい", color:"shakai", emoji:"📗", zone:"g5", base:"shakai" },
-  { id:"jh_eigo",   kanji:"中学英語", yomi:"ちゅうがくえいご", color:"eigo", emoji:"🔤", zone:"jh" },
+  { id:"jh_eigo",   kanji:"中学英語", yomi:"ちゅうがくえいご", color:"eigo", emoji:"🔤", zone:"jh", ready:true },
   { id:"jh_kokugo", kanji:"中学国語（入試）", yomi:"ちゅうがくこくご", color:"kokugo", emoji:"📘", zone:"jh" },
   { id:"jh_sugaku", kanji:"中学数学（入試）", yomi:"ちゅうがくすうがく", color:"sansu", emoji:"📐", zone:"jh" },
   { id:"jh_rika",   kanji:"中学理科", yomi:"ちゅうがくりか", color:"rika", emoji:"🔬", zone:"jh" },
@@ -13846,6 +13857,26 @@ function g5EntryHTML(sid){
   var z = ZONE_SUBJECTS.find(function(x){ return x.zone==="g5" && x.base===sid; });
   if(!z || !zoneReady(z.id)) return "";
   return `<button class="unit-card g5-card" onclick="goZoneSubject('${z.id}')"><div><div class="name">📗 5年のふり返り</div><div class="meta">6年の学習につながる5年の内容を、たしかめよう</div></div><div class="arrow">→</div></button>`;
+}
+/* 中学ゾーン（2026-12-27）：中1の先取り（中学準備）と、高校入試へ（5教科）の入口 */
+function goJhZone(){ state.view = "jhzone"; render(); window.scrollTo(0,0); }
+function renderJhZone(){
+  const subs = ZONE_SUBJECTS.filter(z=>z.zone==="jh");
+  const tile = z=>{ const ok = zoneReady(z.id);
+    return `<button class="tile ${z.color} jhz-tile ${ok?'':'off'}" ${ok?`onclick="goZoneSubject('${z.id}')"`:"disabled"}><span class="jhz-e">${z.emoji}</span><span class="jhz-n">${z.kanji.replace(/（入試）$/,"")}</span><span class="jhz-s">${ok?"":"じゅんび中"}</span></button>`; };
+  screenEl.innerHTML = `
+    <h1 class="page-title">🎒 中学ゾーン</h1>
+    <div class="jhz-sec">
+      <div class="jhz-h">📝 高校入試へ（5教科）</div>
+      <div class="jhz-note">岡山県の公立高校入試に向けて、3年間で必要な力を少しずつ積み上げるゾーンです。どの問題にも「中1」「中2」「中3」の目安がついています。<b>星やチケットはもらえません。</b></div>
+      <div class="jhz-grid">${subs.map(tile).join("")}</div>
+    </div>
+    <div class="jhz-sec">
+      <div class="jhz-h">🎒 中1の先取り（中学準備）</div>
+      <div class="jhz-note">中学1年生の数学・国語を、単元の順番どおりに先取りします。</div>
+      <button class="unit-card" onclick="goChu()"><div><div class="name">中学準備ゾーンへ</div><div class="meta">中学数学・中学国語（中学1年）</div></div><div class="arrow">→</div></button>
+    </div>
+    <div class="btn-row"><button class="btn ghost" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>`;
 }
 /*ZONE_END*/
 /*EXT_BEGIN:nyushi2027*/
@@ -20927,6 +20958,7 @@ function render(){
   if(state.view==="move") return renderMove();
   if(state.view==="chu") return renderChu();
   if(state.view==="zone_wait") return renderZoneWait(false);
+  if(state.view==="jhzone") return renderJhZone();
   if(state.view==="zone_fail") return renderZoneWait(true);
   if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
@@ -21311,7 +21343,8 @@ function renderCrumb(){
   if(state.view==="home"){ crumbEl.innerHTML=""; return; }
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="move"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>卒業の引っこし</span>`; return; }
-  if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学準備ゾーン</span>`; return; }
+  if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goJhZone()">中学ゾーン</button> <span>›</span> <span>中学準備</span>`; return; }
+  if(state.view==="jhzone"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
   if(state.view==="nenga"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goEvent()">冬休みイベント</button> <span>›</span> <span>みんなの年賀状</span>`; return; }
   if(state.view==="event"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>冬休みイベント</span>`; return; }
@@ -21388,6 +21421,7 @@ function renderCrumb(){
       }
     }
   } else {
+    if(s.zone==="jh") html += ` <span>›</span> <button onclick="goJhZone()">中学ゾーン</button>`;
     if(s.zone==="g5" && s.base){ const b = subjectMeta(s.base); html += ` <span>›</span> <button onclick="${s.base==="kokugo"?"goKokugoKind()":s.base==="shakai"?"goShakaiKind()":`goUnits('${s.base}')`}">${b.kanji}</button>`; }
     if(state.view!=="units"){
       html += ` <span>›</span> <button onclick="goUnits('${state.subjectId}')">${s.kanji}</button>`;
@@ -21401,6 +21435,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2026-12-27", text:"🎒「中学ゾーン」ができたよ！まずは「中学英語」の英単語（中1〜中3）と英熟語。50語ずつの区切りで、英語→日本語・日本語→英語の両方から練習できるよ。中学校の先取りにチャレンジしてみよう！（星はもらえないよ）" },
   { date:"2026-12-26", text:"教科をえらんで受けたテストで1問でもまちがえたら、結果画面から「この結果でサイクルをはじめる」をえらべるようになったよ。まちがえたところを、ノートでめあて→復習→再テストして、できるようにしよう！" },
   { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },
   { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
@@ -21530,7 +21565,7 @@ function renderHome(){
       ${nyushi ? `<button class="tile ${nyushi.color} hm-wide" onclick="${subjOnclick(nyushi)}">
           <div class="hm-tile-top"><span class="emoji">${nyushi.emoji}</span><div class="kanji">${nyushi.kanji}</div></div>
         </button>` : ""}
-      <button class="hm-chu" onclick="goChu()"><span class="e">🎒</span><span class="t"><b>中学準備ゾーン</b><small>中学1年生の数学・国語を先取りしよう（星はもらえないよ）</small></span></button>
+      <button class="hm-chu" onclick="goJhZone()"><span class="e">🎒</span><span class="t"><b>中学ゾーン</b><small>中1の先取り・高校入試へ（星はもらえないよ）</small></span></button>
       <button class="hm-tokkun" onclick="goTokkun()"><span class="e">🎯</span><span class="t"><b><span class="tk-l1">個別単元</span><span class="tk-l2">特訓ゾーン</span></b><small>${(()=>{try{return todayKey()<="2027-01-07"}catch(e){return false}})()?`<b style="color:#E07A1F">NEW</b> 冬休みに ${TOKKUN.length}こに ふえたよ！`:"つまずきやすい単元を、とことん練習"}</small></span><span class="a">→</span></button>
     </div>
 
@@ -21970,11 +22005,12 @@ function renderLevels(){
     <div class="unit-list" style="--accent-color:var(--${s.color})">
       ${unit.levels.map(lv=>{
         const poolSize = lv.questions.length;
+        const lvBest = (()=>{ try{ return unitBestOf(state.subjectId+":"+unit.id+":"+lv.id); }catch(e){ return -1; } })();
         return `
         <button class="unit-card" style="--accent:var(--${s.color})" onclick="selectLevel('${lv.id}')">
           <div>
-            <div class="name">${lv.name}</div>
-            <div class="meta">全${poolSize}問の中からランダムに${Math.min(QUIZ_LENGTH,poolSize)}問</div>
+            <div class="name">${lv.name}${lvBest>=0?` <span class="lv-best ${lvBest>=100?'full':''}">${lvBest>=100?'🌟 ':''}さいこう ${lvBest}%</span>`:''}</div>
+            <div class="meta">${lv.note ? lv.note+"　" : ""}全${poolSize}問の中からランダムに${Math.min(QUIZ_LENGTH,poolSize)}問</div>
           </div>
           <div class="arrow">→</div>
         </button>

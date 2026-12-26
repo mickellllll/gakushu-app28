@@ -1,0 +1,277 @@
+# 中1 ― 学校・家族・くらし
+school|名|学校
+class|名|授業・クラス
+classroom|名|教室
+teacher|名|先生
+student|名|生徒・学生
+friend|名|友だち
+family|名|家族
+father|名|父
+mother|名|母
+brother|名|兄・弟
+sister|名|姉・妹
+parent|名|親
+grandfather|名|祖父
+grandmother|名|祖母
+library|名|図書館・図書室
+gym|名|体育館
+subject|名|教科
+science|名|理科・科学
+math|名|数学
+music|名|音楽
+art|名|美術・芸術
+history|名|歴史
+homework|名|宿題
+question|名|質問・問題
+answer|名|答え
+notebook|名|ノート
+dictionary|名|辞書
+desk|名|机
+chair|名|いす
+picture|名|絵・写真
+map|名|地図
+letter|名|手紙・文字
+name|名|名前
+number|名|数・番号
+word|名|単語・言葉
+page|名|ページ
+morning|名|朝・午前
+afternoon|名|午後
+evening|名|夕方・晩
+night|名|夜
+week|名|週
+weekend|名|週末
+month|名|月（暦の）
+year|名|年
+hour|名|1時間
+minute|名|分（時間の）
+breakfast|名|朝食
+lunch|名|昼食
+dinner|名|夕食
+food|名|食べ物
+water|名|水
+bread|名|パン
+rice|名|米・ごはん
+fruit|名|果物
+vegetable|名|野菜
+egg|名|卵
+sport|名|スポーツ
+team|名|チーム
+club|名|部・クラブ
+member|名|一員・メンバー
+player|名|選手
+game|名|試合・ゲーム
+park|名|公園
+station|名|駅
+store|名|店
+hospital|名|病院
+house|名|家・住宅
+room|名|部屋
+kitchen|名|台所
+garden|名|庭
+city|名|市・都市
+town|名|町
+country|名|国・いなか
+world|名|世界
+river|名|川
+mountain|名|山
+sea|名|海
+sky|名|空
+flower|名|花
+tree|名|木
+animal|名|動物
+bird|名|鳥
+fish|名|魚|複数形も fish
+car|名|車
+bike|名|自転車
+bus|名|バス
+train|名|電車・列車
+money|名|お金
+birthday|名|誕生日
+present|名|贈り物・プレゼント
+party|名|パーティー
+vacation|名|休暇
+season|名|季節
+spring|名|春
+summer|名|夏
+fall|名|秋
+winter|名|冬
+weather|名|天気
+rain|名|雨
+snow|名|雪
+color|名|色
+song|名|歌
+movie|名|映画
+people|名|人々
+man|名|男性|複数形は men
+woman|名|女性|複数形は women
+child|名|子ども|複数形は children
+boy|名|男の子・少年
+girl|名|女の子・少女
+baby|名|赤ちゃん
+doctor|名|医者
+festival|名|祭り
+temple|名|寺
+shrine|名|神社
+January|名|1月
+February|名|2月
+March|名|3月
+April|名|4月
+May|名|5月
+June|名|6月
+July|名|7月
+August|名|8月
+September|名|9月
+October|名|10月
+November|名|11月
+December|名|12月
+Sunday|名|日曜日
+Monday|名|月曜日
+Tuesday|名|火曜日
+Wednesday|名|水曜日
+Thursday|名|木曜日
+Friday|名|金曜日
+Saturday|名|土曜日
+# 中1 ― 動詞
+have|動|持っている・食べる|過去形は had
+like|動|好きである
+play|動|（スポーツを）する・（楽器を）演奏する
+study|動|勉強する
+read|動|読む|過去形は read（発音は［レッド］）
+write|動|書く|過去形は wrote
+speak|動|話す|過去形は spoke
+listen|動|聞く（耳をかたむける）
+hear|動|聞こえる|過去形は heard
+see|動|見える・会う|過去形は saw
+look|動|見る（目を向ける）
+watch|動|（じっと）見る・観察する
+go|動|行く|過去形は went
+come|動|来る|過去形は came
+get|動|手に入れる・着く|過去形は got
+make|動|作る|過去形は made
+take|動|取る・連れていく|過去形は took
+give|動|与える|過去形は gave
+use|動|使う
+know|動|知っている|過去形は knew
+think|動|思う・考える|過去形は thought
+want|動|ほしい
+need|動|必要とする
+live|動|住む
+eat|動|食べる|過去形は ate
+drink|動|飲む|過去形は drank
+cook|動|料理する
+help|動|手伝う・助ける
+clean|動|そうじする
+wash|動|洗う
+open|動|開ける
+close|動|閉める
+sit|動|すわる|過去形は sat
+stand|動|立つ|過去形は stood
+walk|動|歩く
+run|動|走る|過去形は ran
+swim|動|泳ぐ|過去形は swam
+sing|動|歌う|過去形は sang
+dance|動|おどる
+draw|動|（線で絵を）かく|過去形は drew
+visit|動|訪問する
+enjoy|動|楽しむ
+start|動|始める
+finish|動|終える
+practice|動|練習する
+buy|動|買う|過去形は bought
+teach|動|教える|過去形は taught
+learn|動|学ぶ・習い覚える
+say|動|言う|過去形は said
+tell|動|伝える・話して聞かせる|過去形は told
+ask|動|たずねる
+call|動|電話する・呼ぶ
+wait|動|待つ
+stay|動|滞在する・とどまる
+meet|動|出会う|過去形は met
+find|動|見つける|過去形は found
+try|動|ためす・やってみる
+love|動|愛する・大好きである
+sleep|動|眠る|過去形は slept
+put|動|置く|過去形も put
+carry|動|運ぶ
+catch|動|つかまえる|過去形は caught
+climb|動|登る
+leave|動|去る・出発する|過去形は left
+# 中1 ― 形容詞
+big|形|大きい
+small|形|小さい
+long|形|長い
+short|形|短い・背が低い
+tall|形|背が高い
+new|形|新しい
+old|形|古い・年をとった
+young|形|若い
+good|形|よい|比較級は better、最上級は best
+bad|形|悪い|比較級は worse、最上級は worst
+happy|形|幸せな・うれしい
+sad|形|悲しい
+busy|形|いそがしい
+free|形|ひまな・自由な
+hungry|形|空腹の
+tired|形|つかれた
+hot|形|暑い・熱い
+cold|形|寒い・冷たい
+warm|形|あたたかい
+cool|形|すずしい・かっこいい
+beautiful|形|美しい
+cute|形|かわいい
+kind|形|親切な
+famous|形|有名な
+interesting|形|おもしろい・興味深い
+easy|形|簡単な
+difficult|形|難しい
+fast|形|速い
+early|形|（時刻・時期が）早い
+late|形|おくれた・おそい
+many|形|（数が）多くの
+much|形|（量が）多くの
+favorite|形|お気に入りの
+every|形|毎〜・すべての
+other|形|ほかの
+right|形|正しい・右の
+left|形|左の
+high|形|高い
+# 中1 ― 副詞・前置詞・疑問詞・接続詞
+very|副|とても
+really|副|本当に
+also|副|〜もまた
+often|副|よく・しばしば
+always|副|いつも
+usually|副|ふつうは・たいてい
+sometimes|副|ときどき
+never|副|決して〜ない
+here|副|ここに
+there|副|そこに
+now|副|今
+then|副|そのとき・それから
+again|副|もう一度
+together|副|いっしょに
+only|副|〜だけ
+soon|副|すぐに
+in|前|〜の中に
+on|前|〜の上に・〜（日付・曜日）に
+at|前|〜（地点・時刻）に
+from|前|〜から
+with|前|〜といっしょに
+about|前|〜について
+before|前|〜の前に（時間）
+after|前|〜のあとに
+near|前|〜の近くに
+under|前|〜の下に
+what|疑|何
+who|疑|だれ
+whose|疑|だれの
+which|疑|どちら・どれ
+when|疑|いつ
+where|疑|どこ
+why|疑|なぜ
+how|疑|どのように・どうやって
+and|接|そして・〜と…
+but|接|しかし
+or|接|または
+so|接|だから

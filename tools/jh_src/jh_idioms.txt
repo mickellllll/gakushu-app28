@@ -1,0 +1,148 @@
+# grade|熟語|意味
+1|get up|起きる
+1|go to bed|寝る
+1|go to school|学校へ行く
+1|come home|帰宅する
+1|look at 〜|〜を見る
+1|listen to 〜|〜を聞く
+1|wait for 〜|〜を待つ
+1|talk with 〜|〜と話す
+1|go shopping|買い物に行く
+1|take a picture|写真をとる
+1|have a good time|楽しい時をすごす
+1|a lot of 〜|たくさんの〜
+1|at home|家で
+1|after school|放課後
+1|every day|毎日
+1|over there|向こうに
+1|of course|もちろん
+1|for example|たとえば
+1|in the morning|午前中に
+1|at night|夜に
+1|be from 〜|〜の出身である
+1|like to 〜|〜するのが好きだ
+1|want to 〜|〜したい
+1|sit down|すわる
+1|stand up|立ち上がる
+1|right now|ちょうど今
+1|a little|少し
+1|look for 〜|〜をさがす
+1|help 人 with 〜|人の〜を手伝う
+1|take care of 〜|〜の世話をする
+1|be good at 〜|〜が得意だ
+1|each other|おたがい
+1|come back|もどってくる
+1|thank you for 〜|〜をありがとう
+1|How about 〜?|〜はどうですか
+2|be going to 〜|〜するつもりだ
+2|have to 〜|〜しなければならない
+2|be able to 〜|〜することができる
+2|be interested in 〜|〜に興味がある
+2|be afraid of 〜|〜をこわがる
+2|be famous for 〜|〜で有名である
+2|be late for 〜|〜におくれる
+2|be proud of 〜|〜をほこりに思う
+2|be surprised at 〜|〜におどろく
+2|be kind to 〜|〜に親切である
+2|be ready for 〜|〜の準備ができている
+2|be full of 〜|〜でいっぱいだ
+2|be different from 〜|〜とちがう
+2|look forward to 〜|〜を楽しみに待つ
+2|look like 〜|〜のように見える
+2|get to 〜|〜に着く
+2|arrive at 〜|〜に到着する
+2|get on 〜|（乗り物）に乗る
+2|get off 〜|（乗り物）を降りる
+2|try to 〜|〜しようとする
+2|decide to 〜|〜することに決める
+2|need to 〜|〜する必要がある
+2|hear about 〜|〜について聞く
+2|hear from 〜|〜から便りがある
+2|think about 〜|〜について考える
+2|talk about 〜|〜について話す
+2|agree with 〜|〜に賛成する
+2|ask 人 to 〜|人に〜するようにたのむ
+2|tell 人 to 〜|人に〜するように言う
+2|stop 〜ing|〜するのをやめる
+2|finish 〜ing|〜し終える
+2|enjoy 〜ing|〜して楽しむ
+2|go 〜ing|〜しに行く
+2|for the first time|初めて
+2|at first|最初は
+2|at last|ついに
+2|all over the world|世界中で
+2|in front of 〜|〜の前に
+2|next to 〜|〜のとなりに
+2|far from 〜|〜から遠い
+2|between A and B|AとBの間に
+2|both A and B|AもBも両方
+2|not only A but also B|AだけでなくBも
+2|either A or B|AかBのどちらか
+2|as 〜 as …|…と同じくらい〜
+2|more and more|ますます多くの
+2|one day|ある日
+2|some day|いつか
+2|a few|少数の
+2|a piece of 〜|1つの〜・1切れの〜
+2|in the future|将来
+2|on the way|とちゅうで
+2|at that time|そのとき
+2|by the way|ところで
+2|because of 〜|〜のために（原因）
+2|thanks to 〜|〜のおかげで
+2|so 〜 that …|とても〜なので…
+3|too 〜 to …|〜すぎて…できない
+3|〜 enough to …|…するのに十分〜
+3|It is 〜 for 人 to …|人が…するのは〜だ
+3|want 人 to 〜|人に〜してほしい
+3|help 人 〜|人が〜するのを手伝う
+3|let 人 〜|人に〜させてやる
+3|make 人 〜|人に（むりに）〜させる
+3|be made of 〜|〜でできている（材料）
+3|be made from 〜|〜から作られる（原料）
+3|be known to 〜|〜に知られている
+3|be covered with 〜|〜でおおわれている
+3|be filled with 〜|〜で満たされている
+3|be used to 〜ing|〜するのに慣れている
+3|be worried about 〜|〜のことを心配している
+3|be tired of 〜|〜にあきている
+3|be satisfied with 〜|〜に満足している
+3|take part in 〜|〜に参加する
+3|depend on 〜|〜に頼る
+3|come true|実現する
+3|give up|あきらめる
+3|grow up|成長する
+3|pick up|拾い上げる
+3|put on 〜|〜を身につける
+3|take off 〜|〜をぬぐ
+3|turn on 〜|（電気など）をつける
+3|turn off 〜|（電気など）を消す
+3|find out|（調べて）わかる
+3|throw away|捨てる
+3|run away|逃げる
+3|be in trouble|困っている
+3|make friends with 〜|〜と友だちになる
+3|make a mistake|まちがいをする
+3|make a speech|スピーチをする
+3|keep 〜ing|〜し続ける
+3|be afraid to 〜|こわくて〜できない
+3|so far|今までのところ
+3|as soon as 〜|〜するとすぐに
+3|in fact|実は
+3|instead of 〜|〜の代わりに
+3|such as 〜|たとえば〜のような
+3|as a result|その結果
+3|in order to 〜|〜するために
+3|according to 〜|〜によれば
+3|a kind of 〜|一種の〜
+3|a number of 〜|いくつかの〜・多くの〜
+3|at least|少なくとも
+3|little by little|少しずつ
+3|for a long time|長い間
+3|one another|おたがい
+3|have been to 〜|〜へ行ったことがある
+3|have never 〜|一度も〜したことがない
+3|Have you ever 〜?|今までに〜したことがありますか
+3|Why don't you 〜?|〜してはどうですか
+3|Shall we 〜?|（いっしょに）〜しましょうか
+3|Would you like 〜?|〜はいかがですか

@@ -1,0 +1,233 @@
+# 中2 ― 動詞
+become|動|〜になる|過去形は became
+begin|動|始まる・始める|過去形は began
+bring|動|持ってくる・連れてくる|過去形は brought
+build|動|建てる|過去形は built
+choose|動|選ぶ|過去形は chose
+decide|動|決める
+believe|動|信じる
+borrow|動|借りる
+lend|動|貸す|過去形は lent
+break|動|こわす|過去形は broke
+forget|動|忘れる|過去形は forgot
+remember|動|覚えている・思い出す
+understand|動|理解する|過去形は understood
+send|動|送る|過去形は sent
+spend|動|（時間・お金を）使う・過ごす|過去形は spent
+win|動|勝つ|過去形は won
+lose|動|負ける・失う|過去形は lost
+grow|動|育つ・育てる|過去形は grew
+hope|動|望む・願う
+plan|動|計画する
+travel|動|旅行する
+move|動|動かす・引っこす
+change|動|変える・変わる
+collect|動|集める
+worry|動|心配する
+cry|動|泣く・さけぶ
+laugh|動|（声を出して）笑う
+smile|動|ほほえむ
+agree|動|賛成する
+invite|動|招待する
+introduce|動|紹介する
+explain|動|説明する
+share|動|分け合う・共有する
+save|動|救う・節約する
+join|動|参加する・加わる
+hold|動|手に持つ・開催する|過去形は held
+feel|動|感じる|過去形は felt
+keep|動|保つ・持ち続ける|過去形は kept
+show|動|見せる・示す|過去形は showed
+turn|動|曲がる・回す
+follow|動|ついていく・従う
+happen|動|起こる
+die|動|死ぬ
+fall|動|落ちる|過去形は fell
+hurt|動|傷つける・痛む|過去形も hurt
+prepare|動|準備する
+solve|動|解く・解決する
+return|動|帰る・返す
+reach|動|〜に着く・届く
+receive|動|受け取る
+wear|動|身につけている|過去形は wore
+throw|動|投げる|過去形は threw
+drive|動|運転する|過去形は drove
+ride|動|（乗り物に）乗る|過去形は rode
+pay|動|支払う|過去形は paid
+cut|動|切る|過去形も cut
+mean|動|意味する|過去形は meant
+wake|動|目を覚ます|過去形は woke
+arrive|動|到着する
+practice|動|練習する
+cheer|動|応援する・元気づける
+fight|動|戦う|過去形は fought
+kill|動|殺す
+pick|動|つみ取る・選ぶ
+pass|動|手わたす・合格する・通り過ぎる
+point|動|指さす
+check|動|確かめる
+add|動|加える
+# 中2 ― 名詞
+idea|名|考え・アイデア
+plan|名|計画
+problem|名|問題（解決すべきこと）
+reason|名|理由
+example|名|例
+future|名|未来・将来
+dream|名|夢
+job|名|仕事・職
+work|名|仕事・作品
+life|名|生活・生命・人生|複数形は lives
+way|名|道・方法
+story|名|物語・話
+culture|名|文化
+language|名|言語
+nature|名|自然
+earth|名|地球
+forest|名|森林
+island|名|島
+beach|名|浜辺
+village|名|村
+building|名|建物
+museum|名|博物館・美術館
+zoo|名|動物園
+airport|名|空港
+restaurant|名|レストラン
+hotel|名|ホテル
+price|名|値段
+part|名|部分
+trip|名|旅行
+news|名|ニュース・知らせ
+message|名|伝言・メッセージ
+volunteer|名|ボランティア
+event|名|行事・出来事
+speech|名|スピーチ・演説
+contest|名|コンテスト
+chance|名|機会
+mistake|名|まちがい
+health|名|健康
+heart|名|心臓・心
+hand|名|手
+head|名|頭
+face|名|顔
+eye|名|目
+ear|名|耳
+mouth|名|口
+body|名|体
+leg|名|脚
+foot|名|足|複数形は feet
+tooth|名|歯|複数形は teeth
+voice|名|声
+sound|名|音
+concert|名|演奏会・コンサート
+ticket|名|切符・チケット
+rule|名|規則・ルール
+accident|名|事故
+fire|名|火・火事
+war|名|戦争
+peace|名|平和
+wind|名|風
+sun|名|太陽
+moon|名|月（天体の）
+star|名|星
+paper|名|紙
+box|名|箱
+bottle|名|びん
+hobby|名|趣味
+fun|名|楽しみ・おもしろいこと
+information|名|情報
+experience|名|経験
+group|名|集団・グループ
+uniform|名|制服
+lesson|名|授業・けいこ
+sentence|名|文
+office|名|事務所・会社
+problem|名|問題（解決すべきこと）
+area|名|地域
+side|名|側・面
+end|名|終わり・はし
+top|名|頂上・いちばん上
+# 中2 ― 形容詞
+different|形|ちがった・さまざまな
+same|形|同じ
+important|形|大切な・重要な
+necessary|形|必要な
+useful|形|役に立つ
+special|形|特別な
+possible|形|可能な
+strong|形|強い
+weak|形|弱い
+rich|形|金持ちの・豊かな
+poor|形|貧しい・かわいそうな
+heavy|形|重い
+light|形|軽い・明るい
+dark|形|暗い
+bright|形|明るい・かがやいている
+clean|形|きれいな・清潔な
+dirty|形|よごれた
+quiet|形|静かな
+safe|形|安全な
+dangerous|形|危険な
+sick|形|病気の
+glad|形|うれしい
+sorry|形|すまなく思って・残念で
+afraid|形|こわがって
+careful|形|注意深い
+surprised|形|おどろいた
+excited|形|わくわくした
+interested|形|興味をもった
+wonderful|形|すばらしい
+delicious|形|とてもおいしい
+expensive|形|高価な
+cheap|形|安い
+enough|形|十分な
+few|形|（数が）ほとんどない・少しの
+real|形|本当の・現実の
+true|形|本当の・真実の
+wrong|形|まちがった・具合が悪い
+foreign|形|外国の
+international|形|国際的な
+popular|形|人気のある
+simple|形|単純な・簡単な
+fine|形|元気な・晴れた
+sure|形|確信して
+ready|形|準備ができて
+large|形|大きい・広い
+small|形|小さい
+low|形|低い
+full|形|いっぱいの
+empty|形|からの
+# 中2 ― 副詞・接続詞・前置詞・助動詞
+once|副|1度・かつて
+later|副|あとで
+someday|副|いつか（未来の）
+abroad|副|外国に
+almost|副|ほとんど
+maybe|副|たぶん・もしかすると
+finally|副|ついに・最後に
+suddenly|副|突然
+even|副|〜でさえ
+quickly|副|すばやく
+easily|副|簡単に
+carefully|副|注意深く
+away|副|はなれて
+because|接|なぜなら〜だから
+if|接|もし〜なら
+while|接|〜する間に
+until|接|〜するまで（ずっと）
+though|接|〜だけれども
+that|接|〜ということ
+during|前|〜の間に（期間）
+without|前|〜なしで
+through|前|〜を通って
+among|前|（3つ以上）の間で
+across|前|〜を横切って
+along|前|〜にそって
+behind|前|〜の後ろに
+between|前|（2つ）の間に
+over|前|〜の上方に・〜をこえて
+into|前|〜の中へ
+must|助|〜しなければならない
+should|助|〜すべきである
+may|助|〜してもよい・〜かもしれない
+will|助|〜だろう・〜するつもりだ
