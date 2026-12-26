@@ -1929,6 +1929,14 @@ body.lay-wide .hm-cycle{ padding:10px 14px !important; }
 body.lay-wide .hm-cycle .btn{ padding-top:9px; padding-bottom:9px; }
 body.lay-wide .hm-reco{ padding:6px 8px 6px 12px !important; }
 body.lay-wide .hm-reco-b{ padding:7px 14px !important; }
+/* 横長：「きょうの復習（たしかめ）」と「きょうのおすすめ」が両方あるときは、横にならべて1段にする（2026-12-26・ホームを1画面に収めるため） */
+.hm-recos{ display:contents; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco){ display:flex; gap:8px; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) > .hm-reco{ flex:1 1 0; min-width:0; gap:8px; padding:6px 8px 6px 10px !important; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) .hm-reco-t{ font-size:12.5px; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) .hm-reco-t b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) .hm-reco-b{ padding:7px 12px !important; font-size:12.5px; min-width:0 !important; width:auto !important; flex:none !important; }
+body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) .rc-long{ display:none; }
 body.lay-wide .hm-subj{ gap:12px !important; }
 body.lay-wide .hm-subj .tile{ min-height:78px; padding:10px 12px; }
 body.lay-wide .hm-subj .tile .kanji{ font-size:22px; }
@@ -21405,6 +21413,7 @@ function renderHome(){
 
     <div class="hm-sec">① 自主学習</div>
     ${renderCycleCard("home")}
+    <div class="hm-recos">
     ${(()=>{ const ck = chkDueList()[0]; if(ck) return `
       <div class="hm-reco hm-sr">
         <div class="hm-reco-t"><span class="hm-reco-l">🗓 サイクルのたしかめ</span><b>${subjectMeta(ck.subjectId).kanji}：${ck.unitName}（${CHK_N}問）</b></div>
@@ -21412,14 +21421,15 @@ function renderHome(){
       </div>`;
       const dn = srDueList().length; return dn ? `
       <div class="hm-reco hm-sr">
-        <div class="hm-reco-t"><span class="hm-reco-l">🔁 きょうの復習</span><b>前にまちがえた問題 ${dn}問</b></div>
+        <div class="hm-reco-t"><span class="hm-reco-l">🔁 きょうの復習</span><b><span class="rc-long">前に</span>まちがえた問題 ${dn}問</b></div>
         <button class="btn primary hm-reco-b" onclick="startDueReview()">復習する</button>
       </div>` : ""; })()}
     ${recommended ? `
       <div class="hm-reco">
-        <div class="hm-reco-t"><span class="hm-reco-l">🎯 きょうのおすすめ</span><b>${subjectMeta(recommended.subjectId).kanji}：${recommended.name}</b></div>
-        <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}',true)">${(()=>{ try{ return loadCycle().active ? "やってみる" : "サイクルではじめる"; }catch(e){ return "やってみる"; } })()}</button>
+        <div class="hm-reco-t"><span class="hm-reco-l">🎯 <span class="rc-long">きょうの</span>おすすめ</span><b>${subjectMeta(recommended.subjectId).kanji}：${recommended.name}</b></div>
+        <button class="btn primary hm-reco-b" onclick="goToRecommendedUnit('${recommended.subjectId}','${recommended.unitId}',true)">${(()=>{ try{ return loadCycle().active ? "やってみる" : `<span class="rc-long">サイクルで</span>はじめる`; }catch(e){ return "やってみる"; } })()}</button>
       </div>` : ""}
+    </div>
     <div class="mascot-row">
       <div class="mascot-emoji">🦉</div>
       <div class="mascot-bubble">${greeting} ${hasHistory ? `きょうは <b>${todayRec.quizzes}回</b>・⭐<b>${todayRec.stars}こ</b>。ぜんぶで⭐<b>${progress.totalStars}こ</b>！` : "きょうもいっしょにがんばろう！"}</div>
