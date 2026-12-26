@@ -13791,7 +13791,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"e1e32941fc","jh":"e28ebe58e8"};
+var ZONE_VER = {"g5":"e1e32941fc","jh":"227acc6b08"};
 var ZONE_FILE = { g5:"beta/data/g5.js", jh:"beta/data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -13866,7 +13866,7 @@ function goJhZone(){ state.view = "jhzone"; render(); window.scrollTo(0,0); }
 function renderJhZone(){
   const subs = ZONE_SUBJECTS.filter(z=>z.zone==="jh");
   const tile = z=>{ const ok = zoneReady(z.id);
-    return `<button class="tile ${z.color} jhz-tile ${ok?'':'off'}" ${ok?`onclick="goZoneSubject('${z.id}')"`:"disabled"}><span class="jhz-e">${z.emoji}</span><span class="jhz-n">${z.kanji.replace(/（入試）$/,"")}</span><span class="jhz-s">${ok?"":"じゅんび中"}</span></button>`; };
+    return `<button class="tile ${z.color} jhz-tile ${ok?'':'off'}" ${ok?(z.id==="jh_eigo"?`onclick="location.href='eitango/index.html'"`:`onclick="goZoneSubject('${z.id}')"`):"disabled"}><span class="jhz-e">${z.emoji}</span><span class="jhz-n">${z.kanji.replace(/（入試）$/,"")}</span><span class="jhz-s">${ok?"":"じゅんび中"}</span></button>`; };
   screenEl.innerHTML = `
     <h1 class="page-title">🎒 中学ゾーン</h1>
     <div class="jhz-sec">
@@ -21471,7 +21471,7 @@ function renderCrumb(){
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
   { date:"2026-12-27", text:"📘「中学国語（入試）」もできたよ！中学で習う漢字の読み・書き（約530語）と、慣用句・ことわざ・四字熟語・故事成語・類義語・対義語。漢字も、まちがえた語が先に出て「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
-  { date:"2026-12-27", text:"🎒「中学ゾーン」ができたよ！まずは「中学英語」の英単語（中1〜中3で約2000語）と英熟語（約300こ）、重要構文と並べかえ（中1〜中3の文法ごと）。単語は50語ずつの区切りで、英語→日本語・日本語→英語の両方から練習できるよ。まちがえた語は次のテストで先に出て、「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
+  { date:"2026-12-27", text:"📗「中学英語（単語・熟語）」ができたよ！中学ゾーンの「中学英語」から入れるよ。50こずつカードで見て→8択のトレーニングを何周も→まちがえたものだけ弱点つぶし→つづり→修了テスト（20問中18問で合格）。合格したら1・3・7・14日後に復習が出るよ。重要構文・並べかえは、中学ゾーンの中学英語に残っているよ。" },
   { date:"2026-12-26", text:"教科をえらんで受けたテストで1問でもまちがえたら、結果画面から「この結果でサイクルをはじめる」をえらべるようになったよ。まちがえたところを、ノートでめあて→復習→再テストして、できるようにしよう！" },
   { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },
   { date:"2026-12-26", text:"算数の「対称な図形」と「拡大図と縮図」に、方眼の図を使った問題がたくさんふえたよ。折ったり回したりする様子を頭の中で考えてみてね！" },
@@ -22010,6 +22010,7 @@ function renderUnits(){
     <div class="unit-list" style="--accent-color:var(--${s.color})">
       ${!state.cyclePick && (s.id==="sansu" || s.id==="rika" || s.id==="shakai" || (s.id==="kokugo" && state.kokugoKind==="goku")) ? pigEntryHTML(s.id) : ""}
       ${g5EntryHTML(s.id)}
+      ${s.id==="jh_eigo" ? `<button class="unit-card" onclick="location.href='eitango/index.html'"><div><div class="name">📗 中学英語（単語・熟語）</div><div class="meta">単語・熟語は、こちらのページで練習しよう（頻出順に50ずつ・弱点つぶし・修了テスト・復習）</div></div><div class="arrow">→</div></button>` : ""}
       ${s.id==="eigo" && !state.cyclePick ? `<button class="unit-card sp-card" onclick="startSpeak()"><div><div class="name">🎤 話して答えよう（ためし）</div><div class="meta">日本語を見て、英語を声に出して答えよう（5問）</div></div><div class="arrow">→</div></button>` : ""}
       ${units.map(u=>{
         const onclick = u.levels ? `goLevels('${u.id}')` : `startQuiz('${u.id}')`;
@@ -23763,6 +23764,8 @@ if(/^#move=/.test(location.hash)){ MV.inCode = mvNorm(location.hash.slice(6)); s
 
 if(location.hash==="#tokkun"){ state.view = "tokkun"; }
 render();
+/* 中学英語（単語・熟語）のページから「重要構文・並べかえ」へもどってきたとき（2026-12-27） */
+if(location.hash==="#jh_eigo"){ setTimeout(()=>{ try{ history.replaceState(null,"",location.pathname+location.search); goZoneSubject("jh_eigo"); }catch(e){} }, 0); }
 setTimeout(()=>{ try{ vtCheckRetake(); }catch(e){} }, 2500);
 /*CLOUD_BEGIN*/
 /* ===================== クラウドほぞん =====================

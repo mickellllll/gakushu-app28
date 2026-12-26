@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中学英語（単語・熟語）― まなびチェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 中学英語（単語・熟語）2026-12-27
+   学び方：頻出順に50ずつ → カードで確認 → 英→日の8択を何周も（1問5秒）→ 弱点だけくり返す → つづり → 修了テスト → 1・3・7・14日後に復習
+   記録はこの端末だけ（localStorage：manabi_eitango_v1）。まなびチェック本体の記録・送信とは別。 */
+:root{--bg:#fff;--ink:#17222d;--sub:#5b6875;--band:#1d4e89;--blue:#1d5fd1;--ok:#0d7a4f;--ng:#b8325a;--card:#f2f6fa;--line:#cdd9e4;--yel:#fff6cf}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic",sans-serif}
+header{background:var(--band);color:#fff;padding:10px max(3vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;line-height:1.2}
+header a,header button.hl{color:#fff;font-size:14px;text-decoration:underline;background:none;border:0;min-height:0;padding:0;cursor:pointer}
+header .sp{flex:1}
+main{max-width:980px;margin:auto;padding:16px max(3vw,14px) 40px}
+button{font:inherit;font-weight:700;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #f08c00;outline-offset:2px}
+h2{font-size:22px;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;font-size:18px}
+.tabs button.on{background:var(--band);border-color:var(--band);color:#fff}
+.box{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.today button{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;line-height:1.3}
+.today button small{font-size:13px;font-weight:400;color:var(--sub)}
+.today button.main small{color:#e7eefc}
+.stat{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;font-size:15px;color:var(--sub)}
+.stat b{font-size:24px;color:var(--ink)}
+.bar{height:8px;background:#e5ebf1;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.stages button{text-align:left;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:var(--ink);border-color:var(--line)}
+.stages button small{font-weight:400;font-size:13px;color:var(--sub)}
+.stages button.done{border-color:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.steps button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;font-size:16px}
+.steps button small{font-weight:400;font-size:12px;color:var(--sub)}
+.steps button.ok{border-color:var(--ok);color:var(--ok)}
+@media (max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.today{grid-template-columns:1fr}}
+.note{font-size:14px;color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* カード */
+.card{border:3px solid var(--band);border-radius:18px;padding:16px 20px;background:var(--card);min-height:260px}
+.card .en{font-size:40px;font-weight:700;line-height:1.2;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif}
+.card .pos{display:inline-block;font-size:13px;border:1px solid var(--sub);border-radius:99px;padding:0 8px;color:var(--sub);vertical-align:middle;margin-left:6px}
+.card .ja{font-size:24px;font-weight:700;margin:6px 0 10px}
+.card .ex{font-size:18px;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif}
+.card .exja{font-size:15px;color:var(--sub)}
+.card .tip{margin-top:10px;background:var(--yel);border-radius:10px;padding:6px 10px;font-size:15px}
+.say{min-height:36px;padding:2px 10px;font-size:15px;border-width:2px;margin-left:6px;vertical-align:middle}
+/* 問題 */
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--sub);margin-bottom:6px}
+.timer{height:8px;background:#e5ebf1;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;background:#f08c00;width:100%}
+.qbox{border:3px solid var(--band);border-radius:16px;padding:8px 18px;text-align:center;margin-bottom:10px;background:var(--card)}
+.qbox .en{font-size:34px;font-weight:700;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif}
+.qbox .ja{font-size:24px;font-weight:700}
+.qbox .ex{font-size:20px;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif;line-height:2}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choices button{text-align:left;color:var(--ink);border-color:var(--line);font-size:17px;min-height:44px;padding:4px 12px;display:flex;gap:10px;align-items:center}
+.choices button .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:14px;flex:none;color:var(--sub)}
+.choices button:disabled{opacity:1}
+.choices button.right{border-color:var(--ok);background:#e3f5ec}
+.choices button.wrong{border-color:var(--ng);background:#fbe6ec}
+.fb{margin-top:8px;border-radius:12px;padding:6px 14px;background:var(--card)}
+.fb.ok{background:#e3f5ec;color:var(--ok);font-weight:700}
+.fb.ng{background:#fbe6ec}
+.fb .ex{font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif}
+input.sp{font:inherit;font-size:22px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;min-width:220px;font-family:"Segoe UI",Arial,sans-serif}
+input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
+.big{font-size:22px;font-weight:700}
+.res{font-size:30px;font-weight:700}
+.list{columns:2;font-size:15px;margin:6px 0 0;padding-left:1.2em}
+@media (max-width:700px){.choices{grid-template-columns:1fr}.list{columns:1}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← まなびチェック</a>
+  <h1>中学英語（単語・熟語）</h1>
+  <span class="sp"></span>
+  <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
+</header>
+<main id="app"></main>
+<script src="data_words.js?v=20261227a"></script>
+<script src="data_idioms.js?v=20261227a"></script>
+<script>
+"use strict";
+var KEY = "manabi_eitango_v1";
+var INTERVALS = [1, 3, 7, 14];   // 修了テスト合格の日から数えて、復習する日
+var TLIMIT = 5000;               // 1問の目安（ミリ秒）
+var COURSES = {
+  w: { name:"単語", unit:"語", stages: window.ET_WORDS || [] },
+  i: { name:"熟語", unit:"個", stages: window.ET_IDIOMS || [] }
+};
+var app = document.getElementById("app");
+var S = load();
+var cur = { course: S.course || "w", stage: null, mode: null };
+
+/* ---------- 記録 ---------- */
+function load(){
+  try{ var o = JSON.parse(localStorage.getItem(KEY) || "null"); if(o && o.v===1) return o; }catch(e){}
+  return { v:1, course:"w", timer:true, items:{}, stages:{} };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+function addDays(ds, n){ var p = ds.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2] + n); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+function iid(c, it){ return c + ":" + it.en; }
+function rec(c, it){ var k = iid(c, it); return S.items[k] || (S.items[k] = {}); }
+function srec(st){ return S.stages[st.id] || (S.stages[st.id] = {}); }
+function allItems(c){ var out = []; COURSES[c].stages.forEach(function(st){ st.items.forEach(function(it){ out.push({ it:it, st:st }); }); }); return out; }
+function weakList(c){ return allItems(c).filter(function(x){ return rec(c, x.it).weak; }); }
+function dueList(c){ var t = today(); return allItems(c).filter(function(x){ var r = rec(c, x.it); return r.due && r.due <= t && !r.weak; }); }
+function masteredCount(c){ return allItems(c).filter(function(x){ return srec(x.st).passed && !rec(c, x.it).weak; }).length; }
+function fixedCount(c){ return allItems(c).filter(function(x){ return rec(c, x.it).fixed; }).length; }
+function nextStage(c){ var st = COURSES[c].stages; for(var i=0;i<st.length;i++) if(!srec(st[i]).passed) return st[i]; return null; }
+
+/* ---------- 道具 ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function plainEx(ex){ return ex.replace(/\[\[|\]\]/g, ""); }
+function speakText(t){
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.9;
+    var v = speechSynthesis.getVoices().filter(function(x){ return /^en(-|_)US/i.test(x.lang); })[0]; if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function sayWord(it){ return it.en.replace(/[〜…?]/g, " ").replace(/\b(人|A|B)\b|人/g, " ").replace(/\s+/g, " ").trim(); }
+var SAY = {};
+function sayBtn(text, label){ var k = "s" + Object.keys(SAY).length; SAY[k] = text; return '<button class="say" type="button" onclick="speakText(SAY.' + k + ')" aria-label="英語の音声">🔊' + (label ? " " + label : "") + '</button>'; }
+/* 意味がにている選択肢を同じ問題に出さないための、意味のくらべ方 */
+function toks(m){ return String(m).replace(/（[^）]*）/g, "").split(/[・、]/).map(function(s){ return s.replace(/^〜/, "").trim(); }).filter(Boolean); }
+function overlap(a, b){ var A = toks(a), B = toks(b); for(var i=0;i<A.length;i++) for(var j=0;j<B.length;j++){ var x = A[i], y = B[j]; if(x===y) return true; if(x.length>=2 && y.length>=2 && (x.indexOf(y)>=0 || y.indexOf(x)>=0)) return true; } return false; }
+var SYN = [["begin","start"],["look at 〜","watch"],["get to 〜","arrive at 〜"],["at last","finally"],["a lot of 〜","lots of 〜"],["difficult","hard"],["trip","travel"],["want to 〜","hope"]];
+function syn(a, b){ return SYN.some(function(g){ return g.indexOf(a)>=0 && g.indexOf(b)>=0; }); }
+function choicesFor(c, it){
+  var pool = shuffle(allItems(c).map(function(x){ return x.it; }).filter(function(o){ return o.en!==it.en; }));
+  var out = [];
+  for(var i=0;i<pool.length && out.length<7;i++){
+    var o = pool[i];
+    if(overlap(o.ja, it.ja) || syn(o.en, it.en) || o.ja===it.ja) continue;
+    if(out.some(function(p){ return overlap(p.ja, o.ja) || p.ja===o.ja; })) continue;
+    out.push(o);
+  }
+  return shuffle([it].concat(out));
+}
+function norm(s){
+  return String(s).replace(/[！-～]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }).replace(/[　\s]+/g, " ").replace(/[’‘`]/g, "'").replace(/[.。、,!?]+$/g, "").trim().toLowerCase();
+}
+
+/* ---------- コースのトップ ---------- */
+function goHome(){ cur.stage = null; stopTimer(); renderHome(); }
+function setCourse(c){ cur.course = c; S.course = c; save(); renderHome(); }
+function renderHome(){
+  SAY = {};
+  document.getElementById("hdrHome").hidden = true;
+  var c = cur.course, C = COURSES[c];
+  var due = dueList(c).length, weak = weakList(c).length, nx = nextStage(c);
+  var total = allItems(c).length, m = masteredCount(c);
+  var h = '<div class="tabs"><button class="' + (c==="w"?"on":"") + '" onclick="setCourse(\'w\')">単語コース</button><button class="' + (c==="i"?"on":"") + '" onclick="setCourse(\'i\')">熟語コース</button></div>';
+  h += '<div class="box"><h2>今日やること</h2><div class="today">';
+  h += '<button class="' + (due?"main":"") + '" ' + (due?'onclick="startReview()"':"disabled") + '>① 復習<small>' + (due ? due + C.unit + "（1・3・7・14日後の確認）" : "今日の復習はありません") + '</small></button>';
+  h += '<button class="' + (!due && weak?"main":"") + '" ' + (weak?'onclick="startWeak(null)"':"disabled") + '>② 弱点つぶし<small>' + (weak ? weak + C.unit + "（2回続けて正解で外れる）" : "弱点はありません") + '</small></button>';
+  h += '<button class="' + (!due && !weak && nx?"main":"") + '" ' + (nx?'onclick="openStage(\'' + nx.id + '\')"':"disabled") + '>③ 新しいステージ<small>' + (nx ? esc(nx.name) + "（" + nx.items.length + C.unit + "）" : "全部のステージを修了！") + '</small></button>';
+  h += '</div></div>';
+  h += '<div class="box"><div class="stat"><span>修得 <b>' + m + '</b>／' + total + C.unit + '</span><span>定着（14日後の復習まで正解）<b>' + fixedCount(c) + '</b>' + C.unit + '</span></div><div class="bar"><i style="width:' + (total ? Math.round(m/total*100) : 0) + '%"></i></div><div class="note">修得＝修了テストに合格したステージの' + C.name + '（弱点に入っているものはのぞく）</div></div>';
+  h += '<h2>ステージ</h2><div class="stages">';
+  C.stages.forEach(function(st){
+    var r = srec(st);
+    var state = r.passed ? "✅ 修了" : (r.train ? "トレーニング " + r.train + "周" + (r.best!=null ? "・さいこう " + r.best + "／" + st.items.length : "") : "まだ");
+    h += '<button class="' + (r.passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + '（' + esc(st.level) + '）<small>' + state + '</small></button>';
+  });
+  h += '</div>';
+  h += '<div class="box" style="margin-top:14px"><div class="row"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> 1問5秒の時間制限をつける</label></div><div class="note">時間制限をつけると、5秒以内に答えられなかった問題も弱点に入ります。</div></div>';
+  h += '<div class="row"><a href="../index.html#jh_eigo">重要構文・並べかえ（中1〜中3）へ →</a></div>';
+  app.innerHTML = h;
+}
+
+/* ---------- ステージ ---------- */
+function findStage(id){ var c = cur.course; return COURSES[c].stages.filter(function(s){ return s.id===id; })[0]; }
+function openStage(id){
+  stopTimer(); SAY = {};
+  var st = findStage(id); cur.stage = st; var r = srec(st), C = COURSES[cur.course];
+  document.getElementById("hdrHome").hidden = false;
+  var wk = st.items.filter(function(it){ return rec(cur.course, it).weak; }).length;
+  var h = '<h2>' + C.name + 'コース ' + esc(st.name) + '（' + esc(st.level) + '・' + st.items.length + C.unit + '）</h2>';
+  h += '<div class="steps">';
+  h += '<button onclick="startCards()">1 ミニ解説<small>カードで確認</small></button>';
+  h += '<button class="' + (r.train?"ok":"") + '" onclick="startTrain()">2 トレーニング<small>' + (r.train ? r.train + "周・さいこう " + (r.best||0) + "問" : "英→日 8択を通して") + '</small></button>';
+  h += '<button ' + (wk?"":"disabled") + ' onclick="startWeak(\'' + st.id + '\')">3 弱点つぶし<small>' + (wk ? "このステージ " + wk + C.unit : "弱点なし") + '</small></button>';
+  h += '<button class="' + (r.spell?"ok":"") + '" onclick="startSpell()">4 つづり練習<small>' + (cur.course==="w" ? "日本語→英語を入力" : "例文の空所に入力") + '</small></button>';
+  h += '<button class="' + (r.passed?"ok":"") + '" onclick="startTest()">5 修了テスト<small>' + (r.passed ? "合格ずみ（" + r.testBest + "／20）" : "20問中18問で修了") + '</small></button>';
+  h += '</div>';
+  h += '<p class="note">すすめ方：1 で見て → 2 を何周もして、見てすぐ答えられるようにする → まちがえた' + C.name + 'は 3 でつぶす → 4 でつづりも確かめる → 5 で18問以上なら修了。修了すると、1・3・7・14日後に「今日やること」の復習に出ます。</p>';
+  if(st.video) h += '<p><a href="' + esc(st.video) + '" target="_blank" rel="noopener">▶ 解説動画を見る</a></p>';
+  app.innerHTML = h;
+}
+
+/* ---------- 1 ミニ解説 ---------- */
+var cardIdx = 0;
+function startCards(){ cur.mode = "cards"; cardIdx = 0; renderCard(); }
+function renderCard(){
+  SAY = {};
+  var st = cur.stage, it = st.items[cardIdx], c = cur.course;
+  var exHtml = esc(plainEx(it.ex));
+  var h = '<div class="qtop"><span>ミニ解説　' + (cardIdx+1) + '／' + st.items.length + '</span><button onclick="startTrain()">トレーニングへ進む →</button></div>';
+  h += '<div class="card"><div><span class="en">' + esc(it.en) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div>';
+  h += '<div class="ja">' + esc(it.ja) + '</div>';
+  h += '<div class="ex">' + exHtml + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div>';
+  h += '<div class="tip">💡 ' + esc(it.tip) + (it.ety ? "<br>語源：" + esc(it.ety) : "") + '</div></div>';
+  h += '<div class="row" style="margin-top:10px;justify-content:space-between"><button onclick="moveCard(-1)" ' + (cardIdx?"":"disabled") + '>← 前</button><span class="note">キーボードの ← → でもめくれます</span><button class="main" onclick="moveCard(1)">' + (cardIdx<st.items.length-1 ? "次 →" : "トレーニングへ →") + '</button></div>';
+  app.innerHTML = h;
+}
+function moveCard(d){ var n = cardIdx + d; if(n >= cur.stage.items.length){ startTrain(); return; } if(n<0) return; cardIdx = n; renderCard(); }
+
+/* ---------- 8択の問題（トレーニング・弱点つぶし・復習・修了テスト） ---------- */
+var Q = null, timerId = null, tStart = 0;
+function stopTimer(){ if(timerId){ cancelAnimationFrame(timerId); timerId = null; } }
+function startTrain(){
+  var st = cur.stage; srec(st).train = (srec(st).train || 0) + 1; save();
+  runQuiz({ kind:"train", title:"トレーニング", list: shuffle(st.items.map(function(it){ return { c:cur.course, it:it }; })) });
+}
+function startWeak(stageId){
+  var c = cur.course;
+  var list = weakList(c).filter(function(x){ return !stageId || x.st.id===stageId; }).map(function(x){ return { c:c, it:x.it }; });
+  if(!list.length){ stageId ? openStage(stageId) : renderHome(); return; }
+  runQuiz({ kind:"weak", title:"弱点つぶし", list: shuffle(list), stageId: stageId });
+}
+function startReview(){
+  var c = cur.course;
+  runQuiz({ kind:"review", title:"復習", list: shuffle(dueList(c).map(function(x){ return { c:c, it:x.it }; })) });
+}
+function runQuiz(q){ Q = q; Q.i = 0; Q.ok = 0; Q.fast = 0; Q.miss = []; Q.locked = false; askQ(); }
+function askQ(){
+  SAY = {};
+  if(Q.kind==="weak"){ // 弱点が残っているあいだ、くり返す
+    Q.list = Q.list.filter(function(x){ return rec(x.c, x.it).weak; });
+    if(!Q.list.length){ return weakDone(); }
+    if(Q.i >= Q.list.length){ Q.i = 0; shuffle(Q.list); }
+  } else if(Q.i >= Q.list.length){ return quizDone(); }
+  var x = Q.list[Q.i]; Q.cur = x; Q.locked = false;
+  if(x.spell){ return askSpell(x, true); }
+  Q.ch = choicesFor(x.c, x.it);
+  var title = Q.kind==="weak" ? "弱点つぶし　のこり " + Q.list.length + COURSES[x.c].unit : Q.title + "　" + (Q.i+1) + "／" + Q.list.length;
+  var h = '<div class="qtop"><span>' + title + '</span><span>' + (Q.kind==="train" ? "正解 " + Q.ok : "") + '</span></div>';
+  h += '<div class="timer"' + (S.timer?"":" hidden") + '><i id="tbar"></i></div>';
+  h += '<div class="qbox"><div class="en">' + esc(x.it.en) + '</div>' + (x.it.pos ? '<div class="note">' + esc(x.it.pos) + '</div>' : "") + '</div>';
+  h += '<div class="choices">' + Q.ch.map(function(o, k){ return '<button id="c' + k + '" onclick="pick(' + k + ')"><span class="k">' + (k+1) + '</span>' + esc(o.ja) + '</button>'; }).join("") + '</div>';
+  h += '<div id="fb"></div>';
+  app.innerHTML = h;
+  tStart = performance.now(); stopTimer();
+  if(S.timer){ var tick = function(){ var p = (performance.now() - tStart) / TLIMIT; var b = document.getElementById("tbar"); if(b) b.style.width = Math.max(0, 100 - p*100) + "%"; if(p >= 1){ timerId = null; pick(-1); return; } timerId = requestAnimationFrame(tick); }; timerId = requestAnimationFrame(tick); }
+}
+function pick(k){
+  if(Q.locked) return; Q.locked = true; stopTimer();
+  var x = Q.cur, it = x.it, r = rec(x.c, it);
+  var okIdx = Q.ch.indexOf(it), right = k===okIdx, timeout = k===-1;
+  var fast = right && (!S.timer || performance.now() - tStart <= TLIMIT);
+  Q.ch.forEach(function(o, j){ var b = document.getElementById("c" + j); if(!b) return; b.disabled = true; if(j===okIdx) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); });
+  if(right) Q.ok++;
+  if(fast) Q.fast++;
+  if(Q.kind==="train"){ if(!right){ r.weak = true; r.streak = 0; Q.miss.push(it); } r.seen = 1; }
+  else if(Q.kind==="weak"){ if(right){ r.streak = (r.streak||0) + 1; if(r.streak >= 2){ r.weak = false; r.streak = 0; } } else r.streak = 0; }
+  else if(Q.kind==="review"){
+    if(right){ r.r = (r.r||0) + 1; if(r.r >= INTERVALS.length){ r.due = null; r.fixed = true; } else r.due = addDays(today(), INTERVALS[r.r] - INTERVALS[r.r-1]); }
+    else { r.weak = true; r.streak = 0; r.r = 0; r.due = addDays(today(), INTERVALS[0]); r.fixed = false; Q.miss.push(it); }
+  }
+  else if(Q.kind==="test"){ if(!right){ Q.miss.push(it); } }
+  save();
+  var fb = document.getElementById("fb");
+  if(right){
+    fb.innerHTML = '<div class="fb ok">⭕ 正解！' + (Q.kind==="weak" && r.weak ? "（あと1回で弱点から外れる）" : "") + '</div>';
+    setTimeout(function(){ Q.i++; askQ(); }, Q.kind==="test" ? 350 : 550);
+  } else {
+    fb.innerHTML = '<div class="fb ng">' + (timeout ? "⏰ 時間切れ" : "❌") + '　正解は <b>' + esc(it.ja) + '</b>' + sayBtn(sayWord(it)) + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+    var nbEl = document.getElementById("nextBtn"); if(nbEl && nbEl.scrollIntoView) nbEl.scrollIntoView({ block:"nearest" });
+  }
+}
+function quizDone(){
+  stopTimer(); SAY = {};
+  var C = COURSES[Q.list.length ? Q.list[0].c : cur.course], n = Q.list.length, h = "";
+  if(Q.kind==="train"){
+    var r = srec(cur.stage); r.best = Math.max(r.best||0, Q.fast); save();
+    h += '<h2>トレーニング ' + r.train + '周目の結果</h2><p class="res">' + Q.fast + '／' + n + (S.timer ? '　<span class="note">（5秒以内に正解した数）</span>' : "") + '</p>';
+    h += Q.miss.length ? '<p>まちがえた・時間切れの ' + Q.miss.length + C.unit + 'を弱点リストに入れました。</p><ul class="list">' + Q.miss.map(function(it){ return "<li>" + esc(it.en) + "　" + esc(it.ja) + "</li>"; }).join("") + "</ul>" : '<p>全部できました！</p>';
+    h += '<div class="row" style="margin-top:12px"><button class="main" onclick="startTrain()">もう1周</button>' + (Q.miss.length ? '<button onclick="startWeak(\'' + cur.stage.id + '\')">弱点つぶしへ</button>' : "") + '<button onclick="startSpell()">つづり練習へ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
+  } else if(Q.kind==="review"){
+    h += '<h2>復習の結果</h2><p class="res">' + Q.ok + '／' + n + '</p>' + (Q.miss.length ? '<p>まちがえた ' + Q.miss.length + C.unit + 'は弱点リストにもどしました。</p>' : "<p>全部覚えていました！</p>");
+    h += '<div class="row"><button class="main" onclick="goHome()">今日やることにもどる</button></div>';
+  } else if(Q.kind==="test"){ return testDone(); }
+  app.innerHTML = h;
+}
+function weakDone(){
+  stopTimer();
+  var h = '<h2>弱点つぶし完了！</h2><p>弱点リストがからになりました。</p><div class="row">';
+  h += Q.stageId ? '<button class="main" onclick="openStage(\'' + Q.stageId + '\')">ステージにもどる</button>' : '<button class="main" onclick="goHome()">今日やることにもどる</button>';
+  app.innerHTML = h + '</div>';
+}
+
+/* ---------- 4 つづり練習 ---------- */
+function blanksOf(ex){ var out = []; ex.replace(/\[\[(.+?)\]\]/g, function(m, a){ out.push(a); return m; }); return out; }
+function startSpell(){
+  runQuiz({ kind:"spell", title:"つづり練習", list: shuffle(cur.stage.items.map(function(it){ return { c:cur.course, it:it, spell:true }; })), retry: [] });
+}
+function askSpell(x, fromQuiz){
+  var it = x.it, c = x.c, h;
+  var title = Q.title + "　" + (Q.i+1) + "／" + Q.list.length;
+  h = '<div class="qtop"><span>' + title + '</span><span>' + (Q.kind==="spell" && Q.again ? "まちがえたものをもう一度" : "") + '</span></div>';
+  if(c==="w"){
+    h += '<div class="qbox"><div class="ja">' + esc(it.ja) + '</div><div class="note">' + esc(it.pos) + '</div></div>';
+    h += '<div class="row" style="justify-content:center"><input class="sp" id="sp0" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="英語で入力"><button class="main" onclick="checkSpell()">答え合わせ（Enter）</button></div>';
+  } else {
+    var k = 0;
+    var ex = esc(it.ex).replace(/\[\[(.+?)\]\]/g, function(m, a){ return '<input class="sp inl" id="sp' + (k++) + '" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" size="' + Math.max(6, a.length+1) + '">'; });
+    h += '<div class="qbox"><div class="ex">' + ex + '</div><div class="note">' + esc(it.exJa) + '　（' + esc(it.ja) + '）</div></div>';
+    h += '<div class="row" style="justify-content:center"><button class="main" onclick="checkSpell()">答え合わせ（Enter）</button></div>';
+  }
+  h += '<div id="fb"></div><p class="note">日本語入力がオンのまま打っても、半角に直して判定します。</p>';
+  app.innerHTML = h;
+  setTimeout(function(){ var e = document.getElementById("sp0"); if(e) e.focus(); }, 30);
+}
+function checkSpell(){
+  if(Q.locked) return; Q.locked = true;
+  var x = Q.cur, it = x.it, c = x.c;
+  var ans = c==="w" ? [it.en] : blanksOf(it.ex);
+  var right = ans.every(function(a, k){ var e = document.getElementById("sp" + k); return e && norm(e.value)===norm(a); });
+  ans.forEach(function(a, k){ var e = document.getElementById("sp" + k); if(e){ e.disabled = true; e.style.borderColor = norm(e.value)===norm(a) ? "#0d7a4f" : "#b8325a"; } });
+  if(right) Q.ok++; else if(Q.kind==="spell") Q.retry.push(x); else Q.miss.push(it);
+  var fb = document.getElementById("fb");
+  var full = c==="w" ? it.en : plainEx(it.ex);
+  fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+}
+function spellDone(){
+  if(Q.retry.length){ Q.list = shuffle(Q.retry); Q.retry = []; Q.i = 0; Q.again = true; askQ(); return true; }
+  srec(cur.stage).spell = 1; save();
+  app.innerHTML = '<h2>つづり練習 完了！</h2><p>まちがえたものも、全部正しく書けました。</p><div class="row"><button class="main" onclick="startTest()">修了テストへ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
+  return true;
+}
+
+/* ---------- 5 修了テスト（20問：英→日の8択14問＋つづり6問。18問以上で修了） ---------- */
+function startTest(){
+  var items = shuffle(cur.stage.items.slice()).slice(0, 20);
+  var list = items.map(function(it, k){ return { c:cur.course, it:it, spell: k >= 14 }; });
+  runQuiz({ kind:"test", title:"修了テスト", list: list });
+}
+function testDone(){
+  var st = cur.stage, r = srec(st), n = Q.list.length, ok = Q.ok, pass = ok >= 18, C = COURSES[cur.course];
+  r.testBest = Math.max(r.testBest||0, ok);
+  Q.miss.forEach(function(it){ var ir = rec(cur.course, it); ir.weak = true; ir.streak = 0; });
+  if(pass && !r.passed){
+    r.passed = true; r.passDate = today();
+    st.items.forEach(function(it){ var ir = rec(cur.course, it); if(!ir.due && !ir.fixed){ ir.r = 0; ir.due = addDays(today(), INTERVALS[0]); } });
+  }
+  save();
+  var h = '<h2>修了テストの結果</h2><p class="res">' + ok + '／' + n + '　' + (pass ? "🎉 合格！ステージ修了" : "あと少し！") + '</p>';
+  if(pass) h += '<p>このステージの' + C.name + 'は、1・3・7・14日後に「今日やること」の復習で出ます。</p>';
+  else h += '<p>18問以上で合格です。まちがえた ' + Q.miss.length + C.unit + 'を弱点リストに入れました。弱点つぶしをしてから、もう一度受けよう。</p>';
+  if(Q.miss.length) h += '<ul class="list">' + Q.miss.map(function(it){ return "<li>" + esc(it.en) + "　" + esc(it.ja) + "</li>"; }).join("") + '</ul>';
+  h += '<div class="row" style="margin-top:12px">' + (pass ? '<button class="main" onclick="goHome()">今日やることにもどる</button>' : '<button class="main" onclick="startWeak(\'' + st.id + '\')">弱点つぶしへ</button><button onclick="startTest()">もう一度受ける</button>') + '<button onclick="openStage(\'' + st.id + '\')">ステージにもどる</button></div>';
+  app.innerHTML = h;
+}
+// つづり練習の終わりを横どり（runQuiz の流れにのせる）
+var _quizDone = quizDone;
+quizDone = function(){ if(Q && Q.kind==="spell"){ spellDone(); return; } _quizDone(); };
+
+/* ---------- キーボード ---------- */
+document.addEventListener("keydown", function(e){
+  if(e.isComposing) return;
+  if(cur.mode==="cards" && document.querySelector(".card")){
+    if(e.key==="ArrowRight"){ moveCard(1); e.preventDefault(); } else if(e.key==="ArrowLeft"){ moveCard(-1); e.preventDefault(); }
+    return;
+  }
+  var nb = document.getElementById("nextBtn");
+  if(e.key==="Enter"){
+    if(nb){ nb.click(); e.preventDefault(); return; }
+    if(document.getElementById("sp0") && Q && !Q.locked){ checkSpell(); e.preventDefault(); return; }
+  }
+  if(Q && !Q.locked && document.querySelector(".choices") && /^[1-8]$/.test(e.key) && document.activeElement.tagName!=="INPUT"){ pick(+e.key - 1); }
+});
+// ページを開いたとき・ボタンで画面がかわったとき
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("button"); if(b && !/startCards|moveCard/.test(b.getAttribute("onclick")||"")) cur.mode = null; }, true);
+if(window.speechSynthesis){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
+renderHome();
+</script>
+</body>
+</html>

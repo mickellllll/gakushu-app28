@@ -110,7 +110,9 @@
     return (POOLC[key] = [same, other, fn]);
   }
   var units = [];
+  var SKIP_VOCAB = true;   /* 2026-12-27 単語・熟語は eitango/ に一本化したので、ここでは作らない（リストは新コースのステージづくりに使う） */
   [1,2,3].forEach(function(g){
+    if(SKIP_VOCAB) return;
     var list = WALL.filter(function(x){ return x.g===g; });
     var levels = chunks(list, 50).map(function(ch, ci){
       var qs = [];
@@ -129,6 +131,7 @@
   var IALL = parseI(IDIOMS);
   var ipools = {}; [1,2,3].forEach(function(g){ ipools[g] = [IALL.filter(function(o){ return o.g===g; }), IALL.filter(function(o){ return o.g!==g; })]; });
   [1,2,3].forEach(function(g){
+    if(SKIP_VOCAB) return;
     var list = IALL.filter(function(x){ return x.g===g; });
     var levels = chunks(list, 35).map(function(ch, ci){
       var qs = [];
@@ -288,6 +291,8 @@
     kunits.push({ id:"jhgk_ruitai", name:"類義語・対義語", levelNote:"にた意味の言葉と、反対の意味の言葉", levels:[ { id:"gk_rui", name:"類義語", questions:rq }, { id:"gk_tai", name:"対義語", questions:tq } ] });
   })();
 
+  /* 2026-12-27 単語・熟語は eitango/（中学英語（単語・熟語））に一本化。中学ゾーンの英語は構文・並べかえだけ出す */
+  units = units.filter(function(u){ return /^jh_kobun/.test(u.id); });
   mcZoneData("jh", {
     jh_eigo:   { units: units },
     jh_kokugo: { units: kunits },
