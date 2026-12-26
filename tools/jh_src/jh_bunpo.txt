@@ -1,0 +1,318 @@
+# 重要構文（文法事項ごと）の穴うめ問題
+# @ 学年|名前|id      ← 文法事項（1つのレベルになる）
+# !why= なぜその形になるか（きまり）
+# !trap= まちがえやすい点
+# 問題行：英文（空所は ___ ）|和訳|正解|誤答7つ（, 区切り）|（任意）この問題だけの補足
+#   誤答を「@A:原形,三単現,過去形,過去分詞,ing形」と書くと、次の8つの形から正解をのぞいた7つを自動で作る：
+#   原形／三単現／過去形／ing形／to＋原形／is＋ing形／was＋過去分詞／has＋過去分詞
+
+@ 1|be動詞（am・are・is）|g1_be
+!why=be動詞は主語で決まる。I のときは am、you と複数のときは are、he・she・it など1人・1つのときは is。
+!trap=一般動詞といっしょに使わない（× I am play）。また、過去の文ではないので was・were は使わない。
+I ___ a junior high school student.|私は中学生です。|am|are,is,was,were,be,been,being
+You ___ very kind.|あなたはとても親切です。|are|am,is,was,were,be,been,being
+This ___ my new bike.|これは私の新しい自転車です。|is|am,are,was,were,be,been,being
+Ken and I ___ good friends.|ケンと私は仲のよい友だちです。|are|am,is,was,were,be,been,being|Ken and I は2人なので複数。
+My sister ___ in the kitchen now.|姉は今、台所にいます。|is|am,are,was,were,be,been,being
+These books ___ interesting.|これらの本はおもしろい。|are|am,is,was,were,be,been,being
+___ you from Okayama?|あなたは岡山出身ですか。|Are|Am,Is,Was,Were,Be,Do,Does|疑問文は be動詞を主語の前に出す。
+Mr. Sato ___ not our teacher.|佐藤先生は私たちの先生ではありません。|is|am,are,was,were,be,do,does|否定文は be動詞のあとに not。
+My dog ___ very cute.|私の犬はとてもかわいい。|is|am,are,was,were,be,been,being
+
+@ 1|一般動詞と三単現（-s）|g1_san
+!why=主語が3人称（I・you 以外）で単数、しかも現在の文のとき、一般動詞に -s（-es）をつける。
+!trap=疑問文・否定文では does を使い、動詞は原形にもどす（× Does he plays）。has は have の三単現。
+My father ___ coffee every morning.|父は毎朝コーヒーを飲みます。|drinks|drink,drank,drinking,to drink,is drink,is drinks,drunk
+She ___ English very well.|彼女は英語をとても上手に話します。|speaks|speak,spoke,speaking,to speak,is speak,spoken,speaked
+Tom ___ two brothers.|トムには兄弟が2人います。|has|have,had,having,to have,is have,haves,has have
+My mother ___ dinner every day.|母は毎日夕食を作ります。|cooks|cook,cooked,cooking,to cook,is cook,cookes,is cooks
+I ___ in Okayama.|私は岡山に住んでいます。|live|lives,lived,living,to live,am live,is live,does live|主語が I なので -s はつけない。
+My brother ___ his room on Sundays.|兄は日曜日に部屋をそうじします。|cleans|clean,cleaned,cleaning,to clean,is clean,cleanes,is cleans
+___ your sister play the piano?|あなたのお姉さんはピアノをひきますか。|Does|Do,Is,Are,Did,Was,Has,Can|三単現の疑問文は Does ＋主語＋原形。
+He doesn't ___ fish.|彼は魚を食べません。|eat|eats,ate,eating,to eat,eaten,is eat,does eat|doesn't のあとは原形。
+Emi ___ to school by bus.|エミはバスで学校に行きます。|goes|go,went,going,to go,gone,gos,is go
+
+@ 1|疑問詞（what・who・where など）|g1_gimon
+!why=たずねたいことに合わせて疑問詞を選ぶ。何→what、だれ→who、だれの→whose、どれ→which、いつ→when、どこ→where、なぜ→why、どのように→how。
+!trap=答えの文を見て、何を答えているかを確かめる（場所を答えていれば where、時を答えていれば when）。
+___ is that man? — He is my uncle.|あの男の人はだれですか。—私のおじです。|Who|What,Whose,Which,When,Where,Why,How
+___ do you live? — I live in Kurashiki.|あなたはどこに住んでいますか。—倉敷に住んでいます。|Where|What,Who,Whose,Which,When,Why,How
+___ is your birthday? — It's May 5.|あなたの誕生日はいつですか。—5月5日です。|When|What,Who,Whose,Which,Where,Why,How
+___ bag is this? — It's Mika's.|これはだれのかばんですか。—ミカのです。|Whose|What,Who,Which,When,Where,Why,How
+___ do you come to school? — By bike.|どうやって学校に来ますか。—自転車でです。|How|What,Who,Whose,Which,When,Where,Why
+___ were you absent yesterday? — Because I was sick.|なぜきのう休んだのですか。—病気だったからです。|Why|What,Who,Whose,Which,When,Where,How
+___ do you want for your birthday? — A new bag.|誕生日に何がほしいですか。—新しいかばんです。|What|Who,Whose,Which,When,Where,Why,How
+___ do you like better, dogs or cats? — Cats.|犬とねこでは、どちらが好きですか。—ねこです。|Which|What,Who,Whose,When,Where,Why,How
+How ___ pens do you have? — I have five.|ペンを何本持っていますか。—5本です。|many|much,old,long,tall,far,often,about|数をたずねるときは How many ＋複数形。
+How ___ is this cap? — It's 1,000 yen.|このぼうしはいくらですか。—1000円です。|much|many,old,long,tall,far,often,about|値段は How much。
+
+@ 1|現在進行形（be動詞＋ing）|g1_shinko
+!why=「（今）〜しているところだ」は、be動詞（am・are・is）＋動詞の ing形 で表す。
+!trap=be動詞を忘れない（× I playing）。like・know など状態を表す動詞はふつう進行形にしない。
+Look! The baby ___ .|見て！赤ちゃんがねむっています。|is sleeping|sleeps,sleep,slept,to sleep,was sleeping,has slept,is sleep
+I ___ my homework now.|私は今、宿題をしています。|am doing|do,does,did,doing,is doing,are doing,am do
+They ___ soccer in the park now.|彼らは今、公園でサッカーをしています。|are playing|play,plays,played,playing,is playing,am playing,are play
+My mother ___ lunch now.|母は今、昼食を作っています。|is making|makes,make,made,making,are making,is make,was made
+What are you ___ ? — I'm reading a book.|何をしていますか。—本を読んでいます。|doing|do,does,did,done,to do,doed,to doing
+Ken is ___ in the river.|ケンは川で泳いでいます。|swimming|swim,swims,swam,swum,swiming,to swim,swimed|swim の ing形は m を重ねて swimming。
+Are you ___ TV? — No, I'm not.|テレビを見ているのですか。—いいえ。|watching|watch,watches,watched,to watch,watchs,watchinged,watched to
+The students ___ to music now.|生徒たちは今、音楽を聞いています。|are listening|listen,listens,listened,listening,is listening,am listening,are listen
+
+@ 1|can（〜できる）|g1_can
+!why=can のあとの動詞は、主語が何でも原形。「〜できる」という意味をつけ加える。
+!trap=can のあとに -s や to をつけない（× He can swims／× can to swim）。疑問文は Can ＋主語＋原形。
+My brother can ___ very fast.|兄はとても速く走れます。|run|runs,ran,running,to run,is run,runned,has run
+I can ___ the guitar.|私はギターをひけます。|play|plays,played,playing,to play,am play,is play,has played
+Can you ___ this word? — Yes, I can.|この単語が読めますか。—はい、読めます。|read|reads,reading,to read,is read,readed,has read,to reading
+She can't ___ French.|彼女はフランス語を話せません。|speak|speaks,spoke,speaking,to speak,spoken,is speak,speaked
+___ I use your pen? — Sure.|あなたのペンを使ってもいいですか。—いいですよ。|Can|Do,Does,Am,Is,Are,Did,Was|Can I 〜? で「〜してもいいですか」。
+Tom can ___ Japanese food.|トムは和食を作ることができます。|cook|cooks,cooked,cooking,to cook,is cook,cookes,has cooked
+Birds can ___ in the sky.|鳥は空を飛べます。|fly|flies,flew,flying,to fly,flown,is fly,flys
+Can your sister ___ ? — No, she can't.|あなたのお姉さんは泳げますか。—いいえ。|swim|swims,swam,swimming,to swim,swum,is swim,swimed
+
+@ 1|命令文（〜しなさい・〜してはいけない・〜しよう）|g1_meirei
+!why=命令文は主語を使わず、動詞の原形で文を始める。「〜してはいけない」は Don't ＋原形、「〜しよう」は Let's ＋原形。
+!trap=be動詞の命令文は Be で始める（Be quiet.）。Don't のあとも原形（× Don't runs）。
+___ your hands before lunch.|昼食の前に手を洗いなさい。|Wash|Washes,Washed,Washing,To wash,You wash,Is wash,Washs
+___ quiet in the library.|図書館では静かにしなさい。|Be|Are,Is,Am,Do,Does,Being,Been
+Don't ___ in the classroom.|教室で走ってはいけません。|run|runs,ran,running,to run,is run,are run,runned
+___ play tennis after school.|放課後テニスをしよう。|Let's|Let,Lets,Do,Don't,Please,You,Be
+Please ___ down.|どうぞすわってください。|sit|sits,sat,sitting,to sit,are sit,is sit,sitted
+Don't ___ afraid.|こわがらないで。|be|are,is,am,do,being,been,to be
+___ open the window, please.|窓を開けないでください。|Don't|Doesn't,Isn't,Aren't,Can't,Won't,Didn't,Not|「〜しないでください」は Don't ＋原形 ＋ please。
+___ me your notebook.|あなたのノートを見せて。|Show|Shows,Showed,Showing,To show,Shown,You show,Is show
+
+@ 1|一般動詞の過去形|g1_kako
+!why=過去のことは動詞を過去形にする。規則動詞は -ed、不規則動詞は形が変わる（go→went など）。過去形は主語が何でも同じ形。
+!trap=疑問文・否定文は did を使い、動詞は原形にもどす（× Did you went）。
+I ___ to Kyoto last week.|私は先週、京都に行きました。|went|go,goes,going,to go,gone,goed,have gone
+We ___ soccer yesterday.|私たちはきのうサッカーをしました。|played|play,plays,playing,to play,is played,plaied,has played
+She ___ a nice picture.|彼女はすてきな絵をかきました。|drew|draw,draws,drawing,to draw,drawn,drawed,is drawn
+My father ___ me a book last night.|父は昨晩、私に本を買ってくれました。|bought|buy,buys,buying,to buy,buyed,boughted,is buying
+Did you ___ breakfast this morning?|今朝、朝食を食べましたか。|eat|ate,eats,eating,to eat,eaten,eated,did eat
+I didn't ___ TV yesterday.|きのうはテレビを見ませんでした。|watch|watched,watches,watching,to watch,watchs,was watch,did watch
+Ken ___ up early this morning.|ケンは今朝早く起きました。|got|get,gets,getting,to get,gotten,getted,is getting
+They ___ a lot of pictures in Nara.|彼らは奈良でたくさん写真をとりました。|took|take,takes,taking,to take,taken,taked,is taking
+We ___ in the river last summer.|私たちは去年の夏、川で泳ぎました。|swam|swim,swims,swimming,to swim,swum,swimed,is swimming
+
+@ 1|be動詞の過去形・過去進行形|g1_was
+!why=be動詞の過去形は was（I・3人称単数）と were（you・複数）。「（そのとき）〜していた」は was／were ＋ ing形（過去進行形）。
+!trap=過去進行形は be動詞を過去形にする（× I am playing at that time）。you の過去は were。
+I ___ busy yesterday.|私はきのういそがしかった。|was|am,is,are,were,be,been,did
+You ___ in the gym then.|あなたはそのとき体育館にいました。|were|was,are,is,am,be,been,did
+The movie ___ very exciting.|その映画はとてもわくわくしました。|was|is,are,were,am,be,did,been
+My parents ___ at home last night.|両親は昨晩、家にいました。|were|was,is,are,am,be,been,did
+I ___ studying at nine last night.|私は昨晩9時に勉強していました。|was|am,is,are,were,be,did,have
+What were you ___ then? — I was reading.|そのとき何をしていましたか。—読書をしていました。|doing|do,did,done,does,to do,was doing,were do
+It ___ raining when I got up.|私が起きたとき雨が降っていました。|was|is,are,were,am,be,did,has
+They ___ playing tennis at that time.|彼らはそのときテニスをしていました。|were|was,are,is,am,be,did,have
+
+@ 2|未来の表現（will・be going to）|g2_mirai
+!why=これからのことは will ＋原形、または be going to ＋原形で表す。be going to は前から決めている予定によく使う。
+!trap=will のあとは原形（× will goes）。be going to の be は主語に合わせる（I am going to）。
+I ___ visit my grandmother next Sunday.|私は次の日曜日に祖母を訪ねるつもりです。|am going to|is going to,are going to,going to,was go,am go,will be,am going
+It ___ be sunny tomorrow.|明日は晴れるでしょう。|will|is,does,was,are,going,wills,has
+She will ___ ten next month.|彼女は来月10歳になります。|be|is,are,was,being,been,to be,becomes
+We are going to ___ a party.|私たちはパーティーを開く予定です。|have|has,had,having,to have,are have,will,haves
+___ you help me tomorrow? — Sure.|明日手伝ってくれますか。—もちろん。|Will|Do,Are,Did,Is,Was,Does,Were
+What ___ you going to do this weekend?|この週末は何をする予定ですか。|are|is,am,do,will,does,were,be
+He won't ___ to the party.|彼はパーティーに来ないでしょう。|come|comes,came,coming,to come,is come,will come,came to
+My brother is going ___ a new bike.|兄は新しい自転車を買う予定です。|to buy|buy,buys,bought,buying,will buy,to buying,for buy
+
+@ 2|助動詞（must・have to・should・may）|g2_jodo
+!why=must・should・may のあとは原形。must は「〜しなければならない」、have to も同じ意味。should は「〜すべきだ」、may は「〜してもよい・〜かもしれない」。
+!trap=don't have to は「〜しなくてもよい」、must not は「〜してはいけない」で意味がちがう。三単現では has to になる。
+You ___ be quiet here.|ここでは静かにしなければなりません。|must|can,may,will,should,would,could,shall
+You ___ not eat in this room.|この部屋で食べてはいけません。|must|don't,doesn't,have,has,are,do,did|must not で「〜してはいけない」。
+You don't ___ to come tomorrow.|明日は来なくてもいいですよ。|have|must,has,can,should,need,may,will|don't have to で「〜しなくてもよい」。
+She ___ to get up early tomorrow.|彼女は明日早く起きなければなりません。|has|have,must,should,can,will,is,does|三単現なので has to。
+You ___ see a doctor.|あなたは医者にみてもらうべきです。|should|shall,may,must not,can't,won't,don't,would
+___ I come in? — Yes, please.|入ってもよろしいですか。—どうぞ。|May|Must,Should,Do,Will,Am,Have,Did
+It ___ rain this afternoon.|午後は雨が降るかもしれません。|may|must,should,has to,is,have,can't,does
+We ___ to finish this work today.|私たちは今日この仕事を終えなければなりません。|have|has,must,should,will,are,do,can
+You must ___ your homework.|宿題をしなければいけません。|do|does,did,doing,to do,done,are do,must do
+
+@ 2|不定詞（to＋原形）|g2_futei
+!why=to＋動詞の原形で、「〜すること」（名詞的用法）、「〜するために」（副詞的用法）、「〜するための・〜すべき」（形容詞的用法）を表す。
+!trap=to のあとは必ず原形（× to played）。want・hope・decide などのあとは to＋原形、enjoy・finish のあとは ing形。
+I want ___ a doctor in the future.|私は将来、医者になりたい。|to be|be,being,been,to being,is,to been,will be
+She went to the library ___ some books.|彼女は本を借りるために図書館へ行った。|to borrow|borrow,borrowed,borrowing,borrows,for borrow,to borrowing,borrowed to
+I have a lot of homework ___ today.|今日はやるべき宿題がたくさんある。|to do|do,doing,done,did,does,for do,to doing
+We were happy ___ the news.|私たちはその知らせを聞いてうれしかった。|to hear|hear,heard,hearing,hears,for hear,to heard,to hearing
+He decided ___ abroad.|彼は留学することに決めた。|to study|study,studied,studying,studies,for study,to studying,to studied
+Do you have anything ___ ?|何か飲み物を持っていますか。|to drink|drink,drinks,drank,drinking,drunk,for drink,to drinking
+My dream is ___ around the world.|私の夢は世界中を旅することです。|to travel|travel,travels,traveled,for travel,to traveling,travelled to,to traveled
+I got up early ___ the first train.|始発電車に乗るために早く起きた。|to catch|catch,caught,catching,catches,for catch,to caught,to catching
+It started ___ in the afternoon.|午後、雨が降り始めた。|to rain|rain,rained,raining to,rains,for rain,to rained,to rains|start は to＋原形も ing形もとれるが、ここでは選択肢の中で正しいのは to rain だけ。
+
+@ 2|動名詞（ing形で「〜すること」）|g2_domei
+!why=動詞の ing形は「〜すること」という意味の名詞のはたらきをする（動名詞）。enjoy・finish・stop のあとや、前置詞のあとは ing形。
+!trap=enjoy・finish・stop のあとに to＋原形は使わない（× enjoy to play）。前置詞（at・of・for など）のあとも ing形。
+I enjoyed ___ with my friends.|友だちと話して楽しかった。|talking|talk,talked,to talk,talks,to talking,talked to,for talk
+Have you finished ___ the letter?|手紙を書き終えましたか。|writing|write,wrote,to write,written,writes,to writing,for write
+My hobby is ___ pictures.|私の趣味は写真をとることです。|taking|take,took,taken,takes,taked,for take,take to
+She is good at ___ .|彼女は歌うのが得意です。|singing|sing,sang,sung,sings,to sing,for sing,to singing
+Thank you for ___ me.|手伝ってくれてありがとう。|helping|help,helped,to help,helps,for help,helped to,to helping
+___ English is fun.|英語を勉強するのは楽しい。|Studying|Study,Studied,Studies,For study,Studyed,Is studying,Studing
+How about ___ to the movies?|映画に行くのはどうですか。|going|go,went,gone,goes,to go,for go,to going
+He stopped ___ TV and went to bed.|彼はテレビを見るのをやめて寝た。|watching|watch,watched,watches,to watching,watchs,for watch,watched to
+
+@ 2|接続詞（when・if・because・that）|g2_setsuzoku
+!why=when は「〜するとき」、if は「もし〜なら」、because は「〜なので（理由）」、that は「〜ということ」を表し、文と文をつなぐ。
+!trap=when・if の文の中では、未来のことでも現在形を使う（× If it will rain）。because は理由を表す。
+___ I got home, my sister was cooking.|私が家に帰ったとき、姉は料理をしていた。|When|If,Because,That,But,So,Or,Until
+___ you are free, please call me.|もしひまなら電話してください。|If|Because,That,But,So,Or,Until,Than
+I stayed home ___ I was sick.|病気だったので家にいました。|because|if,that,but,or,until,than,during
+I think ___ he is right.|私は彼が正しいと思います。|that|because,if,but,or,when,than,until
+If it ___ tomorrow, we will stay home.|もし明日雨なら、私たちは家にいるつもりです。|rains|will rain,rained,rain,raining,is rain,to rain,will be rain|if の文の中は未来でも現在形。
+I know ___ she likes music.|彼女が音楽を好きだということを知っています。|that|because,if,but,or,when,until,than
+He was tired, ___ he went to bed early.|彼はつかれていたので早く寝た。|so|because,if,that,or,when,until,than
+Please wait here ___ I come back.|私がもどるまでここで待っていてください。|until|because,if,that,so,or,than,but
+
+@ 2|There is / There are（〜がある・いる）|g2_there
+!why=「（ある場所に）〜がある・いる」は There is（単数）／There are（複数）＋もの・人＋場所 で表す。過去は was／were。
+!trap=be動詞はうしろのもの・人が単数か複数かで決める。疑問文は Is there 〜? の形。
+There ___ a cat under the table.|テーブルの下にねこがいます。|is|are,am,be,were,has,have,does
+There ___ many students in the gym.|体育館にたくさんの生徒がいます。|are|is,am,be,was,has,have,does
+There ___ a big tree here ten years ago.|10年前ここに大きな木がありました。|was|is,are,were,am,has,had,did
+There ___ two parks in my town.|私の町には公園が2つあります。|are|is,am,was,be,has,have,does
+___ there a bank near here? — Yes, there is.|この近くに銀行はありますか。—はい、あります。|Is|Are,Do,Does,Has,Have,Was,Were
+How many people ___ there in your family?|あなたの家族は何人ですか。|are|is,do,does,have,has,was,be
+There ___ some milk in the bottle.|びんの中に牛乳が少しあります。|is|are,am,be,were,has,have,does|milk は数えられないので単数あつかい。
+There ___ many stars in the sky last night.|昨夜は空にたくさんの星が出ていた。|were|was,are,is,am,has,had,did
+
+@ 2|比較（-er・-est・as 〜 as・more・most）|g2_hikaku
+!why=2つをくらべて「より〜」は -er（more 〜）＋than、3つ以上で「いちばん〜」は the -est（the most 〜）、「同じくらい〜」は as ＋原級＋as。
+!trap=長い語（beautiful・interesting など）は more・most を使う。good・well の比較級は better、最上級は best。as と as の間は原級。
+Ken is ___ than his brother.|ケンは兄より背が高い。|taller|tall,tallest,more tall,most tall,the tallest,as tall,tallar
+This is the ___ mountain in Japan.|これは日本でいちばん高い山です。|highest|high,higher,more high,most high,highter,as high,highst
+This book is ___ than that one.|この本はあの本よりおもしろい。|more interesting|interesting,most interesting,interestinger,interestingest,the most interesting,as interesting,much interest
+My bag is as ___ as yours.|私のかばんはあなたのと同じくらい大きい。|big|bigger,biggest,more big,most big,the biggest,biger,bigest
+I like summer ___ than winter.|私は冬より夏のほうが好きです。|better|best,good,well,more good,most,the best,gooder
+She sings the ___ in our class.|彼女はクラスでいちばん歌がうまい。|best|better,good,well,most good,bestest,more well,much
+Tom runs ___ than Ken.|トムはケンより速く走る。|faster|fast,fastest,more fast,most fast,the fastest,as fast,fastter
+This flower is the most ___ of all.|この花はすべての中でいちばん美しい。|beautiful|beautifuler,beautifulest,more beautiful,beauty,beautifully,better beautiful,beautifuls
+Which is ___ , Lake Biwa or Lake Kasumigaura?|琵琶湖と霞ケ浦では、どちらが大きいですか。|larger|large,largest,the largest,more large,most large,as large,larger than
+
+@ 2|受け身（be動詞＋過去分詞）|g2_ukemi
+!why=「〜される・〜されている」は be動詞＋過去分詞で表す。「〜によって」は by 〜。
+!trap=be動詞は主語と時（現在・過去）に合わせる。過去分詞の不規則な形に注意（write→written、speak→spoken）。
+English is ___ in many countries.|英語は多くの国で話されています。|spoken|speak,speaks,spoke,speaking,to speak,speaked,spoked
+This picture was ___ by my grandfather.|この絵は祖父によってかかれました。|painted|paint,paints,painting,to paint,painten,was painted,painted by
+The room ___ cleaned every day.|その部屋は毎日そうじされます。|is|are,was,were,be,been,does,has
+These letters were ___ by Emi.|これらの手紙はエミによって書かれました。|written|write,wrote,writes,writing,to write,writed,writen
+This temple ___ built 500 years ago.|この寺は500年前に建てられました。|was|is,are,were,be,been,did,has
+Many stars can be ___ tonight.|今夜はたくさんの星が見られます。|seen|see,saw,sees,seeing,to see,seed,sawn
+The store is ___ at ten.|その店は10時に閉められます（閉店します）。|closed|close,closes,closing,to close,closeed,was closed,has closed
+Is this song ___ by young people?|この歌は若い人たちに歌われていますか。|sung|sing,sang,sings,singing,to sing,singed,sanged
+
+@ 2|文の形（SVOO・SVOC：give 人 物／call A B／make A B）|g2_bunkei
+!why=give・show・tell・buy などは「人に物を」の順（give 人 物）。call・name は「A を B とよぶ・名づける」、make は「A を B（の状態）にする」。
+!trap=give 人 物 を to で書きかえると give 物 to 人。buy・make は for を使う（buy 物 for 人）。make A B の B は形容詞（× make him happily）。
+My father gave ___ a watch.|父は私にうで時計をくれた。|me|I,my,mine,to me,for me,myself,I'm
+Please show ___ your notebook.|あなたのノートを見せてください。|me|I,my,mine,to I,for I,myself,I'm
+We call ___ Ken.|私たちは彼をケンとよびます。|him|he,his,he's,to him,for him,himself,he is
+The news made us ___ .|その知らせは私たちを悲しくさせた。|sad|sadly,sadness,to sad,sads,sadder than,being sadly,saddly
+She bought a nice bag ___ her sister.|彼女は妹にすてきなかばんを買ってあげた。|for|to,at,of,in,on,with,by|buy 物 for 人。
+I sent a letter ___ my friend.|私は友だちに手紙を送った。|to|for,at,of,in,on,with,by|send 物 to 人。
+What do you call this flower ___ English?|この花を英語で何とよびますか。|in|on,at,for,by,with,to,of
+His words made her ___ .|彼の言葉は彼女を幸せにした。|happy|happily,happiness,to happy,happies,happied,being happily,happyly
+
+@ 3|現在完了（経験・完了・継続）|g3_kanryo
+!why=have（has）＋過去分詞で、過去から今につながることを表す。経験（〜したことがある）、完了（〜したところだ・もう〜した）、継続（ずっと〜している）。
+!trap=yesterday・last year・〜ago など、はっきり過去を表す語とはいっしょに使わない。継続は for（期間）／since（始まり）。3人称単数は has。
+I have ___ Kyoto three times.|私は京都を3回訪れたことがあります。|visited|visit,visits,visiting,to visit,visitted,was visited,visit to
+She has ___ in Tokyo for five years.|彼女は5年間東京に住んでいます。|lived|live,lives,living,to live,lived in,liveed,is lived
+Have you ever ___ a koala?|コアラを見たことがありますか。|seen|see,saw,sees,seeing,to see,seed,sawn
+I have just ___ my homework.|ちょうど宿題を終えたところです。|finished|finish,finishes,finishing,to finish,finishd,was finished,finish to
+He ___ been to Australia.|彼はオーストラリアに行ったことがあります。|has|have,is,was,does,did,had been,having
+We have known each other ___ 2020.|私たちは2020年から知り合いです。|since|for,from,during,ago,in,at,until
+I have been busy ___ three days.|3日間ずっといそがしい。|for|since,from,during,ago,in,at,until
+Have you eaten lunch ___ ? — Yes, I have.|もう昼食を食べましたか。—はい。|yet|ever,never,just,since,ago,still,yesterday|疑問文の「もう」は yet。
+I have ___ climbed Mt. Fuji.|私は一度も富士山に登ったことがありません。|never|ever,yet,already,just,since,ago,still
+
+@ 3|現在完了進行形（ずっと〜し続けている）|g3_kanryoshinko
+!why=have（has）been＋ing形で、「（過去から今まで）ずっと〜し続けている」という動作の継続を表す。
+!trap=been を忘れない（× I have studying）。know・like など状態の動詞は、現在完了（have known）で継続を表す。
+I have been ___ for two hours.|私は2時間ずっと勉強し続けています。|studying|study,studied,studies,to study,studyed,been studying,studing
+It has ___ raining since this morning.|今朝からずっと雨が降り続いています。|been|be,being,was,is,were,had,are
+How long have you been ___ the piano?|どのくらいピアノを練習し続けていますか。|practicing|practice,practiced,practices,to practice,been practicing,practiceing,practicinged
+She has been ___ TV since lunch.|彼女は昼食からずっとテレビを見ています。|watching|watch,watched,watches,to watch,watchs,been watching,watchinged
+They have been ___ for the bus for an hour.|彼らは1時間バスを待ち続けています。|waiting|wait,waited,waits,to wait,waitting,been waiting,waitinged
+My brother has been ___ since nine.|兄は9時からずっとねむっています。|sleeping|sleep,slept,sleeps,to sleep,sleeped,been sleeping,sleepping
+We ___ been talking for an hour.|私たちは1時間ずっと話しています。|have|has,are,were,had,did,is,do
+I have ___ him for ten years.|私は彼を10年前から知っています。|known|know,knew,knows,knowing,been knowing,to know,knowed|know は状態の動詞なので現在完了で継続を表す。
+
+@ 3|It is 〜 for 人 to …／疑問詞＋to／want 人 to 〜|g3_itis
+!why=It is 〜 (for 人) to … で「（人が）…することは〜だ」。how to 〜 は「〜のしかた」、what to 〜 は「何を〜すべきか」。want（tell・ask）人 to 〜 は「人に〜してほしい（するように言う・たのむ）」。
+!trap=It is 〜 to … の It は「それ」と訳さない。want 人 to 〜 の「人」は目的格（me・him）。
+It is important ___ read books.|本を読むことは大切です。|to|for,of,that,in,with,by,and
+It is difficult ___ me to speak English.|私にとって英語を話すのは難しい。|for|to,of,with,in,by,at,on
+I don't know how ___ this machine.|この機械の使い方がわかりません。|to use|use,using,used,uses,for use,to using,to used
+Please tell me what ___ next.|次に何をすればよいか教えてください。|to do|do,doing,did,done,does,for do,to doing
+My mother wants ___ to clean my room.|母は私に部屋をそうじしてほしいと思っている。|me|I,my,mine,to me,for me,I'm,myself
+I asked him ___ me.|私は彼に手伝ってくれるようたのんだ。|to help|help,helped,helping,helps,for help,to helping,to helped
+The teacher told us ___ quiet.|先生は私たちに静かにするように言った。|to be|be,being,been,to being,are,were,is
+Do you know where ___ the ticket?|どこで切符を買えばよいか知っていますか。|to buy|buy,bought,buying,buys,for buy,to buying,to bought
+___ is fun to play soccer.|サッカーをするのは楽しい。|It|This,That,There,What,He,She,They
+
+@ 3|間接疑問（文の中の疑問詞）|g3_kansetsu
+!why=疑問詞で始まる疑問文を文の中に入れるときは、疑問詞＋主語＋動詞 の順（ふつうの文の語順）にする。
+!trap=do・does・did は使わず、動詞の形を主語と時に合わせる（× I know where does he live → I know where he lives）。
+I don't know where ___ .|彼がどこに住んでいるか知りません。|he lives|does he live,he live,lives he,he does live,he living,is he live,he is live
+Do you know what ___ ?|これが何か知っていますか。|this is|is this,this,is it this,does this,this does,it is this,this be
+Tell me when ___ .|あなたの誕生日がいつか教えて。|your birthday is|is your birthday,your birthday,does your birthday,your birthday does,is it your birthday,your birthday be,birthday is your
+I know why ___ late.|私は彼女がなぜおくれたか知っています。|she was|was she,she is,did she,she did,she were,is she,she be
+Please tell me what ___ yesterday.|きのう何を買ったか教えてください。|you bought|did you buy,you buy,do you buy,bought you,you did buy,you buying,buy you
+Do you know who ___ this picture?|だれがこの絵をかいたか知っていますか。|painted|did paint,did he paint,was paint,is paint,painting,to paint,does paint|疑問詞 who が主語なので、そのまま who ＋動詞。
+I wonder how old ___ .|あの木は何歳なのだろう。|that tree is|is that tree,that tree,does that tree,that tree does,is it that tree,tree is that,that tree be
+Can you tell me how ___ to the station?|駅への行き方を教えてくれますか。|to get|get,getting,got,gets,for get,to getting,do I get
+
+@ 3|分詞の後置修飾（ing形・過去分詞が名詞を説明）|g3_bunshi
+!why=「〜している（名詞）」は ing形、「〜された（名詞）」は過去分詞で表し、2語以上のときは名詞のうしろに置く。
+!trap=名詞が「する側」なら ing形、「される側」なら過去分詞。（the boy running there／a car made in Japan）
+The boy ___ over there is my brother.|向こうで走っている男の子は私の弟です。|running|run,ran,runs,to run,is running,runned,runing
+This is a car ___ in Japan.|これは日本で作られた車です。|made|make,makes,making,to make,maked,is made,was making
+Look at the girl ___ under the tree.|木の下ですわっている女の子を見て。|sitting|sit,sat,sits,to sit,is sitting,sited,siting
+I have a book ___ in English.|私は英語で書かれた本を持っています。|written|write,wrote,writing,writes,to write,writed,is written
+Do you know the man ___ to Ms. Kato?|加藤先生と話している男の人を知っていますか。|talking|talk,talked,talks,to talk,is talking,talken,talkking
+The language ___ in Brazil is Portuguese.|ブラジルで話されている言葉はポルトガル語です。|spoken|speak,spoke,speaking,speaks,to speak,speaked,is spoken
+These are pictures ___ by my father.|これらは父がとった写真です。|taken|take,took,taking,takes,to take,taked,are taken
+The baby ___ in the bed is my sister.|ベッドでねむっている赤ちゃんは私の妹です。|sleeping|sleep,slept,sleeps,to sleep,is sleeping,sleeped,sleepping
+
+@ 3|関係代名詞（who・which・that）|g3_kankei
+!why=名詞を文で説明するとき、人なら who、物・動物なら which を使う（that はどちらにも使える）。関係代名詞のあとに説明の文が続く。
+!trap=人に which、物に who は使わない。主格の関係代名詞のあとの動詞は、前の名詞に合わせる（a boy who lives）。
+I have a friend ___ lives in Canada.|私にはカナダに住んでいる友だちがいます。|who|which,whose,what,where,when,how,why
+This is the book ___ I bought yesterday.|これは私がきのう買った本です。|which|who,whose,what,where,when,how,why
+She is the girl ___ won the race.|彼女はそのレースに勝った女の子です。|who|which,whose,what,where,when,how,why
+I want a dog ___ is small.|私は小さい犬がほしい。|which|who,whose,what,where,when,how,why
+The man who ___ there is my teacher.|そこに立っている男の人は私の先生です。|is standing|are standing,stand,standing,to stand,stood by,be standing,am standing
+This is a song ___ is popular in Japan.|これは日本で人気のある歌です。|which|who,whose,what,where,when,how,why
+The students who ___ in the gym are my classmates.|体育館にいる生徒たちは私の同級生です。|are|is,am,be,was,does,do,has
+The cake ___ my mother made was delicious.|母が作ったケーキはとてもおいしかった。|which|who,whose,what,where,when,how,why
+Do you know the boy ___ is talking with Ken?|ケンと話している男の子を知っていますか。|who|which,whose,what,where,when,how,why
+
+@ 3|仮定法（もし〜なら…なのに／〜ならいいのに）|g3_katei
+!why=今の事実とちがうことを想像するときは、動詞を過去形にする。If 主語＋過去形, 主語＋would（could）＋原形。I wish 主語＋過去形 で「〜ならいいのに」。
+!trap=仮定法の be動詞は、主語が何でも were を使うことが多い（If I were you）。今のことなのに過去形を使う点に注意。
+If I ___ a bird, I could fly to you.|もし私が鳥なら、あなたのところへ飛んでいけるのに。|were|am,is,are,be,been,will be,being
+If I had time, I ___ play with you.|もし時間があれば、あなたと遊べるのに。|could|can,will,am,do,have,may,must
+I wish I ___ a car.|車を持っていればいいのに。|had|have,has,having,to have,will have,haves,am have
+If I ___ rich, I would buy a big house.|もしお金持ちなら、大きな家を買うのに。|were|am,is,are,be,been,will be,being
+I wish I ___ swim well.|上手に泳げたらいいのに。|could|can,will,am,do,may,must,should
+If you ___ hard, you could win.|もし一生けんめい練習すれば、勝てるのに。|practiced|practice,practices,practicing,to practice,will practice,practiceed,are practice
+If I were you, I ___ tell her the truth.|もし私があなたなら、彼女に本当のことを言うのに。|would|will,am,do,can,shall,must,may
+I wish it ___ sunny today.|今日晴れていればいいのに。|were|is,are,am,be,been,will be,being
+
+@ 3|原形不定詞（let・make・help ＋人＋原形）|g3_genkei
+!why=let 人 〜（人に〜させてあげる）、make 人 〜（人に〜させる）、help 人 〜（人が〜するのを手伝う）では、人のあとの動詞を原形にする。
+!trap=to をつけない（× let me to go）。help は help 人 to 〜 も使えるが、選択肢では原形を選ぶ。
+Let me ___ you.|私に手伝わせてください。|help|helps,helped,helping,to helping,helper,to helped,helps to
+My mother made me ___ my room.|母は私に部屋をそうじさせた。|clean|cleans,cleaned,cleaning,to cleaning,to cleaned,cleans to,cleaner
+He helped me ___ my bag.|彼は私がかばんを運ぶのを手伝ってくれた。|carry|carries,carried,carrying,to carrying,to carried,carrys,carryed
+Please let me ___ your name.|あなたのお名前を教えてください。|know|knows,knew,knowing,known,to knowing,to known,knowed
+The movie made me ___ .|その映画は私を泣かせた。|cry|cries,cried,crying,to crying,cryed,to cried,crys
+Let's ___ him join us.|彼を仲間に入れてあげよう。|let|lets,letting,to let,make to,lets to,leted,letted
+My father let me ___ his camera.|父は私にカメラを使わせてくれた。|use|uses,used,using,to using,to used,user,useing
+I'll help you ___ your homework.|宿題をするのを手伝ってあげるよ。|do|does,did,doing,done,to doing,to did,does to

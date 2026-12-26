@@ -8,6 +8,8 @@
   var POS = { "名":"名詞", "動":"動詞", "形":"形容詞", "副":"副詞", "前":"前置詞", "接":"接続詞", "代":"代名詞", "助":"助動詞", "疑":"疑問詞" };
   var W = { 1: /*W1*/, 2: /*W2*/, 3: /*W3*/ };
   var IDIOMS = /*ID*/;
+  var BUNPO = /*BP*/;
+  var NARABE = /*NB*/;
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = /*SIM*/;
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
@@ -135,6 +137,66 @@
       return { id: "i" + g + "_" + (ci+1), name: CIRC.charAt(ci) + " No." + from + "〜" + to, master: true, questions: qs };
     });
     units.push({ id: "jh_jukugo" + g, name: "英熟語（中" + g + "）", levelNote: list.length + "こ（熟語→意味／意味→熟語）", levels: levels });
+  });
+
+
+  // ---- 重要構文（文法事項ごとの穴うめ・8択） ----
+  function formsA(f){ // 原形,三単現,過去形,過去分詞,ing形
+    return [f[0], f[1], f[2], f[4], "to " + f[0], "is " + f[4], "was " + f[3], "has " + f[3]];
+  }
+  var GR = {}, GRORDER = [];
+  (function(){
+    var cur = null;
+    BUNPO.split("\n").forEach(function(l){
+      if(!l || l.charAt(0)==="#") return;
+      if(l.indexOf("@ ")===0){ var p = l.slice(2).split("|"); cur = { g:Number(p[0]), name:p[1], id:p[2], why:"", trap:"", qs:[] }; GR[cur.id] = cur; GRORDER.push(cur); return; }
+      if(l.indexOf("!why=")===0){ cur.why = l.slice(5); return; }
+      if(l.indexOf("!trap=")===0){ cur.trap = l.slice(6); return; }
+      var f = l.split("|");
+      var ans = f[2], wr;
+      if(f[3].indexOf("@A:")===0){ wr = formsA(f[3].slice(3).split(",")).filter(function(x){ return x!==ans; }); }
+      else wr = f[3].split(",");
+      cur.qs.push({ en:f[0], ja:f[1], ans:ans, wr:wr, note:f[4]||"" });
+    });
+  })();
+  function grQuestions(gr){
+    return gr.qs.map(function(x, i){
+      var filled = x.en.replace("___", "<u>" + x.ans + "</u>");
+      return { id: "jhg:" + gr.id + ":" + (i+1), cat: "中" + gr.g + " 重要構文（" + gr.name + "）",
+        q: "（　）に入る語句を選ぼう。<br><span class=\"jh-en\">" + x.en.replace("___", "（　　）") + "</span><br><small>" + x.ja + "</small>",
+        choices: [x.ans].concat(x.wr), answer: 0,
+        explain: "正しい文：" + filled + "（" + x.ja + "）" + (x.note ? x.note : "") + "<br>きまり：" + gr.why + "<br>まちがえやすい点：" + gr.trap };
+    });
+  }
+  // ---- 並べかえ（2つの位置の語句の組み合わせを選ぶ・4択） ----
+  var NB = NARABE.split("\n").filter(function(l){ return l && l.charAt(0)!=="#"; }).map(function(l){ var p = l.split("|"); return { g:Number(p[0]), ja:p[1], pre:p[2], ch:p[3].split(" / ").map(function(x){ return x.trim(); }), post:p[4], point:p[5] }; });
+  var ORD = ["1番目","2番目","3番目","4番目","5番目","6番目"];
+  function nbQuestions(g){
+    var out = [];
+    NB.filter(function(x){ return x.g===g; }).forEach(function(x, k){
+      var n = x.ch.length;
+      var shown = x.ch.slice().sort(function(a,b){ return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+      var full = (x.pre ? x.pre + " " : "") + x.ch.join(" ") + (/^[?.!,]/.test(x.post) ? "" : " ") + x.post;
+      var asks = n>=4 ? [[1, n-1], [0, n-2]] : [[0, 2], [1, 2]];
+      asks.forEach(function(ps, j){
+        var a = x.ch[ps[0]], b = x.ch[ps[1]];
+        var right = a + "　―　" + b;
+        var pool = [];
+        for(var i1=0;i1<n;i1++) for(var i2=0;i2<n;i2++){ if(i1===i2) continue; var c = x.ch[i1] + "　―　" + x.ch[i2]; if(c!==right && pool.indexOf(c)<0) pool.push(c); }
+        var swap = b + "　―　" + a;
+        var wrong = [swap].concat(shuffle(pool.filter(function(c){ return c!==swap; }))).slice(0,3);
+        out.push({ id: "jhn:" + g + ":" + (k+1) + ":" + j, cat: "中" + g + " 並べかえ",
+          q: "日本語に合うように（　）内の語句を並べかえたとき、<b>" + ORD[ps[0]] + "と" + ORD[ps[1]] + "</b>にくる語句の組み合わせは？<br><small>" + x.ja + "</small><br><span class=\"jh-en\">" + (x.pre ? x.pre + " " : "") + "（ " + shown.join(" / ") + " ）" + (/^[?.!,]/.test(x.post) ? "" : " ") + x.post + "</span>",
+          choices: [right].concat(wrong), answer: 0,
+          explain: "正しい文：" + full + "（" + x.ja + "）<br>きまり：" + x.point + "<br>まちがえやすい点：日本語の順番のまま並べると英語の語順とずれる。英語では主語と動詞が先にきて、くわしい説明はうしろにつく。" });
+      });
+    });
+    return out;
+  }
+  [1,2,3].forEach(function(g){
+    var levels = GRORDER.filter(function(gr){ return gr.g===g; }).map(function(gr){ return { id: gr.id, name: gr.name, questions: grQuestions(gr) }; });
+    levels.push({ id: "nb" + g, name: "並べかえ（中" + g + "のまとめ）", note: "2つの位置の語句の組み合わせを選ぶ", questions: nbQuestions(g) });
+    units.push({ id: "jh_kobun" + g, name: "重要構文・並べかえ（中" + g + "）", levelNote: (levels.length-1) + "つの文法事項と並べかえ（日本語の意味に合う語句を選ぶ）", levels: levels });
   });
 
   mcZoneData("jh", {

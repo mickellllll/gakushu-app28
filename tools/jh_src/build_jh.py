@@ -42,6 +42,16 @@ for p in allw:
         d=lev(o[0],w)
         if (d==1 and min(len(w),len(o[0]))>=4) or (d==2 and min(len(w),len(o[0]))>=7 and o[0][0]==w[0]) or ((o[0].startswith(w) or w.startswith(o[0])) and min(len(w),len(o[0]))>=4 and abs(len(o[0])-len(w))<=3):
             SIM[w]=[o[0],o[2]]; break
+for l in open('jh_narabe.txt',encoding='utf-8'):
+    l=l.rstrip('\n')
+    if not l or l.startswith('#'): continue
+    p=l.split('|'); assert len(p)==6,l
+    ch=[c.strip() for c in p[3].split(' / ')]; assert len(ch)==len(set(ch)) and len(ch)>=3, l
+for l in open('jh_bunpo.txt',encoding='utf-8'):
+    l=l.rstrip('\n')
+    if not l or l[0] in '#@!': continue
+    p=l.split('|'); assert len(p) in (4,5),l; assert '___' in p[0],l
+    w=p[3].split(','); assert p[3].startswith('@A:') or (len(w)==7 and len(set(w+[p[2]]))==8), l
 js=open('jh_template.js',encoding='utf-8').read()
-js=js.replace('/*W1*/',json.dumps('\n'.join(W[1]),ensure_ascii=False)).replace('/*W2*/',json.dumps('\n'.join(W[2]),ensure_ascii=False)).replace('/*W3*/',json.dumps('\n'.join(W[3]),ensure_ascii=False)).replace('/*SIM*/',json.dumps(SIM,ensure_ascii=False)).replace('/*ID*/',json.dumps('\n'.join(idi),ensure_ascii=False))
+js=js.replace('/*W1*/',json.dumps('\n'.join(W[1]),ensure_ascii=False)).replace('/*W2*/',json.dumps('\n'.join(W[2]),ensure_ascii=False)).replace('/*W3*/',json.dumps('\n'.join(W[3]),ensure_ascii=False)).replace('/*SIM*/',json.dumps(SIM,ensure_ascii=False)).replace('/*BP*/',json.dumps(open('jh_bunpo.txt',encoding='utf-8').read(),ensure_ascii=False)).replace('/*NB*/',json.dumps(open('jh_narabe.txt',encoding='utf-8').read(),ensure_ascii=False)).replace('/*ID*/',json.dumps('\n'.join(idi),ensure_ascii=False))
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data','jh.js'),'w',encoding='utf-8').write(js)

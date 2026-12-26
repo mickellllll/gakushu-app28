@@ -1,0 +1,63 @@
+# 並べかえ問題
+# 学年|和訳|（ ）の前|語句を正しい順に / で区切る|（ ）のあと|ポイント（文法事項）
+# 正しい語順がひとつに決まるものだけを作る（動かせる副詞などは（ ）の外に出す）。
+1|あなたはどこに住んでいますか。||where / do / you / live|?|疑問詞＋do＋主語＋動詞の順。
+1|これはだれのかばんですか。||whose / bag / is / this|?|whose ＋名詞 をひとまとまりにして文の初めに置く。
+1|私は毎朝6時に起きます。|I|get / up / at / six|every morning.|get up（起きる）＋ at ＋時刻。
+1|彼女はピアノをひくことができます。|She|can / play / the / piano|.|can ＋動詞の原形。
+1|あなたのお兄さんは何のスポーツが好きですか。||what / sport / does / your / brother|like?|what ＋名詞 ＋ does ＋主語＋原形。
+1|ケンは今、宿題をしています。|Ken|is / doing / his / homework|now.|be動詞＋ing形（現在進行形）。
+1|図書館で話してはいけません。||don't / talk / in / the|library.|Don't ＋原形 で「〜してはいけない」。
+1|私はきのう京都へ行きました。|I|went / to / Kyoto|yesterday.|go の過去形は went。
+1|あなたは何時に寝ますか。||what / time / do / you|go to bed?|What time ＋ do ＋主語＋動詞。
+1|私の父はテニスが上手ではありません。|My father|is / not / a / good|tennis player.|be動詞の否定文は be動詞のあとに not。
+1|あなたはペンを何本持っていますか。||how / many / pens / do / you|have?|How many ＋複数形の名詞 ＋疑問文。
+1|そのとき、あなたは何をしていましたか。||what / were / you / doing|then?|過去進行形の疑問文：What were you doing?
+1|放課後サッカーをしよう。||let's / play / soccer / after|school.|Let's ＋原形 で「〜しよう」。
+1|この本はとてもおもしろい。|This book|is / very / interesting|.|be動詞＋ very ＋形容詞。
+1|私の妹は毎日ピアノを練習します。|My sister|practices / the / piano / every|day.|三単現の -s を忘れない。
+1|彼はきのう学校に来ませんでした。|He|didn't / come / to / school|yesterday.|didn't ＋原形 で過去の否定。
+1|あなたはどうやって学校に来ますか。||how / do / you / come|to school?|How ＋ do ＋主語＋動詞 で「どうやって」。
+1|これらはだれの本ですか。||whose / books / are|these?|whose ＋名詞 を文の初めに。these は複数なので are。
+2|私は将来、先生になりたい。|I|want / to / be / a|teacher in the future.|want to ＋原形 で「〜したい」。
+2|私は英語を勉強するために図書館へ行った。|I went to the library|to / study / English|.|to ＋原形 で「〜するために」。
+2|何か飲むものがほしい。|I want|something / to / drink|.|something ＋ to ＋原形 で「何か〜するもの」。
+2|彼女は本を読むことが好きです。|She|likes / reading / books|.|動名詞 reading が「読むこと」。
+2|もし明日雨なら、家にいます。|If|it / rains / tomorrow|, I will stay home.|if のあとは未来でも現在形。
+2|私は彼が正しいと思う。|I|think / that / he / is|right.|think that ＋主語＋動詞。
+2|机の上にノートが2冊あります。||there / are / two / notebooks|on the desk.|There are ＋複数の名詞。
+2|この山はあの山より高い。|This mountain|is / higher / than / that|one.|比較級＋ than。
+2|彼は私たちのクラスでいちばん速く走る。|He|runs / the / fastest / in|our class.|the ＋最上級＋ in ＋範囲。
+2|この部屋は毎日そうじされます。|This room|is / cleaned / every|day.|受け身は be動詞＋過去分詞。
+2|この本は夏目漱石によって書かれました。|This book|was / written / by|Natsume Soseki.|was ＋過去分詞＋ by 〜。
+2|父は私に新しい自転車をくれた。|My father|gave / me / a / new|bike.|give 人 物 の順。
+2|その知らせは彼らを幸せにした。|The news|made / them / happy|.|make A B で「A を B にする」。
+2|あなたは明日早く起きなければなりません。|You|have / to / get / up|early tomorrow.|have to ＋原形 で「〜しなければならない」。
+2|私は明日、祖母を訪ねるつもりです。|I|am / going / to / visit|my grandmother tomorrow.|be going to ＋原形。
+2|私の姉は私と同じくらいの背の高さです。|My sister|is / as tall / as|I.|as ＋原級＋ as。
+2|英語を話すのはおもしろい。||speaking / English / is|fun.|動名詞 speaking English が主語。
+2|宿題をし終えましたか。||did / you / finish / doing|your homework?|finish ＋ ing形。
+2|私たちは彼をタクとよびます。|We|call / him / Taku|.|call A B で「A を B とよぶ」。
+2|私が家に帰ったとき、母は料理をしていた。|When|I / got / home|, my mother was cooking.|when ＋主語＋動詞。
+3|私は一度もパンダを見たことがありません。|I|have / never / seen / a|panda.|have never ＋過去分詞（経験の否定）。
+3|彼は3年間ずっと東京に住んでいます。|He|has / lived / in / Tokyo|for three years.|has ＋過去分詞（継続）。
+3|あなたはもう昼食を食べましたか。||have / you / eaten / lunch|yet?|Have ＋主語＋過去分詞 ＋ yet?
+3|私は2時間ずっと勉強しています。|I|have / been / studying|for two hours.|have been ＋ ing形（現在完了進行形）。
+3|英語を毎日勉強することは大切です。|It is|important / to / study / English|every day.|It is 〜 to … の文。
+3|私にとって数学は難しい。|It is|difficult / for / me / to|study math.|It is 〜 for 人 to …。
+3|私はこのコンピューターの使い方がわかりません。|I don't know|how / to / use / this|computer.|how to ＋原形 で「〜のしかた」。
+3|母は私に部屋をそうじしてほしいと思っている。|My mother|wants / me / to / clean|my room.|want 人 to ＋原形。
+3|彼がどこに住んでいるか知っていますか。|Do you know|where / he / lives|?|間接疑問は疑問詞＋主語＋動詞。
+3|これが何か教えてください。|Please tell me|what / this / is|.|間接疑問：what ＋主語＋動詞。
+3|向こうで走っている男の子は私の弟です。|The boy|running / over / there / is|my brother.|ing形＋語句 が名詞をうしろから説明。
+3|これは日本で作られた車です。|This is|a / car / made / in|Japan.|過去分詞＋語句 が名詞をうしろから説明。
+3|私にはフランスに住んでいる友だちがいます。|I have a friend|who / lives / in|France.|関係代名詞 who ＋動詞。
+3|これは私がきのう買った本です。|This is the book|which / I / bought|yesterday.|関係代名詞 which ＋主語＋動詞。
+3|もし私が鳥なら、空を飛べるのに。|If I|were / a / bird|, I could fly in the sky.|仮定法：If I were 〜。
+3|ピアノが上手にひけたらいいのに。|I wish|I / could / play|the piano well.|I wish ＋主語＋過去形（could）。
+3|私に手伝わせてください。||let / me / help|you.|let 人 ＋原形。
+3|その映画は私たちを悲しい気持ちにさせた。|The movie|made / us / feel / sad|.|make 人 ＋原形（feel）。
+3|先生は私たちに静かにするように言った。|The teacher|told / us / to / be|quiet.|tell 人 to ＋原形。
+3|次に何をすればよいか教えてください。|Please tell me|what / to / do|next.|what to ＋原形 で「何を〜すべきか」。
+3|彼女が話している言葉はスペイン語です。|The language|she / is / speaking|is Spanish.|名詞＋主語＋動詞 でうしろから説明（関係代名詞の省略）。
+3|あなたは今までに沖縄へ行ったことがありますか。||have / you / ever / been|to Okinawa?|Have you ever been to 〜? で経験をたずねる。
