@@ -26,6 +26,17 @@ while ((m = re.exec(html))) { i++; try { new Function(m[1]); } catch (e) { error
     if (!fs.existsSync(hf)) errors.push('まちがい別ヒントのファイルがない：' + hf);
     else { const hv = require('crypto').createHash('sha1').update(fs.readFileSync(hf)).digest('hex').slice(0, 10);
       if (hv !== mv) errors.push(`まちがい別ヒントの版のしるし（MH_VER=${mv}）が、ファイルの中身（${hv}）と合っていない。node tools/hints_ver.js を実行する`); } } }
+// 2c) 問題データ（別ファイル q_data.js・2026-12-26）：ファイルがあるか・版のしるしが合っているか・大きさ
+{ const qm = html.match(/src="((?:beta\/)?q_data\.js)\?v=([0-9a-f]*)"/);
+  if (!qm) errors.push('index.html に q_data.js の読みこみがない');
+  else { const base = /<base href="\.\.\/">/.test(html) ? path.join(path.dirname(file), '..') : path.dirname(file);
+    const qf = path.join(base, qm[1]);
+    if (!fs.existsSync(qf)) errors.push('問題データのファイルがない：' + qf);
+    else { const buf = fs.readFileSync(qf), qv = require('crypto').createHash('sha1').update(buf).digest('hex').slice(0, 10), MB = 1024 * 1024;
+      console.log(`問題データ（q_data.js）の大きさ：${(buf.length / MB).toFixed(1)}MB`);
+      if (qv !== qm[2]) errors.push(`問題データの版のしるし（v=${qm[2]}）が、ファイルの中身（${qv}）と合っていない。node tools/data_ver.js を実行する`);
+      try { new Function(buf.toString('utf8')); } catch (e) { errors.push('q_data.js の文法の誤り：' + e.message); }
+      if (buf.length > 12 * MB) warns.push(`q_data.js が ${(buf.length / MB).toFixed(1)}MB になった。データをさらに分けることを考える`); } } }
 if (errors.length) { report(); process.exit(1); }
 (async () => {
   const { chromium } = require(PW);
@@ -34,6 +45,7 @@ if (errors.length) { report(); process.exit(1); }
   const p = await c.newPage();
   p.on('pageerror', e => errors.push('ページを開いたときのエラー：' + e.message));
   await p.goto('file://' + file); await p.waitForTimeout(2000);
+  if (!(await p.evaluate(() => !!window.QD))) errors.push('問題データ（q_data.js）を読みこめなかった');
   { const mh = await p.evaluate(() => typeof MH_STATE === 'undefined' ? null : [MH_STATE, Object.keys(MISS_HINTS).length]);
     if (mh) { if (mh[0] !== 'ok') errors.push('まちがい別ヒントのファイルを読みこめなかった（' + mh[0] + '）'); else console.log('まちがい別ヒント：' + mh[1] + '問分を読みこみ'); } }
   const res = await p.evaluate(() => {
