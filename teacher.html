@@ -85,6 +85,7 @@ const TABS = [
   { key:"qc",   name:"🔍 問題の点検", flag:"", readonly:true },
   { key:"ct",   name:"🏆 挑戦テスト",     flag:"公開", on:"公開中", off:"未公開", doOn:"公開する", doOff:"公開をやめる" },
   { key:"act",  name:"📊 がんばり", flag:"", readonly:true },
+  { key:"use",  name:"📈 使われ方", flag:"", readonly:true },
   { key:"vt",   name:"📝 まとめテスト", flag:"", readonly:true },
   { key:"ng",   name:"🎍 年賀状", flag:"", readonly:true, until:"2027-01-03" },
   { key:"pt",   name:"🐣 そだて（ニックネーム）", flag:"ニックネームOK", on:"OK", off:"未確認", doOn:"ニックネームをOKにする", doOff:"OKを取り消す", okMsg:"ニックネームをOKにしました。表彰板に出ます。", offMsg:"OKを取り消しました。表彰板にはキャラの名前が出ます。" }
@@ -95,6 +96,7 @@ let PASS = null;          // メモリの中だけ
 const S = { data:null, tab:"idea", filter:"todo", busy:false, msg:"", err:"", lastAct:Date.now(), drafts:{} };
 const VTS = { list:null, form:"all", ask:"", allOpen:false, loading:false, view:"list", ana:null, anaLoading:false, anaErr:"" };
 const QCS = { list:null, loading:false, filter:"todo", memo:{} };   // 問題の点検（2026-12-24・タブを開いたときに読みこむ）
+const USE = { units:null, weeks:null, loading:false, sid:"all" };   // 使われ方（2026-12-26・タブを開いたときに読みこむ）
 const NGS = { list:null, loading:false, imgs:{}, imgBusy:{} };   // みんなの年賀状（タブを開いたときに読みこむ・1月3日まで）   // まとめテストの記録（タブを開いたときに読みこむ）
 
 function btnOn(){ try{ return localStorage.getItem("mc_teacher_btn")==="1"; }catch(e){ return false; } }
@@ -122,7 +124,7 @@ function errText(e){
 function touch(){ S.lastAct = Date.now(); }
 setInterval(()=>{ if(PASS && Date.now()-S.lastAct > IDLE_MS){ logout("20分さわらなかったので、ログアウトしました。"); } }, 30000);
 document.addEventListener("pointerdown", touch); document.addEventListener("keydown", touch);
-function logout(m){ QCS.list = null; PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ana = null; VTS.view = "list"; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
+function logout(m){ USE.units = null; USE.weeks = null; QCS.list = null; PASS = null; S.data = null; S.drafts = {}; VTS.list = null; VTS.ana = null; VTS.view = "list"; NGS.list = null; NGS.imgs = {}; VTS.ask = ""; VTS.allOpen = false; S.msg = ""; S.err = m || ""; render(); }
 
 async function login(){
   const el = document.getElementById("pw"); const v = el ? el.value : "";
@@ -152,7 +154,7 @@ function col(k, name){ const d = S.data && S.data[k]; return d ? d.head.indexOf(
 function val(k, row, name){ const i = col(k, name); return i<0 ? "" : row.v[i]; }
 function isOn(k, row){ return val(k, row, tabConf(k).flag) === true; }
 function isTodo(k, row){
-  if(k==="act" || k==="vt") return false;
+  if(k==="act" || k==="vt" || k==="use") return false;
   if(k==="idea") return !isOn(k,row) && !String(val(k,row,"先生からの返事")).trim();
   if(k==="pt") return !isOn(k,row) && !!String(val(k,row,"ニックネーム")).trim();
   return !isOn(k,row);
@@ -300,6 +302,67 @@ function learnHTML(rows, cur, num){
     ${R.map(row=>{ const c = cur(row); const g = num(row,"やくそく（週の日数）"), dy = c?num(row,"学習した日数（今週）"):0;
       return `<tr class="${c?'':'old'}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td>${c?`${num(row,"たしかめ合格（今週）")}/${num(row,"たしかめ（今週）")}`:""}</td><td>${c?`${num(row,"自信なし（今週）")}（${num(row,"自信なしで正解（今週）")}）`:""}</td><td>${c?num(row,"復習の卒業（今週）"):""}</td><td>${num(row,"身についた単元")}</td><td>${num(row,"できた単元")}</td><td>${g?`週${g}日${val("act",row,"やくそく（いつ）")?`・${esc(val("act",row,"やくそく（いつ）"))}`:""}`:"<span style='color:#B0B5BD'>未</span>"}</td><td>${g && dy>=g ? `<b style="color:#16A36A">${dy} 達成</b>` : dy}</td></tr>`; }).join("")}
     </table></div></details></div>`;
+}
+/* ---------- 使われ方（2026-12-26） ----------
+   ・今週の学び方：がんばり の「サイクルのテスト」「教科えらびのテスト」「復習のテスト」「その他のテスト」「とちゅうのサイクル」（新しいアプリで送ってきた児童だけ）
+   ・週ごとの移り変わりと、単元ごとの答えた問題の数・正答率は、受け取りスクリプトの op 'usage'（名前なし）から */
+async function useLoad(m){
+  USE.loading = true; render();
+  const r = await api("usage"); USE.loading = false;
+  if(!r.ok){ if(r.error==="badpass"||r.error==="locked"){ logout(errText(r.error)); return; } S.err = errText(r.error); render(); return; }
+  if(!Array.isArray(r.units)){ S.err = "受け取りスクリプトが、まだ新しい版になっていないようです（使われ方を読めませんでした）。"; USE.units = null; render(); return; }
+  USE.units = r.units; USE.weeks = r.weeks || []; S.err = ""; if(m) S.msg = m; render();
+}
+function useTab(){ S.tab = "use"; S.msg = ""; S.err = ""; if(!USE.units) useLoad(); else render(); }
+function useKidsHTML(){
+  const d = S.data.act;
+  if(!d || !d.exists || col("act","サイクルのテスト（今週）") < 0) return `<div class="card"><div class="note">「使われ方」の列はまだありません（受け取りスクリプトを新しくして、児童が新しいアプリでテストをすると出てきます）。</div></div>`;
+  const wk = weekKey();
+  const num = (row,h)=>Number(val("act",row,h))||0;
+  const rows = d.rows.filter(row=>String(val("act",row,"週"))===wk && String(val("act",row,"サイクルのテスト（今週）"))!=="")
+    .sort((a,b)=>Number(val("act",a,"ID"))-Number(val("act",b,"ID")));
+  const s = h=>rows.reduce((a,row)=>a+num(row,h),0);
+  const c = s("サイクルのテスト（今週）"), f = s("教科えらびのテスト（今週）"), sr = s("復習のテスト（今週）"), o = s("その他のテスト（今週）");
+  const all = c+f+sr+o;
+  const pct = n=>all ? Math.round(n/all*100)+"%" : "";
+  const stuckDays = row=>{ const m = String(val("act",row,"とちゅうのサイクル")||"").match(/・(\d+)日目$/); return m ? Number(m[1]) : 0; };
+  const onlyF = rows.filter(row=>num(row,"教科えらびのテスト（今週）")>=5 && num(row,"サイクルのテスト（今週）")===0).length;
+  const stuck = rows.filter(row=>stuckDays(row)>=3).length;
+  const box = (t,v,n)=>`<div class="lq-b"><div class="lq-v">${v}</div><div class="lq-t">${t}</div>${n?`<div class="lq-n">${n}</div>`:""}</div>`;
+  return `<div class="card"><h3 style="margin:0 0 6px">🧭 今週の学び方（${rows.length}人分）</h3>
+    <div class="note" style="margin-bottom:8px">テストを、どこから受けたかの回数です（新しいアプリで送ってきた児童だけ）。「サイクル」は1回目のテストと再テスト、「教科えらび」はくり返し練習、「復習」はきょうの復習です。<br>「📝 練習だけ」＝今週、教科えらびのテストを5回以上して、サイクルが0回の児童。「⏳ 止まっている」＝始めてから3日以上たった、とちゅうのサイクルがある児童。声かけの目安にしてください。</div>
+    <div class="lq">${box("サイクル", c, pct(c))}${box("教科えらび", f, pct(f))}${box("きょうの復習", sr, pct(sr))}${box("その他", o, pct(o))}${box("📝 練習だけ", `${onlyF}人`, "")}${box("⏳ 止まっている", `${stuck}人`, "")}</div>
+    <details style="margin-top:8px" ${rows.length && rows.length<=40 ? "" : ""}><summary>児童ごとに見る</summary><div style="overflow-x:auto"><table class="act"><tr><th>番号</th><th>なまえ</th><th>サイクル</th><th>教科えらび</th><th>復習</th><th>その他</th><th>とちゅうのサイクル</th><th></th></tr>
+    ${rows.map(row=>{ const w1 = num(row,"教科えらびのテスト（今週）")>=5 && num(row,"サイクルのテスト（今週）")===0, w2 = stuckDays(row)>=3;
+      return `<tr class="${w1||w2?'warn':''}"><td>${esc(val("act",row,"ID"))}</td><td>${esc(val("act",row,"なまえ"))}</td><td><b>${num(row,"サイクルのテスト（今週）")}</b></td><td>${num(row,"教科えらびのテスト（今週）")}</td><td>${num(row,"復習のテスト（今週）")}</td><td>${num(row,"その他のテスト（今週）")}</td><td style="text-align:left">${esc(val("act",row,"とちゅうのサイクル"))}</td><td>${[w1?"📝 練習だけ":"", w2?"⏳ 止まっている":""].filter(Boolean).join(" ")}</td></tr>`; }).join("")}
+    </table></div></details></div>`;
+}
+function useWeeksHTML(){
+  const W = USE.weeks || [];
+  if(!W.length) return `<div class="card"><div class="note">週ごとの記録は、まだありません（新しいアプリで送ってきた分から数えます）。</div></div>`;
+  return `<div class="card"><h3 style="margin:0 0 6px">📅 週ごとの移り変わり（学級の合計）</h3>
+    <div style="overflow-x:auto"><table class="act"><tr><th>週（月曜）</th><th>人数</th><th>サイクル</th><th>教科えらび</th><th>復習</th><th>その他</th><th>サイクルの割合</th></tr>
+    ${W.map(w=>{ const a = w.c+w.f+w.s+w.o; return `<tr><td>${esc(w.wk)}</td><td>${w.kids}</td><td><b>${w.c}</b></td><td>${w.f}</td><td>${w.s}</td><td>${w.o}</td><td>${a?Math.round(w.c/a*100)+"%":""}</td></tr>`; }).join("")}
+    </table></div></div>`;
+}
+function useUnitsHTML(){
+  const U = USE.units || [];
+  if(!U.length) return `<div class="card"><div class="note">単元ごとの記録は、まだありません（「問題別正答率」シートから数えます）。</div></div>`;
+  const sids = [...new Set(U.map(u=>u.sid).filter(Boolean))];
+  const L = U.filter(u=>USE.sid==="all" || u.sid===USE.sid);
+  const low = L.filter(u=>u.n>=20 && u.ok/u.n<0.6).sort((a,b)=>a.ok/a.n-b.ok/b.n).slice(0,8);
+  const p = u=>u.n ? Math.round(u.ok/u.n*100) : 0;
+  return `<div class="card"><h3 style="margin:0 0 6px">📚 単元ごと（これまでの合計・名前なし）</h3>
+    <div class="note" style="margin-bottom:8px">「問題別正答率」シートを単元ごとにまとめた数です（レベルはまとめています。サイクル・教科えらび・復習のどれで解いた問題も入ります）。表に出てこない単元は、まだ一度も解かれていない単元です。</div>
+    <div class="seg" style="margin-bottom:8px"><button class="${USE.sid==='all'?'on':''}" onclick="USE.sid='all';render()">すべて</button>${sids.map(x=>`<button class="${USE.sid===x?'on':''}" onclick="USE.sid='${esc(x)}';render()">${esc(x)}</button>`).join("")}</div>
+    ${low.length ? `<div class="msg ng" style="margin:0 0 8px">つまずきの多い単元（20問以上答えられて、正答率60%未満）：${low.map(u=>`${esc(u.sid)}「${esc(u.unit)}」${p(u)}%`).join("、")}</div>` : ""}
+    <div style="overflow-x:auto"><table class="act"><tr><th>教科</th><th>単元</th><th>答えた問題の数</th><th>正答率</th><th>出た問題の種類</th></tr>
+    ${L.map(u=>`<tr><td>${esc(u.sid)}</td><td style="text-align:left">${esc(u.unit)}</td><td><b>${u.n}</b></td><td>${p(u)}%</td><td>${u.qn}</td></tr>`).join("")}
+    </table></div></div>`;
+}
+function useHTML(){
+  return `<div class="bar" style="margin:0 0 10px"><button class="btn" ${USE.loading||S.busy?"disabled":""} onclick="useLoad('最新の状態にしました。')">${USE.loading?"読みこみ中…":"🔄 単元と週の数を読みこみ直す"}</button></div>`
+    + useKidsHTML() + (USE.loading && !USE.units ? `<div class="card empty">読みこみ中…</div>` : useWeeksHTML() + useUnitsHTML());
 }
 /* ---------- まとめテストの記録（消す） ---------- */
 /* ---------- 問題の点検（2026-12-24） ----------
@@ -553,8 +616,8 @@ function render(){
       <button class="btn" onclick="logout('ログアウトしました。')">ログアウト</button></div>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-4px 0 12px"><input type="checkbox" ${btnOn()?"checked":""} onchange="setBtn(this.checked)"> この端末のまなびチェックのホームに「先生用ページ」ボタンを出す（先生のChromebookだけでオンにしてください）</label>
     <label class="note" style="display:flex;gap:6px;align-items:center;margin:-8px 0 12px"><input type="checkbox" ${mvOn()?"checked":""} onchange="setMv(this.checked)"> この端末のまなびチェックのホームに「🎓 卒業の引っこし」ボタンを出す（ためすとき用。2027年3月1日からは全員のホームに出ます）</label>
-    <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='qc'?'qcTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
-    <div class="bar" style="${S.tab==='act'||S.tab==='vt'||S.tab==='qc'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
+    <div class="tabs">${TABS.filter(x=>x.key!=="ng" || ngTabOn()).map(x=>`<button class="tab ${S.tab===x.key?'on':''}" onclick="${x.key==='vt'?'vtTab()':x.key==='use'?'useTab()':x.key==='qc'?'qcTab()':x.key==='ng'?'ngTab()':`S.tab='${x.key}';S.msg='';S.err='';render()`}">${x.name}${(x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key])?`<span class="badge">${x.key==='ng' ? (NGS.list||[]).filter(o=>!o.ok).length : counts[x.key]}</span>`:""}</button>`).join("")}</div>
+    <div class="bar" style="${S.tab==='act'||S.tab==='use'||S.tab==='vt'||S.tab==='qc'?'display:none':''}"><div class="seg"><button class="${S.filter==='todo'?'on':''}" onclick="S.filter='todo';render()">まだのものだけ</button><button class="${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">すべて</button></div>
       <span class="note">${S.tab==="ng" ? "「まだのもの」＝まだ掲示していない年賀状" : S.tab==="idea" ? "「まだのもの」＝掲示も返事もしていない意見" : S.tab==="pt" ? "「まだのもの」＝ニックネームがあって、まだOKしていないもの" : `「まだのもの」＝${t.off}のもの`}</span></div>
     ${inboxNote()}
     ${S.msg?`<div class="msg ok">${esc(S.msg)}</div>`:""}${S.err?`<div class="msg ng">${S.err}</div>`:""}
@@ -562,7 +625,7 @@ function render(){
       <button class="btn ok" ${S.busy?"disabled":""} onclick="bulkApprove('${S.tab}')">✓ 未承認の ${bulkTargets(S.tab).length}件 をまとめて承認</button>
       <span class="note">承認したあとも、児童の「🚩 問題のまちがいを知らせる」で、ちがう子2人以上から報告が来たものは自動で非公開になります（「🚩 問題の報告」タブで確認）。</span></div>` : ""}
     ${S.tab==="rep" ? `<div class="note" style="margin:0 0 10px">児童が結果画面から送った報告です。アプリの問題のまちがいは、Claude に「問題の報告を直して」と頼むと直せます。直したら「対応済みにする」を押してください。</div>` : ""}
-    ${S.tab==="act" ? actHTML() : S.tab==="vt" ? vtHTML() : S.tab==="qc" ? qcHTML() : S.tab==="ng" ? ngHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
+    ${S.tab==="act" ? actHTML() : S.tab==="use" ? useHTML() : S.tab==="vt" ? vtHTML() : S.tab==="qc" ? qcHTML() : S.tab==="ng" ? ngHTML() : !d || !d.exists ? `<div class="card empty">「${esc(t.name.replace(/^\S+\s/,""))}」のシートはまだありません（最初のデータが届くとできます）。</div>`
       : list.length ? list.map(o=>itemHTML(S.tab, o.r, o.i)).join("") : `<div class="card empty">${S.filter==="todo"?"まだのものはありません。":"データはまだありません。"}</div>`}
   `;
 }

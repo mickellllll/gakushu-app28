@@ -15644,12 +15644,13 @@ function finishQuiz(){
   if(state.chkId) chkRecord(); else state.chkRes = null;
   try{ state.mkRes = mkRecord(state.answers); }catch(e){ state.mkRes = null; }
   try{ ghFinish(); }catch(e){ state.ghRes = null; }
+  try{ rtCount(); }catch(e){}
   state.gcEarned = null;
   try{
     const gk = state.isMockExam ? "mock" : state.isReviewQuiz ? "review" : state.isTargetQuiz ? "target" : (state.subjectId && state.unitId ? state.subjectId+":"+state.unitId+(state.levelId ? ":"+state.levelId : "") : "");
     if(gk && !chu) state.gcEarned = gcEarnFromQuiz(stars, gk, !!state.cycleMode, gcRushCheck());
   }catch(e){ state.gcEarned = null; }
-  if(state.cycleMode) cycleRecordAttempt();
+  if(state.cycleMode){ cycleRecordAttempt(); try{ gsSend(gcEnsureInit()); }catch(e){} }   /* とちゅうのサイクルの段階を、先生用の記録に反映する（2026-12-26） */
   state.dexUnlockedThisQuiz = null;
   if(state.subjectId && state.unitId && stars>=1 && !chu){
     if(unlockDexEntry(state.subjectId, state.unitId)){
@@ -15821,6 +15822,7 @@ function cycleAdoptFree(){
   state.cycleMode = "first";
   state.quiz._free = false;
   cycleRecordAttempt();
+  rtMoveToCycle();
   render();
 }
 function goCyclePick(){ state.view = "cycle_pick"; state.cyclePick = false; render(); }
@@ -19547,6 +19549,34 @@ function gcWkUp(c){
     const st = gcEnsureInit(); const wk = gcWk(st); wk.up = (wk.up||0) + 1; gcSave(st);
   }catch(e){}
 }
+/* ===== 使われ方の記録（2026-12-26） =====
+   今週のテストを、どの道から受けたかで数える：c＝サイクル（1回目・再テスト）／f＝教科えらび（くり返し練習）／s＝きょうの復習／o＝その他
+   （サイクルのたしかめは「学びの質」で数えているので、ここでは数えない）。がんばりの送信に「rt」としてのせる。 */
+function rtKind(){
+  if(state.cycleMode) return "c";
+  if(state.chkId || state.chkRes) return "";
+  if(state.isSrQuiz) return "s";
+  if(state.quiz && state.quiz._free) return "f";
+  return "o";
+}
+function rtCount(){
+  const k = rtKind(); if(!k) return;
+  const st = gcEnsureInit(); const wk = gcWk(st); wk.rt = wk.rt || { c:0, f:0, s:0, o:0 };
+  wk.rt[k] = (wk.rt[k]||0) + 1; gcSave(st);
+}
+/* 教科えらびのテストを、あとからサイクルの1回目にしたとき：f → c に移す */
+function rtMoveToCycle(){
+  try{ const st = gcEnsureInit(); const wk = gcWk(st); if(!wk.rt) return; if(wk.rt.f > 0){ wk.rt.f--; wk.rt.c = (wk.rt.c||0) + 1; gcSave(st); gsSend(st); } }catch(e){}
+}
+/* とちゅうのサイクル（先生が「どこで止まっているか」を見るため）：教科「単元」・いまの段階・始めてから何日目か */
+function rtActiveCycle(){
+  try{
+    const c = loadCycle().active; if(!c) return "";
+    const st = c.step==="testing" ? "1回目のテスト" : c.step==="review" ? "めあて・復習（ノート）" : c.step==="retested" ? "ふりかえり" : String(c.step||"");
+    const days = Math.max(1, Math.floor((Date.now() - (Number(c.startedAt)||Date.now())) / 86400000) + 1);
+    return `${subjectMeta(c.subjectId).kanji}「${stripTags(c.unitName||"").slice(0,20)}」${st}・${days}日目`;
+  }catch(e){ return ""; }
+}
 /* ===== 学びの質の記録（2026-12-24・効果を確かめるため） =====
    今週の数（たしかめ・自信なし・復習の卒業）と、いまの習得マップ・自学のやくそくを、がんばりの送信に足す。
    lv ＝ たしかめ, たしかめ合格, 自信なし, 自信なしで正解, 復習の卒業, 身についた単元, できた単元, やくそくの日数
@@ -19574,6 +19604,7 @@ function gsSend(st){
     hist:(st.log||[]).slice(-20).reverse().map(x=>`${gcLogTime(x.t)} ${x.w} ${x.d>0?'+':''}${x.d} →${x.s}`).join("\n"),
     stars:st.stars, pulls:st.pulls, kinds:GC_CHARS.filter(c=>st.got[c.id]).length, at:Date.now() };
   try{ const L = lvSnap(k); row.lv = L.lv; row.hw = L.hw; }catch(e){}
+  try{ const R = k.rt || {}; row.rt = [R.c||0, R.f||0, R.s||0, R.o||0].join(","); row.cya = rtActiveCycle(); }catch(e){}
   const ob = loadOutbox().filter(x=>x.cid !== "gstat"); ob.push({ id: Date.now()+"-"+Math.random(), row, cid:"gstat" }); saveOutbox(ob);
   flushOutbox();
 }
