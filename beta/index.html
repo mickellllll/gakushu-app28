@@ -13802,6 +13802,9 @@ const ZONE_SUBJECTS = [
   { id:"g5_sansu",  kanji:"5年の算数", yomi:"5ねんのさんすう", color:"sansu", emoji:"📗", zone:"g5", base:"sansu" },
   { id:"g5_rika",   kanji:"5年の理科", yomi:"5ねんのりか", color:"rika", emoji:"📗", zone:"g5", base:"rika" },
   { id:"g5_shakai", kanji:"5年の社会", yomi:"5ねんのしゃかい", color:"shakai", emoji:"📗", zone:"g5", base:"shakai" },
+  { id:"g5_katei",  kanji:"5年の家庭科", yomi:"5ねんのかていか", color:"katei", emoji:"📗", zone:"g5", base:"katei" },
+  { id:"g5_eigo",   kanji:"5年の外国語", yomi:"5ねんのがいこくご", color:"eigo", emoji:"📗", zone:"g5", base:"eigo" },
+  { id:"g5_hoken",  kanji:"5年の保健", yomi:"5ねんのほけん", color:"hoken", emoji:"📗", zone:"g5", base:"hoken" },
   { id:"jh_eigo",   kanji:"中学英語", yomi:"ちゅうがくえいご", color:"eigo", emoji:"🔤", zone:"jh", ready:true },
   { id:"jh_kokugo", kanji:"中学国語（入試）", yomi:"ちゅうがくこくご", color:"kokugo", emoji:"📘", zone:"jh", ready:true },
   { id:"jh_sugaku", kanji:"中学数学（入試）", yomi:"ちゅうがくすうがく", color:"sansu", emoji:"📐", zone:"jh", ready:true },
@@ -13860,9 +13863,25 @@ function renderZoneWait(fail){
 }
 /* 6年の教科の単元一覧に出す「📗 5年のふり返り」（中身ができた教科だけ） */
 function g5EntryHTML(sid){
+  return "";   // 2026-12-28：教科 → 学年 → 単元 の順にしたので、6年の単元一覧には出さない
   var z = ZONE_SUBJECTS.find(function(x){ return x.zone==="g5" && x.base===sid; });
   if(!z || !zoneReady(z.id)) return "";
   return `<button class="unit-card g5-card" onclick="goZoneSubject('${z.id}')"><div><div class="name">📗 5年のふり返り</div><div class="meta">6年の学習につながる5年の内容を、たしかめよう</div></div><div class="arrow">→</div></button>`;
+}
+/* 学年えらび（2026-12-28）：教科 → 学年 → 単元。5年の中身ができた教科（ready:true）だけ、この画面を通る */
+function gradeSubsOf(base){ return ZONE_SUBJECTS.filter(function(z){ return z.zone==="g5" && z.base===base && zoneReady(z.id); }); }
+function openBaseSubject(id){ if(id==="kokugo") goKokugoKind(); else if(id==="shakai") goShakaiKind(); else goUnits(id); }
+function openSubject(id){
+  if(!gradeSubsOf(id).length) return openBaseSubject(id);
+  var keep = state.cyclePick;
+  state.view = "gradepick"; state.gradeBase = id; state.cyclePick = keep; render(); window.scrollTo(0,0);
+}
+function renderGradePick(){
+  var b = subjectMeta(state.gradeBase), g = gradeSubsOf(state.gradeBase);
+  var tile = function(cls, on, n){ return `<button class="tile ${cls}" onclick="${on}"><div class="hm-tile-top"><span class="emoji">${b.emoji}</span><div class="kanji">${n}年生</div></div></button>`; };
+  screenEl.innerHTML = `<h1 class="page-title">${b.emoji} ${b.kanji}</h1>
+    <div class="cycle-banner">何年生の${b.kanji}を学習しますか？</div>
+    <div class="subject-grid hm-subj">${tile(b.color, `openBaseSubject('${b.id}')`, 6)}${g.map(function(z){ return tile(z.color, `goZoneSubject('${z.id}')`, 5); }).join("")}</div>`;
 }
 /* 中学ゾーン（2026-12-27）：中1の先取り（中学準備）と、高校入試へ（5教科）の入口 */
 function goJhZone(){ state.view = "jhzone"; render(); window.scrollTo(0,0); }
@@ -16003,9 +16022,7 @@ function cycleAdoptFree(){
 function goCyclePick(){ state.view = "cycle_pick"; state.cyclePick = false; render(); }
 function pickSubjectForCycle(id){
   state.cyclePick = true;
-  if(id==="kokugo") goKokugoKind();
-  else if(id==="shakai") goShakaiKind();
-  else goUnits(id);
+  openSubject(id);
 }
 function renderCyclePick(){
   screenEl.innerHTML = `
@@ -21016,6 +21033,7 @@ function render(){
   if(state.view==="chu") return renderChu();
   if(state.view==="zone_wait") return renderZoneWait(false);
   if(state.view==="jhzone") return renderJhZone();
+  if(state.view==="gradepick") return renderGradePick();
   if(state.view==="zone_fail") return renderZoneWait(true);
   if(state.view==="mock_menu") return renderMockMenu();
   if(state.view==="records") return renderRecords();
@@ -21401,6 +21419,7 @@ function renderCrumb(){
   if(state.view==="tokkun"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>個別単元特訓ゾーン</span>`; return; }
   if(state.view==="move"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>卒業の引っこし</span>`; return; }
   if(state.view==="chu"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goJhZone()">中学ゾーン</button> <span>›</span> <span>中学準備</span>`; return; }
+  if(state.view==="gradepick"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>${subjectMeta(state.gradeBase).kanji}</span>`; return; }
   if(state.view==="jhzone"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>中学ゾーン</span>`; return; }
   if(state.view==="idea"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <span>いけんボックス</span>`; return; }
   if(state.view==="nenga"){ crumbEl.innerHTML = `<button onclick="goHome()">教科えらび</button> <span>›</span> <button onclick="goEvent()">冬休みイベント</button> <span>›</span> <span>みんなの年賀状</span>`; return; }
@@ -21479,7 +21498,7 @@ function renderCrumb(){
     }
   } else {
     if(s.zone==="jh") html += ` <span>›</span> <button onclick="goJhZone()">中学ゾーン</button>`;
-    if(s.zone==="g5" && s.base){ const b = subjectMeta(s.base); html += ` <span>›</span> <button onclick="${s.base==="kokugo"?"goKokugoKind()":s.base==="shakai"?"goShakaiKind()":`goUnits('${s.base}')`}">${b.kanji}</button>`; }
+    if(s.zone==="g5" && s.base){ const b = subjectMeta(s.base); html += ` <span>›</span> <button onclick="openSubject('${s.base}')">${b.kanji}</button>`; }
     if(state.view!=="units"){
       html += ` <span>›</span> <button onclick="goUnits('${state.subjectId}')">${s.kanji}</button>`;
     } else {
@@ -21577,7 +21596,7 @@ function renderHome(){
   let peerN = 0; try{ peerN = loadPeer().cache.items.length; }catch(e){}
   const mainSubjects = SUBJECTS.filter(s=>s.id!=="nyushi" && !s.chu && !s.zone);
   const nyushi = SUBJECTS.find(s=>s.id==="nyushi");
-  const subjOnclick = s => s.id==="kokugo" ? `goKokugoKind()` : (s.id==="shakai" ? `goShakaiKind()` : `goUnits('${s.id}')`);
+  const subjOnclick = s => `openSubject('${s.id}')`;
 
   screenEl.innerHTML = `
     ${typeof layoutSwitchHTML==="function" ? layoutSwitchHTML() : ""}
