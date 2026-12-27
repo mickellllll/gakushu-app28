@@ -237,6 +237,8 @@ function renderHome(){
   h += '<button class="' + (!due && !weak && nx?"main":"") + '" ' + (nx?'onclick="openStage(\'' + nx.id + '\')"':"disabled") + '>③ 新しいステージ<small>' + (nx ? esc(nx.name) + "（" + nx.items.length + C.unit + "）" : "全部のステージを修了！") + '</small></button>';
   h += '</div></div>';
   h += '<div class="box"><div class="stat"><span>修得 <b>' + m + '</b>／' + total + C.unit + '</span><span>定着（14日後の復習まで正解）<b>' + fixedCount(c) + '</b>' + C.unit + '</span></div><div class="bar"><i style="width:' + (total ? Math.round(m/total*100) : 0) + '%"></i></div><div class="note">修得＝修了テストに合格したステージの' + C.name + '（弱点に入っているものはのぞく）</div></div>';
+  if(c==="w"){ var iv = irrList(), ivm = iv.filter(function(it){ return (S.irr||{})[it.en] && S.irr[it.en].m; }).length;
+    h += '<div class="box"><div class="row" style="justify-content:space-between"><div><b>🔁 不規則動詞チェック</b>　<span class="note">過去形・過去分詞を書いて確かめる（10問ずつ）</span><div class="stat"><span>覚えた <b>' + ivm + '</b>／' + iv.length + '語</span></div></div><button class="' + (ivm < iv.length ? "main" : "") + '" onclick="startIrr()">チェックする</button></div><div class="note">2回続けて正解すると「覚えた」になります。まちがえた動詞は次に先に出ます。</div></div>'; }
   h += '<h2>ステージ</h2><div class="stages">';
   C.stages.forEach(function(st){
     var r = srec(st);
@@ -447,6 +449,57 @@ function testDone(){
 var _quizDone = quizDone;
 quizDone = function(){ if(Q && Q.kind==="spell"){ spellDone(); return; } _quizDone(); };
 
+
+/* ---------- 不規則動詞チェック（2026-12-27） ----------
+   単語コースの不規則動詞（irr:1）を、原形と意味を見て「過去形」「過去分詞」を書く。10問ずつ。
+   記録は S.irr[原形] = { s:続けて正解した回数, m:覚えた(1), w:最後にまちがえた(1) }。2回続けて正解で m:1、まちがえると s:0・m を外す。 */
+function irrList(){ return allItems("w").map(function(x){ return x.it; }).filter(function(it){ return it.irr && it.forms; }); }
+function startIrr(){
+  S.irr = S.irr || {}; SAY = {};
+  var all = irrList(), R = S.irr;
+  var wrong = shuffle(all.filter(function(it){ return R[it.en] && R[it.en].w; }));
+  var half = shuffle(all.filter(function(it){ var r = R[it.en]; return r && !r.w && !r.m && r.s === 1; }));   // あと1回正解で「覚えた」
+  var notYet = shuffle(all.filter(function(it){ var r = R[it.en]; return !r || (!r.w && !r.m && !r.s); }));
+  var done = shuffle(all.filter(function(it){ return R[it.en] && R[it.en].m && !R[it.en].w; }));
+  var list = wrong.concat(half, notYet, done).slice(0, 10);
+  document.getElementById("hdrHome").hidden = false;
+  Q = { kind:"irr", title:"不規則動詞チェック", list:list, i:0, ok:0, miss:[], locked:false };
+  askIrr();
+}
+function askIrr(){
+  SAY = {};
+  if(Q.i >= Q.list.length) return irrDone();
+  var it = Q.list[Q.i], f = it.forms.split(" - "); Q.cur = { it:it, f:f }; Q.locked = false;
+  var inp = function(id){ return '<input class="sp" id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" style="min-width:160px;width:12em">'; };
+  var h = '<div class="qtop"><span>' + Q.title + '　' + (Q.i+1) + '／' + Q.list.length + '</span><span>正解 ' + Q.ok + '</span></div>';
+  h += '<div class="qbox"><div class="en">' + esc(f[0]) + '</div><div class="note">' + esc(it.ja) + '</div></div>';
+  h += '<div class="row" style="justify-content:center;gap:16px"><label><div class="note">過去形</div>' + inp("ir1") + '</label><label><div class="note">過去分詞</div>' + inp("ir2") + '</label><button class="main" style="align-self:flex-end" onclick="checkIrr()">答え合わせ（Enter）</button></div>';
+  h += '<div id="fb"></div><p class="note">Tab キーで次の欄へ動けます。日本語入力がオンのままでも、半角に直して判定します。</p>';
+  app.innerHTML = h;
+  setTimeout(function(){ var e = document.getElementById("ir1"); if(e) e.focus(); }, 30);
+}
+function checkIrr(){
+  if(Q.locked) return; Q.locked = true;
+  var it = Q.cur.it, f = Q.cur.f, e1 = document.getElementById("ir1"), e2 = document.getElementById("ir2");
+  var ALT = { shine:[["shone","shined"],["shone","shined"]] };   // どちらも正しい形
+  var al = ALT[it.en] || [[f[1]],[f[2]]];
+  var ok1 = al[0].indexOf(norm(e1.value))>=0, ok2 = al[1].indexOf(norm(e2.value))>=0, right = ok1 && ok2;
+  e1.disabled = e2.disabled = true; e1.style.borderColor = ok1 ? "#0d7a4f" : "#b8325a"; e2.style.borderColor = ok2 ? "#0d7a4f" : "#b8325a";
+  var r = S.irr[it.en] || (S.irr[it.en] = {});
+  if(right){ Q.ok++; r.s = (r.s||0) + 1; if(r.s >= 2){ r.m = 1; } r.w = 0; }
+  else { r.s = 0; r.m = 0; r.w = 1; Q.miss.push(it); }
+  save();
+  document.getElementById("fb").innerHTML = '<div class="fb ' + (right ? "ok" : "ng") + '">' + (right ? "⭕ 正解！" + (r.m && r.s===2 ? "（覚えた！）" : "") : "❌ 正しくは") + formsHTML(it) + '<div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askIrr()">次へ（Enter）</button></div></div>';
+}
+function irrDone(){
+  SAY = {};
+  var iv = irrList(), ivm = iv.filter(function(it){ return S.irr[it.en] && S.irr[it.en].m; }).length;
+  var h = '<h2>不規則動詞チェックの結果</h2><p class="res">' + Q.ok + '／' + Q.list.length + '</p><p>覚えた不規則動詞：<b>' + ivm + '</b>／' + iv.length + '語</p>';
+  if(Q.miss.length) h += '<p>まちがえた動詞（次のチェックで先に出ます）</p><ul class="list">' + Q.miss.map(function(it){ return "<li>" + esc(it.forms.replace(/ - /g, " － ")) + "（" + esc(it.ja) + "）</li>"; }).join("") + '</ul>';
+  h += '<div class="row" style="margin-top:12px"><button class="main" onclick="startIrr()">もう10問</button><button onclick="goHome()">コースのトップへ</button></div>';
+  app.innerHTML = h;
+}
+
 /* ---------- キーボード ---------- */
 document.addEventListener("keydown", function(e){
   if(e.isComposing) return;
@@ -458,6 +511,7 @@ document.addEventListener("keydown", function(e){
   if(e.key==="Enter"){
     if(nb){ nb.click(); e.preventDefault(); return; }
     if(document.getElementById("sp0") && Q && !Q.locked){ checkSpell(); e.preventDefault(); return; }
+    if(document.getElementById("ir1") && Q && Q.kind==="irr" && !Q.locked){ checkIrr(); e.preventDefault(); return; }
   }
   if(Q && !Q.locked && document.querySelector(".choices") && /^[1-8]$/.test(e.key) && document.activeElement.tagName!=="INPUT"){ pick(+e.key - 1); }
 });
