@@ -24,9 +24,11 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'estimate':'EH1 S T AH0 M EY2 T','conduct':'K AH0 N D AH1 K T','enable':'IH0 N EY1 B AH0 L','ensure':'IH0 N SH UH1 R','preserve':'P R IH0 Z ER1 V',
        'aspect':'AE1 S P EH0 K T','vehicle':'V IY1 IH0 K AH0 L',
        'genuine':'JH EH1 N Y UW0 IH0 N','eventually':'IH0 V EH1 N CH UW0 AH0 L IY0','apparently':'AH0 P AE1 R AH0 N T L IY0',
-       'convert':'K AH0 N V ER1 T','recall':'R IH0 K AO1 L','guarantee':'G AE2 R AH0 N T IY1','determine':'D IH0 T ER1 M IH0 N','neglect':'N IH0 G L EH1 K T'}
+       'convert':'K AH0 N V ER1 T','recall':'R IH0 K AO1 L','guarantee':'G AE2 R AH0 N T IY1','determine':'D IH0 T ER1 M IH0 N','neglect':'N IH0 G L EH1 K T',
+       'access':'AE1 K S EH0 S','contact':'K AA1 N T AE0 K T','analysis':'AH0 N AE1 L AH0 S IH0 S','employee':'IH0 M P L OY2 IY1',
+       'engineer':'EH2 N JH AH0 N IH1 R','individual':'IH2 N D AH0 V IH1 JH UW0 AH0 L','existence':'IH0 G Z IH1 S T AH0 N S'}
 NOIR = {'spirit'}   # i＋r＋母音でも「iə」にしない語
-AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5]}   # つづりの色の位置を手で決める語
+AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
 V = {'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔː','AW':'au','AY':'ai','EH':'e','ER':'əːr','EY':'ei','IH':'i','IY':'iː','OW':'ou','OY':'ɔi','UH':'u','UW':'uː'}
 C = {'B':'b','CH':'tʃ','D':'d','DH':'ð','F':'f','G':'g','HH':'h','JH':'dʒ','K':'k','L':'l','M':'m','N':'n','NG':'ŋ','P':'p','R':'r',

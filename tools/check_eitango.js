@@ -16,6 +16,7 @@ for (const [key, req, name] of [['ET_WORDS', ['en','pos','ja','ex','exJa','tip']
     st.items.forEach(it => {
       n++;
       req.forEach(k => { if (!it[k]) E(`${name} ${st.name}「${it.en}」：${k} がない`); });
+      if (key === 'ET_WORDS' && it.pr && (it.pr.normalize('NFD').match(/\u0301/g) || []).length !== 1) E(`単語「${it.en}」：発音記号の「´」（いちばん強く読むところ）が1つではない`);
       if (key === 'ET_WORDS' && !it.pr) Wn(`単語「${it.en}」：発音記号（pr）がない。python3 tools/eitango_pron.py を実行`);
       if (key === 'ET_WORDS' && it.ac && !(it.ac[0] >= 0 && it.ac[1] <= it.en.length && it.ac[0] < it.ac[1] && /^[aeiouy]+$/i.test(it.en.slice(it.ac[0], it.ac[1])))) E(`単語「${it.en}」：アクセントの位置（ac）がつづりの母音字をさしていない`);
       if (key === 'ET_WORDS' && it.pos === '動詞' && !/^[a-z]+ - [a-z]+ - [a-z]+$/.test(it.forms || '')) E(`単語「${it.en}」：動詞なのに forms（原形 - 過去形 - 過去分詞）がない。node tools/eitango_forms.py を実行`);
