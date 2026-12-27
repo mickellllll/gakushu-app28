@@ -280,6 +280,214 @@
   }
   var runits = termUnits(RIKA, "理科", "jhr"), sunits = termUnits(SHAKAI, "社会", "jhs");
 
+  // ======== 中学理科の計算（入試）2026-12-28 ========
+  // 数学と同じく、数値は決まった種（シード）から作るので、毎回同じ問題になる。答えはプログラムで計算する。
+  // 力の大きさは「100g の物体にはたらく重力を 1N」とする（中学校の教科書と同じ）。
+  (function(){
+    function rng(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    var R;
+    function ri(a, b){ return a + Math.floor(R() * (b - a + 1)); }
+    function pk(arr){ return arr[Math.floor(R() * arr.length)]; }
+    // 小数をきれいに書く（0.30000000004 → 0.3）
+    function f(v, dp){ dp = dp == null ? 2 : dp; var s = (Math.round(v * Math.pow(10, dp)) / Math.pow(10, dp)).toString(); return s; }
+    // 正解と、まちがえやすい答えから8つの選択肢。足りないときは、正解を少しずらした数で補う（0以下は出さない）
+    function eight(ans, unit, wrongs, dp){
+      var A = f(ans, dp) + unit, out = [A];
+      wrongs.forEach(function(w){ if(w == null || !isFinite(w) || w <= 0 || Number(f(w, dp)) <= 0) return; var s = f(w, dp) + unit; if(out.length < 8 && out.indexOf(s) < 0) out.push(s); });
+      var mul = [1.1, 0.9, 1.2, 0.8, 1.5, 0.5, 2, 0.75, 1.25, 3, 0.25, 4, 1.3, 0.7, 2.5, 0.4], k = 0;
+      while(out.length < 8 && k < mul.length){ var s2 = f(ans * mul[k], dp) + unit; if(Number(f(ans * mul[k], dp)) > 0 && out.indexOf(s2) < 0) out.push(s2); k++; }
+      var d = 1; while(out.length < 8 && d < 50){ var s3 = f(ans + d, dp) + unit; if(out.indexOf(s3) < 0) out.push(s3); d++; }
+      return out;
+    }
+    var LV = [];
+    function level(g, id, name, why, trap, make, count){
+      R = rng(id.split("").reduce(function(a, c){ return a * 31 + c.charCodeAt(0) >>> 0; }, 11));
+      var qs = [], seen = {};
+      for(var i=0, tries=0; qs.length < (count||14) && tries < 500; tries++){
+        var q = make(); if(!q || seen[q.q]) continue;
+        if(new Set(q.ch).size !== 8) continue;
+        seen[q.q] = 1;
+        qs.push({ id:"jhrc:" + id + ":" + qs.length, cat:"中" + g + " 理科の計算（" + name + "）", q:q.q, choices:q.ch, answer:0,
+          explain:q.ex + "<br>きまり：" + why + "<br>まちがえやすい点：" + trap });
+      }
+      LV.push({ g:g, lv:{ id:id, name:name, questions:qs } });
+    }
+
+    /* ---- 中1 ---- */
+    level(1, "r1_mitsudo", "密度",
+      "密度〔g/cm³〕＝ 質量〔g〕÷ 体積〔cm³〕。質量 ＝ 密度 × 体積、体積 ＝ 質量 ÷ 密度。",
+      "わる順番を逆にして「体積÷質量」にしてしまうまちがいが多い。単位 g/cm³ は「1cm³ あたり何 g か」と読む。",
+      function(){
+        var d = pk([0.8, 0.9, 1.2, 1.3, 2.7, 7.9, 8.9, 10.5, 11.3, 19.3]), v = ri(2, 20), m = d * v, t = ri(0, 2);
+        if(t === 0) return { q:"質量 " + f(m) + "g、体積 " + v + "cm³ の物質の密度は？", ch:eight(d, "g/cm³", [v / m, m * v, m - v, m / (v * 10), m / v * 10]),
+          ex:f(m) + "g ÷ " + v + "cm³ ＝ " + f(d) + "g/cm³" };
+        if(t === 1) return { q:"密度 " + f(d) + "g/cm³ の物質 " + v + "cm³ の質量は？", ch:eight(m, "g", [v / d, d + v, d * v * 10, m / 10, m + d]),
+          ex:f(d) + "g/cm³ × " + v + "cm³ ＝ " + f(m) + "g" };
+        return { q:"密度 " + f(d) + "g/cm³ の物質 " + f(m) + "g の体積は？", ch:eight(v, "cm³", [m * d, m - d, m + d, v * 10, v / 10]),
+          ex:f(m) + "g ÷ " + f(d) + "g/cm³ ＝ " + v + "cm³" }; });
+    level(1, "r1_noudo", "質量パーセント濃度",
+      "質量パーセント濃度〔%〕＝ 溶質の質量 ÷ 溶液の質量 × 100。溶液の質量 ＝ 溶質の質量 ＋ 溶媒（水）の質量。",
+      "分母を「水の質量」だけにしてしまうまちがいが多い。分母は、とかしたものをふくめた溶液全体の質量。",
+      function(){
+        var p = pk([4, 5, 8, 10, 12, 15, 20, 25]), T = pk([50, 100, 150, 200, 250, 400, 500]), s = T * p / 100, w = T - s, t = ri(0, 2);
+        if(s !== Math.round(s * 10) / 10) return null;
+        if(t === 0) return { q:"食塩 " + f(s) + "g を水 " + f(w) + "g にとかした。この食塩水の質量パーセント濃度は？", ch:eight(p, "%", [s / w * 100, s, s / T, T / s, p * 2]),
+          ex:f(s) + " ÷（" + f(s) + "＋" + f(w) + "）× 100 ＝ " + f(s) + " ÷ " + T + " × 100 ＝ " + p + "%" };
+        if(t === 1) return { q:"質量パーセント濃度 " + p + "% の食塩水 " + T + "g にふくまれる食塩は何 g？", ch:eight(s, "g", [w, T / p, p, s * 2, s / 2]),
+          ex:T + "g × " + p + " ÷ 100 ＝ " + f(s) + "g" };
+        var w2 = T - s;
+        return { q:"質量パーセント濃度 " + p + "% の食塩水を " + T + "g つくるには、食塩 " + f(s) + "g を何 g の水にとかせばよい？", ch:eight(w2, "g", [T, T + s, s * 100 / p, T - p, w2 + p]),
+          ex:"食塩水 " + T + "g − 食塩 " + f(s) + "g ＝ 水 " + f(w2) + "g" }; });
+    level(1, "r1_youkaido", "溶解度と結晶",
+      "とけきれなくなって出てくる結晶の質量 ＝（高い温度でとけていた量）−（低い温度でとける量）。水の量が100gでないときは、比例で考える。",
+      "水が50gのときは、100gのときの量を半分にする。そのまま引き算してしまうまちがいが多い。",
+      function(){
+        var pairs = [["硝酸カリウム", 60, 109, 20, 32], ["硝酸カリウム", 40, 64, 20, 32], ["硝酸カリウム", 60, 109, 40, 64], ["ミョウバン", 60, 57, 20, 11], ["ミョウバン", 40, 24, 20, 11], ["ミョウバン", 80, 321, 40, 24]];
+        var P = pk(pairs), water = pk([50, 100, 200]), k = water / 100, out = (P[2] - P[4]) * k;
+        return { q:P[0] + "は、水100g に " + P[1] + "℃で " + P[2] + "g、" + P[3] + "℃で " + P[4] + "g までとける。水 " + water + "g に " + P[1] + "℃で " + f(P[2] * k) + "g とかした水溶液を " + P[3] + "℃まで冷やすと、何 g の結晶が出てくる？",
+          ch:eight(out, "g", [P[2] - P[4], P[4] * k, P[2] * k, (P[2] - P[4]) * 2, (P[2] + P[4]) * k]),
+          ex:"水 " + water + "g では、" + P[3] + "℃で " + f(P[4] * k) + "g までとける。" + f(P[2] * k) + " − " + f(P[4] * k) + " ＝ " + f(out) + "g" }; }, 12);
+    level(1, "r1_atsuryoku", "圧力",
+      "圧力〔Pa〕＝ 面を垂直におす力〔N〕÷ 力がはたらく面積〔m²〕。100g の物体にはたらく重力が 1N。1m² ＝ 10000cm²。",
+      "面積を cm² のままわってしまうまちがいが多い。cm² は m² に直してから計算する。",
+      function(){
+        var kg = pk([0.6, 1.2, 2, 3, 4, 6, 8, 12]), N = kg * 10, a = pk([2, 4, 5, 10, 20]), b = pk([5, 10, 20, 25, 40]), cm2 = a * b, m2 = cm2 / 10000, P = N / m2;
+        if(P !== Math.round(P)) return null;
+        return { q:"質量 " + f(kg) + "kg の直方体を、" + a + "cm × " + b + "cm の面を下にして置いた。床が受ける圧力は？", ch:eight(P, "Pa", [N / cm2, kg / m2, N * m2, P / 10, P * 10, N / (cm2 / 100)]),
+          ex:"重力は " + f(N) + "N。面積は " + cm2 + "cm² ＝ " + f(m2, 4) + "m²。" + f(N) + " ÷ " + f(m2, 4) + " ＝ " + P + "Pa" }; });
+    level(1, "r1_bane", "ばねののび（フックの法則）",
+      "ばねののびは、ばねを引く力の大きさに比例する。100g のおもりにはたらく重力は 1N。ばねの長さ ＝ もとの長さ ＋ のび。",
+      "「のび」と「ばねの長さ」を取りちがえやすい。問題がどちらを聞いているかを確かめる。",
+      function(){
+        var per = pk([0.5, 1, 1.5, 2, 2.5, 3, 4]), g = pk([100, 150, 200, 300, 400, 500, 600]), N = g / 100, x = per * N, L0 = pk([5, 8, 10, 12, 15]), t = ri(0, 1);
+        if(t === 0) return { q:"1N の力で " + f(per) + "cm のびるばねに、" + g + "g のおもりをつるした。ばねののびは？", ch:eight(x, "cm", [per * g, x + L0, per / N, N, x / 2]),
+          ex:g + "g のおもりにはたらく重力は " + f(N) + "N。" + f(per) + "cm × " + f(N) + " ＝ " + f(x) + "cm" };
+        return { q:"もとの長さ " + L0 + "cm で、1N の力で " + f(per) + "cm のびるばねに、" + g + "g のおもりをつるした。ばねの長さは？", ch:eight(L0 + x, "cm", [x, L0 * N, L0 + per, L0 + per * g / 10, (L0 + per) * N]),
+          ex:"のびは " + f(per) + " × " + f(N) + " ＝ " + f(x) + "cm。長さは " + L0 + " ＋ " + f(x) + " ＝ " + f(L0 + x) + "cm" }; });
+    level(1, "r1_oto", "音の速さ",
+      "距離 ＝ 速さ × 時間。音が反射してもどってくるときは、音は往復しているので、片道の距離は（速さ×時間）÷2。",
+      "反射の問題で 2 でわるのを忘れやすい。かみなりの問題は、光はすぐに届くとして、音が届くまでの時間を使う。",
+      function(){
+        var v = 340, t = ri(0, 1);
+        if(t === 0){ var s = pk([2, 3, 4, 5, 6, 8, 10, 1.5, 2.5]), d = v * s;
+          return { q:"いなずまが光ってから " + f(s) + "秒後に、かみなりの音が聞こえた。音の速さを 340m/s とすると、かみなりまでの距離は？", ch:eight(d, "m", [d / 2, v / s, d * 2, s * 34, d + v]),
+            ex:"340m/s × " + f(s) + "秒 ＝ " + f(d) + "m" }; }
+        var s2 = pk([1, 2, 3, 4, 5, 6, 0.5, 1.5]), d2 = v * s2 / 2;
+        return { q:"がけに向かって大きな声を出すと、" + f(s2) + "秒後にこだまが聞こえた。音の速さを 340m/s とすると、がけまでの距離は？", ch:eight(d2, "m", [v * s2, v / s2, d2 / 2, v * s2 * 2, d2 + v]),
+          ex:"音は往復しているので、340 × " + f(s2) + " ÷ 2 ＝ " + f(d2) + "m" }; });
+    level(1, "r1_jishin", "地震の波（P波・S波）",
+      "波が届くまでの時間 ＝ 震源からの距離 ÷ 波の速さ。初期微動継続時間（S波とP波が届いた時間の差）は、震源からの距離に比例する。",
+      "P波のほうが速い。初期微動継続時間は「S波が届くまでの時間 − P波が届くまでの時間」で、速さの差でわるのではない。",
+      function(){
+        var vs = pk([[6, 3], [8, 4], [6, 4], [7.5, 5]]), vp = vs[0], vS = vs[1], d = pk([24, 36, 48, 60, 72, 96, 120, 144]), tp = d / vp, ts = d / vS, dt = ts - tp, t = ri(0, 1);
+        if(tp !== Math.round(tp * 10) / 10 || ts !== Math.round(ts * 10) / 10) return null;
+        if(t === 0) return { q:"P波の速さが " + vp + "km/s、S波の速さが " + vS + "km/s のとき、震源から " + d + "km の地点の初期微動継続時間は？", ch:eight(dt, "秒", [ts, tp, d / (vp - vS), ts + tp, d / (vp + vS)]),
+          ex:"S波は " + d + "÷" + vS + "＝" + f(ts) + "秒、P波は " + d + "÷" + vp + "＝" + f(tp) + "秒。差は " + f(dt) + "秒" };
+        var d2 = d * 2, dt2 = dt * 2;
+        return { q:"ある地震で、震源から " + d + "km の地点の初期微動継続時間は " + f(dt) + "秒だった。初期微動継続時間が " + f(dt2) + "秒の地点は、震源から何 km？", ch:eight(d2, "km", [d / 2, d + dt2, d * dt2, d + dt, d * 3]),
+          ex:"初期微動継続時間は震源からの距離に比例する。" + f(dt2) + "秒は " + f(dt) + "秒の2倍なので、" + d + " × 2 ＝ " + d2 + "km" }; });
+
+    /* ---- 中2 ---- */
+    level(2, "r2_ohm", "オームの法則",
+      "電圧〔V〕＝ 抵抗〔Ω〕× 電流〔A〕。電流 ＝ 電圧 ÷ 抵抗、抵抗 ＝ 電圧 ÷ 電流。1A ＝ 1000mA。",
+      "mA を A に直さずに計算するまちがいが多い。300mA は 0.3A。",
+      function(){
+        var Rr = pk([2, 4, 5, 6, 10, 12, 15, 20, 30]), I = pk([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5]), V = Rr * I, t = ri(0, 2);
+        if(V !== Math.round(V * 10) / 10) return null;
+        if(t === 0) return { q:Rr + "Ω の抵抗に " + f(I) + "A の電流が流れている。抵抗にかかる電圧は？", ch:eight(V, "V", [Rr / I, I / Rr, Rr + I, V * 10, V / 10]),
+          ex:Rr + "Ω × " + f(I) + "A ＝ " + f(V) + "V" };
+        if(t === 1) return { q:Rr + "Ω の抵抗に " + f(V) + "V の電圧をかけた。流れる電流は何 mA？", ch:eight(I * 1000, "mA", [I, V * Rr, Rr / V * 1000, I * 100, I * 10000]),
+          ex:f(V) + "V ÷ " + Rr + "Ω ＝ " + f(I) + "A ＝ " + f(I * 1000) + "mA" };
+        return { q:"ある抵抗に " + f(V) + "V の電圧をかけると、" + f(I * 1000) + "mA の電流が流れた。この抵抗は何 Ω？", ch:eight(Rr, "Ω", [V / (I * 1000), V * I, I / V, Rr * 10, Rr / 10, V * I * 1000]),
+          ex:f(I * 1000) + "mA ＝ " + f(I) + "A。" + f(V) + "V ÷ " + f(I) + "A ＝ " + Rr + "Ω" }; });
+    level(2, "r2_gosei", "直列・並列回路の抵抗",
+      "直列回路の全体の抵抗 ＝ 各抵抗の和。並列回路の全体の抵抗は、どの抵抗よりも小さくなる（2つなら R₁×R₂÷（R₁＋R₂））。",
+      "並列回路でも抵抗をたしてしまうまちがいが多い。並列では、全体の抵抗は1つ1つの抵抗より小さい。",
+      function(){
+        var P = pk([[6, 3, 2], [12, 6, 4], [20, 30, 12], [10, 10, 5], [4, 12, 3], [15, 10, 6], [30, 60, 20], [20, 20, 10]]), a = P[0], b = P[1], par = P[2], V = pk([6, 12, 3, 9, 24]), t = ri(0, 2);
+        if(t === 0) return { q:a + "Ω と " + b + "Ω の抵抗を直列につないだ。回路全体の抵抗は？", ch:eight(a + b, "Ω", [par, a * b, Math.abs(a - b), (a + b) / 2, a * b / 2]),
+          ex:"直列なので " + a + " ＋ " + b + " ＝ " + (a + b) + "Ω" };
+        if(t === 1) return { q:a + "Ω と " + b + "Ω の抵抗を並列につないだ。回路全体の抵抗は？", ch:eight(par, "Ω", [a + b, a * b, Math.abs(a - b), (a + b) / 2, par * 2]),
+          ex:"並列なので " + a + "×" + b + "÷（" + a + "＋" + b + "）＝ " + par + "Ω" };
+        var I = V / (a + b);
+        return { q:a + "Ω と " + b + "Ω の抵抗を直列につなぎ、電源の電圧を " + V + "V にした。回路に流れる電流は？", ch:eight(I, "A", [V / par, V / a, V / b, V * (a + b), V / a + V / b]),
+          ex:"全体の抵抗は " + (a + b) + "Ω。" + V + " ÷ " + (a + b) + " ＝ " + f(I) + "A" }; });
+    level(2, "r2_denryoku", "電力・電力量・熱量",
+      "電力〔W〕＝ 電圧〔V〕× 電流〔A〕。電力量〔J〕＝ 電力〔W〕× 時間〔秒〕、電力量〔Wh〕＝ 電力〔W〕× 時間〔時間〕。",
+      "J を求めるときは時間を「秒」に、Wh を求めるときは「時間」に直す。分のまま計算するまちがいが多い。",
+      function(){
+        var t = ri(0, 2);
+        if(t === 0){ var V = pk([3, 6, 12, 100]), I = pk([0.5, 1, 1.5, 2, 3, 4, 5, 6]), W = V * I;
+          return { q:V + "V の電圧で " + f(I) + "A の電流が流れる電熱線の電力は？", ch:eight(W, "W", [V / I, I / V, V + I, W * 60, W / 2]), ex:V + "V × " + f(I) + "A ＝ " + f(W) + "W" }; }
+        if(t === 1){ var W1 = pk([6, 9, 12, 18, 20, 30, 40]), m = pk([2, 5, 10, 15, 20]), J = W1 * m * 60;
+          return { q:W1 + "W の電熱線に " + m + "分間電流を流した。発生した熱量（電力量）は？", ch:eight(J, "J", [W1 * m, W1 * m * 3600, J / 10, W1 * 60, J * 2]), ex:m + "分 ＝ " + m * 60 + "秒。" + W1 + "W × " + m * 60 + "秒 ＝ " + J + "J" }; }
+        var W2 = pk([600, 800, 1000, 1200, 1500]), h = pk([0.5, 1, 1.5, 2, 3]), Wh = W2 * h;
+        return { q:W2 + "W のドライヤーを " + f(h) + "時間使った。電力量は何 Wh？", ch:eight(Wh, "Wh", [W2 / h, W2 * h * 60, W2 * h * 3600, Wh / 1000, W2 + h]), ex:W2 + "W × " + f(h) + "時間 ＝ " + f(Wh) + "Wh" }; });
+    level(2, "r2_kagaku", "化学変化と質量の割合",
+      "銅と、結びつく酸素の質量の比は 4：1（酸化銅は 5）。マグネシウムと酸素の比は 3：2（酸化マグネシウムは 5）。",
+      "「結びついた酸素の質量」と「できた酸化物の質量」を取りちがえやすい。酸化物の質量 ＝ もとの金属 ＋ 結びついた酸素。",
+      function(){
+        var t = ri(0, 3);
+        if(t < 2){ var cu = pk([0.8, 1.2, 1.6, 2.0, 2.4, 3.2, 4.0, 6.0]), o = cu / 4, ox = cu * 5 / 4;
+          if(t === 0) return { q:"銅 " + f(cu) + "g を十分に加熱すると、何 g の酸化銅ができる？（銅：酸素 ＝ 4：1 で結びつく）", ch:eight(ox, "g", [o, cu * 4, cu + 1, cu * 3 / 2, cu * 5 / 3]), ex:"結びつく酸素は " + f(cu) + "÷4 ＝ " + f(o) + "g。酸化銅は " + f(cu) + "＋" + f(o) + " ＝ " + f(ox) + "g" };
+          return { q:"銅 " + f(cu) + "g を十分に加熱した。銅と結びついた酸素は何 g？（銅：酸素 ＝ 4：1 で結びつく）", ch:eight(o, "g", [ox, cu * 4, cu / 5, cu * 2 / 3, cu / 2]), ex:f(cu) + " ÷ 4 ＝ " + f(o) + "g" }; }
+        var mg = pk([0.6, 0.9, 1.2, 1.5, 1.8, 2.4, 3.0, 3.6]), o2 = mg * 2 / 3, ox2 = mg * 5 / 3;
+        if(t === 2) return { q:"マグネシウム " + f(mg) + "g を十分に加熱すると、何 g の酸化マグネシウムができる？（マグネシウム：酸素 ＝ 3：2 で結びつく）", ch:eight(ox2, "g", [o2, mg * 5 / 4, mg * 3 / 2, mg + 2, mg / 3]), ex:"結びつく酸素は " + f(mg) + "×2÷3 ＝ " + f(o2) + "g。" + f(mg) + "＋" + f(o2) + " ＝ " + f(ox2) + "g" };
+        return { q:"マグネシウムを十分に加熱すると、酸化マグネシウムが " + f(ox2) + "g できた。もとのマグネシウムは何 g？（マグネシウム：酸素 ＝ 3：2 で結びつく）", ch:eight(mg, "g", [o2, ox2 * 2 / 5, ox2 * 3 / 2, ox2 * 4 / 5, ox2 - 2]), ex:"酸化マグネシウムの 3/5 がマグネシウム。" + f(ox2) + "×3÷5 ＝ " + f(mg) + "g" }; });
+    level(2, "r2_shitsudo", "湿度",
+      "湿度〔%〕＝ 空気1m³中にふくまれる水蒸気の量 ÷ その気温での飽和水蒸気量 × 100。水蒸気の量が飽和水蒸気量と等しくなる温度が露点。",
+      "分子と分母を逆にしやすい。分母は「その気温で最大ふくむことができる量（飽和水蒸気量）」。",
+      function(){
+        var T = pk([[10, 9.4], [15, 12.8], [20, 17.3], [25, 23.1], [30, 30.4]]), t = ri(0, 1);
+        if(t === 0){ var p = pk([40, 50, 60, 70, 80, 90]), w = Math.round(T[1] * p / 10) / 10, hp = Math.round(w / T[1] * 100);
+          return { q:"気温 " + T[0] + "℃（飽和水蒸気量 " + T[1] + "g/m³）の空気 1m³ に、水蒸気が " + f(w, 1) + "g ふくまれている。湿度は約何 %？（整数で）", ch:eight(hp, "%", [Math.round(T[1] / w * 100), Math.round(T[1] - w), Math.round(w), 100 - hp, hp + 10]), ex:f(w, 1) + " ÷ " + T[1] + " × 100 ≒ " + hp + "%" }; }
+        var rows = [[10, 9.4], [15, 12.8], [20, 17.3], [25, 23.1], [30, 30.4]], hi = pk(rows.slice(1)), lo = pk(rows.filter(function(r){ return r[0] < hi[0]; }));
+        return { q:"気温 " + hi[0] + "℃ の空気 1m³ に、水蒸気が " + lo[1] + "g ふくまれている。この空気の露点は？（飽和水蒸気量：10℃ 9.4g、15℃ 12.8g、20℃ 17.3g、25℃ 23.1g、30℃ 30.4g）",
+          ch:eight(lo[0], "℃", [hi[0], hi[0] - lo[0], Math.round(lo[1]), hi[0] + 5, lo[0] + 5, lo[0] - 5, Math.round(hi[1])], 0),
+          ex:"飽和水蒸気量が " + lo[1] + "g/m³ になる温度が露点なので、" + lo[0] + "℃" }; });
+
+    /* ---- 中3 ---- */
+    level(3, "r3_shigoto", "仕事と仕事率",
+      "仕事〔J〕＝ 力の大きさ〔N〕× 力の向きに動いた距離〔m〕。仕事率〔W〕＝ 仕事〔J〕÷ かかった時間〔秒〕。動滑車を使うと、力は半分、引く距離は2倍（仕事は同じ＝仕事の原理）。",
+      "距離を cm のまま計算するまちがいが多い。m に直す。動滑車では、力が半分になっても仕事の大きさは変わらない。",
+      function(){
+        var t = ri(0, 2), kg = pk([1, 2, 3, 4, 5, 6, 8, 10]), N = kg * 10, cm = pk([50, 80, 100, 120, 150, 200, 300]), m = cm / 100, J = N * m;
+        if(t === 0) return { q:"質量 " + kg + "kg の物体を、ゆっくり " + cm + "cm 持ち上げた。このときの仕事は？", ch:eight(J, "J", [N * cm, kg * m, J * 2, J / 2, kg * cm]), ex:"力は " + N + "N、距離は " + f(m) + "m。" + N + " × " + f(m) + " ＝ " + f(J) + "J" };
+        if(t === 1){ var s = pk([2, 4, 5, 10]), W = J / s; return { q:"質量 " + kg + "kg の物体を " + cm + "cm 持ち上げるのに " + s + "秒かかった。仕事率は？", ch:eight(W, "W", [J * s, N * cm / s, J, s / J, W * 10]), ex:"仕事は " + f(J) + "J。" + f(J) + " ÷ " + s + " ＝ " + f(W) + "W" }; }
+        return { q:"動滑車を1つ使って、質量 " + kg + "kg の物体を " + cm + "cm 持ち上げた。ひもを引く力は何 N？（滑車とひもの重さは考えない）", ch:eight(N / 2, "N", [N, N * 2, kg / 2, kg, N / 4]), ex:"動滑車では力は半分。" + N + "N ÷ 2 ＝ " + f(N / 2) + "N（そのかわり、引く距離は " + f(cm * 2) + "cm になる）" }; });
+    level(3, "r3_hayasa", "物体の運動と速さ",
+      "平均の速さ ＝ 移動した距離 ÷ かかった時間。1m/s は 3.6km/h（1時間＝3600秒、1km＝1000m）。",
+      "距離と時間の単位をそろえずに計算するまちがいが多い。km/h と m/s の直し方は「×3.6」「÷3.6」。",
+      function(){
+        var t = ri(0, 2);
+        if(t === 0){ var cm = pk([30, 45, 60, 80, 90, 120, 150]), s = pk([0.5, 1, 1.5, 2, 3, 0.3, 0.6]), v = cm / s; if(v !== Math.round(v)) return null;
+          return { q:"台車が " + cm + "cm を " + f(s) + "秒で進んだ。この間の平均の速さは？", ch:eight(v, "cm/s", [cm * s, s / cm, v / 100, v * 10, cm + s]), ex:cm + "cm ÷ " + f(s) + "秒 ＝ " + v + "cm/s" }; }
+        if(t === 1){ var ms = pk([5, 10, 15, 20, 25, 30]), kh = ms * 3.6; return { q:ms + "m/s は、時速何 km？", ch:eight(kh, "km/h", [ms / 3.6, ms * 60, ms * 3600, ms * 6, ms * 36]), ex:ms + " × 3.6 ＝ " + f(kh) + "km/h" }; }
+        var kh2 = pk([36, 54, 72, 90, 108]), ms2 = kh2 / 3.6;
+        return { q:"時速 " + kh2 + "km は、秒速何 m？", ch:eight(ms2, "m/s", [kh2 * 3.6, kh2 / 60, kh2 * 1000 / 60, kh2 / 6, kh2 / 36]), ex:kh2 + " ÷ 3.6 ＝ " + f(ms2) + "m/s" }; });
+    level(3, "r3_furyoku", "水圧と浮力",
+      "浮力 ＝（空気中でのばねばかりの値）−（水中でのばねばかりの値）。物体全体が水中にあるとき、深さを変えても浮力の大きさは変わらない。",
+      "浮力を水中での値そのものと考えてしまうまちがいが多い。浮力は「軽くなった分」。",
+      function(){
+        var a = pk([1.2, 1.5, 2.0, 2.4, 3.0, 3.6, 4.5, 5.0]), b = Math.round(a * pk([0.4, 0.5, 0.6, 0.7, 0.75, 0.8]) * 10) / 10, fz = Math.round((a - b) * 10) / 10, t = ri(0, 1);
+        if(fz <= 0 || b <= 0) return null;
+        if(t === 0) return { q:"ばねばかりにつるした物体は、空気中で " + f(a) + "N、全体を水中に入れると " + f(b) + "N を示した。物体にはたらく浮力は？", ch:eight(fz, "N", [b, a, a + b, b / a, fz * 2]), ex:f(a) + " − " + f(b) + " ＝ " + f(fz) + "N" };
+        return { q:"空気中で " + f(a) + "N の物体を、ばねばかりにつるして全体を水中に入れると、浮力が " + f(fz) + "N はたらいた。ばねばかりの値は？", ch:eight(b, "N", [a + fz, fz, a, a / fz, b / 2]), ex:f(a) + " − " + f(fz) + " ＝ " + f(b) + "N" }; }, 12);
+    level(3, "r3_iden", "遺伝の規則性",
+      "Aa どうしをかけ合わせると、子の遺伝子の組み合わせは AA：Aa：aa ＝ 1：2：1。A が顕性（優性）のとき、形質の比は 顕性：潜性 ＝ 3：1。",
+      "遺伝子の組み合わせの比（1：2：1）と、形の比（3：1）を取りちがえやすい。Aa は顕性の形になる。",
+      function(){
+        var tot = pk([400, 800, 1200, 600, 1000, 2000]), t = ri(0, 2);
+        if(t === 0) return { q:"丸い種子（顕性）の遺伝子 Aa をもつエンドウどうしをかけ合わせ、" + tot + "個の種子ができた。丸い種子はおよそ何個？", ch:eight(tot * 3 / 4, "個", [tot / 4, tot / 2, tot, tot * 2 / 3, tot / 3], 0), ex:"丸：しわ ＝ 3：1 なので、" + tot + " × 3/4 ＝ " + tot * 3 / 4 + "個" };
+        if(t === 1) return { q:"丸い種子（顕性）の遺伝子 Aa をもつエンドウどうしをかけ合わせ、" + tot + "個の種子ができた。遺伝子の組み合わせが Aa の種子はおよそ何個？", ch:eight(tot / 2, "個", [tot / 4, tot * 3 / 4, tot, tot / 3, tot * 2 / 3], 0), ex:"AA：Aa：aa ＝ 1：2：1 なので、" + tot + " × 2/4 ＝ " + tot / 2 + "個" };
+        return { q:"丸い種子（顕性）の遺伝子 Aa をもつエンドウどうしをかけ合わせ、" + tot + "個の種子ができた。しわのある種子はおよそ何個？", ch:eight(tot / 4, "個", [tot * 3 / 4, tot / 2, tot / 3, tot, tot * 2 / 3], 0), ex:"丸：しわ ＝ 3：1 なので、" + tot + " × 1/4 ＝ " + tot / 4 + "個" }; }, 12);
+
+    [1,2,3].forEach(function(g){
+      var levels = LV.filter(function(x){ return x.g===g; }).map(function(x){ return x.lv; }).filter(function(l){ return l.questions.length >= 8; });
+      runits.push({ id:"jhrc_" + g, name:"理科の計算（中" + g + "の目安）", levelNote:levels.map(function(l){ return l.name.replace(/（.*）/, ""); }).join("・"), levels:levels });
+    });
+  })();
+
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = {"class": ["glass", "コップ・ガラス"], "teacher": ["teach", "教える"], "friend": ["friendly", "友好的な・人なつこい"], "father": ["gather", "集まる・集める"], "mother": ["other", "ほかの"], "grandfather": ["grandmother", "祖母"], "grandmother": ["grandfather", "祖父"], "math": ["bath", "入浴・ふろ"], "chair": ["hair", "かみの毛"], "letter": ["better", "よりよい"], "name": ["game", "試合・ゲーム"], "word": ["world", "世界"], "page": ["cage", "鳥かご・おり"], "morning": ["meaning", "意味"], "night": ["right", "正しい・右の"], "week": ["weak", "弱い"], "month": ["mouth", "口"], "year": ["hear", "聞こえる"], "hour": ["four", "4"], "lunch": ["launch", "打ち上げる・開始する"], "dinner": ["winner", "勝者"], "food": ["good", "よい"], "water": ["later", "あとで"], "bread": ["read", "読む"], "rice": ["ride", "（乗り物に）乗る"], "sport": ["short", "短い・背が低い"], "team": ["tear", "引きさく"], "player": ["play", "（スポーツを）する・（楽器を）演奏する"], "game": ["name", "名前"], "park": ["pork", "ぶた肉"], "station": ["situation", "状況"], "store": ["story", "物語・話"], "house": ["horse", "馬"], "room": ["roof", "屋根"], "town": ["down", "下へ"], "country": ["count", "数える"], "world": ["word", "単語・言葉"], "tree": ["free", "ひまな・自由な"], "fish": ["wish", "願う"], "bike": ["like", "好きである"], "train": ["rain", "雨"], "money": ["monkey", "さる"], "present": ["pretend", "ふりをする"], "party": ["part", "部分"], "season": ["reason", "理由"], "fall": ["call", "電話する・呼ぶ"], "winter": ["winner", "勝者"], "weather": ["whether", "〜かどうか"], "rain": ["train", "電車・列車"], "snow": ["know", "知っている"], "song": ["sing", "歌う"], "movie": ["move", "動く・動かす・引っこす"], "shrine": ["shine", "かがやく"], "have": ["save", "救う・節約する"], "like": ["bike", "自転車"], "play": ["player", "選手"], "read": ["bread", "パン"], "write": ["writer", "作家"], "speak": ["steak", "ステーキ"], "listen": ["list", "一覧表・リスト"], "hear": ["year", "年"], "look": ["cook", "料理する"], "watch": ["catch", "つかまえる"], "come": ["home", "家へ・家に"], "make": ["take", "取る・連れていく"], "take": ["make", "作る"], "give": ["live", "住む"], "know": ["snow", "雪"], "think": ["thing", "もの・こと"], "want": ["wait", "待つ"], "need": ["feed", "えさをやる"], "live": ["like", "好きである"], "cook": ["look", "見る（目を向ける）"], "clean": ["clear", "はっきりした・すんだ"], "wash": ["wish", "願う"], "close": ["lose", "負ける・失う"], "stand": ["sand", "砂"], "walk": ["wall", "かべ"], "sing": ["song", "歌"], "start": ["star", "星"], "practice": ["practical", "実用的な"], "teach": ["teacher", "先生"], "learn": ["earn", "（お金を）かせぐ"], "tell": ["tall", "背が高い"], "call": ["fall", "秋"], "wait": ["want", "ほしい"], "stay": ["star", "星"], "meet": ["meat", "肉"], "find": ["kind", "親切な"], "love": ["live", "住む"], "sleep": ["sheep", "ヒツジ"], "carry": ["curry", "カレー"], "catch": ["watch", "（じっと）見る・観察する"], "leave": ["weave", "織る"], "small": ["smell", "においがする・においをかぐ"], "long": ["song", "歌"], "short": ["sport", "スポーツ"], "tall": ["fall", "秋"], "good": ["food", "食べ物"], "free": ["tree", "木"], "cold": ["hold", "手に持つ・開催する"], "warm": ["farm", "農場"], "cool": ["cook", "料理する"], "cute": ["cure", "（病気を）治す"], "kind": ["find", "見つける"], "easy": ["east", "東"], "fast": ["last", "最後の・この前の"], "early": ["nearly", "ほとんど・もう少しで"], "late": ["plate", "皿（取り皿）"], "every": ["very", "とても"], "other": ["mother", "母"], "right": ["night", "夜"], "left": ["lift", "持ち上げる"], "very": ["every", "毎〜・すべての"], "really": ["real", "本当の・現実の"], "usually": ["usual", "いつもの"], "never": ["fever", "熱（体の）"], "here": ["there", "そこに"], "there": ["here", "ここに"], "then": ["when", "いつ"], "again": ["against", "〜に反対して・〜に対して"], "soon": ["moon", "月（天体の）"], "from": ["frog", "カエル"], "with": ["wish", "願う"], "near": ["year", "年"], "what": ["that", "〜ということ"], "whose": ["whole", "全体の"], "when": ["then", "そのとき・それから"], "where": ["here", "ここに"], "horse": ["house", "家・住宅"], "monkey": ["money", "お金"], "bear": ["year", "年"], "mouse": ["house", "家・住宅"], "sheep": ["sleep", "眠る"], "apple": ["apply", "申しこむ・あてはめる"], "grape": ["grade", "学年・成績"], "peach": ["teach", "教える"], "meat": ["meet", "出会う"], "pork": ["park", "公園"], "cake": ["make", "作る"], "salt": ["sale", "販売・特売"], "head": ["read", "読む"], "face": ["race", "競走・人種"], "hair": ["chair", "いす"], "nose": ["lose", "負ける・失う"], "foot": ["food", "食べ物"], "finger": ["singer", "歌手"], "shoulder": ["should", "〜すべきである"], "shirt": ["short", "短い・背が低い"], "shoe": ["show", "見せる・示す"], "ball": ["fall", "秋"], "ruler": ["rule", "規則・ルール"], "clock": ["lock", "かぎをかける"], "table": ["able", "〜できる"], "door": ["poor", "貧しい・かわいそうな"], "window": ["wind", "風"], "wall": ["fall", "秋"], "floor": ["flood", "洪水"], "bath": ["math", "数学"], "glass": ["class", "授業・クラス"], "plate": ["late", "おくれた・おそい"], "doll": ["dollar", "ドル"], "baseball": ["basketball", "バスケットボール"], "basketball": ["baseball", "野球"], "bakery": ["bake", "（オーブンで）焼く"], "bank": ["back", "もとへ・後ろへ"], "farm": ["warm", "あたたかい"], "beach": ["teach", "教える"], "lake": ["like", "好きである"], "corner": ["corn", "トウモロコシ"], "moon": ["soon", "すぐに"], "star": ["start", "始める"], "cloud": ["cloudy", "くもった"], "wind": ["find", "見つける"], "farmer": ["farm", "農場"], "singer": ["sing", "歌う"], "writer": ["write", "書く"], "aunt": ["hunt", "狩りをする"], "wife": ["life", "生活・生命・人生"], "idea": ["ideal", "理想的な"], "thing": ["think", "思う・考える"], "place": ["plate", "皿（取り皿）"], "ride": ["rice", "米・ごはん"], "kick": ["sick", "病気の"], "push": ["rush", "急いで行く"], "pull": ["full", "いっぱいの"], "turn": ["burn", "燃える・燃やす"], "stop": ["shop", "店"], "move": ["movie", "映画"], "hope": ["home", "家へ・家に"], "wish": ["fish", "魚"], "sell": ["tell", "伝える・話して聞かせる"], "send": ["lend", "貸す"], "lend": ["send", "送る"], "wear": ["year", "年"], "grow": ["growth", "成長"], "plant": ["plane", "飛行機"], "paint": ["point", "指さす"], "count": ["country", "国・いなか"], "spell": ["sell", "売る"], "enter": ["center", "中心・センター"], "miss": ["kiss", "キスする"], "lose": ["close", "閉める"], "feel": ["feed", "えさをやる"], "mean": ["meat", "肉"], "green": ["greet", "あいさつする"], "white": ["write", "書く"], "black": ["back", "もとへ・後ろへ"], "pink": ["pick", "つみ取る・選ぶ"], "nice": ["rice", "米・ごはん"], "great": ["greet", "あいさつする"], "fine": ["find", "見つける"], "sunny": ["funny", "おかしい・おもしろい"], "cloudy": ["cloud", "雲"], "rainy": ["rain", "雨"], "snowy": ["snow", "雪"], "windy": ["wind", "風"], "sweet": ["sweep", "掃く"], "hard": ["card", "カード"], "soft": ["sofa", "ソファー"], "light": ["night", "夜"], "dark": ["park", "公園"], "noisy": ["noise", "物音・そう音"], "rich": ["rice", "米・ごはん"], "poor": ["door", "ドア"], "sick": ["kick", "ける"], "sleepy": ["sleep", "眠る"], "thirsty": ["thirty", "30"], "sure": ["cure", "（病気を）治す"], "ready": ["read", "読む"], "last": ["fast", "速い"], "next": ["nest", "巣"], "well": ["tell", "伝える・話して聞かせる"], "just": ["must", "〜しなければならない"], "still": ["skill", "技能・腕前"], "home": ["come", "来る"], "down": ["town", "町"], "back": ["bank", "銀行"], "around": ["ground", "地面・グラウンド"], "across": ["cross", "横切る・わたる"], "along": ["long", "長い"], "through": ["though", "〜だけれども"], "three": ["tree", "木"], "four": ["hour", "1時間"], "five": ["give", "与える"], "seven": ["even", "〜でさえ"], "eight": ["night", "夜"], "nine": ["nice", "すてきな"], "thirty": ["thirsty", "のどがかわいた"], "ninety": ["nine", "9"], "noon": ["soon", "すぐに"], "life": ["like", "好きである"], "concert": ["contest", "コンテスト"], "frog": ["from", "〜から"], "snake": ["shake", "ふる・ゆれる"], "whale": ["while", "〜する間に"], "duck": ["luck", "運・幸運"], "rose": ["nose", "鼻"], "corn": ["corner", "角（かど）"], "steak": ["speak", "話す"], "curry": ["carry", "運ぶ"], "cookie": ["cook", "料理する"], "dessert": ["desert", "砂漠"], "spoon": ["soon", "すぐに"], "fork": ["pork", "ぶた肉"], "bowl": ["boil", "ゆでる・わかす"], "towel": ["tower", "塔"], "sweater": ["speaker", "話し手・スピーカー"], "coat": ["cost", "（費用が）かかる"], "skirt": ["shirt", "シャツ"], "glasses": ["glass", "コップ・ガラス"], "racket": ["jacket", "上着・ジャケット"], "goal": ["coal", "石炭"], "card": ["hard", "かたい・難しい・熱心な"], "show": ["snow", "雪"], "bring": ["ring", "鳴る・鳴らす"], "break": ["bread", "パン"], "join": ["coin", "硬貨"], "worry": ["sorry", "すまなく思って・残念で"], "spend": ["send", "送る"], "travel": ["traveler", "旅行者"], "book": ["look", "見る（目を向ける）"], "talk": ["walk", "歩く"], "clothes": ["cloth", "布"], "plane": ["plate", "皿（取り皿）"], "police": ["polite", "礼儀正しい"], "zero": ["hero", "英雄・ヒーロー"], "half": ["hall", "ホール・会館"], "butter": ["better", "よりよい"], "bean": ["bear", "くま"], "tail": ["tall", "背が高い"], "lady": ["lazy", "なまけた"], "prince": ["princess", "王女"], "princess": ["prince", "王子"], "dollar": ["doll", "人形"], "tent": ["test", "試験・テスト"], "note": ["nose", "鼻"], "touch": ["tough", "きつい・たくましい"], "brush": ["rush", "急いで行く"], "both": ["bath", "入浴・ふろ"], "some": ["come", "来る"], "each": ["teach", "教える"], "more": ["move", "動く・動かす・引っこす"], "most": ["must", "〜しなければならない"], "better": ["letter", "手紙・文字"], "best": ["rest", "休む"], "plan": ["play", "（スポーツを）する・（楽器を）演奏する"], "change": ["chance", "機会"], "collect": ["connect", "つなぐ"], "share": ["shape", "形"], "save": ["have", "持っている・食べる"], "hold": ["cold", "寒い・冷たい"], "keep": ["deep", "深い"], "hurt": ["hunt", "狩りをする"], "reach": ["teach", "教える"], "wake": ["make", "作る"], "fight": ["night", "夜"], "kill": ["will", "〜だろう・〜するつもりだ"], "pick": ["kick", "ける"], "pass": ["past", "〜を過ぎて"], "point": ["paint", "（絵の具で）かく・ペンキをぬる"], "reason": ["season", "季節"], "work": ["word", "単語・言葉"], "story": ["store", "店"], "culture": ["cultural", "文化の"], "price": ["rice", "米・ごはん"], "part": ["park", "公園"], "event": ["even", "〜でさえ"], "contest": ["concert", "演奏会・コンサート"], "chance": ["change", "変える・変わる"], "health": ["healthy", "健康な"], "heart": ["hear", "聞こえる"], "hand": ["hard", "かたい・難しい・熱心な"], "mouth": ["month", "月（暦の）"], "sound": ["round", "丸い"], "rule": ["ruler", "定規"], "accident": ["ancient", "古代の"], "fire": ["fine", "元気な・晴れた"], "peace": ["peach", "モモ"], "lesson": ["less", "より少ない"], "office": ["officer", "役人・警官"], "side": ["ride", "（乗り物に）乗る"], "different": ["difference", "ちがい"], "same": ["name", "名前"], "special": ["species", "（生物の）種"], "weak": ["week", "週"], "bright": ["right", "正しい・右の"], "safe": ["save", "救う・節約する"], "sorry": ["worry", "心配する"], "careful": ["carefully", "注意深く"], "surprised": ["surprise", "おどろき"], "interested": ["interest", "興味・関心"], "real": ["read", "読む"], "true": ["tree", "木"], "simple": ["sample", "見本・サンプル"], "full": ["fall", "秋"], "later": ["water", "水"], "finally": ["final", "最後の・決勝の"], "suddenly": ["sudden", "突然の"], "even": ["seven", "7"], "quickly": ["quick", "すばやい"], "carefully": ["careful", "注意深い"], "while": ["white", "白い"], "though": ["through", "〜を通りぬけて"], "that": ["what", "何"], "among": ["along", "〜に沿って"], "over": ["cover", "おおう"], "must": ["just", "ちょうど・ただ〜だけ"], "should": ["shoulder", "かた"], "will": ["wall", "かべ"], "promise": ["promote", "促進する"], "thank": ["think", "思う・考える"], "greet": ["green", "緑色の"], "guess": ["guest", "客（招かれた）"], "expect": ["expert", "専門家"], "rest": ["best", "最もよい"], "hurry": ["curry", "カレー"], "fill": ["fall", "秋"], "cover": ["over", "〜の上方に・〜をこえて"], "print": ["paint", "（絵の具で）かく・ペンキをぬる"], "order": ["border", "国境・境界"], "taste": ["waste", "むだにする"], "smell": ["small", "小さい"], "seem": ["seed", "種"], "cause": ["case", "場合・事例"], "lead": ["read", "読む"], "manage": ["manager", "経営者・監督"], "bite": ["bike", "自転車"], "burn": ["turn", "曲がる・回す"], "boil": ["bowl", "わん・どんぶり"], "bake": ["bike", "自転車"], "drop": ["crop", "作物"], "shout": ["short", "短い・背が低い"], "ring": ["sing", "歌う"], "shine": ["shrine", "神社"], "sink": ["sing", "歌う"], "melt": ["meet", "出会う"], "freeze": ["free", "ひまな・自由な"], "hunt": ["aunt", "おば"], "feed": ["need", "必要とする"], "marry": ["carry", "運ぶ"], "connect": ["concert", "演奏会・コンサート"], "cost": ["coat", "コート"], "earn": ["learn", "学ぶ・習い覚える"], "waste": ["taste", "味がする・味見する"], "explore": ["explode", "爆発する"], "cross": ["across", "〜を横切って"], "arrow": ["narrow", "せまい（はばが）"], "band": ["bank", "銀行"], "blood": ["flood", "洪水"], "boat": ["coat", "コート"], "brain": ["train", "電車・列車"], "captain": ["certain", "確かな・ある〜"], "center": ["enter", "入る"], "coin": ["corn", "トウモロコシ"], "college": ["collect", "集める"], "crowd": ["crowded", "混雑した"], "danger": ["anger", "いかり"], "date": ["late", "おくれた・おそい"], "difference": ["different", "ちがった・さまざまな"], "direction": ["director", "監督・責任者"], "dish": ["fish", "魚"], "exit": ["exist", "存在する"], "gate": ["game", "試合・ゲーム"], "gift": ["lift", "持ち上げる"], "glove": ["love", "愛する・大好きである"], "gold": ["good", "よい"], "grade": ["grape", "ブドウ"], "grass": ["glass", "コップ・ガラス"], "ground": ["around", "〜のまわりに"], "hall": ["fall", "秋"], "heat": ["hear", "聞こえる"], "hero": ["here", "ここに"], "hill": ["kill", "殺す"], "hole": ["hope", "望む"], "interest": ["interested", "興味をもった"], "internet": ["interest", "興味・関心"], "jacket": ["racket", "ラケット"], "king": ["sing", "歌う"], "land": ["lend", "貸す"], "leader": ["lead", "導く・連れていく"], "leaf": ["lead", "導く・連れていく"], "line": ["like", "好きである"], "list": ["listen", "聞く（耳をかたむける）"], "manager": ["manage", "なんとかやりとげる・管理する"], "market": ["mark", "しるしをつける"], "meal": ["meat", "肉"], "meeting": ["meaning", "意味"], "metal": ["meal", "食事"], "noise": ["nose", "鼻"], "north": ["worth", "〜の価値がある"], "south": ["mouth", "口"], "east": ["easy", "簡単な"], "west": ["best", "最もよい"], "pair": ["hair", "かみの毛"], "path": ["math", "数学"], "pocket": ["rocket", "ロケット"], "poem": ["poet", "詩人"], "pool": ["cool", "すずしい・かっこいい"], "port": ["sport", "スポーツ"], "power": ["tower", "塔"], "prize": ["price", "値段"], "race": ["rice", "米・ごはん"], "road": ["read", "読む"], "robot": ["root", "根"], "rock": ["rocket", "ロケット"], "rocket": ["racket", "ラケット"], "roof": ["room", "部屋"], "root": ["room", "部屋"], "rope": ["hope", "望む"], "sale": ["salt", "塩"], "sand": ["stand", "立つ"], "score": ["store", "店"], "seat": ["meat", "肉"], "service": ["survive", "生き残る"], "shape": ["share", "分け合う・共有する"], "ship": ["shop", "店"], "shop": ["shoe", "くつ（片方）"], "sign": ["signal", "信号"], "size": ["side", "側・面"], "speaker": ["speak", "話す"], "stage": ["stare", "じっと見つめる"], "stone": ["store", "店"], "storm": ["store", "店"], "stranger": ["strange", "奇妙な"], "success": ["succeed", "成功する"], "test": ["tent", "テント"], "tour": ["hour", "1時間"], "tower": ["towel", "タオル"], "wave": ["have", "持っている・食べる"], "wing": ["sing", "歌う"], "winner": ["dinner", "夕食"], "wood": ["word", "単語・言葉"], "worker": ["work", "仕事・作品"], "able": ["table", "テーブル"], "alone": ["along", "〜に沿って"], "alive": ["live", "住む"], "asleep": ["sleep", "眠る"], "awake": ["wake", "目を覚ます"], "boring": ["bring", "持ってくる・連れてくる"], "calm": ["call", "電話する・呼ぶ"], "clear": ["clean", "そうじする"], "correct": ["collect", "集める"], "crowded": ["crowd", "群衆・人ごみ"], "dead": ["read", "読む"], "deep": ["keep", "保つ・持ち続ける"], "fair": ["hair", "かみの毛"], "funny": ["sunny", "晴れた"], "loud": ["cloud", "雲"], "lucky": ["luck", "運・幸運"], "main": ["rain", "雨"], "narrow": ["arrow", "矢・矢印"], "wide": ["wife", "妻"], "perfect": ["percent", "パーセント"], "quick": ["quickly", "すばやく"], "round": ["around", "〜のまわりに"], "sharp": ["share", "分け合う・共有する"], "slow": ["snow", "雪"], "strange": ["stranger", "見知らぬ人"], "sudden": ["suddenly", "突然"], "thick": ["think", "思う・考える"], "thin": ["think", "思う・考える"], "traditional": ["tradition", "伝統"], "whole": ["whose", "だれの"], "wild": ["wind", "風"], "wise": ["wife", "妻"], "hardly": ["hard", "かたい・難しい・熱心な"], "slowly": ["slow", "おそい（速度が）"], "loudly": ["loud", "（声や音が）大きい"], "clearly": ["clear", "はっきりした・すんだ"], "nearly": ["early", "（時刻・時期が）早い"], "than": ["then", "そのとき・それから"], "whether": ["weather", "天気"], "below": ["blow", "（風が）ふく"], "past": ["fast", "速い"], "garage": ["garbage", "生ごみ・ごみ"], "sofa": ["soft", "やわらかい"], "garbage": ["garage", "車庫"], "cell": ["tell", "伝える・話して聞かせる"], "fever": ["never", "決して〜ない"], "cough": ["tough", "きつい・たくましい"], "continent": ["confident", "自信のある"], "desert": ["dessert", "デザート"], "coast": ["coat", "コート"], "environment": ["environmental", "環境の"], "hide": ["ride", "（乗り物に）乗る"], "steal": ["steak", "ステーキ"], "protect": ["project", "計画・事業"], "respect": ["reflect", "反映する・反射する"], "support": ["suppose", "〜だと思う（推測する）"], "continue": ["convince", "納得させる"], "compare": ["company", "会社"], "could": ["cold", "寒い・冷たい"], "would": ["world", "世界"], "shall": ["small", "小さい"], "company": ["compare", "比べる"], "chef": ["chief", "長・チーフ"], "speed": ["spend", "（時間・お金を）使う・過ごす"], "bell": ["tell", "伝える・話して聞かせる"], "seed": ["need", "必要とする"], "luck": ["duck", "アヒル・カモ"], "care": ["cake", "ケーキ"], "case": ["cake", "ケーキ"], "mail": ["tail", "しっぽ"], "yard": ["hard", "かたい・難しい・熱心な"], "blow": ["slow", "おそい（速度が）"], "beat": ["bear", "くま"], "lock": ["look", "見る（目を向ける）"], "born": ["corn", "トウモロコシ"], "certain": ["captain", "キャプテン・船長"], "usual": ["usually", "ふつうは・たいてい"], "single": ["sing", "歌う"], "final": ["finally", "ついに・最後に"], "lazy": ["lady", "女の人（ていねいな言い方）"], "less": ["lesson", "授業・けいこ"], "least": ["last", "最後の・この前の"], "beside": ["besides", "そのうえ"], "anger": ["danger", "危険"], "block": ["clock", "置き時計・かけ時計"], "breath": ["breathe", "呼吸する"], "cage": ["page", "ページ"], "chief": ["chef", "シェフ（料理長）"], "cloth": ["clothes", "衣服"], "nest": ["next", "次の"], "sight": ["night", "夜"], "stick": ["sick", "病気の"], "surprise": ["surprised", "おどろいた"], "thought": ["through", "〜を通りぬけて"], "trick": ["thick", "厚い"], "wallet": ["wall", "かべ"], "fail": ["fall", "秋"], "kiss": ["miss", "のがす・いなくてさびしく思う"], "pray": ["play", "（スポーツを）する・（楽器を）演奏する"], "sail": ["tail", "しっぽ"], "shake": ["snake", "ヘビ"], "shoot": ["short", "短い・背が低い"], "sweep": ["sleep", "眠る"], "produce": ["product", "製品"], "survive": ["service", "奉仕・サービス"], "realize": ["reality", "現実"], "research": ["researcher", "研究者"], "consider": ["consumer", "消費者"], "rise": ["rice", "米・ごはん"], "raise": ["rise", "上がる・のぼる"], "exist": ["exit", "出口"], "prefer": ["refer", "参照する・言及する"], "gather": ["father", "父"], "situation": ["station", "駅"], "tradition": ["traditional", "伝統的な"], "custom": ["customer", "客（店の）"], "skill": ["still", "まだ・今でも"], "project": ["protect", "守る・保護する"], "fact": ["fast", "速い"], "mind": ["find", "見つける"], "feeling": ["freezing", "こおるように寒い"], "engineer": ["engine", "エンジン"], "guest": ["guess", "推測する・言い当てる"], "customer": ["custom", "習慣（社会の）"], "traveler": ["travel", "旅行する"], "product": ["protect", "守る・保護する"], "planet": ["plant", "植える"], "crop": ["drop", "落とす"], "safety": ["safe", "安全な"], "role": ["rose", "バラ"], "step": ["stop", "止まる・止める"], "natural": ["naturally", "自然に・当然"], "ancient": ["accident", "事故"], "positive": ["position", "位置・地位"], "environmental": ["environment", "環境"], "rare": ["race", "競走・人種"], "smart": ["start", "始める"], "polite": ["police", "警察"], "friendly": ["friend", "友だち"], "healthy": ["health", "健康"], "ever": ["every", "毎〜・すべての"], "recently": ["recent", "最近の"], "certainly": ["certain", "確かな・ある〜"], "against": ["again", "もう一度"], "affect": ["effect", "影響・効果"], "breathe": ["breath", "息"], "complete": ["complex", "複雑な"], "contain": ["captain", "キャプテン・船長"], "deal": ["real", "本当の・現実の"], "export": ["expert", "専門家"], "form": ["farm", "農場"], "gain": ["rain", "雨"], "hate": ["have", "持っている・食べる"], "injure": ["injury", "けが"], "lack": ["black", "黒い"], "mark": ["park", "公園"], "predict": ["product", "製品"], "pretend": ["present", "贈り物・プレゼント"], "prevent": ["present", "贈り物・プレゼント"], "promote": ["promise", "約束する"], "prove": ["proverb", "ことわざ"], "provide": ["promise", "約束する"], "refer": ["prefer", "〜のほうを好む"], "reflect": ["respect", "尊敬する・尊重する"], "rely": ["reply", "返事をする"], "shut": ["shout", "さけぶ（大声を出す）"], "succeed": ["success", "成功"], "suppose": ["support", "支える・支援する"], "tear": ["year", "年"], "treat": ["great", "すばらしい・偉大な"], "vote": ["note", "メモ・注意書き"], "warn": ["warm", "あたたかい"], "border": ["order", "注文する・命令する"], "career": ["care", "世話・注意"], "data": ["date", "日付・デートの約束"], "disease": ["diverse", "多様な"], "effect": ["affect", "影響を与える"], "emotion": ["emotional", "感情的な"], "expert": ["expect", "予期する・期待する"], "fear": ["year", "年"], "fuel": ["feel", "感じる"], "function": ["fiction", "作り話・小説"], "fund": ["find", "見つける"], "growth": ["grow", "育つ・育てる"], "height": ["eight", "8"], "injury": ["injure", "けがをさせる"], "loss": ["lose", "負ける・失う"], "meaning": ["morning", "朝・午前"], "mission": ["million", "100万"], "nation": ["national", "国の・国立の"], "officer": ["office", "事務所・会社"], "pain": ["rain", "雨"], "policy": ["police", "警察"], "position": ["positive", "前向きな・積極的な"], "pride": ["ride", "（乗り物に）乗る"], "process": ["princess", "王女"], "progress": ["process", "過程"], "proverb": ["prove", "証明する"], "quality": ["quantity", "量（数量）"], "quantity": ["quality", "質"], "rate": ["late", "おくれた・おそい"], "reality": ["realize", "（はっきり）気づく・実現する"], "risk": ["rise", "上がる・のぼる"], "signal": ["sign", "標識・合図"], "species": ["special", "特別な"], "task": ["talk", "話す（会話する）"], "theme": ["there", "そこに"], "tool": ["cool", "すずしい・かっこいい"], "trade": ["grade", "学年・成績"], "violence": ["violent", "乱暴な"], "youth": ["mouth", "口"], "aware": ["awake", "目がさめている"], "complex": ["complete", "完成させる"], "confident": ["continent", "大陸"], "creative": ["creature", "生き物"], "deaf": ["leaf", "葉"], "direct": ["directly", "直接に"], "economic": ["economy", "経済"], "emotional": ["emotion", "感情（強い）"], "fortunate": ["fortunately", "幸運にも"], "ideal": ["idea", "考え・アイデア"], "independent": ["independence", "独立"], "likely": ["like", "好きである"], "major": ["mayor", "市長"], "mental": ["metal", "金属"], "national": ["nation", "国家・国民"], "practical": ["practice", "練習する"], "precious": ["previous", "前の（以前の）"], "previous": ["precious", "貴重な"], "recent": ["recently", "最近"], "tough": ["touch", "さわる"], "violent": ["violence", "暴力"], "wealthy": ["healthy", "健康な"], "alike": ["like", "好きである"], "apart": ["part", "部分"], "besides": ["beside", "〜のそばに"], "completely": ["complete", "完成させる"], "directly": ["direct", "直接の"], "fortunately": ["fortunate", "幸運な（めぐまれた）"], "mostly": ["most", "最も多くの・たいていの"], "naturally": ["natural", "自然の"], "rather": ["father", "父"], "within": ["with", "〜といっしょに"], "award": ["aware", "気づいている"], "coal": ["cool", "すずしい・かっこいい"], "consumer": ["consider", "よく考える"], "contact": ["contest", "コンテスト"], "economy": ["economic", "経済の"], "engine": ["engineer", "技術者"], "equality": ["quality", "質"], "flood": ["food", "食べ物"], "independence": ["independent", "独立した"], "mayor": ["major", "主要な・大きな"], "president": ["present", "贈り物・プレゼント"], "protest": ["protect", "守る・保護する"], "resident": ["president", "大統領・社長"], "shelter": ["sweater", "セーター"], "tourism": ["tourist", "観光客"], "tourist": ["tourism", "観光業"], "adapt": ["adopt", "採用する・養子にする"], "adopt": ["adapt", "適応する"], "apply": ["apple", "リンゴ"], "bend": ["send", "送る"], "bloom": ["blood", "血"], "charge": ["change", "変える・変わる"], "consume": ["consumer", "消費者"], "convince": ["continue", "続ける・続く"], "cure": ["cute", "かわいい"], "explode": ["explore", "探検する"], "fold": ["food", "食べ物"], "hang": ["hand", "手"], "launch": ["lunch", "昼食"], "lift": ["left", "左の"], "pour": ["hour", "1時間"], "rent": ["tent", "テント"], "reply": ["rely", "頼る（あてにする）"], "roll": ["doll", "人形"], "rush": ["push", "押す"], "stare": ["store", "店"], "swing": ["sing", "歌う"], "weave": ["leave", "去る・出発する"], "cultural": ["culture", "文化"], "diverse": ["disease", "病気（病名のある）"], "freezing": ["feeling", "感情・気持ち"], "worth": ["north", "北"], "billion": ["million", "100万"], "million": ["mission", "使命・任務"], "creature": ["creative", "創造的な"], "director": ["direction", "方向"], "fiction": ["function", "機能"], "graph": ["grape", "ブドウ"], "mask": ["mark", "しるしをつける"], "mood": ["food", "食べ物"], "percent": ["perfect", "完全な"], "poet": ["poem", "詩"], "researcher": ["research", "研究する・調査する"], "sample": ["simple", "単純な・簡単な"], "tablet": ["table", "テーブル"]};
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
