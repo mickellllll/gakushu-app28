@@ -31,9 +31,10 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'overseas':'OW2 V ER0 S IY1 Z','concrete':'K AA1 N K R IY0 T','raw':'R AO1','voluntary':'V AA1 L AH0 N T EH2 R IY0',
        'tear':'T EH1 R','protest':'P R AH0 T EH1 S T','associate':'AH0 S OW1 SH IY0 EY2 T','ruin':'R UW1 IH0 N',
        'comparison':'K AH0 M P AE1 R AH0 S AH0 N','era':'IH1 R AH0','intention':'IH0 N T EH1 N SH AH0 N',
-       'reduction':'R IH0 D AH1 K SH AH0 N','emphasis':'EH1 M F AH0 S IH0 S','discipline':'D IH1 S AH0 P L IH0 N'}
+       'reduction':'R IH0 D AH1 K SH AH0 N','emphasis':'EH1 M F AH0 S IH0 S','discipline':'D IH1 S AH0 P L IH0 N',
+       'overlook':'OW2 V ER0 L UH1 K','engage':'IH0 N G EY1 JH','embrace':'IH0 M B R EY1 S'}
 NOIR = {'spirit'}   # i＋r＋母音でも「iə」にしない語
-AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2],'cooperation':[6,7],'enthusiasm':[4,5],'guidance':[2,3],'mechanism':[1,2],'criticism':[2,3]}   # つづりの色の位置を手で決める語
+AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2],'cooperation':[6,7],'enthusiasm':[4,5],'guidance':[2,3],'mechanism':[1,2],'criticism':[2,3],'reinforce':[5,6]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
 V = {'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔː','AW':'au','AY':'ai','EH':'e','ER':'əːr','EY':'ei','IH':'i','IY':'iː','OW':'ou','OY':'ɔi','UH':'u','UW':'uː'}
 C = {'B':'b','CH':'tʃ','D':'d','DH':'ð','F':'f','G':'g','HH':'h','JH':'dʒ','K':'k','L':'l','M':'m','N':'n','NG':'ŋ','P':'p','R':'r',
