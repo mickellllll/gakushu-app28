@@ -8,7 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* 中学英語（単語・熟語）2026-12-27
-   学び方：頻出順に50ずつ → カードで確認 → 英→日の8択を何周も（1問5秒）→ 弱点だけくり返す → つづり → 修了テスト → 1・3・7・14日後に復習
+   学び方（2026-12-28〜）：「今日の学習」で、忘れかけた語と新しい語をまぜて出す。1語ずつ、答えるまでの時間で次に出す日を決める（下の「今日の学習」の説明）。
+   ステージ別の練習（カード → 英→日の8択を何周も → 弱点 → つづり → 修了テスト）も残している。
    記録：localStorage の manabi_check_eitango_v1（2026-12-27 に manabi_eitango_v1 から名前を変えた）。
    先生への送信には入れない。名前が manabi_check_ で始まるので、まなびチェックの「クラウドほぞん」とバックアップには入る。
    クラウドほぞんにつないでいる端末では、このページで学習したときも、数秒おいて自動でクラウドにほぞんする。 */
@@ -222,31 +223,36 @@ function norm(s){
 }
 
 /* ---------- コースのトップ ---------- */
-function goHome(){ cur.stage = null; stopTimer(); renderHome(); }
+function goHome(){ cur.stage = null; stopTimer(); if(Q) clearTimeout(Q.auto); renderHome(); }
 function setCourse(c){ cur.course = c; S.course = c; save(); renderHome(); }
 function renderHome(){
-  SAY = {};
+  SAY = {}; stopTimer(); if(Q) clearTimeout(Q.auto); Q = null;
   document.getElementById("hdrHome").hidden = true;
-  var c = cur.course, C = COURSES[c];
-  var due = dueList(c).length, weak = weakList(c).length, nx = nextStage(c);
-  var total = allItems(c).length, m = masteredCount(c);
+  var c = cur.course, C = COURSES[c], L = todayLeft(c), total = allItems(c).length;
+  var qk = quickCount(c), fx = fixCount(c), ln = learnedCount(c);
   var h = '<div class="tabs"><button class="' + (c==="w"?"on":"") + '" onclick="setCourse(\'w\')">単語コース</button><button class="' + (c==="i"?"on":"") + '" onclick="setCourse(\'i\')">熟語コース</button></div>';
-  h += '<div class="box"><h2>今日やること</h2><div class="today">';
-  h += '<button class="' + (due?"main":"") + '" ' + (due?'onclick="startReview()"':"disabled") + '>① 復習<small>' + (due ? due + C.unit + "（1・3・7・14日後の確認）" : "今日の復習はありません") + '</small></button>';
-  h += '<button class="' + (!due && weak?"main":"") + '" ' + (weak?'onclick="startWeak(null)"':"disabled") + '>② 弱点つぶし<small>' + (weak ? weak + C.unit + "（2回続けて正解で外れる）" : "弱点はありません") + '</small></button>';
-  h += '<button class="' + (!due && !weak && nx?"main":"") + '" ' + (nx?'onclick="openStage(\'' + nx.id + '\')"':"disabled") + '>③ 新しいステージ<small>' + (nx ? esc(nx.name) + "（" + nx.items.length + C.unit + "）" : "全部のステージを修了！") + '</small></button>';
-  h += '</div></div>';
-  h += '<div class="box"><div class="stat"><span>修得 <b>' + m + '</b>／' + total + C.unit + '</span><span>定着（14日後の復習まで正解）<b>' + fixedCount(c) + '</b>' + C.unit + '</span></div><div class="bar"><i style="width:' + (total ? Math.round(m/total*100) : 0) + '%"></i></div><div class="note">修得＝修了テストに合格したステージの' + C.name + '（弱点に入っているものはのぞく）</div></div>';
+  h += '<div class="box"><h2>今日の学習</h2>';
+  if(L.due + L.nw){
+    h += '<p class="big" style="margin:0 0 6px">今日の分：あと ' + (L.due + L.nw) + C.unit + '　<span class="note">（復習 ' + L.due + '・新しい' + C.name + ' ' + L.nw + '）</span></p>';
+    h += '<button class="main" style="width:100%;font-size:20px;min-height:60px" onclick="startSession()">▶ 始める（1セット約5分）</button>';
+  } else {
+    h += '<p class="big" style="margin:0 0 6px">🎉 今日の分はおわりです</p>' + (newItems(c).length ? '<button onclick="startSession(true)">もう1セット（新しい' + C.name + 'を7' + C.unit + '）</button>' : '');
+  }
+  h += '<div class="note" style="margin-top:6px">忘れかけた' + C.name + 'と新しい' + C.name + 'を、アプリが自動でまぜて出します。答えるまでの時間で「即答・あいまい・×」に分け、次に出す日を1' + C.unit + 'ずつ決めます。</div></div>';
+  h += '<div class="box"><div class="stat"><span>⚡ 即答できる <b>' + qk + '</b>' + C.unit + '</span><span>🏆 定着 <b>' + fx + '</b>' + C.unit + '</span><span>学習した <b>' + ln + '</b>／' + total + C.unit + '</span>' + (S.est && S.est[c] ? '<span>判定の目安 約' + S.est[c].n + C.unit + '</span>' : '') + '</div><div class="bar"><i style="width:' + (total ? Math.round(qk/total*100) : 0) + '%"></i></div><div class="note">定着＝英語→意味・音→意味・意味→英語・つづりの4つの聞き方を、間をあけてすべて即答できた' + C.name + '</div></div>';
+  h += '<div class="box"><div class="row" style="justify-content:space-between"><div><b>1日の新しい' + C.name + '</b> <span class="note">（単語・熟語それぞれ）</span></div><div class="row">' + [10,20,30].map(function(n){ return '<button style="min-height:38px;padding:4px 12px" class="' + ((S.daily||20)===n ? "main" : "") + '" onclick="S.daily=' + n + ';save();renderHome()">' + n + '</button>'; }).join("") + '</div></div>';
+  h += '<div class="row" style="margin-top:6px"><label><input type="checkbox" ' + (S.audio!==false?"checked":"") + ' onchange="S.audio=this.checked;save()"> 音を聞いて答える問題を出す</label>' + (window.speechSynthesis ? '' : '<span class="note">（この端末は音声が使えないので出ません）</span>') + '</div></div>';
+  h += '<div class="box"><b>🔍 実力判定</b>　<span class="note">知っている' + C.name + 'は、新しく覚える' + C.name + 'から外します</span><div class="row" style="margin-top:6px"><button onclick="startPlace()">語彙数の目安をはかる（約3分）</button><button onclick="document.getElementById(\'plSel\').hidden=false">ステージを選んで判定する</button></div>';
+  h += '<div id="plSel" class="stages" style="margin-top:8px" hidden>' + C.stages.map(function(st){ var n = st.items.filter(function(it){ return !known(rec(c, it)); }).length; return '<button ' + (n?'':'disabled') + ' onclick="startPlace(\'' + st.id + '\')">' + esc(st.name) + '<small>' + (n ? "まだ学習していない " + n + C.unit : "全部学習ずみ") + '</small></button>'; }).join("") + '</div></div>';
   if(c==="w"){ var iv = irrList(), ivm = iv.filter(function(it){ return (S.irr||{})[it.en] && S.irr[it.en].m; }).length;
-    h += '<div class="box"><div class="row" style="justify-content:space-between"><div><b>🔁 不規則動詞チェック</b>　<span class="note">過去形・過去分詞を書いて確かめる（10問ずつ）</span><div class="stat"><span>覚えた <b>' + ivm + '</b>／' + iv.length + '語</span></div></div><button class="' + (ivm < iv.length ? "main" : "") + '" onclick="startIrr()">チェックする</button></div><div class="note">2回続けて正解すると「覚えた」になります。まちがえた動詞は次に先に出ます。</div></div>'; }
-  h += '<h2>ステージ</h2><div class="stages">';
+    h += '<div class="box"><div class="row" style="justify-content:space-between"><div><b>🔁 不規則動詞チェック</b>　<span class="note">過去形・過去分詞を書いて確かめる（10問ずつ）</span><div class="stat"><span>覚えた <b>' + ivm + '</b>／' + iv.length + '語</span></div></div><button onclick="startIrr()">チェックする</button></div></div>'; }
+  h += '<h2>ステージ別の練習</h2><p class="note" style="margin-top:-6px">ステージの' + C.name + 'をカードで見直したり、まとめて練習・修了テストをしたりできます（今日の学習とは別に使えます）。</p><div class="stages">';
   C.stages.forEach(function(st){
-    var r = srec(st);
-    var state = r.passed ? "✅ 修了" : (r.train ? "トレーニング " + r.train + "周" + (r.best!=null ? "・さいこう " + r.best + "／" + st.items.length : "") : "まだ");
-    h += '<button class="' + (r.passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + (st.name.indexOf(st.level) < 0 ? '（' + esc(st.level) + '）' : '') + '<small>' + state + '</small></button>';
+    var n = st.items.filter(function(it){ return known(rec(c, it)); }).length, q = st.items.filter(function(it){ var r = rec(c, it); return known(r) && r.ff && r.lv >= 2; }).length;
+    h += '<button class="' + (srec(st).passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + (st.name.indexOf(st.level) < 0 ? '（' + esc(st.level) + '）' : '') + '<small>学習 ' + n + '・即答 ' + q + '／' + st.items.length + (srec(st).passed ? "・✅ 修了" : "") + '</small></button>';
   });
   h += '</div>';
-  h += '<div class="box" style="margin-top:14px"><div class="row"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> 1問5秒の時間制限をつける</label></div><div class="note">時間制限をつけると、5秒以内に答えられなかった問題も弱点に入ります。</div></div>';
+  h += '<div class="box" style="margin-top:14px"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> ステージ別のトレーニングに1問5秒の時間制限をつける</label></div>';
   h += '<p class="note">' + (cloudLink() && cloudUrl() ? "☁️ この端末はクラウドほぞんにつながっています。ここでの学習も自動でほぞんされます。" : "⚠️ 記録はこの端末だけにあります。電源を切ると消える端末では、まなびチェックの「☁️ クラウドほぞん」につないでおこう。") + '</p>';
   h += '<div class="row"><a href="../index.html#jh_eigo">重要構文・並べかえ（中1〜中3）へ →</a></div>';
   app.innerHTML = h;
@@ -500,6 +506,224 @@ function irrDone(){
   app.innerHTML = h;
 }
 
+
+/* ---------- 今日の学習（2026-12-28） ----------
+   1語ずつ「記憶の強さ」を持たせ、忘れかけた語だけを、ちょうどよい間隔で出すしくみ。
+   記録（S.items[コース:英語] に追加）
+     lv … 次に出す聞き方（1 英→日、2 音→日、3 日→英、4 つづり）。5 は「定着」
+     st … 間隔の段（STEPS の番号）、d … 次に出す日、ff … さいごの1回目が即答だったか（1）、fx … 定着（1）
+   判定：1回目の答えで決める。即答（STIME 以内の正解）→ 段を1つ上げ、聞き方も1つ進める／あいまい（時間がかかった正解）→ 同じ段／× → 段を0にもどす
+   同じセットの中では、まちがえた語は3〜5問あとにもう一度出し、2回続けて即答するまで外さない。
+   新しい語はステージの順に、1日の数（S.daily）まで、1セットに7語までまぜる。 */
+var STEPS = [1, 3, 7, 16, 35, 80];
+var SET_SIZE = 20, SET_NEW = 7, MAX_TRY = 6, WRONG_SHOW = 1500, TIMEOUT = 10000;
+var MODE_NAME = { 1:"英語 → 意味", 2:"音 → 意味", 3:"意味 → 英語", 4:"つづり" };
+function stime(c, mode){ if(mode===2) return 3500; if(mode===3) return 3000; return c==="i" ? 3000 : 2000; }
+function audioOK(){ return S.audio !== false && !!window.speechSynthesis; }
+function askMode(r){ var m = Math.min(r.lv || 1, 4); if(m===2 && !audioOK()) m = 3; return m; }
+function migrate(){
+  if(S.m2) return;
+  ["w","i"].forEach(function(c){ allItems(c).forEach(function(x){
+    var r = S.items[iid(c, x.it)]; if(!r) return;
+    if(r.fixed){ r.lv = 5; r.fx = 1; r.st = 4; r.d = addDays(today(), STEPS[4]); r.ff = 1; }
+    else if(srec(x.st).passed){ r.lv = 2; r.st = r.weak ? 0 : Math.min((r.r||0) + 1, 4); r.d = r.weak ? today() : (r.due || today()); }
+    else if(r.seen || r.weak){ r.lv = 1; r.st = 0; r.d = today(); }
+  }); });
+  S.m2 = 1; save();
+}
+function known(r){ return (r.lv || 0) > 0; }
+function syncOld(c, x){ var r = rec(c, x.it); if(!known(r) && r.seen){ r.lv = 1; r.st = 0; r.d = today(); } return r; }
+function dueItems(c){ var t = today(); return allItems(c).filter(function(x){ var r = syncOld(c, x); return known(r) && r.lv < 5 && (r.weak || (r.d && r.d <= t)); }).concat(allItems(c).filter(function(x){ var r = rec(c, x.it); return r.lv===5 && r.d && r.d <= t; })); }
+function newItems(c){ return allItems(c).filter(function(x){ return !known(syncOld(c, x)); }); }
+function dayRec(){ if(!S.day || S.day.d !== today()) S.day = { d: today(), nw: { w:0, i:0 } }; return S.day; }
+function newLeft(c){ return Math.max(0, (S.daily || 20) - dayRec().nw[c]); }
+function quickCount(c){ return allItems(c).filter(function(x){ var r = rec(c, x.it); return known(r) && r.ff && (r.lv||0) >= 2; }).length; }
+function fixCount(c){ return allItems(c).filter(function(x){ return rec(c, x.it).fx; }).length; }
+function learnedCount(c){ return allItems(c).filter(function(x){ return known(rec(c, x.it)); }).length; }
+function todayLeft(c){ return { due: dueItems(c).length, nw: Math.min(newLeft(c), newItems(c).length) }; }
+
+function startSession(extra){
+  var c = cur.course; SAY = {};
+  // 復習がたまっていても、新しい語が止まらないように、1セットに5語までは新しい語の席をとっておく
+  var nl = Math.min(extra ? SET_NEW : newLeft(c), newItems(c).length);
+  var due = dueItems(c).sort(function(a, b){ var ra = rec(c, a.it), rb = rec(c, b.it); return (ra.weak?0:1) - (rb.weak?0:1) || String(ra.d).localeCompare(String(rb.d)) || (ra.st||0) - (rb.st||0); }).slice(0, SET_SIZE - Math.min(5, nl));
+  var nn = Math.min(SET_SIZE - due.length, SET_NEW, nl);
+  var fresh = nn > 0 ? newItems(c).slice(0, nn) : [];
+  if(!due.length && !fresh.length){ renderHome(); return; }
+  var revs = shuffle(due.map(function(x){ var r = rec(c, x.it); return { c:c, it:x.it, mode: askMode(r), need:0, tries:0, first:null }; }));
+  var list = [];
+  // 新しい語は、復習2問ごとに1語ずつまぜる
+  while(revs.length || fresh.length){
+    if(fresh.length && (list.length % 3 === 2 || !revs.length)){ var f = fresh.shift(); list.push({ c:c, it:f.it, mode:1, isNew:true, card:true, need:2, tries:0, first:null }); }
+    else if(revs.length) list.push(revs.shift());
+    else break;
+  }
+  document.getElementById("hdrHome").hidden = false;
+  Q = { kind:"sess", list:list, i:0, quick:0, slow:0, ng:0, newDone:0, firsts:0, locked:false, paused:false };
+  sAsk();
+}
+function sAsk(){
+  SAY = {}; stopTimer(); clearTimeout(Q.auto);
+  if(Q.i >= Q.list.length) return sDone();
+  var x = Q.list[Q.i]; Q.cur = x; Q.locked = false; Q.paused = false;
+  var done = Q.list.slice(Q.i).filter(function(y, k, a){ return a.indexOf(y)===k; }).length;
+  var top = '<div class="qtop"><span>今日の学習　のこり ' + (Q.list.length - Q.i) + '問</span><span>' + (x.isNew && x.card ? "🆕 新しい" + COURSES[x.c].name : MODE_NAME[x.mode]) + '</span></div>';
+  if(x.card){   // 新しい語：まずカードで見る
+    var it = x.it;
+    var h = top + '<div class="card"><div><span class="en">' + esc(it.en) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div><div class="ja">' + esc(it.ja) + '</div>' + (it.forms ? formsHTML(it) : "") + '<div class="ex">' + esc(plainEx(it.ex)) + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div><div class="tip">💡 ' + esc(it.tip) + (it.ety ? "<br>語源：" + esc(it.ety) : "") + '</div></div>';
+    h += '<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="main" id="nextBtn" onclick="sCardOK()">覚えた → 問題へ（Enter）</button></div>';
+    app.innerHTML = h;
+    if(audioOK()) speakText(sayWord(it));
+    return;
+  }
+  if(x.mode===4) return sAskSpell(x, top);
+  Q.ch = choicesFor(x.c, x.it);
+  var showEn = x.mode===3;
+  var q = x.mode===1 ? '<div class="en">' + esc(x.it.en) + '</div>' + (x.it.pos ? '<div class="note">' + esc(x.it.pos) + '</div>' : "")
+        : x.mode===2 ? '<div class="en" style="font-size:22px">🔊 聞いて意味を選ぶ</div><button class="say" type="button" onclick="speakText(Q.say)">もう一度聞く</button>'
+        : '<div class="ja">' + esc(x.it.ja) + '</div>' + (x.it.pos ? '<div class="note">' + esc(x.it.pos) + '</div>' : "");
+  var h2 = top + '<div class="timer"><i id="tbar"></i></div><div class="qbox">' + q + '</div>';
+  h2 += '<div class="choices">' + Q.ch.map(function(o, k){ return '<button id="c' + k + '" onclick="sPick(' + k + ')"' + (showEn ? ' style="font-family:Segoe UI,Arial,BIZ UDPGothic,sans-serif"' : "") + '><span class="k">' + (k+1) + '</span>' + esc(showEn ? o.en : o.ja) + '</button>'; }).join("") + '</div>';
+  h2 += '<div class="row" style="justify-content:space-between;margin-top:6px"><button onclick="sPick(-2)" style="min-height:38px;font-size:15px">わからない（0）</button><span class="note">即答の目安：' + (stime(x.c, x.mode)/1000) + '秒</span></div><div id="fb"></div>';
+  app.innerHTML = h2;
+  if(x.mode===2){ Q.say = sayWord(x.it); speakText(Q.say); }
+  tStart = performance.now();
+  var lim = stime(x.c, x.mode);
+  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b){ b.style.width = Math.max(0, 100 - t/lim*100) + "%"; } if(t >= TIMEOUT){ timerId = null; sPick(-1); return; } timerId = requestAnimationFrame(tick); };
+  timerId = requestAnimationFrame(tick);
+}
+function sCardOK(){
+  var x = Q.cur, r = rec(x.c, x.it);
+  if(!known(r)){ r.lv = 1; r.st = 0; r.d = today(); dayRec().nw[x.c]++; save(); }
+  x.card = false; sAsk();
+}
+function sAskSpell(x, top){
+  var it = x.it, h = top;
+  if(x.c==="w"){
+    h += '<div class="qbox"><div class="ja">' + esc(it.ja) + '</div><div class="note">' + esc(it.pos) + '</div></div><div class="row" style="justify-content:center"><input class="sp" id="sp0" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="英語で入力"><button class="main" onclick="sCheckSpell()">答え合わせ（Enter）</button></div>';
+  } else {
+    var k = 0;
+    var ex = esc(it.ex).replace(/\[\[(.+?)\]\]/g, function(m, a){ return '<input class="sp inl" id="sp' + (k++) + '" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" size="' + Math.max(6, a.length+1) + '">'; });
+    h += '<div class="qbox"><div class="ex">' + ex + '</div><div class="note">' + esc(it.exJa) + '　（' + esc(it.ja) + '）</div></div><div class="row" style="justify-content:center"><button class="main" onclick="sCheckSpell()">答え合わせ（Enter）</button></div>';
+  }
+  h += '<div class="row" style="justify-content:flex-start;margin-top:6px"><button onclick="sCheckSpell(true)" style="min-height:38px;font-size:15px">わからない</button></div><div id="fb"></div>';
+  app.innerHTML = h;
+  tStart = performance.now();
+  setTimeout(function(){ var e = document.getElementById("sp0"); if(e) e.focus(); }, 30);
+}
+function sCheckSpell(giveUp){
+  if(Q.locked) return; Q.locked = true;
+  var x = Q.cur, it = x.it;
+  var ans = x.c==="w" ? [it.en] : blanksOf(it.ex);
+  var right = !giveUp && ans.every(function(a, k){ var e = document.getElementById("sp" + k); return e && norm(e.value)===norm(a); });
+  ans.forEach(function(a, k){ var e = document.getElementById("sp" + k); if(e){ e.disabled = true; e.style.borderColor = norm(e.value)===norm(a) ? "#0d7a4f" : "#b8325a"; } });
+  sGrade(right ? "quick" : "ng");   // つづりは時間で分けない
+  var full = x.c==="w" ? it.en : plainEx(it.ex);
+  document.getElementById("fb").innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(full) + (x.c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (x.c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button></div></div>';
+  if(right && audioOK()) speakText(full);
+}
+function sPick(k){
+  if(Q.locked) return; Q.locked = true; stopTimer();
+  var x = Q.cur, it = x.it, t = performance.now() - tStart;
+  var okIdx = Q.ch.indexOf(it), right = k===okIdx;
+  var g = right ? (t <= stime(x.c, x.mode) ? "quick" : "slow") : "ng";
+  Q.ch.forEach(function(o, j){ var b = document.getElementById("c" + j); if(!b) return; b.disabled = true; if(j===okIdx) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); });
+  sGrade(g);
+  var fb = document.getElementById("fb");
+  if(right){
+    fb.innerHTML = '<div class="fb ok">' + (g==="quick" ? "⚡ 即答！" : "⭕ 正解（もう少し速く）") + '</div>';
+    if(x.mode===3 && audioOK()) speakText(sayWord(it));
+    Q.auto = setTimeout(sNext, g==="quick" ? 400 : 800);
+  } else {
+    var ansTxt = x.mode===3 ? it.en : it.ja;
+    fb.innerHTML = '<div class="fb ng">' + (k===-1 ? "⏰ 時間切れ" : k===-2 ? "📖 答え" : "❌") + '　' + esc(x.mode===3 ? it.ja + " ＝ " : it.en + " ＝ ") + '<b>' + esc(ansTxt) + '</b>' + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button><button id="pauseBtn" onclick="sPause()" style="min-height:38px;font-size:15px">⏸ もう少し見る</button></div></div>';
+    Q.auto = setTimeout(sNext, WRONG_SHOW + 400);
+  }
+}
+function sPause(){ clearTimeout(Q.auto); Q.paused = true; var p = document.getElementById("pauseBtn"); if(p) p.remove(); }
+function sNext(){ clearTimeout(Q.auto); if(!Q || Q.kind!=="sess") return; Q.i++; sAsk(); }
+/* 1回の答えを記録する。1回目の答えで次の日を決め、同じセットの中でのくり返しを決める */
+function sGrade(g){
+  var x = Q.cur, r = rec(x.c, x.it), first = x.first===null;
+  x.tries++;
+  if(first){ x.first = g; Q.firsts++; if(g==="quick") Q.quick++; else if(g==="slow") Q.slow++; else Q.ng++; }
+  if(first && !x.isNew){
+    r.ff = g==="quick" ? 1 : 0;
+    if(g==="quick"){
+      if(r.lv===5){ r.st = Math.min((r.st||0) + 1, STEPS.length-1); }
+      else if(x.mode>=4 && (r.st||0) >= 3){ r.lv = 5; r.fx = 1; r.st = Math.min((r.st||0) + 1, STEPS.length-1); }
+      else { r.st = Math.min((r.st||0) + 1, STEPS.length-1); r.lv = Math.min(Math.max(r.lv||1, x.mode) + 1, 4); if(r.lv===2 && !audioOK()) r.lv = 3; }
+      r.weak = false;
+    } else if(g==="slow"){ r.weak = false; }
+    else { r.st = 0; if(r.lv===5){ r.lv = 4; r.fx = 0; } }
+    r.d = addDays(today(), STEPS[r.st||0]);
+  }
+  // 同じセットの中のくり返し
+  if(g==="quick") x.need = Math.max(0, x.need - 1);
+  else if(g==="slow") x.need = Math.max(x.need, 1);
+  else x.need = 2;
+  if(x.need > 0 && x.tries < MAX_TRY){
+    var at = Math.min(Q.i + 3 + Math.floor(Math.random()*3), Q.list.length);
+    Q.list.splice(at, 0, x);
+  } else if(x.isNew && !x.fin){   // 新しい語：その場で覚えきったら、明日の復習へ
+    x.fin = true; r.lv = 1; r.st = 0; r.d = addDays(today(), 1); r.ff = x.need===0 ? 1 : 0; r.weak = false; Q.newDone++;
+  } else if(!x.isNew && x.need===0){ r.weak = false; }
+  save();
+}
+function sDone(){
+  stopTimer(); SAY = {};
+  var c = cur.course, C = COURSES[c], L = todayLeft(c);
+  var h = '<h2>セット完了！</h2><div class="box"><div class="stat"><span>⚡ 即答 <b>' + Q.quick + '</b></span><span>⭕ あいまい <b>' + Q.slow + '</b></span><span>❌ <b>' + Q.ng + '</b></span>' + (Q.newDone ? '<span>🆕 新しく覚えた <b>' + Q.newDone + '</b>' + C.unit + '</span>' : '') + '</div><div class="note">1回目の答えで数えています。まちがえた' + C.name + 'は、このセットの中で2回続けて即答できるまでくり返しました。</div></div>';
+  var left = L.due + L.nw;
+  h += left ? '<p class="big">今日の分：あと ' + left + C.unit + '</p><div class="row"><button class="main" onclick="startSession()">次のセットへ</button><button onclick="goHome()">コースのトップへ</button></div>'
+            : '<p class="big">🎉 今日の分はおわりです</p><div class="row"><button class="main" onclick="goHome()">コースのトップへ</button>' + (newItems(c).length ? '<button onclick="startSession(true)">もう1セット（新しい' + C.name + 'を7' + C.unit + '）</button>' : '') + '</div>';
+  app.innerHTML = h;
+}
+
+/* ---------- 実力判定（知っている語をとばす・語彙数の目安） ----------
+   英→日の8択を1回ずつ。まだ学習していない語で即答できたものは「知っている」として新しい語から外し、3日後に確かめの復習を出す。 */
+function startPlace(stageId){
+  var c = cur.course, list;
+  if(stageId){ list = findStage(stageId).items.filter(function(it){ return !known(rec(c, it)); }); Q = { kind:"place", stageId:stageId }; }
+  else { list = []; COURSES[c].stages.forEach(function(st){ shuffle(st.items.slice()).slice(0, 4).forEach(function(it){ list.push(it); }); }); Q = { kind:"place", sample:true }; }
+  if(!list.length){ renderHome(); return; }
+  Q.list = shuffle(list.map(function(it){ return { c:c, it:it }; })); Q.i = 0; Q.quick = 0; Q.marked = 0; Q.res = {}; Q.locked = false;
+  document.getElementById("hdrHome").hidden = false;
+  pAsk();
+}
+function pAsk(){
+  SAY = {}; stopTimer();
+  if(Q.i >= Q.list.length) return pDone();
+  var x = Q.list[Q.i]; Q.cur = x; Q.locked = false; Q.ch = choicesFor(x.c, x.it);
+  var h = '<div class="qtop"><span>実力判定　' + (Q.i+1) + '／' + Q.list.length + '</span><span>即答できたら「知っている」</span></div><div class="timer"><i id="tbar"></i></div><div class="qbox"><div class="en">' + esc(x.it.en) + '</div></div>';
+  h += '<div class="choices">' + Q.ch.map(function(o, k){ return '<button id="c' + k + '" onclick="pPick(' + k + ')"><span class="k">' + (k+1) + '</span>' + esc(o.ja) + '</button>'; }).join("") + '</div><div class="row" style="margin-top:6px"><button onclick="pPick(-2)" style="min-height:38px;font-size:15px">知らない（0）</button></div><div id="fb"></div>';
+  app.innerHTML = h;
+  tStart = performance.now(); var lim = stime(x.c, 1);
+  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b) b.style.width = Math.max(0, 100 - t/lim*100) + "%"; if(t >= lim + 2000){ timerId = null; pPick(-1); return; } timerId = requestAnimationFrame(tick); };
+  timerId = requestAnimationFrame(tick);
+}
+function pPick(k){
+  if(Q.locked) return; Q.locked = true; stopTimer();
+  var x = Q.cur, okIdx = Q.ch.indexOf(x.it), quick = k===okIdx && performance.now() - tStart <= stime(x.c, 1);
+  Q.ch.forEach(function(o, j){ var b = document.getElementById("c" + j); if(!b) return; b.disabled = true; if(j===okIdx) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); });
+  var st = COURSES[x.c].stages.filter(function(s){ return s.items.indexOf(x.it) >= 0; })[0], R = Q.res[st.id] || (Q.res[st.id] = { n:0, q:0, size: st.items.length });
+  R.n++;
+  if(quick){ Q.quick++; R.q++; var r = rec(x.c, x.it); if(!known(r)){ r.lv = 2; r.st = 1; r.d = addDays(today(), STEPS[1]); r.ff = 1; Q.marked++; save(); } }
+  setTimeout(function(){ Q.i++; pAsk(); }, quick ? 250 : 700);
+}
+function pDone(){
+  var c = cur.course, C = COURSES[c], h = '<h2>実力判定の結果</h2>';
+  h += '<p class="res">即答 ' + Q.quick + '／' + Q.list.length + '</p>';
+  if(Q.sample){
+    var est = 0; Object.keys(Q.res).forEach(function(id){ var R = Q.res[id]; est += R.q / R.n * R.size; });
+    est = Math.round(est / 10) * 10; S.est = S.est || {}; S.est[c] = { n: est, d: today() }; save();
+    h += '<p class="big">このコースの' + C.name + 'で、即答できるのは 約 ' + est + C.unit + '（' + allItems(c).length + C.unit + '中）</p><p class="note">各ステージから4' + C.unit + 'ずつ選んで、その割合から見積もった目安です。</p>';
+  }
+  h += '<p>まだ学習していなかった' + C.name + 'のうち、即答できた <b>' + Q.marked + '</b>' + C.unit + 'は「知っている」として新しい' + C.name + 'から外しました（3日後に1回確かめます）。</p>';
+  h += '<div class="row"><button class="main" onclick="goHome()">コースのトップへ</button></div>';
+  app.innerHTML = h;
+}
+
 /* ---------- キーボード ---------- */
 document.addEventListener("keydown", function(e){
   if(e.isComposing) return;
@@ -508,6 +732,14 @@ document.addEventListener("keydown", function(e){
     return;
   }
   var nb = document.getElementById("nextBtn");
+  if(Q && (Q.kind==="sess" || Q.kind==="place")){
+    if(e.key==="Enter"){ if(nb){ nb.click(); e.preventDefault(); return; } if(Q.kind==="sess" && document.getElementById("sp0") && !Q.locked){ sCheckSpell(); e.preventDefault(); } return; }
+    if(!Q.locked && document.querySelector(".choices") && document.activeElement.tagName!=="INPUT"){
+      var f = Q.kind==="sess" ? sPick : pPick;
+      if(/^[1-8]$/.test(e.key)) f(+e.key - 1); else if(e.key==="0") f(-2);
+    }
+    return;
+  }
   if(e.key==="Enter"){
     if(nb){ nb.click(); e.preventDefault(); return; }
     if(document.getElementById("sp0") && Q && !Q.locked){ checkSpell(); e.preventDefault(); return; }
@@ -518,6 +750,7 @@ document.addEventListener("keydown", function(e){
 // ページを開いたとき・ボタンで画面がかわったとき
 document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("button"); if(b && !/startCards|moveCard/.test(b.getAttribute("onclick")||"")) cur.mode = null; }, true);
 if(window.speechSynthesis){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }catch(e){} }
+migrate();
 renderHome();
 </script>
 </body>
