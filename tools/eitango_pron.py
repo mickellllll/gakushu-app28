@@ -27,7 +27,8 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'convert':'K AH0 N V ER1 T','recall':'R IH0 K AO1 L','guarantee':'G AE2 R AH0 N T IY1','determine':'D IH0 T ER1 M IH0 N','neglect':'N IH0 G L EH1 K T',
        'access':'AE1 K S EH0 S','contact':'K AA1 N T AE0 K T','analysis':'AH0 N AE1 L AH0 S IH0 S','employee':'IH0 M P L OY2 IY1',
        'engineer':'EH2 N JH AH0 N IH1 R','individual':'IH2 N D AH0 V IH1 JH UW0 AH0 L','existence':'IH0 G Z IH1 S T AH0 N S',
-       'casual':'K AE1 ZH UW0 AH0 L','ideal':'AY0 D IY1 AH0 L'}
+       'casual':'K AE1 ZH UW0 AH0 L','ideal':'AY0 D IY1 AH0 L',
+       'overseas':'OW2 V ER0 S IY1 Z','concrete':'K AA1 N K R IY0 T','raw':'R AO1','voluntary':'V AA1 L AH0 N T EH2 R IY0'}
 NOIR = {'spirit'}   # i＋r＋母音でも「iə」にしない語
 AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
