@@ -273,12 +273,14 @@ function openStage(id){
   var h = '<h2>' + C.name + 'コース ' + esc(st.name) + '（' + (st.name.indexOf(st.level) < 0 ? esc(st.level) + '・' : '') + st.items.length + C.unit + '）</h2>';
   h += '<div class="steps">';
   h += '<button onclick="startCards()">1 ミニ解説<small>カードで確認</small></button>';
-  h += '<button class="' + (r.train?"ok":"") + '" onclick="startTrain()">2 トレーニング<small>' + (r.train ? r.train + "周・さいこう " + (r.best||0) + "問" : "英→日 8択を通して") + '</small></button>';
+  h += '<button class="' + (r.train?"ok":"") + '" onclick="startTrain()">2 トレーニング<small>' + (r.train ? "正解ずみ " + st.items.filter(function(it){ return rec(cur.course, it).tc; }).length + "／" + st.items.length : "英→日 8択") + '</small></button>';
   h += '<button ' + (wk?"":"disabled") + ' onclick="startWeak(\'' + st.id + '\')">3 弱点つぶし<small>' + (wk ? "このステージ " + wk + C.unit : "弱点なし") + '</small></button>';
   h += '<button class="' + (r.spell?"ok":"") + '" onclick="startSpell()">4 つづり練習<small>' + (cur.course==="w" ? "日本語→英語を入力" : "例文の空所に入力") + '</small></button>';
   h += '<button class="' + (r.passed?"ok":"") + '" onclick="startTest()">5 修了テスト<small>' + (r.passed ? "合格ずみ（" + r.testBest + "／20）" : "20問中18問で修了") + '</small></button>';
   h += '</div>';
-  h += '<p class="note">すすめ方：1 で見て → 2 を何周もして、見てすぐ答えられるようにする → まちがえた' + C.name + 'は 3 でつぶす → 4 でつづりも確かめる → 5 で18問以上なら修了。修了すると、1・3・7・14日後に「今日やること」の復習に出ます。</p>';
+  var nn = S.pn || 20, all = st.items.length;
+  h += '<div class="box" style="margin-top:10px"><div class="row"><b>1回の問題数</b><span class="note">（2 トレーニングと 4 つづり練習）</span>' + [10,20,30,all].map(function(n){ return '<button style="min-height:38px;padding:4px 14px" class="' + (Math.min(nn, all)===n ? "main" : "") + '" onclick="S.pn=' + n + ';save();openStage(\'' + st.id + '\')">' + (n===all ? "全部（" + all + "）" : n) + '</button>'; }).join("") + '</div><div class="note">全部より少ないときは、まだできていない' + C.name + 'から先に出します（弱点→まだ正解していないもの→正解ずみ）。</div></div>';
+  h += '<p class="note">すすめ方：1 で見て → 2 を何周もして、見てすぐ答えられるようにする → まちがえた' + C.name + 'は 3 でつぶす → 4 でつづりも確かめる → 5 で18問以上なら修了。全部より少ない問題数にすると、何回かに分けてステージ全体を練習できます。</p>';
   if(st.video) h += '<p><a href="' + esc(st.video) + '" target="_blank" rel="noopener">▶ 解説動画を見る</a></p>';
   app.innerHTML = h;
 }
@@ -310,9 +312,16 @@ function moveCard(d){ var n = cardIdx + d; if(n >= cur.stage.items.length){ star
 /* ---------- 8択の問題（トレーニング・弱点つぶし・復習・修了テスト） ---------- */
 var Q = null, timerId = null, tStart = 0;
 function stopTimer(){ if(timerId){ cancelAnimationFrame(timerId); timerId = null; } }
+/* 1回の問題数（S.pn）だけ選ぶ。まだできていない語を先に：flag は、その練習で正解ずみの印（tc＝トレーニング、sp＝つづり） */
+function pickSub(items, flag){
+  var c = cur.course, n = Math.min(S.pn || 20, items.length);
+  var g = [[], [], []];
+  shuffle(items.slice()).forEach(function(it){ var r = rec(c, it); g[r.weak ? 0 : (r[flag] ? 2 : 1)].push(it); });
+  return shuffle(g[0].concat(g[1], g[2]).slice(0, n));
+}
 function startTrain(){
   var st = cur.stage; srec(st).train = (srec(st).train || 0) + 1; save();
-  runQuiz({ kind:"train", title:"トレーニング", list: shuffle(st.items.map(function(it){ return { c:cur.course, it:it }; })) });
+  runQuiz({ kind:"train", title:"トレーニング", list: pickSub(st.items, "tc").map(function(it){ return { c:cur.course, it:it }; }) });
 }
 function startWeak(stageId){
   var c = cur.course;
@@ -356,7 +365,7 @@ function pick(k){
   Q.ch.forEach(function(o, j){ var b = document.getElementById("c" + j); if(!b) return; b.disabled = true; if(j===okIdx) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); });
   if(right) Q.ok++;
   if(fast) Q.fast++;
-  if(Q.kind==="train"){ if(!right){ r.weak = true; r.streak = 0; Q.miss.push(it); } r.seen = 1; }
+  if(Q.kind==="train"){ if(!right){ r.weak = true; r.streak = 0; r.tc = 0; Q.miss.push(it); } else if(fast) r.tc = 1; r.seen = 1; }
   else if(Q.kind==="weak"){ if(right){ r.streak = (r.streak||0) + 1; if(r.streak >= 2){ r.weak = false; r.streak = 0; } } else r.streak = 0; }
   else if(Q.kind==="review"){
     if(right){ r.r = (r.r||0) + 1; if(r.r >= INTERVALS.length){ r.due = null; r.fixed = true; } else r.due = addDays(today(), INTERVALS[r.r] - INTERVALS[r.r-1]); }
@@ -377,8 +386,9 @@ function quizDone(){
   stopTimer(); SAY = {};
   var C = COURSES[Q.list.length ? Q.list[0].c : cur.course], n = Q.list.length, h = "";
   if(Q.kind==="train"){
-    var r = srec(cur.stage); r.best = Math.max(r.best||0, Q.fast); save();
-    h += '<h2>トレーニング ' + r.train + '周目の結果</h2><p class="res">' + Q.fast + '／' + n + (S.timer ? '　<span class="note">（5秒以内に正解した数）</span>' : "") + '</p>';
+    var r = srec(cur.stage); if(n === cur.stage.items.length) r.best = Math.max(r.best||0, Q.fast); save();
+    var tcN = cur.stage.items.filter(function(it){ return rec(cur.course, it).tc; }).length;
+    h += '<h2>トレーニング ' + r.train + '周目の結果</h2><p class="res">' + Q.fast + '／' + n + (S.timer ? '　<span class="note">（5秒以内に正解した数）</span>' : "") + '</p><p class="note">このステージで正解ずみ：' + tcN + '／' + cur.stage.items.length + C.unit + '</p>';
     h += Q.miss.length ? '<p>まちがえた・時間切れの ' + Q.miss.length + C.unit + 'を弱点リストに入れました。</p><ul class="list">' + Q.miss.map(function(it){ return "<li>" + esc(it.en) + "　" + esc(it.ja) + "</li>"; }).join("") + "</ul>" : '<p>全部できました！</p>';
     h += '<div class="row" style="margin-top:12px"><button class="main" onclick="startTrain()">もう1周</button>' + (Q.miss.length ? '<button onclick="startWeak(\'' + cur.stage.id + '\')">弱点つぶしへ</button>' : "") + '<button onclick="startSpell()">つづり練習へ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
   } else if(Q.kind==="review"){
@@ -397,7 +407,7 @@ function weakDone(){
 /* ---------- 4 つづり練習 ---------- */
 function blanksOf(ex){ var out = []; ex.replace(/\[\[(.+?)\]\]/g, function(m, a){ out.push(a); return m; }); return out; }
 function startSpell(){
-  runQuiz({ kind:"spell", title:"つづり練習", list: shuffle(cur.stage.items.map(function(it){ return { c:cur.course, it:it, spell:true }; })), retry: [] });
+  runQuiz({ kind:"spell", title:"つづり練習", list: pickSub(cur.stage.items, "sp").map(function(it){ return { c:cur.course, it:it, spell:true }; }), retry: [] });
 }
 function askSpell(x, fromQuiz){
   var it = x.it, c = x.c, h;
@@ -423,14 +433,16 @@ function checkSpell(){
   var right = ans.every(function(a, k){ var e = document.getElementById("sp" + k); return e && norm(e.value)===norm(a); });
   ans.forEach(function(a, k){ var e = document.getElementById("sp" + k); if(e){ e.disabled = true; e.style.borderColor = norm(e.value)===norm(a) ? "#0d7a4f" : "#b8325a"; } });
   if(right) Q.ok++; else if(Q.kind==="spell") Q.retry.push(x); else Q.miss.push(it);
+  if(Q.kind==="spell" && !Q.again){ rec(c, it).sp = right ? 1 : 0; save(); }
   var fb = document.getElementById("fb");
   var full = c==="w" ? it.en : plainEx(it.ex);
   fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + (c==="w" ? "　" + enHTML(it) + prHTML(it) : "") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
 }
 function spellDone(){
   if(Q.retry.length){ Q.list = shuffle(Q.retry); Q.retry = []; Q.i = 0; Q.again = true; askQ(); return true; }
-  srec(cur.stage).spell = 1; save();
-  app.innerHTML = '<h2>つづり練習 完了！</h2><p>まちがえたものも、全部正しく書けました。</p><div class="row"><button class="main" onclick="startTest()">修了テストへ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
+  var spN = cur.stage.items.filter(function(it){ return rec(cur.course, it).sp; }).length, allN = cur.stage.items.length;
+  if(spN === allN) srec(cur.stage).spell = 1; save();
+  app.innerHTML = '<h2>つづり練習 完了！</h2><p>まちがえたものも、全部正しく書けました。</p><p class="note">このステージで1回目に正しく書けた' + COURSES[cur.course].name + '：' + spN + '／' + allN + '</p>' + (spN < allN ? '<div class="row" style="margin-bottom:8px"><button class="main" onclick="startSpell()">続きの' + Math.min(S.pn || 20, allN) + '問</button></div>' : '') + '<div class="row"><button class="main" onclick="startTest()">修了テストへ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
   return true;
 }
 
