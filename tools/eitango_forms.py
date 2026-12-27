@@ -13,6 +13,7 @@ IRR = {
  'shine':'shone','spread':'spread','throw':('threw','thrown'),
  'cost':'cost','fit':'fit','forgive':('forgave','forgiven'),'hang':'hung','lead':'led','lie':('lay','lain'),'shake':('shook','shaken'),
  'shoot':'shot','steal':('stole','stolen'),
+ 'bend':'bent','bite':('bit','bitten'),'dig':'dug','feed':'fed','freeze':('froze','frozen'),'overcome':('overcame','overcome'),
 }
 DOUBLE = {'stop','plan','drop','prefer','admit','control'}
 # アメリカ英語：cancel → canceled（l は重ねない）
