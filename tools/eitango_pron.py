@@ -23,7 +23,8 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'actual':'AE1 K CH UW0 AH0 L','unusual':'AH0 N Y UW1 ZH UW0 AH0 L','directly':'D IH0 R EH1 K T L IY0','direction':'D IH0 R EH1 K SH AH0 N',
        'estimate':'EH1 S T AH0 M EY2 T','conduct':'K AH0 N D AH1 K T','enable':'IH0 N EY1 B AH0 L','ensure':'IH0 N SH UH1 R','preserve':'P R IH0 Z ER1 V',
        'aspect':'AE1 S P EH0 K T','vehicle':'V IY1 IH0 K AH0 L',
-       'genuine':'JH EH1 N Y UW0 IH0 N','eventually':'IH0 V EH1 N CH UW0 AH0 L IY0','apparently':'AH0 P AE1 R AH0 N T L IY0'}
+       'genuine':'JH EH1 N Y UW0 IH0 N','eventually':'IH0 V EH1 N CH UW0 AH0 L IY0','apparently':'AH0 P AE1 R AH0 N T L IY0',
+       'convert':'K AH0 N V ER1 T','recall':'R IH0 K AO1 L','guarantee':'G AE2 R AH0 N T IY1','determine':'D IH0 T ER1 M IH0 N','neglect':'N IH0 G L EH1 K T'}
 NOIR = {'spirit'}   # i＋r＋母音でも「iə」にしない語
 AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
