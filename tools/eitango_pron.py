@@ -20,7 +20,8 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'export':'IH0 K S P AO1 R T','however':'HH AW0 EH1 V ER0','although':'AO0 L DH OW1','ancestor':'AE1 N S EH0 S T ER0',
        'perfect':'P ER1 F IH0 K T','schedule':'S K EH1 JH UW0 L',
        'combine':'K AH0 M B AY1 N','unite':'Y UW0 N AY1 T','regret':'R IH0 G R EH1 T','debate':'D IH0 B EY1 T','document':'D AA1 K Y AH0 M AH0 N T','process':'P R AA1 S EH0 S',
-       'actual':'AE1 K CH UW0 AH0 L','unusual':'AH0 N Y UW1 ZH UW0 AH0 L','directly':'D IH0 R EH1 K T L IY0','direction':'D IH0 R EH1 K SH AH0 N'}
+       'actual':'AE1 K CH UW0 AH0 L','unusual':'AH0 N Y UW1 ZH UW0 AH0 L','directly':'D IH0 R EH1 K T L IY0','direction':'D IH0 R EH1 K SH AH0 N',
+       'estimate':'EH1 S T AH0 M EY2 T','conduct':'K AH0 N D AH1 K T','enable':'IH0 N EY1 B AH0 L','ensure':'IH0 N SH UH1 R','preserve':'P R IH0 Z ER1 V'}
 AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
 V = {'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔː','AW':'au','AY':'ai','EH':'e','ER':'əːr','EY':'ei','IH':'i','IY':'iː','OW':'ou','OY':'ɔi','UH':'u','UW':'uː'}
