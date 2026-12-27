@@ -93,8 +93,8 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
   <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
 </header>
 <main id="app"></main>
-<script src="data_words.js?v=20261227c"></script>
-<script src="data_idioms.js?v=20261227c"></script>
+<script src="data_words.js?v=20261227d"></script>
+<script src="data_idioms.js?v=20261227d"></script>
 <script>
 "use strict";
 var KEY = "manabi_check_eitango_v1";
@@ -198,7 +198,7 @@ function sayBtn(text, label){ var k = "s" + Object.keys(SAY).length; SAY[k] = te
 /* 意味がにている選択肢を同じ問題に出さないための、意味のくらべ方 */
 function toks(m){ return String(m).replace(/（[^）]*）/g, "").split(/[・、]/).map(function(s){ return s.replace(/^〜/, "").trim(); }).filter(Boolean); }
 function overlap(a, b){ var A = toks(a), B = toks(b); for(var i=0;i<A.length;i++) for(var j=0;j<B.length;j++){ var x = A[i], y = B[j]; if(x===y) return true; if(x.length>=2 && y.length>=2 && (x.indexOf(y)>=0 || y.indexOf(x)>=0)) return true; } return false; }
-var SYN = [["begin","start"],["a number of 〜","a lot of 〜","more and more"],["at once","right now","as soon as 〜"],["be filled with 〜","be full of 〜"],["be worried about 〜","worry"],["way","road"],["opinion","idea"],["store","restaurant"],["notice","realize"],["hope","wish"],["make","create","produce","build"],["take","hold","bring"],["find","discover"],["learn","study"],["say","tell","speak","talk"],["hear","listen to 〜"],["look after 〜","take care of 〜"],["be happy to 〜","be glad to 〜"],["at once","soon"],["in the future","someday"],["look at 〜","watch"],["get to 〜","arrive at 〜"],["at last","finally"],["a lot of 〜","lots of 〜"],["difficult","hard"],["trip","travel"],["want to 〜","hope"]];
+var SYN = [["begin","start"],["cause","reason"],["situation","condition"],["ability","skill"],["climate","weather"],["human","people"],["prevent","protect"],["ship","boat"],["dish","meal","food"],["cup","glass"],["maybe","perhaps","probably"],["though","however"],["during","while"],["guest","visitor","tourist"],["purpose","goal"],["trouble","problem"],["meal","food"],["custom","tradition","habit"],["reach","arrive"],["fix","repair"],["gather","collect"],["a number of 〜","a lot of 〜","more and more"],["at once","right now","as soon as 〜"],["be filled with 〜","be full of 〜"],["be worried about 〜","worry"],["way","road"],["opinion","idea"],["store","restaurant"],["notice","realize"],["hope","wish"],["make","create","produce","build"],["take","hold","bring"],["find","discover"],["learn","study"],["say","tell","speak","talk"],["hear","listen to 〜"],["look after 〜","take care of 〜"],["be happy to 〜","be glad to 〜"],["at once","soon"],["in the future","someday"],["look at 〜","watch"],["get to 〜","arrive at 〜"],["at last","finally"],["a lot of 〜","lots of 〜"],["difficult","hard"],["trip","travel"],["want to 〜","hope"]];
 function syn(a, b){ return SYN.some(function(g){ return g.indexOf(a)>=0 && g.indexOf(b)>=0; }); }
 function choicesFor(c, it){
   var pool = shuffle(allItems(c).map(function(x){ return x.it; }).filter(function(o){ return o.en!==it.en; }));
@@ -235,7 +235,7 @@ function renderHome(){
   C.stages.forEach(function(st){
     var r = srec(st);
     var state = r.passed ? "✅ 修了" : (r.train ? "トレーニング " + r.train + "周" + (r.best!=null ? "・さいこう " + r.best + "／" + st.items.length : "") : "まだ");
-    h += '<button class="' + (r.passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + '（' + esc(st.level) + '）<small>' + state + '</small></button>';
+    h += '<button class="' + (r.passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + (st.name.indexOf(st.level) < 0 ? '（' + esc(st.level) + '）' : '') + '<small>' + state + '</small></button>';
   });
   h += '</div>';
   h += '<div class="box" style="margin-top:14px"><div class="row"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> 1問5秒の時間制限をつける</label></div><div class="note">時間制限をつけると、5秒以内に答えられなかった問題も弱点に入ります。</div></div>';
@@ -251,7 +251,7 @@ function openStage(id){
   var st = findStage(id); cur.stage = st; var r = srec(st), C = COURSES[cur.course];
   document.getElementById("hdrHome").hidden = false;
   var wk = st.items.filter(function(it){ return rec(cur.course, it).weak; }).length;
-  var h = '<h2>' + C.name + 'コース ' + esc(st.name) + '（' + esc(st.level) + '・' + st.items.length + C.unit + '）</h2>';
+  var h = '<h2>' + C.name + 'コース ' + esc(st.name) + '（' + (st.name.indexOf(st.level) < 0 ? esc(st.level) + '・' : '') + st.items.length + C.unit + '）</h2>';
   h += '<div class="steps">';
   h += '<button onclick="startCards()">1 ミニ解説<small>カードで確認</small></button>';
   h += '<button class="' + (r.train?"ok":"") + '" onclick="startTrain()">2 トレーニング<small>' + (r.train ? r.train + "周・さいこう " + (r.best||0) + "問" : "英→日 8択を通して") + '</small></button>';
