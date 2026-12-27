@@ -249,6 +249,29 @@
   function kkana(x){ return x.ok ? hk(x.r.slice(0, x.r.length - x.ok.length)) + x.ok : hk(x.r); }
   kunits.push({ id:"jhk_yomi", name:"漢字の読み（中学で習う漢字）", levelNote:KANJI.length + "語・中学で習う漢字を1字ずつ使った熟語（学年はよく使われる順の目安）", levels:kLevels("yomi") });
   kunits.push({ id:"jhk_kaki", name:"漢字の書き（中学で習う漢字）", levelNote:KANJI.length + "語・同じ読みの別の漢字とまちがえないように", levels:kLevels("kaki") });
+  // 文の中で読み書きする漢字（2026-12-28）：熟語のしくみで作れなかった字（芋・扱う・誰 など）。元は jh_kanji2.txt（build_kanji2.py）
+  var KANJI2 = /*KJ2*/;
+  function k2Levels(kind){
+    var out = [];
+    [1,2,3].forEach(function(g){
+      var list = KANJI2.filter(function(x){ return x.g===g; });
+      chunks(list, 50).forEach(function(ch, ci){
+        var qs = ch.map(function(x){
+          var info = "「" + x.k + "」は中学で習う漢字。";
+          if(kind==="yomi") return { id:"jhk2:y:" + x.k, cat:"中" + g + " 漢字の読み（文）", q:"――線の読みは？<br><span class=\"jh-kj\" style=\"font-size:22px\">" + x.s.replace(/【(.+?)】/, "<u>$1</u>") + "</span>",
+            choices:[x.r].concat(x.rw.slice(0,7)), answer:0,
+            explain:"「" + x.w + "」は「" + x.r + "」と読む。" + info + "まちがえやすい点：読みが1字ちがうだけの選択肢が多い。文の意味に合う語を思いうかべて、" + (x.w.length > 1 && /[ぁ-ん]/.test(x.w) ? "送りがなまでふくめて" : "") + "正しく読もう。" };
+          return { id:"jhk2:k:" + x.k, cat:"中" + g + " 漢字の書き（文）", q:"（　）のカタカナを漢字に直すと？<br><span class=\"jh-kj\" style=\"font-size:22px\">" + x.s.replace(/【(.+?)】/, "（" + x.d + "）") + "</span>",
+            choices:[x.w].concat(x.ww.slice(0,7)), answer:0,
+            explain:"「" + x.d + "」は「" + x.w + "」と書く。" + info + "ほかの選択肢は、同じ読みや同じ部首の別の字を使ったまちがい。字の形と意味をセットで覚えよう。" };
+        });
+        out.push({ id:"k2" + kind + g + "_" + (ci+1), name:"中" + g + "の目安" + (ci ? " " + GC.charAt(ci) : "") + "（" + ch.length + "語）", master:true, questions:qs });
+      });
+    });
+    return out;
+  }
+  kunits.push({ id:"jhk2_yomi", name:"漢字の読み（文の中で）", levelNote:KANJI2.length + "語・熟語にしにくい中学の漢字を、文の中で読む", levels:k2Levels("yomi") });
+  kunits.push({ id:"jhk2_kaki", name:"漢字の書き（文の中で）", levelNote:KANJI2.length + "語・熟語にしにくい中学の漢字を、文の中で書く", levels:k2Levels("kaki") });
   // ---- 語句 ----
   var GK = { 慣:[], こ:[], 四:[], 故:[] }, RUI = [], TAI = [];
   GOKU.split("\n").forEach(function(l){
