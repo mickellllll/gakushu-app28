@@ -16,6 +16,7 @@ for (const [key, req, name] of [['ET_WORDS', ['en','pos','ja','ex','exJa','tip']
     st.items.forEach(it => {
       n++;
       req.forEach(k => { if (!it[k]) E(`${name} ${st.name}「${it.en}」：${k} がない`); });
+      if (key === 'ET_WORDS' && it.pos === '動詞' && !/^[a-z]+ - [a-z]+ - [a-z]+$/.test(it.forms || '')) E(`単語「${it.en}」：動詞なのに forms（原形 - 過去形 - 過去分詞）がない。node tools/eitango_forms.py を実行`);
       if (seen.has(it.en)) E(`${name}「${it.en}」が2回出ている`); seen.add(it.en);
       if (key === 'ET_IDIOMS' && !/\[\[.+?\]\]/.test(it.ex)) E(`熟語「${it.en}」：例文に [[ ]] がない`);
       if (key === 'ET_WORDS' && !new RegExp('\\b' + it.en.slice(0, Math.max(3, it.en.length - 2)), 'i').test(it.ex) && !((it.tip.match(/[A-Za-z]+/g) || []).some(w => w.length > 2 && new RegExp('\\b' + w + '\\b', 'i').test(it.ex)))) Wn(`単語「${it.en}」：例文にその語が見つからない（変化形なら問題なし）`);

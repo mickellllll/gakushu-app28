@@ -57,6 +57,12 @@ h2{font-size:22px;margin:4px 0 10px}
 .card .ex{font-size:18px;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif}
 .card .exja{font-size:15px;color:var(--sub)}
 .card .tip{margin-top:10px;background:var(--yel);border-radius:10px;padding:6px 10px;font-size:15px}
+.forms{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;margin:4px 0 8px;font-family:"Segoe UI",Arial,"BIZ UDPGothic",sans-serif;font-size:19px;font-weight:700}
+.forms span small{display:block;font-size:11px;font-weight:400;color:var(--sub);font-family:"BIZ UDPGothic",sans-serif}
+.forms .ar{color:var(--sub);padding-bottom:2px}
+.forms .fl{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#e5ebf1;color:var(--sub);align-self:center;font-family:"BIZ UDPGothic",sans-serif}
+.forms.irr .fl{background:#fbe6ec;color:var(--ng)}
+.fb .forms{font-size:16px;margin:4px 0}
 .say{min-height:36px;padding:2px 10px;font-size:15px;border-width:2px;margin-left:6px;vertical-align:middle}
 /* 問題 */
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--sub);margin-bottom:6px}
@@ -93,7 +99,7 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
   <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
 </header>
 <main id="app"></main>
-<script src="data_words.js?v=20261227d"></script>
+<script src="data_words.js?v=20261227e"></script>
 <script src="data_idioms.js?v=20261227d"></script>
 <script>
 "use strict";
@@ -264,6 +270,12 @@ function openStage(id){
   app.innerHTML = h;
 }
 
+/* 動詞の「原形－過去形－過去分詞」（2026-12-27）。不規則に変化する動詞は色をつける */
+function formsHTML(it){
+  var p = it.forms.split(" - ");
+  return '<div class="forms' + (it.irr ? ' irr' : '') + '"><span class="fl">' + (it.irr ? '不規則動詞' : '規則動詞') + '</span>' +
+    '<span><small>原形</small>' + esc(p[0]) + '</span><span class="ar">－</span><span><small>過去形</small>' + esc(p[1]) + '</span><span class="ar">－</span><span><small>過去分詞</small>' + esc(p[2]) + '</span>' + sayBtn(p.join(", ")) + '</div>';
+}
 /* ---------- 1 ミニ解説 ---------- */
 var cardIdx = 0;
 function startCards(){ cur.mode = "cards"; cardIdx = 0; renderCard(); }
@@ -274,6 +286,7 @@ function renderCard(){
   var h = '<div class="qtop"><span>ミニ解説　' + (cardIdx+1) + '／' + st.items.length + '</span><button onclick="startTrain()">トレーニングへ進む →</button></div>';
   h += '<div class="card"><div><span class="en">' + esc(it.en) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div>';
   h += '<div class="ja">' + esc(it.ja) + '</div>';
+  if(it.forms) h += formsHTML(it);
   h += '<div class="ex">' + exHtml + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div>';
   h += '<div class="tip">💡 ' + esc(it.tip) + (it.ety ? "<br>語源：" + esc(it.ety) : "") + '</div></div>';
   h += '<div class="row" style="margin-top:10px;justify-content:space-between"><button onclick="moveCard(-1)" ' + (cardIdx?"":"disabled") + '>← 前</button><span class="note">キーボードの ← → でもめくれます</span><button class="main" onclick="moveCard(1)">' + (cardIdx<st.items.length-1 ? "次 →" : "トレーニングへ →") + '</button></div>';
@@ -343,7 +356,7 @@ function pick(k){
     fb.innerHTML = '<div class="fb ok">⭕ 正解！' + (Q.kind==="weak" && r.weak ? "（あと1回で弱点から外れる）" : "") + '</div>';
     setTimeout(function(){ Q.i++; askQ(); }, Q.kind==="test" ? 350 : 550);
   } else {
-    fb.innerHTML = '<div class="fb ng">' + (timeout ? "⏰ 時間切れ" : "❌") + '　正解は <b>' + esc(it.ja) + '</b>' + sayBtn(sayWord(it)) + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+    fb.innerHTML = '<div class="fb ng">' + (timeout ? "⏰ 時間切れ" : "❌") + '　正解は <b>' + esc(it.ja) + '</b>' + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
     var nbEl = document.getElementById("nextBtn"); if(nbEl && nbEl.scrollIntoView) nbEl.scrollIntoView({ block:"nearest" });
   }
 }
@@ -399,7 +412,7 @@ function checkSpell(){
   if(right) Q.ok++; else if(Q.kind==="spell") Q.retry.push(x); else Q.miss.push(it);
   var fb = document.getElementById("fb");
   var full = c==="w" ? it.en : plainEx(it.ex);
-  fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+  fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
 }
 function spellDone(){
   if(Q.retry.length){ Q.list = shuffle(Q.retry); Q.retry = []; Q.i = 0; Q.again = true; askQ(); return true; }
