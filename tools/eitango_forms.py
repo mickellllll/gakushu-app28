@@ -14,9 +14,9 @@ IRR = {
  'cost':'cost','fit':'fit','forgive':('forgave','forgiven'),'hang':'hung','lead':'led','lie':('lay','lain'),'shake':('shook','shaken'),
  'shoot':'shot','steal':('stole','stolen'),
  'bend':'bent','bite':('bit','bitten'),'dig':'dug','feed':'fed','freeze':('froze','frozen'),'overcome':('overcame','overcome'),
- 'deal':'dealt','shut':'shut','sink':('sank','sunk'),'seek':'sought','forbid':('forbade','forbidden'),
+ 'deal':'dealt','shut':'shut','sink':('sank','sunk'),'seek':'sought','forbid':('forbade','forbidden'),'beat':('beat','beaten'),'quit':'quit','shrink':('shrank','shrunk'),'split':'split','strike':'struck','tear':('tore','torn'),
 }
-DOUBLE = {'stop','plan','drop','prefer','admit','control','chat','occur','permit','regret'}
+DOUBLE = {'stop','plan','drop','prefer','admit','control','chat','occur','permit','regret','nod','submit','wrap'}
 # アメリカ英語：cancel → canceled（l は重ねない）
 def reg(v):
     if v in DOUBLE: return v + v[-1] + 'ed'
