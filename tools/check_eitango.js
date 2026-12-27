@@ -23,5 +23,8 @@ for (const [key, req, name] of [['ET_WORDS', ['en','pos','ja','ex','exJa','tip']
   });
   console.log(`${name}：${stages.length}ステージ・${n}個`);
 }
+const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), et = fs.readFileSync(path.join(root, 'eitango/index.html'), 'utf8');
+const u1 = (idx.match(/const SYNC_URL_DEFAULT = "([^"]*)"/)||[])[1], u2 = (et.match(/var ET_SYNC_URL_DEFAULT = "([^"]*)"/)||[])[1];
+if (u1 !== u2) E('eitango/index.html の送り先（ET_SYNC_URL_DEFAULT）が、本体の SYNC_URL_DEFAULT とちがう');
 console.log(`eitango 点検　エラー：${err}件　注意：${warn}件`);
 process.exitCode = err ? 1 : 0;

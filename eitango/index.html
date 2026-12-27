@@ -9,7 +9,9 @@
 <style>
 /* 中学英語（単語・熟語）2026-12-27
    学び方：頻出順に50ずつ → カードで確認 → 英→日の8択を何周も（1問5秒）→ 弱点だけくり返す → つづり → 修了テスト → 1・3・7・14日後に復習
-   記録はこの端末だけ（localStorage：manabi_eitango_v1）。まなびチェック本体の記録・送信とは別。 */
+   記録：localStorage の manabi_check_eitango_v1（2026-12-27 に manabi_eitango_v1 から名前を変えた）。
+   先生への送信には入れない。名前が manabi_check_ で始まるので、まなびチェックの「クラウドほぞん」とバックアップには入る。
+   クラウドほぞんにつないでいる端末では、このページで学習したときも、数秒おいて自動でクラウドにほぞんする。 */
 :root{--bg:#fff;--ink:#17222d;--sub:#5b6875;--band:#1d4e89;--blue:#1d5fd1;--ok:#0d7a4f;--ng:#b8325a;--card:#f2f6fa;--line:#cdd9e4;--yel:#fff6cf}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -87,6 +89,7 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
   <a href="../index.html">← まなびチェック</a>
   <h1>中学英語（単語・熟語）</h1>
   <span class="sp"></span>
+  <span id="cloudMark" style="font-size:13px" hidden></span>
   <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
 </header>
 <main id="app"></main>
@@ -94,7 +97,8 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
 <script src="data_idioms.js?v=20261227a"></script>
 <script>
 "use strict";
-var KEY = "manabi_eitango_v1";
+var KEY = "manabi_check_eitango_v1";
+(function(){ try{ var old = localStorage.getItem("manabi_eitango_v1"); if(old && !localStorage.getItem(KEY)){ localStorage.setItem(KEY, old); } if(old) localStorage.removeItem("manabi_eitango_v1"); }catch(e){} })();
 var INTERVALS = [1, 3, 7, 14];   // 修了テスト合格の日から数えて、復習する日
 var TLIMIT = 5000;               // 1問の目安（ミリ秒）
 var COURSES = {
@@ -110,7 +114,7 @@ function load(){
   try{ var o = JSON.parse(localStorage.getItem(KEY) || "null"); if(o && o.v===1) return o; }catch(e){}
   return { v:1, course:"w", timer:true, items:{}, stages:{} };
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} cloudDirty(); }
 function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
 function addDays(ds, n){ var p = ds.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2] + n); return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
 function iid(c, it){ return c + ":" + it.en; }
@@ -122,6 +126,58 @@ function dueList(c){ var t = today(); return allItems(c).filter(function(x){ var
 function masteredCount(c){ return allItems(c).filter(function(x){ return srec(x.st).passed && !rec(c, x.it).weak; }).length; }
 function fixedCount(c){ return allItems(c).filter(function(x){ return rec(c, x.it).fixed; }).length; }
 function nextStage(c){ var st = COURSES[c].stages; for(var i=0;i<st.length;i++) if(!srec(st[i]).passed) return st[i]; return null; }
+
+
+/* ---------- クラウドほぞん（まなびチェック本体と同じしくみ・同じ送り先） ----------
+   本体でクラウドほぞんにつないでいる端末だけで動く。つないでいない端末・中学生モードでは何もしない。
+   本体と同じ形（manabi_check_ などで始まるキーを丸ごと gzip）で送るので、本体で呼び出すとこのページの記録ももどる。
+   送り先は本体の SYNC_URL_DEFAULT と同じ（tools/check_eitango.js で同じか点検する）。 */
+var ET_SYNC_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbxokvrVqq3bVUotwajCR-Kt9WjAxCt1ta62ijLUbJwhNvfsTaVi4-ABYpa2gps0VqDbLQ/exec";
+var CLOUD = { timer:null, busy:false, dirty:false, last:0 };
+function cloudLink(){ try{ var o = JSON.parse(localStorage.getItem("manabi_cloud_link_v1")); return o && o.no ? o : null; }catch(e){ return null; } }
+function cloudUrl(){
+  try{ if((JSON.parse(localStorage.getItem("manabi_check_jhmode_v1"))||{}).on) return ""; }catch(e){}
+  if(ET_SYNC_URL_DEFAULT) return ET_SYNC_URL_DEFAULT;
+  try{ return (JSON.parse(localStorage.getItem("manabi_check_sync_v1"))||{}).url || ""; }catch(e){ return ""; }
+}
+function cloudCollect(){
+  var data = {}, rx = /^(manabi_check_|gh6_|kanjiInvaders)/;
+  for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(rx.test(k) && k!=="manabi_check_sync_v1" && k!=="manabi_check_outbox_v1") data[k] = localStorage.getItem(k); }
+  return JSON.stringify({ app:"manabi_check", v:1, at:Date.now(), data:data });
+}
+function cloudGz(str){
+  try{
+    if(typeof CompressionStream === "undefined") return Promise.resolve("raw:" + str);
+    return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer().then(function(buf){
+      var u = new Uint8Array(buf), bin = ""; for(var i=0;i<u.length;i+=0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return "gz:" + btoa(bin);
+    }).catch(function(){ return "raw:" + str; });
+  }catch(e){ return Promise.resolve("raw:" + str); }
+}
+function cloudDirty(){
+  if(!cloudLink() || !cloudUrl()) return;
+  CLOUD.dirty = true;
+  if(CLOUD.timer) return;
+  var wait = Math.max(1500, 8000 - (Date.now() - CLOUD.last)) + Math.floor(Math.random()*2000);
+  CLOUD.timer = setTimeout(function(){ CLOUD.timer = null; cloudSave(false); }, wait);
+}
+function cloudSave(keep){
+  var L = cloudLink(), url = cloudUrl(); if(!L || !url || !CLOUD.dirty) return;
+  if(CLOUD.busy){ return; }
+  CLOUD.busy = true; CLOUD.dirty = false; CLOUD.last = Date.now();
+  var name = ""; try{ name = (JSON.parse(localStorage.getItem("manabi_check_profile_v1"))||{}).name || L.name || ""; }catch(e){}
+  cloudGz(cloudCollect()).then(function(data){
+    var body = JSON.stringify({ type:"cloudsave", no:L.no, pin:L.pin, name:name, rev:L.rev||0, data:data });
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, keepalive: !!keep && body.length < 60000 }).then(function(r){ return r.json(); });
+  }).then(function(r){
+    CLOUD.busy = false;
+    if(r && r.ok){ var L2 = cloudLink() || L; L2.rev = r.rev; L2.at = Date.now(); localStorage.setItem("manabi_cloud_link_v1", JSON.stringify(L2)); cloudMark("☁️ ほぞんしました"); }
+    else if(r && r.error==="conflict"){ cloudMark("☁️ ほかの端末のデータが新しいので、まなびチェックにもどってえらんでね"); }
+    else { CLOUD.dirty = true; cloudMark("☁️ ほぞんできませんでした（あとでもう一度）"); setTimeout(function(){ if(CLOUD.dirty) cloudSave(false); }, 30000); }
+  }).catch(function(){ CLOUD.busy = false; CLOUD.dirty = true; cloudMark("☁️ ほぞんできませんでした（あとでもう一度）"); });
+}
+function cloudMark(t){ var e = document.getElementById("cloudMark"); if(e){ e.textContent = t; e.hidden = false; clearTimeout(cloudMark.t); cloudMark.t = setTimeout(function(){ e.hidden = true; }, 4000); } }
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="hidden" && CLOUD.dirty){ clearTimeout(CLOUD.timer); CLOUD.timer = null; cloudSave(true); } });
+window.addEventListener("pagehide", function(){ if(CLOUD.dirty){ clearTimeout(CLOUD.timer); CLOUD.timer = null; cloudSave(true); } });
 
 /* ---------- 道具 ---------- */
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
@@ -183,6 +239,7 @@ function renderHome(){
   });
   h += '</div>';
   h += '<div class="box" style="margin-top:14px"><div class="row"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> 1問5秒の時間制限をつける</label></div><div class="note">時間制限をつけると、5秒以内に答えられなかった問題も弱点に入ります。</div></div>';
+  h += '<p class="note">' + (cloudLink() && cloudUrl() ? "☁️ この端末はクラウドほぞんにつながっています。ここでの学習も自動でほぞんされます。" : "⚠️ 記録はこの端末だけにあります。電源を切ると消える端末では、まなびチェックの「☁️ クラウドほぞん」につないでおこう。") + '</p>';
   h += '<div class="row"><a href="../index.html#jh_eigo">重要構文・並べかえ（中1〜中3）へ →</a></div>';
   app.innerHTML = h;
 }
