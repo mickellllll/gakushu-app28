@@ -1943,6 +1943,9 @@ body.lay-wide .hm-reco-b{ padding:7px 14px !important; }
 .jhw-bar{ height:6px; border-radius:99px; background:#E6EAF0; margin:4px 0 3px; overflow:hidden; }
 .jhw-bar i{ display:block; height:100%; background:#2BB673; border-radius:99px; }
 .jh-kj{ font-size:1.5em; letter-spacing:.08em; }
+.jh-kb{ font-size:1.25em; }
+.kb-u{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px; }
+.kbn{ font-size:.6em; vertical-align:-.1em; color:#b8325a; }
 .jh-en{ font-family:"Segoe UI",Arial,sans-serif; font-size:1.25em; letter-spacing:.02em; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco){ display:flex; gap:8px; }
 body.lay-wide .hm-recos:has(> .hm-reco + .hm-reco) > .hm-reco{ flex:1 1 0; min-width:0; gap:8px; padding:6px 8px 6px 10px !important; }
@@ -13789,7 +13792,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"e1e32941fc","jh":"227acc6b08"};
+var ZONE_VER = {"g5":"e1e32941fc","jh":"e952b7bc10"};
 var ZONE_FILE = { g5:"data/g5.js", jh:"data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -21468,7 +21471,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
-  { date:"2026-12-27", text:"📘「中学国語（入試）」もできたよ！中学で習う漢字の読み・書き（約530語）と、慣用句・ことわざ・四字熟語・故事成語・類義語・対義語。漢字も、まちがえた語が先に出て「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
+  { date:"2026-12-27", text:"📘「中学国語（入試）」もできたよ！中学で習う漢字の読み・書き（約530語）、慣用句・ことわざ・四字熟語・故事成語・類義語・対義語、文法（品詞・活用・識別・敬語）、古典（歴史的仮名遣い・古語・係り結び・返り点）。漢字も、まちがえた語が先に出て「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
   { date:"2026-12-27", text:"📗「中学英語（単語・熟語）」ができたよ！中学ゾーンの「中学英語」から入れるよ。50こずつカードで見て→8択のトレーニングを何周も→まちがえたものだけ弱点つぶし→つづり→修了テスト（20問中18問で合格）。合格したら1・3・7・14日後に復習が出るよ。重要構文・並べかえは、中学ゾーンの中学英語に残っているよ。" },
   { date:"2026-12-26", text:"教科をえらんで受けたテストで1問でもまちがえたら、結果画面から「この結果でサイクルをはじめる」をえらべるようになったよ。まちがえたところを、ノートでめあて→復習→再テストして、できるようにしよう！" },
   { date:"2026-12-26", text:"ホームの「🎯 きょうのおすすめ」から、そのまま自主学習サイクルをはじめられるようになったよ。テストのあとは、ノートにめあてを書いて復習 → 再テストだよ！" },

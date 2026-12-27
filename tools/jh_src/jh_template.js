@@ -12,6 +12,8 @@
   var NARABE = /*NB*/;
   var KANJI = /*KJ*/;
   var GOKU = /*GK*/;
+  var KBUNPO = /*KB*/;
+  var KOTEN = /*KT*/;
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = /*SIM*/;
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
@@ -274,6 +276,99 @@
     }).filter(function(l){ return l.questions.length >= 8; });
     kunits.push({ id:"jhgk_" + key, name:nm, levelNote:all.length + "こ（意味を選ぶ／言葉を選ぶ）", levels:levels });
   });
+
+  // ---- 文法 ----
+  var KSET = { HINSHI:["名詞","動詞","形容詞","形容動詞","副詞","連体詞","接続詞","感動詞","助動詞","助詞"], KEI:["未然形","連用形","終止形","連体形","仮定形","命令形","已然形","語幹"], SHU:["五段活用","上一段活用","下一段活用","カ行変格活用","サ行変格活用","上二段活用","下二段活用","ラ行変格活用"], SEIBUN:["主語","述語","修飾語","接続語","独立語","並立の関係","補助の関係","主・述の関係"], KEIGO:["尊敬語","謙譲語","丁寧語","美化語"] };
+  /* 選択肢は8つ（敬語は4つ）にそろえる。足した「已然形・語幹」「上二段・下二段・ラ行変格（古文の活用）」「並立・補助・主述の関係（文節どうしの関係）」「美化語」は、ここで出す問題ではどれも正解にならない */
+  function kbMark(t){ return esc2(t).replace(/\[(.+?)\]/g, '<u class="kb-u">$1</u>'); }
+  function esc2(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  (function(){
+    var groups = [], cur = null;
+    KBUNPO.split("\n").forEach(function(l){
+      if(!l || l.charAt(0)==="#") return;
+      if(l.indexOf("@ ")===0){ var p = l.slice(2).split("|"); cur = { g:Number(p[0]), name:p[1], id:p[2], set:p[3], why:"", trap:"", qs:[] }; groups.push(cur); return; }
+      if(l.indexOf("!why=")===0){ cur.why = l.slice(5); return; }
+      if(l.indexOf("!trap=")===0){ cur.trap = l.slice(6); return; }
+      var f = l.split("|"); cur.qs.push({ t:f[0], a:f[1], wr:f[2] ? f[2].split(",") : null, note:f[3]||"" });
+    });
+    [1,2,3].forEach(function(g){
+      var levels = groups.filter(function(x){ return x.g===g; }).map(function(gr){
+        var qs = gr.qs.map(function(x, i){
+          var ch;
+          if(gr.set==="FREE") ch = [x.a].concat(x.wr);
+          else if(gr.set==="HINSHI") ch = [x.a].concat(shuffle(KSET.HINSHI.filter(function(c){ return c!==x.a; })).slice(0,7));
+          else ch = [x.a].concat(KSET[gr.set].filter(function(c){ return c!==x.a; }));
+          var ask = /\[/.test(x.t) ? (gr.set==="FREE" && /識別/.test(gr.name) ? "――線の言葉の説明として正しいものは？" : gr.set==="FREE" ? "――線の言葉の意味は？" : "――線の言葉にあてはまるものは？") : "";
+          return { id:"jhkb:" + gr.id + ":" + (i+1), cat:"中" + g + " 文法（" + gr.name + "）", q:(ask ? ask + "<br>" : "") + '<span class="jh-kb">' + kbMark(x.t) + "</span>", choices:ch, answer:0,
+            explain:"答え：" + x.a + "。" + (x.note ? x.note : "") + "<br>きまり：" + gr.why + "<br>まちがえやすい点：" + gr.trap };
+        });
+        return { id:gr.id, name:gr.name, questions:qs };
+      });
+      if(levels.length) kunits.push({ id:"jhkb_" + g, name:"文法（中" + g + "の目安）", levelNote:levels.map(function(l){ return l.name.replace(/（.*）/,""); }).join("・"), levels:levels });
+    });
+  })();
+  // ---- 古典 ----
+  (function(){
+    var sec = null, KANA = [], KOGO = [], KAKARI = [], KANBUN = [];
+    KOTEN.split("\n").forEach(function(l){
+      if(!l || l.charAt(0)==="#") return;
+      var m = l.match(/^\[(.+)\]$/); if(m){ sec = m[1]; return; }
+      var f = l.split("|");
+      if(sec==="かな") KANA.push({ k:f[0], a:f[1], wr:f[2].split(","), why:f[3] });
+      else if(sec==="古語") KOGO.push({ w:f[0], m:f[1], g:Number(f[2]) });
+      else if(sec==="係り") KAKARI.push({ q:f[0], a:f[1], wr:f[2].split(","), why:f[3] });
+      else if(sec==="漢文") KANBUN.push({ g:Number(f[0]), src:f[1], yomi:f[2], why:f[3] });
+    });
+    var lv = [];
+    lv.push({ id:"kt_kana", name:"歴史的仮名遣い", questions: KANA.map(function(x, i){ return { id:"jhkt:kana:" + i, cat:"中1 古典（歴史的仮名遣い）", q:"「" + x.k + "」を現代仮名遣いに直すと？", choices:[x.a].concat(x.wr), answer:0,
+      explain:"「" + x.k + "」は「" + x.a + "」。きまり：" + x.why + "<br>まちがえやすい点：語の頭の「は・ひ・ふ・へ・ほ」はそのまま。「アウ・イウ・エウ」は「オー・ユー・ヨー」の音になる。" }; }) });
+    var kq = [];
+    KOGO.forEach(function(x){
+      var pool = KOGO.filter(function(o){ return o.w!==x.w && !overlap(o.m, x.m); });
+      var d1 = shuffle(pool.slice()).slice(0,3), d2 = shuffle(pool.slice()).slice(0,3);
+      var trap = "今の言葉と同じ形でも、意味がちがう古語に注意（例：「うつくし」は「かわいらしい」、「ありがたし」は「めったにない」）。";
+      kq.push({ id:"jhkt:kogo:" + x.w + ":m", cat:"中" + x.g + " 古典（古語の意味）", q:"古語「" + x.w + "」の意味は？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0, explain:"「" + x.w + "」は「" + x.m + "」という意味。まちがえやすい点：" + trap });
+      kq.push({ id:"jhkt:kogo:" + x.w + ":w", cat:"中" + x.g + " 古典（古語の意味）", q:"「" + x.m + "」という意味の古語は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0, explain:"「" + x.m + "」は古語で「" + x.w + "」。まちがえやすい点：" + trap });
+    });
+    lv.push({ id:"kt_kogo", name:"重要古語の意味", questions:kq });
+    lv.push({ id:"kt_kakari", name:"係り結び", questions: KAKARI.map(function(x, i){ return { id:"jhkt:kakari:" + i, cat:"中2 古典（係り結び）", q:x.q, choices:[x.a].concat(x.wr), answer:0,
+      explain:"答え：" + x.a + "。" + x.why + "<br>まちがえやすい点：「こそ」だけが已然形で結ぶ。ほかの係助詞（ぞ・なむ・や・か）は連体形。" }; }) });
+    var MK = { "レ":"㆑", "一":"㆒", "二":"㆓", "三":"㆔", "上":"㆖", "下":"㆘" };
+    function kbOrder(src){
+      var toks = src.split(/\s+/).map(function(t){ var mm = t.match(/^(.)(\*?)([レ一二三上中下]*)$/); return { c:mm[1], skip:!!mm[2], m:mm[3] }; });
+      var out = [], re = [], hold = {};
+      function readOne(t){ if(!t.skip) out.push(t.c); }
+      function flushRe(){ while(re.length) readOne(re.pop()); }
+      function readHeld(key){ var h = hold[key]; if(!h) return; delete hold[key]; readOne(h.t); while(h.re.length) readOne(h.re.pop()); afterGroup(h.t.m.replace("レ","")); }
+      function afterGroup(m){ if(m==="二") readHeld("三"); if(m==="中") readHeld("下"); }
+      toks.forEach(function(t){
+        var m = t.m;
+        if(m==="レ"){ re.push(t); return; }
+        if(m==="二"||m==="三"||m==="中"||m==="下"){ hold[m] = { t:t, re:re.splice(0) }; return; }
+        readOne(t); flushRe();
+        if(m==="一") readHeld("二"); if(m==="上") readHeld("中") || readHeld("下");
+        if(m==="上" && hold["下"]) readHeld("下");
+      });
+      return { toks:toks, order:out };
+    }
+    var kb = [];
+    KANBUN.forEach(function(x, i){
+      var r = kbOrder(x.src);
+      var shown = r.toks.map(function(t){ return t.c + (t.m ? '<sub class="kbn">' + t.m.split("").map(function(c){ return MK[c]||c; }).join("") + "</sub>" : ""); }).join("");
+      var right = r.order.join("→");
+      var plain = r.toks.filter(function(t){ return !t.skip; }).map(function(t){ return t.c; });
+      var cands = [plain.join("→"), plain.slice().reverse().join("→")];
+      for(var k=0;k<plain.length-1;k++){ var a = r.order.slice(); var tmp = a[k]; a[k] = a[k+1]; a[k+1] = tmp; cands.push(a.join("→")); }
+      cands = cands.filter(function(c, j){ return c!==right && cands.indexOf(c)===j; });
+      var wrong = [cands[0]].concat(shuffle(cands.slice(1))).slice(0,3);
+      if(wrong.length<3) return;
+      kb.push({ id:"jhkt:kanbun:" + i, cat:"中" + x.g + " 古典（漢文の返り点）", q:"返り点にしたがって読む順番として正しいものは？<br><span class=\"jh-kj\">" + shown + "</span>", choices:[right].concat(wrong), answer:0,
+        explain:"読む順番：" + right + "（書き下し文：" + x.yomi + "）。" + x.why + "<br>まちがえやすい点：レ点は一字だけ上にかえる。一二点は、二字以上はなれた字にかえるときに使う。" + (r.toks.some(function(t){ return t.skip; }) ? "「" + r.toks.filter(function(t){ return t.skip; }).map(function(t){ return t.c; }).join("・") + "」は置き字で読まない。" : "") });
+    });
+    lv.push({ id:"kt_kanbun", name:"漢文の返り点", questions:kb });
+    kunits.push({ id:"jhkt", name:"古典（古文・漢文を読むための基礎）", levelNote:"歴史的仮名遣い・重要古語・係り結び・返り点", levels:lv.filter(function(l){ return l.questions.length>=8; }) });
+  })();
+
   // 類義語・対義語（8択）
   (function(){
     var words = []; RUI.forEach(function(r){ words = words.concat(r.ws); }); TAI.forEach(function(t){ words.push(t.a, t.b); });
