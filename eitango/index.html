@@ -93,8 +93,8 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
   <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
 </header>
 <main id="app"></main>
-<script src="data_words.js?v=20261227b"></script>
-<script src="data_idioms.js?v=20261227b"></script>
+<script src="data_words.js?v=20261227c"></script>
+<script src="data_idioms.js?v=20261227c"></script>
 <script>
 "use strict";
 var KEY = "manabi_check_eitango_v1";
@@ -198,7 +198,7 @@ function sayBtn(text, label){ var k = "s" + Object.keys(SAY).length; SAY[k] = te
 /* 意味がにている選択肢を同じ問題に出さないための、意味のくらべ方 */
 function toks(m){ return String(m).replace(/（[^）]*）/g, "").split(/[・、]/).map(function(s){ return s.replace(/^〜/, "").trim(); }).filter(Boolean); }
 function overlap(a, b){ var A = toks(a), B = toks(b); for(var i=0;i<A.length;i++) for(var j=0;j<B.length;j++){ var x = A[i], y = B[j]; if(x===y) return true; if(x.length>=2 && y.length>=2 && (x.indexOf(y)>=0 || y.indexOf(x)>=0)) return true; } return false; }
-var SYN = [["begin","start"],["look at 〜","watch"],["get to 〜","arrive at 〜"],["at last","finally"],["a lot of 〜","lots of 〜"],["difficult","hard"],["trip","travel"],["want to 〜","hope"]];
+var SYN = [["begin","start"],["a number of 〜","a lot of 〜","more and more"],["at once","right now","as soon as 〜"],["be filled with 〜","be full of 〜"],["be worried about 〜","worry"],["way","road"],["opinion","idea"],["store","restaurant"],["notice","realize"],["hope","wish"],["make","create","produce","build"],["take","hold","bring"],["find","discover"],["learn","study"],["say","tell","speak","talk"],["hear","listen to 〜"],["look after 〜","take care of 〜"],["be happy to 〜","be glad to 〜"],["at once","soon"],["in the future","someday"],["look at 〜","watch"],["get to 〜","arrive at 〜"],["at last","finally"],["a lot of 〜","lots of 〜"],["difficult","hard"],["trip","travel"],["want to 〜","hope"]];
 function syn(a, b){ return SYN.some(function(g){ return g.indexOf(a)>=0 && g.indexOf(b)>=0; }); }
 function choicesFor(c, it){
   var pool = shuffle(allItems(c).map(function(x){ return x.it; }).filter(function(o){ return o.en!==it.en; }));
