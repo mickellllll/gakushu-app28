@@ -56,6 +56,9 @@
       var qs = [], seen = {};
       for(var i=0, tries=0; qs.length < (count||16) && tries < 400; tries++){
         var q = make(); if(!q || seen[q.q]) continue; seen[q.q] = 1;
+        // 式は半角のかっこ・＋で書く（全角だと幅が広く、選択肢が2行に折り返しやすいため）
+        var hw = function(t){ return String(t).replace(/（/g, "(").replace(/）/g, ")").replace(/＋/g, "+").replace(/，/g, ", "); };
+        q.q = hw(q.q); q.ch = q.ch.map(hw); q.ex = hw(q.ex);
         qs.push({ id:"jhm:" + id + ":" + qs.length, cat:"中" + g + " " + name, q:q.q, choices:q.ch, answer:0,
           explain:q.ex + "<br>きまり：" + why + "<br>まちがえやすい点：" + trap });
       }
