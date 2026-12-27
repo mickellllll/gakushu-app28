@@ -14,6 +14,7 @@
   var GOKU = /*GK*/;
   var KBUNPO = /*KB*/;
   var KOTEN = /*KT*/;
+/*MATH*/
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = /*SIM*/;
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
@@ -391,7 +392,7 @@
   mcZoneData("jh", {
     jh_eigo:   { units: units },
     jh_kokugo: { units: kunits },
-    jh_sugaku: { units: [] },
+    jh_sugaku: { units: munits },
     jh_rika:   { units: [] },
     jh_shakai: { units: [] }
   });
