@@ -212,6 +212,77 @@
         if(t === 0) return { q:"円 O で、弧 AB に対する中心角∠AOB が " + 2 * x + "° のとき、弧 AB に対する円周角∠APB の大きさは？", ch:eight(x + "°", [2 * x + "°", 4 * x + "°", 180 - 2 * x + "°", 90 - x + "°", 180 - x + "°"], function(k){ return (x + 5 * k) + "°"; }), ex:"円周角は中心角の半分。" + 2 * x + "°÷2 ＝ " + x + "°" };
         return { q:"円 O で、弧 AB に対する円周角∠APB が " + x + "° のとき、中心角∠AOB の大きさは？", ch:eight(2 * x + "°", [x + "°", x / 2 === Math.round(x / 2) ? x / 2 + "°" : 3 * x + "°", 180 - x + "°", 180 - 2 * x + "°", 90 + x + "°"], function(k){ return (2 * x + 5 * k) + "°"; }), ex:"中心角は円周角の2倍。" + x + "°×2 ＝ " + 2 * x + "°" }; }, 12);
 
+    /* ---- 2026-12-28 追加：今までになかった分野 ---- */
+    level(1, "m1_hyomenseki", "立体の表面積",
+      "表面積＝側面積＋底面積。円柱の側面は、たて＝高さ・横＝底面の円周の長方形。円錐の側面積は π×（底面の半径）×（母線の長さ）。",
+      "底面が2つある立体（角柱・円柱）なのに、底面積を1つ分しかたさないまちがいが多い。円錐の底面は1つ。",
+      function(){ var t = ri(0, 2), pi = function(v){ return v + "πcm²"; };
+        if(t === 0){ var r = ri(1, 6), h = ri(2, 10); var ans = 2 * r * r + 2 * r * h;
+          return { q:"底面の半径が " + r + "cm、高さが " + h + "cm の円柱の表面積は？", ch:eight(pi(ans), [pi(r * r + 2 * r * h), pi(2 * r * r + r * h), pi(r * r * h), pi(2 * r * h), pi(r * r + r * h)], function(k){ return pi(ans + 2 * k); }),
+            ex:"底面積 π×" + r + "²＝" + r * r + "π が2つで " + 2 * r * r + "π。側面積は 高さ " + h + "×円周 " + 2 * r + "π＝" + 2 * r * h + "π。合わせて " + ans + "πcm²" }; }
+        if(t === 1){ var r1 = ri(2, 6), l = r1 + ri(2, 8); var ans1 = r1 * r1 + r1 * l;
+          return { q:"底面の半径が " + r1 + "cm、母線の長さが " + l + "cm の円錐の表面積は？", ch:eight(pi(ans1), [pi(r1 * l), pi(2 * r1 * r1 + r1 * l), pi(r1 * r1 + 2 * r1 * l), pi(l * l), pi(r1 * r1 + l * l)], function(k){ return pi(ans1 + k); }),
+            ex:"底面積は " + r1 * r1 + "π。側面積は π×" + r1 + "×" + l + "＝" + r1 * l + "π。合わせて " + ans1 + "πcm²" }; }
+        var a = ri(2, 8), b = ri(2, 8), c = ri(2, 9); if(a === b && b === c) return null; var ans2 = 2 * (a * b + b * c + c * a);
+        return { q:"たて " + a + "cm、横 " + b + "cm、高さ " + c + "cm の直方体の表面積は？", ch:eight(ans2 + "cm²", [(a * b + b * c + c * a) + "cm²", a * b * c + "cm²", 2 * a * b * c + "cm²", (2 * a * b + b * c + c * a) + "cm²"], function(k){ return (ans2 + 2 * k) + "cm²"; }),
+          ex:"向かい合う面が2つずつある。2×（" + a + "×" + b + "＋" + b + "×" + c + "＋" + c + "×" + a + "）＝" + ans2 + "cm²" }; }, 14);
+    level(2, "m2_hakohige", "四分位数と箱ひげ図",
+      "データを小さい順に並べ、真ん中の値が中央値（第2四分位数）。中央値より前の半分の中央値が第1四分位数、後ろの半分の中央値が第3四分位数。四分位範囲＝第3四分位数−第1四分位数。",
+      "データの個数が奇数のときは、中央値をのぞいて前半・後半に分ける。並べかえずに計算してしまうまちがいも多い。",
+      function(){ var cnt = pk([7, 8, 9, 10, 11]), d = []; for(var i=0;i<cnt;i++) d.push(ri(1, 30)); var srt = d.slice().sort(function(x, y){ return x - y; });
+        var med = function(a){ var m = a.length; return m % 2 ? a[(m - 1) / 2] : (a[m / 2 - 1] + a[m / 2]) / 2; };
+        var lo = srt.slice(0, Math.floor(cnt / 2)), hi = srt.slice(Math.ceil(cnt / 2));
+        var q1 = med(lo), q2 = med(srt), q3 = med(hi), t = ri(0, 3), fm = function(v){ return String(v); };
+        var nm = ["第1四分位数", "中央値（第2四分位数）", "第3四分位数", "四分位範囲"][t], ans = [q1, q2, q3, q3 - q1][t];
+        var wr = [q1, q2, q3, q3 - q1, srt[cnt - 1] - srt[0], med(d), d[Math.floor(cnt / 2)], (srt[0] + srt[cnt - 1]) / 2].filter(function(v){ return v !== ans; }).map(fm);
+        return { q:"次のデータ（" + cnt + "個）の" + nm + "は？<br>" + d.join("、"), ch:eight(fm(ans), wr, function(k){ return fm(ans + k); }),
+          ex:"小さい順に並べると " + srt.join("、") + "。中央値 " + q2 + "、第1四分位数 " + q1 + "、第3四分位数 " + q3 + "。" + nm + "は " + ans }; }, 16);
+    level(3, "m3_hyohon", "標本調査",
+      "標本の割合は、母集団の割合とほぼ等しいと考える。全体の数 ≒ 印をつけた数 × とった数 ÷ その中の印のついた数。",
+      "比の式の立て方を逆にしやすい。「全体：印をつけた数 ＝ とった数：その中の印のついた数」で考える。",
+      function(){ var t = ri(0, 1);
+        if(t === 0){ var a = pk([30, 40, 50, 60, 80, 100, 120]), b = pk([40, 50, 60, 80, 100]), c = ri(2, 20); if((a * b) % c || c >= b) return null; var N = a * b / c;
+          return { q:"池の魚 " + a + "匹に印をつけて池にもどした。数日後に " + b + "匹をとると、印のついた魚が " + c + "匹いた。池の魚はおよそ何匹？", ch:eight(N + "匹", [Math.round(a * c / b) + "匹", Math.round(b * c / a) + "匹", a + b + "匹", a * b + "匹", (a + b - c) + "匹"], function(k){ return (N + 10 * k) + "匹"; }),
+            ex:"全体：" + a + " ＝ " + b + "：" + c + " より、全体 ＝ " + a + "×" + b + "÷" + c + " ＝ " + N + "匹" }; }
+        var n0 = pk([50, 100, 200, 250]), k0 = ri(1, 9), M = pk([1000, 2000, 5000, 10000]); if((M * k0) % n0) return null; var est = M * k0 / n0;
+        return { q:"ある工場の製品 " + M + "個から " + n0 + "個を取り出して調べると、" + k0 + "個が不良品だった。全体の不良品はおよそ何個？", ch:eight(est + "個", [k0 * n0 + "個", Math.round(M / k0) + "個", Math.round(M / n0) + "個", M - est + "個", est * 10 + "個"], function(k){ return (est + 5 * k) + "個"; }),
+          ex:"不良品の割合は " + k0 + "/" + n0 + "。" + M + "×" + k0 + "÷" + n0 + " ＝ " + est + "個" }; }, 14);
+    level(3, "m3_heikosen", "平行線と線分の比",
+      "△ABC で、辺 AB 上の点 D、辺 AC 上の点 E について DE∥BC のとき、AD：AB ＝ AE：AC ＝ DE：BC、AD：DB ＝ AE：EC。",
+      "DE：BC を AD：DB と同じ比にしてしまうまちがいが多い。DE：BC は AD：AB（全体）と等しい。",
+      function(){ var a = ri(1, 6), b = ri(1, 6), t = ri(0, 1);
+        if(t === 0){ var c = (a + b) * ri(1, 4); var DE = c * a / (a + b);
+          return { q:"△ABC で、辺 AB 上に点 D、辺 AC 上に点 E があり、DE∥BC。AD＝" + a + "cm、DB＝" + b + "cm、BC＝" + c + "cm のとき、DE の長さは？", ch:eight(DE + "cm", [(c * a / b === Math.round(c * a / b) ? c * a / b : c + a) + "cm", c * b / (a + b) + "cm", (c - a) + "cm", (c - b) + "cm", c / 2 + "cm"], function(k){ return (DE + k) + "cm"; }),
+            ex:"AD：AB ＝ " + a + "：" + (a + b) + " ＝ DE：" + c + " より、DE ＝ " + c + "×" + a + "÷" + (a + b) + " ＝ " + DE + "cm" }; }
+        var AE = a * ri(1, 3); var EC = AE * b / a; if(EC !== Math.round(EC)) return null;
+        return { q:"△ABC で、辺 AB 上に点 D、辺 AC 上に点 E があり、DE∥BC。AD＝" + a + "cm、DB＝" + b + "cm、AE＝" + AE + "cm のとき、EC の長さは？", ch:eight(EC + "cm", [AE * a / b === Math.round(AE * a / b) ? AE * a / b + "cm" : (AE + b) + "cm", AE * (a + b) / a + "cm", (AE + b - a) + "cm", AE + "cm"], function(k){ return (EC + k) + "cm"; }),
+          ex:"AD：DB ＝ AE：EC より " + a + "：" + b + " ＝ " + AE + "：EC。EC ＝ " + AE + "×" + b + "÷" + a + " ＝ " + EC + "cm" }; }, 14);
+    // 文で答える問題（4択）
+    function four(ans, wrongs){ return [ans].concat(sh(wrongs).slice(0, 3)); }
+    level(2, "m2_godo", "三角形の合同条件",
+      "三角形の合同条件は「3組の辺がそれぞれ等しい」「2組の辺とその間の角がそれぞれ等しい」「1組の辺とその両端の角がそれぞれ等しい」の3つ。直角三角形では「斜辺と1つの鋭角」「斜辺と他の1辺」もある。",
+      "「2組の辺と1つの角」は、その角が2辺の「間」にないと合同とはいえない。「2組の角がそれぞれ等しい」は相似の条件で、合同の条件ではない。",
+      function(){ var L = pk([["A","B","C","D","E","F"],["P","Q","R","X","Y","Z"],["A","B","C","P","Q","R"]]), A = L[0], B = L[1], C = L[2], D = L[3], E = L[4], F = L[5];
+        var S3 = "3組の辺がそれぞれ等しい", SAS = "2組の辺とその間の角がそれぞれ等しい", ASA = "1組の辺とその両端の角がそれぞれ等しい", AA = "2組の角がそれぞれ等しい", HA = "直角三角形の斜辺と1つの鋭角がそれぞれ等しい", HS = "直角三角形の斜辺と他の1辺がそれぞれ等しい";
+        var t = ri(0, 4), tri = "△" + A + B + C + " と △" + D + E + F + " で、";
+        if(t === 0) return { q:tri + A + B + "＝" + D + E + "、" + B + C + "＝" + E + F + "、" + C + A + "＝" + F + D + " のとき、使う合同条件は？", ch:four(S3, [SAS, ASA, AA]), ex:"3組の辺がすべて等しいので「" + S3 + "」。" };
+        if(t === 1) return { q:tri + A + B + "＝" + D + E + "、" + B + C + "＝" + E + F + "、∠" + B + "＝∠" + E + " のとき、使う合同条件は？", ch:four(SAS, [S3, ASA, AA]), ex:"∠" + B + " は辺 " + A + B + " と辺 " + B + C + " の間の角なので「" + SAS + "」。" };
+        if(t === 2) return { q:tri + B + C + "＝" + E + F + "、∠" + B + "＝∠" + E + "、∠" + C + "＝∠" + F + " のとき、使う合同条件は？", ch:four(ASA, [SAS, S3, AA]), ex:"辺 " + B + C + " とその両端の角 ∠" + B + "・∠" + C + " が等しいので「" + ASA + "」。" };
+        if(t === 3) return { q:"∠" + C + "＝∠" + F + "＝90° の直角三角形 " + A + B + C + " と " + D + E + F + " で、" + A + B + "＝" + D + E + "、∠" + A + "＝∠" + D + " のとき、使う合同条件は？", ch:four(HA, [HS, SAS, AA]), ex:A + B + " と " + D + E + " は直角の向かいの辺（斜辺）。斜辺と1つの鋭角が等しいので「" + HA + "」。" };
+        return { q:"∠" + C + "＝∠" + F + "＝90° の直角三角形 " + A + B + C + " と " + D + E + F + " で、" + A + B + "＝" + D + E + "、" + B + C + "＝" + E + F + " のとき、使う合同条件は？", ch:four(HS, [HA, S3, SAS]), ex:"斜辺 " + A + B + "＝" + D + E + " と、他の1辺 " + B + C + "＝" + E + F + " が等しいので「" + HS + "」。" }; }, 10);
+    level(2, "m2_heikoshihenkei", "平行四辺形になるための条件",
+      "四角形が平行四辺形になるのは、①2組の向かい合う辺がそれぞれ平行 ②2組の向かい合う辺がそれぞれ等しい ③2組の向かい合う角がそれぞれ等しい ④対角線がそれぞれの中点で交わる ⑤1組の向かい合う辺が平行で、その長さが等しい のどれかが成り立つとき。",
+      "「1組の辺が平行で、もう1組の辺が等しい」は、等脚台形になることがあるので平行四辺形とはいえない。",
+      function(){ var L = pk([["A","B","C","D"],["P","Q","R","S"],["E","F","G","H"]]);
+        var rep = function(t){ return t.replace(/[ABCD]/g, function(ch){ return L["ABCD".indexOf(ch)]; }); };
+        var Y = ["AB∥DC、AD∥BC", "AB＝DC、AD＝BC", "∠A＝∠C、∠B＝∠D", "対角線 AC と BD が、それぞれの中点で交わる", "AB∥DC、AB＝DC"].map(rep);
+        var N = ["AB∥DC、AD＝BC", "AB＝AD、CB＝CD", "∠A＝∠B、∠C＝∠D", "対角線 AC と BD が垂直に交わる", "AC＝BD", "∠A＝∠C", "AB＝DC"].map(rep);
+        var nm = "四角形 " + L.join(""), t = ri(0, 1);
+        if(t === 0){ var y = pk(Y); return { q:nm + pk([" が、いつでも平行四辺形になるものは？", " について、平行四辺形であるといえるものは？"]), ch:[y].concat(sh(N).slice(0, 3)),
+          ex:"「" + y + "」は、平行四辺形になるための条件にあてはまる。ほかは、台形・たこ形などになることがあるので、いつでも平行四辺形とはいえない。" }; }
+        var w = pk(N); return { q:nm + pk([" が、平行四辺形になるとは<b>かぎらない</b>ものは？", " について、平行四辺形であるとは<b>いえない</b>ものは？"]), ch:[w].concat(sh(Y).slice(0, 3)),
+          ex:"「" + w + "」だけでは、台形・たこ形などになることがあるので、平行四辺形になるとはかぎらない。ほかの3つは、平行四辺形になるための条件にあてはまる。" }; }, 10);
+
     [1,2,3].forEach(function(g){
       var levels = LV.filter(function(x){ return x.g===g; }).map(function(x){ return x.lv; }).filter(function(l){ return l.questions.length >= 8; });
       munits.push({ id:"jhm_" + g, name:"数学（中" + g + "の目安）", levelNote:levels.map(function(l){ return l.name.replace(/（.*）/, ""); }).join("・"), levels:levels });
