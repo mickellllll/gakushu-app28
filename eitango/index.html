@@ -64,6 +64,8 @@ h2{font-size:22px;margin:4px 0 10px}
 .forms .fl{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#e5ebf1;color:var(--sub);align-self:center;font-family:"BIZ UDPGothic",sans-serif}
 .forms.irr .fl{background:#fbe6ec;color:var(--ng)}
 .fb .forms{font-size:16px;margin:4px 0}
+.pr{font-family:"Noto Sans","Segoe UI","Lucida Sans Unicode","Arial Unicode MS",Arial,sans-serif;font-size:19px;color:var(--sub);margin-left:8px;white-space:nowrap;vertical-align:middle}
+.acc{color:#c2410c;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 .say{min-height:36px;padding:2px 10px;font-size:15px;border-width:2px;margin-left:6px;vertical-align:middle}
 /* 問題 */
 .qtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--sub);margin-bottom:6px}
@@ -100,7 +102,7 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
   <button class="hl" id="hdrHome" onclick="goHome()" hidden>コースのトップへ</button>
 </header>
 <main id="app"></main>
-<script src="data_words.js?v=20261228d"></script>
+<script src="data_words.js?v=20261228e"></script>
 <script src="data_idioms.js?v=20261228d"></script>
 <script>
 "use strict";
@@ -202,6 +204,9 @@ function speakText(t){
 function sayWord(it){ return it.en.replace(/[〜…?]/g, " ").replace(/\b(人|A|B)\b|人/g, " ").replace(/\s+/g, " ").trim(); }
 var SAY = {};
 function sayBtn(text, label){ var k = "s" + Object.keys(SAY).length; SAY[k] = text; return '<button class="say" type="button" onclick="speakText(SAY.' + k + ')" aria-label="英語の音声">🔊' + (label ? " " + label : "") + '</button>'; }
+/* 発音記号とアクセント（2026-12-28）：pr＝発音記号、ac＝つづりの中で強く読む母音字の位置（tools/eitango_pron.py が付ける） */
+function enHTML(it){ var e = it.en; if(!it.ac) return esc(e); return esc(e.slice(0, it.ac[0])) + '<span class="acc">' + esc(e.slice(it.ac[0], it.ac[1])) + '</span>' + esc(e.slice(it.ac[1])); }
+function prHTML(it){ return it.pr ? '<span class="pr" title="発音記号（´ が強く読むところ）">/' + esc(it.pr) + '/</span>' : ""; }
 /* 意味がにている選択肢を同じ問題に出さないための、意味のくらべ方 */
 function toks(m){ return String(m).replace(/（[^）]*）/g, "").split(/[・、]/).map(function(s){ return s.replace(/^〜/, "").trim(); }).filter(Boolean); }
 function overlap(a, b){ var A = toks(a), B = toks(b); for(var i=0;i<A.length;i++) for(var j=0;j<B.length;j++){ var x = A[i], y = B[j]; if(x===y) return true; if(x.length>=2 && y.length>=2 && (x.indexOf(y)>=0 || y.indexOf(x)>=0)) return true; } return false; }
@@ -292,7 +297,7 @@ function renderCard(){
   var st = cur.stage, it = st.items[cardIdx], c = cur.course;
   var exHtml = esc(plainEx(it.ex));
   var h = '<div class="qtop"><span>ミニ解説　' + (cardIdx+1) + '／' + st.items.length + '</span><button onclick="startTrain()">トレーニングへ進む →</button></div>';
-  h += '<div class="card"><div><span class="en">' + esc(it.en) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div>';
+  h += '<div class="card"><div><span class="en">' + enHTML(it) + '</span>' + prHTML(it) + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div>';
   h += '<div class="ja">' + esc(it.ja) + '</div>';
   if(it.forms) h += formsHTML(it);
   h += '<div class="ex">' + exHtml + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div>';
@@ -364,7 +369,7 @@ function pick(k){
     fb.innerHTML = '<div class="fb ok">⭕ 正解！' + (Q.kind==="weak" && r.weak ? "（あと1回で弱点から外れる）" : "") + '</div>';
     setTimeout(function(){ Q.i++; askQ(); }, Q.kind==="test" ? 350 : 550);
   } else {
-    fb.innerHTML = '<div class="fb ng">' + (timeout ? "⏰ 時間切れ" : "❌") + '　正解は <b>' + esc(it.ja) + '</b>' + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+    fb.innerHTML = '<div class="fb ng">' + (timeout ? "⏰ 時間切れ" : "❌") + '　' + enHTML(it) + prHTML(it) + ' ＝ <b>' + esc(it.ja) + '</b>' + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
     var nbEl = document.getElementById("nextBtn"); if(nbEl && nbEl.scrollIntoView) nbEl.scrollIntoView({ block:"nearest" });
   }
 }
@@ -420,7 +425,7 @@ function checkSpell(){
   if(right) Q.ok++; else if(Q.kind==="spell") Q.retry.push(x); else Q.miss.push(it);
   var fb = document.getElementById("fb");
   var full = c==="w" ? it.en : plainEx(it.ex);
-  fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
+  fb.innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + (c==="w" ? "　" + enHTML(it) + prHTML(it) : "") + sayBtn(c==="w" ? it.en : full) + (c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="Q.i++;askQ()">次へ（Enter）</button></div></div>';
 }
 function spellDone(){
   if(Q.retry.length){ Q.list = shuffle(Q.retry); Q.retry = []; Q.i = 0; Q.again = true; askQ(); return true; }
@@ -570,7 +575,7 @@ function sAsk(){
   var top = '<div class="qtop"><span>今日の学習　のこり ' + (Q.list.length - Q.i) + '問</span><span>' + (x.isNew && x.card ? "🆕 新しい" + COURSES[x.c].name : MODE_NAME[x.mode]) + '</span></div>';
   if(x.card){   // 新しい語：まずカードで見る
     var it = x.it;
-    var h = top + '<div class="card"><div><span class="en">' + esc(it.en) + '</span>' + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div><div class="ja">' + esc(it.ja) + '</div>' + (it.forms ? formsHTML(it) : "") + '<div class="ex">' + esc(plainEx(it.ex)) + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div><div class="tip">💡 ' + esc(it.tip) + (it.ety ? "<br>語源：" + esc(it.ety) : "") + '</div></div>';
+    var h = top + '<div class="card"><div><span class="en">' + enHTML(it) + '</span>' + prHTML(it) + (it.pos ? '<span class="pos">' + esc(it.pos) + '</span>' : "") + sayBtn(sayWord(it)) + '</div><div class="ja">' + esc(it.ja) + '</div>' + (it.forms ? formsHTML(it) : "") + '<div class="ex">' + esc(plainEx(it.ex)) + sayBtn(plainEx(it.ex), "例文") + '</div><div class="exja">' + esc(it.exJa) + '</div><div class="tip">💡 ' + esc(it.tip) + (it.ety ? "<br>語源：" + esc(it.ety) : "") + '</div></div>';
     h += '<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="main" id="nextBtn" onclick="sCardOK()">覚えた → 問題へ（Enter）</button></div>';
     app.innerHTML = h;
     if(audioOK()) speakText(sayWord(it));
@@ -619,7 +624,7 @@ function sCheckSpell(giveUp){
   ans.forEach(function(a, k){ var e = document.getElementById("sp" + k); if(e){ e.disabled = true; e.style.borderColor = norm(e.value)===norm(a) ? "#0d7a4f" : "#b8325a"; } });
   sGrade(right ? "quick" : "ng");   // つづりは時間で分けない
   var full = x.c==="w" ? it.en : plainEx(it.ex);
-  document.getElementById("fb").innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + sayBtn(full) + (x.c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (x.c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button></div></div>';
+  document.getElementById("fb").innerHTML = '<div class="fb ' + (right?"ok":"ng") + '">' + (right ? "⭕ 正解！" : "❌ 正しくは <b>" + esc(ans.join(" … ")) + "</b>") + (x.c==="w" ? "　" + enHTML(it) + prHTML(it) : "") + sayBtn(full) + (x.c==="i" ? '<div class="ex">' + esc(full) + '</div>' : "") + (x.c==="w" && it.forms ? formsHTML(it) : "") + '<div class="row" style="margin-top:6px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button></div></div>';
   if(right && audioOK()) speakText(full);
 }
 function sPick(k){
@@ -631,12 +636,12 @@ function sPick(k){
   sGrade(g);
   var fb = document.getElementById("fb");
   if(right){
-    fb.innerHTML = '<div class="fb ok">' + (g==="quick" ? "⚡ 即答！" : "⭕ 正解（もう少し速く）") + '</div>';
+    fb.innerHTML = '<div class="fb ok">' + (g==="quick" ? "⚡ 即答！" : "⭕ 正解（もう少し速く）") + '　' + enHTML(it) + prHTML(it) + '</div>';
     if(x.mode===3 && audioOK()) speakText(sayWord(it));
     Q.auto = setTimeout(sNext, g==="quick" ? 400 : 800);
   } else {
     var ansTxt = x.mode===3 ? it.en : it.ja;
-    fb.innerHTML = '<div class="fb ng">' + (k===-1 ? "⏰ 時間切れ" : k===-2 ? "📖 答え" : "❌") + '　' + esc(x.mode===3 ? it.ja + " ＝ " : it.en + " ＝ ") + '<b>' + esc(ansTxt) + '</b>' + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button><button id="pauseBtn" onclick="sPause()" style="min-height:38px;font-size:15px">⏸ もう少し見る</button></div></div>';
+    fb.innerHTML = '<div class="fb ng">' + (k===-1 ? "⏰ 時間切れ" : k===-2 ? "📖 答え" : "❌") + '　' + (x.mode===3 ? esc(it.ja) + " ＝ <b>" + enHTML(it) + "</b>" : enHTML(it) + " ＝ <b>" + esc(ansTxt) + "</b>") + prHTML(it) + sayBtn(sayWord(it)) + (it.forms ? formsHTML(it) : '') + '<div class="ex">' + esc(plainEx(it.ex)) + '</div><div class="note">' + esc(it.exJa) + '</div><div class="row" style="margin-top:4px"><button class="main" id="nextBtn" onclick="sNext()">次へ（Enter）</button><button id="pauseBtn" onclick="sPause()" style="min-height:38px;font-size:15px">⏸ もう少し見る</button></div></div>';
     Q.auto = setTimeout(sNext, WRONG_SHOW + 400);
   }
 }
