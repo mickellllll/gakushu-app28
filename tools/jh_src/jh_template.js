@@ -15,6 +15,9 @@
   var KBUNPO = /*KB*/;
   var KOTEN = /*KT*/;
 /*MATH*/
+  var RIKA = /*RK*/;
+  var SHAKAI = /*SK*/;
+/*TERMS*/
   /* つづりのにた語（作るときに計算ずみ） */
   var SIM = /*SIM*/;
   /* 意味が重なる語（どちらを選んでも正解になりうる）は、たがいに誤答にしない */
@@ -393,7 +396,7 @@
     jh_eigo:   { units: units },
     jh_kokugo: { units: kunits },
     jh_sugaku: { units: munits },
-    jh_rika:   { units: [] },
-    jh_shakai: { units: [] }
+    jh_rika:   { units: runits },
+    jh_shakai: { units: sunits }
   });
 })();
