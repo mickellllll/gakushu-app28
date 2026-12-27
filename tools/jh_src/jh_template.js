@@ -222,6 +222,7 @@
     var sp = "";
     x.seg.forEach(function(g, j){ if(/っ$/.test(g)) sp = "「" + x.w.charAt(j) + "」は、ここでは小さい「っ」になって「" + g + "」と読む。"; });
     if(!sp){ x.seg.forEach(function(g, j){ if(j>0 && /^[がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ]/.test(g)) sp = "「" + x.w.charAt(j) + "」は、ここでは濁って「" + g + "」と読む。"; }); }
+    if(x.ok) return t + "まちがえやすい点：送りがな「" + x.ok + "」の前の「" + x.k + "」を「" + x.seg[0] + "」と読む。送りがなまで正しく覚えよう。";
     return t + (sp ? "まちがえやすい点：" + sp : "まちがえやすい点：同じ字でも熟語によって読み方がかわる。一字ずつの読みをつなげて「" + x.seg.join("＋") + "」と読む。");
   }
   function kLevels(kind){
@@ -235,15 +236,17 @@
               choices:[x.r].concat(x.rw.slice(0,7)), answer:0,
               explain:"「" + x.w + "」は「" + x.r + "」と読む。" + kTrap(x) };
           }
-          return { id:"jhk:k:" + x.w, cat:"中" + g + " 漢字の書き", q:"カタカナを漢字に直すと？<br><span class=\"jh-kj\">" + hk(x.r) + "</span>",
+          return { id:"jhk:k:" + x.w, cat:"中" + g + " 漢字の書き", q:"カタカナを漢字に直すと？<br><span class=\"jh-kj\">" + kkana(x) + "</span>",
             choices:[x.w].concat(x.ww.slice(0,7)), answer:0,
-            explain:"「" + hk(x.r) + "」は「" + x.w + "」と書く。ほかの選択肢は、同じ読みをもつ別の漢字を使ったまちがい。「" + x.k + "」（" + (x.kun.length ? "訓読み：" + x.kun[0] : "音読み：" + x.on.join("・")) + "）の字の形と意味をセットで覚えよう。" };
+            explain:"「" + kkana(x) + "」は「" + x.w + "」と書く。ほかの選択肢は、同じ読みをもつ別の漢字を使ったまちがい。「" + x.k + "」（" + (x.kun.length ? "訓読み：" + x.kun[0] : "音読み：" + x.on.join("・")) + "）の字の形と意味をセットで覚えよう。" };
         });
         out.push({ id:"k" + kind + g + "_" + (ci+1), name:"中" + g + "の目安 " + GC.charAt(ci) + "（" + ch.length + "語）", master:true, questions:qs });
       });
     });
     return out;
   }
+  // 送りがなのある語（x.ok）は、送りがなをひらがなのまま出す（例：アツカう）
+  function kkana(x){ return x.ok ? hk(x.r.slice(0, x.r.length - x.ok.length)) + x.ok : hk(x.r); }
   kunits.push({ id:"jhk_yomi", name:"漢字の読み（中学で習う漢字）", levelNote:KANJI.length + "語・中学で習う漢字を1字ずつ使った熟語（学年はよく使われる順の目安）", levels:kLevels("yomi") });
   kunits.push({ id:"jhk_kaki", name:"漢字の書き（中学で習う漢字）", levelNote:KANJI.length + "語・同じ読みの別の漢字とまちがえないように", levels:kLevels("kaki") });
   // ---- 語句 ----
