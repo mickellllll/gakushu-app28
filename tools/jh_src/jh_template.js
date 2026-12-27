@@ -83,7 +83,7 @@
     // 英語 → 日本語
     var d1 = pickDist(it, pools, 7);
     if(d1.length === 7){
-      qs.push({ id: idp + ":ej", cat: gradeLabel + " " + catLabel, q: "<b class=\"jh-en\">" + it.w + "</b>（" + posName(it) + "）の意味は？",
+      qs.push({ grp: idp, id: idp + ":ej", cat: gradeLabel + " " + catLabel, q: "<b class=\"jh-en\">" + it.w + "</b>（" + posName(it) + "）の意味は？",
         choices: [it.m].concat(d1.map(function(d){ return d.m; })), answer: 0,
         explain: why + confuse(it, all, d1),
         mh: [null].concat(d1.map(function(d){ return "「" + d.m + "」は「" + d.w + "」の意味です。"; })) });
@@ -91,7 +91,7 @@
     // 日本語 → 英語
     var d2 = pickDist(it, pools, 7);
     if(d2.length === 7){
-      qs.push({ id: idp + ":je", cat: gradeLabel + " " + catLabel, q: "「" + it.m + "」（" + posName(it) + "）を英語で言うと？",
+      qs.push({ grp: idp, id: idp + ":je", cat: gradeLabel + " " + catLabel, q: "「" + it.m + "」（" + posName(it) + "）を英語で言うと？",
         choices: [it.w].concat(d2.map(function(d){ return d.w; })), answer: 0,
         explain: why + confuse(it, all, d2),
         mh: [null].concat(d2.map(function(d){ return "「" + d.w + "」は「" + d.m + "」という意味です。"; })) });
@@ -268,9 +268,9 @@
         var mate = null; GKSYN.forEach(function(gr){ if(gr.indexOf(x.w)>=0) gr.forEach(function(w){ if(w!==x.w && !mate){ [].concat(GK.慣,GK.こ,GK.四,GK.故).forEach(function(o){ if(o.w===w) mate = o; }); } }); });
         var trap = mate ? "にた意味の「" + mate.w + "」（" + mate.m + "）もいっしょに覚えよう。" : "言葉の表面の意味（文字どおりの意味）ではなく、全体で表す意味をつかもう。";
         var d1 = gkPick(x, all, 3), d2 = gkPick(x, all, 3);
-        if(d1.length===3) qs.push({ id:"jhgk:" + key + ":" + x.w + ":m", cat:"中" + g + " " + nm, q:"「" + x.w + "」の意味として正しいものは？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0,
+        if(d1.length===3) qs.push({ grp:"gk:" + key + ":" + x.w, id:"jhgk:" + key + ":" + x.w + ":m", cat:"中" + g + " " + nm, q:"「" + x.w + "」の意味として正しいものは？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0,
           explain:"「" + x.w + "」は「" + x.m + "」という意味の" + nm + "。まちがえやすい点：" + trap });
-        if(d2.length===3) qs.push({ id:"jhgk:" + key + ":" + x.w + ":w", cat:"中" + g + " " + nm, q:"「" + x.m + "」という意味の" + nm + "は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0,
+        if(d2.length===3) qs.push({ grp:"gk:" + key + ":" + x.w, id:"jhgk:" + key + ":" + x.w + ":w", cat:"中" + g + " " + nm, q:"「" + x.m + "」という意味の" + nm + "は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0,
           explain:"「" + x.w + "」は「" + x.m + "」という意味。まちがえやすい点：" + trap });
       });
       return { id:"gk_" + key + g, name:"中" + g + "の目安", questions:qs };
@@ -328,8 +328,8 @@
       var pool = KOGO.filter(function(o){ return o.w!==x.w && !overlap(o.m, x.m); });
       var d1 = shuffle(pool.slice()).slice(0,3), d2 = shuffle(pool.slice()).slice(0,3);
       var trap = "今の言葉と同じ形でも、意味がちがう古語に注意（例：「うつくし」は「かわいらしい」、「ありがたし」は「めったにない」）。";
-      kq.push({ id:"jhkt:kogo:" + x.w + ":m", cat:"中" + x.g + " 古典（古語の意味）", q:"古語「" + x.w + "」の意味は？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0, explain:"「" + x.w + "」は「" + x.m + "」という意味。まちがえやすい点：" + trap });
-      kq.push({ id:"jhkt:kogo:" + x.w + ":w", cat:"中" + x.g + " 古典（古語の意味）", q:"「" + x.m + "」という意味の古語は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0, explain:"「" + x.m + "」は古語で「" + x.w + "」。まちがえやすい点：" + trap });
+      kq.push({ grp:"kogo:" + x.w, id:"jhkt:kogo:" + x.w + ":m", cat:"中" + x.g + " 古典（古語の意味）", q:"古語「" + x.w + "」の意味は？", choices:[x.m].concat(d1.map(function(d){ return d.m; })), answer:0, explain:"「" + x.w + "」は「" + x.m + "」という意味。まちがえやすい点：" + trap });
+      kq.push({ grp:"kogo:" + x.w, id:"jhkt:kogo:" + x.w + ":w", cat:"中" + x.g + " 古典（古語の意味）", q:"「" + x.m + "」という意味の古語は？", choices:[x.w].concat(d2.map(function(d){ return d.w; })), answer:0, explain:"「" + x.m + "」は古語で「" + x.w + "」。まちがえやすい点：" + trap });
     });
     lv.push({ id:"kt_kogo", name:"重要古語の意味", questions:kq });
     lv.push({ id:"kt_kakari", name:"係り結び", questions: KAKARI.map(function(x, i){ return { id:"jhkt:kakari:" + i, cat:"中2 古典（係り結び）", q:x.q, choices:[x.a].concat(x.wr), answer:0,
@@ -379,10 +379,10 @@
     function dist(target, ans){ return shuffle(words.filter(function(w){ return w!==target && w!==ans && !related(w, target) && !related(w, ans); })).slice(0,7); }
     var rq = [], tq = [];
     RUI.forEach(function(r){ r.ws.forEach(function(a){ r.ws.forEach(function(b){ if(a===b) return;
-      var d = dist(a, b); rq.push({ id:"jhgk:rui:" + a + ":" + b, cat:"中" + r.g + " 類義語", q:"「" + a + "」の類義語（にた意味の言葉）は？", choices:[b].concat(d), answer:0,
+      var d = dist(a, b); rq.push({ grp:"rui:" + r.ws.join(","), id:"jhgk:rui:" + a + ":" + b, cat:"中" + r.g + " 類義語", q:"「" + a + "」の類義語（にた意味の言葉）は？", choices:[b].concat(d), answer:0,
         explain:"「" + a + "」と「" + b + "」は、にた意味の言葉（類義語）。まちがえやすい点：反対の意味の言葉（対義語）と取りちがえないようにしよう。" }); }); }); });
     TAI.forEach(function(t){ [[t.a,t.b],[t.b,t.a]].forEach(function(p){
-      var d = dist(p[0], p[1]); tq.push({ id:"jhgk:tai:" + p[0], cat:"中" + t.g + " 対義語", q:"「" + p[0] + "」の対義語（反対の意味の言葉）は？", choices:[p[1]].concat(d), answer:0,
+      var d = dist(p[0], p[1]); tq.push({ grp:"tai:" + [t.a, t.b].sort().join(","), id:"jhgk:tai:" + p[0], cat:"中" + t.g + " 対義語", q:"「" + p[0] + "」の対義語（反対の意味の言葉）は？", choices:[p[1]].concat(d), answer:0,
         explain:"「" + p[0] + "」と「" + p[1] + "」は、反対の意味の言葉（対義語）。" + (shareK(p[0], p[1]) ? "同じ漢字をふくむ組み合わせ（" + p[0] + "・" + p[1] + "）。" : "") + "まちがえやすい点：一字ずつ反対の意味の漢字になっていることが多い。にた意味の言葉（類義語）と取りちがえないようにしよう。" }); }); });
     kunits.push({ id:"jhgk_ruitai", name:"類義語・対義語", levelNote:"にた意味の言葉と、反対の意味の言葉", levels:[ { id:"gk_rui", name:"類義語", questions:rq }, { id:"gk_tai", name:"対義語", questions:tq } ] });
   })();

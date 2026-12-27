@@ -13792,7 +13792,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"e1e32941fc","jh":"d05f60254e"};
+var ZONE_VER = {"g5":"e1e32941fc","jh":"d2417ca9f6"};
 var ZONE_FILE = { g5:"data/g5.js", jh:"data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -15275,6 +15275,24 @@ function jhwPrefer(quiz, lv){
   });
   return shuffle(quiz);
 }
+/* 同じ言葉の「意味を選ぶ」と「言葉を選ぶ」（対義語の A→B と B→A など）を、1回のテストに両方出さない（2026-12-27）
+   前の問題で答えた言葉が、次の問題でそのまま問われると、考えずに答えられてしまうため。問題に grp（まとまりの名前）があるときだけ動く。 */
+function grpDedupe(quiz, source){
+  const pool = (source && source.questions) || []; if(!pool.some(q=>q && q.grp)) return quiz;
+  const grpOf = {}; pool.forEach(q=>{ if(q && q.id && q.grp) grpOf[q.id] = q.grp; });
+  const used = new Set(), out = [];
+  quiz.forEach(q=>{ const g = grpOf[q._key]; if(g && used.has(g)) return; if(g) used.add(g); out.push(q); });
+  if(out.length === quiz.length) return quiz;
+  const have = new Set(out.map(q=>q._key));
+  const rest = shuffle(pool.filter(q=>q.id && !have.has(q.id) && !(q.grp && used.has(q.grp))));
+  for(const raw of rest){
+    if(out.length >= quiz.length) break;
+    if(raw.grp){ if(used.has(raw.grp)) continue; used.add(raw.grp); }
+    const order = shuffle(raw.choices.map((c,k)=>k));
+    out.push({ cat: raw.cat, q: raw.q, explain: raw.explain, choices: order.map(k=>raw.choices[k]), answerIndex: order.indexOf(raw.answer), _key: raw.id, _tpl: null });
+  }
+  return out;
+}
 function startQuiz(unitId, levelId){
   const subject = DATA[state.subjectId];
   const unit = subject.units.find(u=>u.id===unitId);
@@ -15294,6 +15312,7 @@ function startQuiz(unitId, levelId){
   const bagKeyPrefix = state.subjectId + ":" + unitId + (levelId ? (":"+levelId) : "");
   state.quiz = pickQuestions(questionSource, bagKeyPrefix);
   if(levelId){ const lvM = unit.levels.find(l=>l.id===levelId); if(lvM && lvM.master){ try{ state.quiz = jhwPrefer(state.quiz, lvM); }catch(e){} } }
+  try{ state.quiz = grpDedupe(state.quiz, questionSource); }catch(e){}
   const meta = { subjectId: state.subjectId, unitId, levelId: levelId||null, unitName: unit.name + (levelName?`（${levelName}）`:"") };
   state.quiz.forEach(q=>{ q._meta = meta; });
   state.qIndex = 0;

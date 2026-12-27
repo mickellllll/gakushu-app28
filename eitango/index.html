@@ -304,9 +304,12 @@ function askQ(){
   if(Q.kind==="weak"){ // 弱点が残っているあいだ、くり返す
     Q.list = Q.list.filter(function(x){ return rec(x.c, x.it).weak; });
     if(!Q.list.length){ return weakDone(); }
-    if(Q.i >= Q.list.length){ Q.i = 0; shuffle(Q.list); }
+    if(Q.i >= Q.list.length){ Q.i = 0; shuffle(Q.list);
+      // 1周のさいごと次の周のはじめが同じ語にならないようにする（今答えたものをすぐ聞かない）
+      if(Q.list.length > 1 && Q.prev && Q.list[0].it === Q.prev){ var t0 = Q.list[0]; Q.list[0] = Q.list[1]; Q.list[1] = t0; } }
+    if(Q.list.length > 1 && Q.prev && Q.list[Q.i].it === Q.prev){ var j0 = (Q.i + 1) % Q.list.length; var t1 = Q.list[Q.i]; Q.list[Q.i] = Q.list[j0]; Q.list[j0] = t1; }
   } else if(Q.i >= Q.list.length){ return quizDone(); }
-  var x = Q.list[Q.i]; Q.cur = x; Q.locked = false;
+  var x = Q.list[Q.i]; Q.cur = x; Q.prev = x.it; Q.locked = false;
   if(x.spell){ return askSpell(x, true); }
   Q.ch = choicesFor(x.c, x.it);
   var title = Q.kind==="weak" ? "弱点つぶし　のこり " + Q.list.length + COURSES[x.c].unit : Q.title + "　" + (Q.i+1) + "／" + Q.list.length;
