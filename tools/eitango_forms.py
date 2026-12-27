@@ -11,8 +11,11 @@ IRR = {
  'lend':'lent','win':'won','hurt':'hurt','blow':('blew','blown'),'cut':'cut','fight':'fought','fly':('flew','flown'),'hide':('hid','hidden'),
  'hit':'hit','mean':'meant','ride':('rode','ridden'),'rise':('rose','risen'),'show':('showed','shown'),'wear':('wore','worn'),
  'shine':'shone','spread':'spread','throw':('threw','thrown'),
+ 'cost':'cost','fit':'fit','forgive':('forgave','forgiven'),'hang':'hung','lead':'led','lie':('lay','lain'),'shake':('shook','shaken'),
+ 'shoot':'shot','steal':('stole','stolen'),
 }
 DOUBLE = {'stop','plan','drop','prefer','admit','control'}
+# アメリカ英語：cancel → canceled（l は重ねない）
 def reg(v):
     if v in DOUBLE: return v + v[-1] + 'ed'
     if v.endswith('e'): return v + 'd'
