@@ -32,9 +32,12 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'tear':'T EH1 R','protest':'P R AH0 T EH1 S T','associate':'AH0 S OW1 SH IY0 EY2 T','ruin':'R UW1 IH0 N',
        'comparison':'K AH0 M P AE1 R AH0 S AH0 N','era':'IH1 R AH0','intention':'IH0 N T EH1 N SH AH0 N',
        'reduction':'R IH0 D AH1 K SH AH0 N','emphasis':'EH1 M F AH0 S IH0 S','discipline':'D IH1 S AH0 P L IH0 N',
-       'overlook':'OW2 V ER0 L UH1 K','engage':'IH0 N G EY1 JH','embrace':'IH0 M B R EY1 S'}
+       'overlook':'OW2 V ER0 L UH1 K','engage':'IH0 N G EY1 JH','embrace':'IH0 M B R EY1 S',
+       'address':'AE1 D R EH0 S','president':'P R EH1 Z AH0 D AH0 N T','magazine':'M AE1 G AH0 Z IY2 N',
+       'immediate':'IH0 M IY1 D IY0 AH0 T','immediately':'IH0 M IY1 D IY0 AH0 T L IY0',
+       'mankind':'M AE2 N K AY1 N D','marriage':'M AE1 R IH0 JH','similarity':'S IH2 M AH0 L AE1 R AH0 T IY0','apparent':'AH0 P AE1 R AH0 N T','awkward':'AO1 K W ER0 D'}
 NOIR = {'spirit'}   # i＋r＋母音でも「iə」にしない語
-AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2],'cooperation':[6,7],'enthusiasm':[4,5],'guidance':[2,3],'mechanism':[1,2],'criticism':[2,3],'reinforce':[5,6]}   # つづりの色の位置を手で決める語
+AC = {'cooperate':[2,3],'persuade':[5,6],'suitable':[1,2],'theory':[2,3],'moreover':[4,5],'colleague':[1,2],'laboratory':[1,2],'cooperation':[6,7],'enthusiasm':[4,5],'guidance':[2,3],'mechanism':[1,2],'criticism':[2,3],'reinforce':[5,6],'recipe':[1,2]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
 V = {'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔː','AW':'au','AY':'ai','EH':'e','ER':'əːr','EY':'ei','IH':'i','IY':'iː','OW':'ou','OY':'ɔi','UH':'u','UW':'uː'}
 C = {'B':'b','CH':'tʃ','D':'d','DH':'ð','F':'f','G':'g','HH':'h','JH':'dʒ','K':'k','L':'l','M':'m','N':'n','NG':'ŋ','P':'p','R':'r',
@@ -50,7 +53,7 @@ def ipa(ph):
         if st is None:
             out.append(C[base]); i += 1; continue
         nv_ = next((q for q in ph[i+1:] if q[-1].isdigit()), '')
-        if st == '2' and base in ('IH','IY') and (base == 'IY' or nv_.endswith('1')): st = '0'   # in-・de- など強い音節の直前の弱い音節、語末の -y には「`」をつけない
+        if st == '2' and base in ('IH','IY') and ((base == 'IY' and i == n-1) or nv_.endswith('1')): st = '0'   # in-・de- など強い音節の直前の弱い音節、語末の -y には「`」をつけない
         rv = nxt == 'R' and i+2 < n and ph[i+2][-1].isdigit()   # 母音＋r＋母音（serious など）
         if base == 'AH': v = 'ʌ' if st in '12' else 'ə'
         elif base == 'ER': v = 'əːr' if st in '12' else 'ər'
