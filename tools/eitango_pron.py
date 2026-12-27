@@ -18,8 +18,9 @@ FIX = {'admire':'AH0 D M AY1 R','replace':'R IH0 P L EY1 S','require':'R IH0 K W
        'area':'EH1 R IY0 AH0','various':'V EH1 R IY0 AH0 S','personal':'P ER1 S AH0 N AH0 L','personality':'P ER2 S AH0 N AE1 L AH0 T IY0',
        'even':'IY1 V AH0 N','especially':'IH0 S P EH1 SH AH0 L IY0','usually':'Y UW1 ZH UW0 AH0 L IY0','hospital':'HH AA1 S P IH0 T AH0 L',
        'export':'IH0 K S P AO1 R T','however':'HH AW0 EH1 V ER0','although':'AO0 L DH OW1','ancestor':'AE1 N S EH0 S T ER0',
-       'perfect':'P ER1 F IH0 K T','schedule':'S K EH1 JH UW0 L'}
-AC = {'cooperate':[2,3]}   # つづりの色の位置を手で決める語
+       'perfect':'P ER1 F IH0 K T','schedule':'S K EH1 JH UW0 L',
+       'combine':'K AH0 M B AY1 N','unite':'Y UW0 N AY1 T','regret':'R IH0 G R EH1 T','debate':'D IH0 B EY1 T'}
+AC = {'cooperate':[2,3],'persuade':[5,6]}   # つづりの色の位置を手で決める語
 EHR = {'area','various'}   # e＋r＋母音を「eər」と書く語（very などは「er」のまま）
 V = {'AA':'ɑ','AE':'æ','AH':'ʌ','AO':'ɔː','AW':'au','AY':'ai','EH':'e','ER':'əːr','EY':'ei','IH':'i','IY':'iː','OW':'ou','OY':'ɔi','UH':'u','UW':'uː'}
 C = {'B':'b','CH':'tʃ','D':'d','DH':'ð','F':'f','G':'g','HH':'h','JH':'dʒ','K':'k','L':'l','M':'m','N':'n','NG':'ŋ','P':'p','R':'r',
