@@ -18,6 +18,7 @@ function chk(q, where, mhl) {
   const v = s.map(x => { const m = x.match(/^(\d+(?:\.\d+)?)(.*)$/); return m ? [+m[1], m[2]] : null; });   // 数と単位が同じなら同じ選択肢
   v.forEach((x, i) => { if (x) v.forEach((y, j) => { if (j > i && y && x[0] === y[0] && x[1] === y[1]) E.push(`${where}：値が同じ選択肢「${s[i]}」「${s[j]}」`); }); });
   [q.q, q.explain].concat(ch).forEach(t => { noRubyKanji(t).forEach(k => { missing[k] = (missing[k] || 0) + 1; }); if ((String(t).match(/<ruby>/g) || []).length !== (String(t).match(/<\/ruby>/g) || []).length) E.push(where + '：ruby の数が合わない'); if (/undefined|NaN/.test(String(t))) E.push(`${where}：文に undefined / NaN「${strip(t).slice(0, 40)}」`); });
+  [q.q].concat(ch).forEach(t => { if (/\.\d{5,}/.test(strip(t))) E.push(`${where}：小数点より下が5けた以上の数（計算の誤差のおそれ）「${strip(t).slice(0, 40)}」`); });
   if (!q.cat) E.push(where + '：cat なし'); if (!q.explain) E.push(where + '：explain なし');
   if (mhl && mhl.length !== ch.length) E.push(`${where}：ヒントの数（${mhl.length}）が選択肢（${ch.length}）と合わない`);
 }
