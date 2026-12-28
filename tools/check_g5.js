@@ -15,8 +15,8 @@ function chk(q, where, mhl) {
   if (!(q.answer >= 0 && q.answer < ch.length)) E.push(`${where}：正解の番号が範囲外`);
   const s = ch.map(strip); s.forEach((x, i) => { if (!x || /undefined|NaN|null/.test(x)) E.push(`${where}：選択肢${i + 1}がおかしい「${x}」`); if (s.indexOf(x) !== i) E.push(`${where}：選択肢が重なる「${x}」 問題：${strip(q.q)}`); });
   // 値が同じ（0.30 と 0.3 など）
-  const v = s.map(x => /^\d+(\.\d+)?[a-zA-Zこ]*$/.test(x) ? x.replace(/[a-zA-Zこ]+$/, '') : null);
-  v.forEach((x, i) => { if (x != null) v.forEach((y, j) => { if (j > i && y != null && +x === +y) E.push(`${where}：値が同じ選択肢「${s[i]}」「${s[j]}」`); }); });
+  const v = s.map(x => { const m = x.match(/^(\d+(?:\.\d+)?)(.*)$/); return m ? [+m[1], m[2]] : null; });   // 数と単位が同じなら同じ選択肢
+  v.forEach((x, i) => { if (x) v.forEach((y, j) => { if (j > i && y && x[0] === y[0] && x[1] === y[1]) E.push(`${where}：値が同じ選択肢「${s[i]}」「${s[j]}」`); }); });
   [q.q, q.explain].concat(ch).forEach(t => { noRubyKanji(t).forEach(k => { missing[k] = (missing[k] || 0) + 1; }); if ((String(t).match(/<ruby>/g) || []).length !== (String(t).match(/<\/ruby>/g) || []).length) E.push(where + '：ruby の数が合わない'); if (/undefined|NaN/.test(String(t))) E.push(`${where}：文に undefined / NaN「${strip(t).slice(0, 40)}」`); });
   if (!q.cat) E.push(where + '：cat なし'); if (!q.explain) E.push(where + '：explain なし');
   if (mhl && mhl.length !== ch.length) E.push(`${where}：ヒントの数（${mhl.length}）が選択肢（${ch.length}）と合わない`);
