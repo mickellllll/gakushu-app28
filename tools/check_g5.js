@@ -29,6 +29,9 @@ for (const sid in Z) for (const u of Z[sid].units) for (const l of (u.levels || 
     else { nFix++; chk(q, `${w} #${k + 1}`, q.mh); }
   });
 }
+// ふりがな辞書（RBD）に、同じ言葉がちがう読みで2回書かれていないか
+{ const src = fs.readFileSync(path.join(root, 'data/g5.js'), 'utf8'), a = src.indexOf('var RBD = {'), b = src.indexOf('};', a), seen = {};
+  for (const m of src.slice(a, b).matchAll(/"([^"]+)":"([^"]+)"/g)) { if (seen[m[1]] && seen[m[1]] !== m[2]) E.push(`ふりがな辞書で「${m[1]}」の読みが2つある（${seen[m[1]]}／${m[2]}）`); seen[m[1]] = seen[m[1]] || m[2]; } }
 const mk = Object.keys(missing); if (mk.length) E.push('ふりがなのない漢字：' + mk.map(k => k + '×' + missing[k]).join(' ') + '（data/g5.js の RBD に足す）');
 const uniq = [...new Set(E)];
 console.log(`5年の点検：固定の問題 ${nFix}問、テンプレートで作った問題 ${nGen}問　エラー：${uniq.length}件`);
