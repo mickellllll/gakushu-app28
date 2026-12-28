@@ -20,6 +20,11 @@ function chk(q, where, mhl) {
   [q.q, q.explain].concat(ch).forEach(t => { noRubyKanji(t).forEach(k => { missing[k] = (missing[k] || 0) + 1; }); if ((String(t).match(/<ruby>/g) || []).length !== (String(t).match(/<\/ruby>/g) || []).length) E.push(where + '：ruby の数が合わない'); if (/undefined|NaN/.test(String(t))) E.push(`${where}：文に undefined / NaN「${strip(t).slice(0, 40)}」`); });
   [q.q].concat(ch).forEach(t => { if (/\.\d{5,}/.test(strip(t))) E.push(`${where}：小数点より下が5けた以上の数（計算の誤差のおそれ）「${strip(t).slice(0, 40)}」`); });
   if (!q.cat) E.push(where + '：cat なし'); if (!q.explain) E.push(where + '：explain なし');
+  // 分数・小数・整数を大きさにそろえて、まちがいの選択肢どうしが同じ大きさになっていないか（テンプレートだけ）
+  if (mhl) { const fv = t => { let m; if ((m = t.match(/^(\d+)と(\d+)\/(\d+)(\D*)$/))) return [(+m[1]) * (+m[3]) + (+m[2]), +m[3], m[4]]; if ((m = t.match(/^(\d+)\/(\d+)(\D*)$/))) return [+m[1], +m[2], m[3]]; if ((m = t.match(/^(\d+)(?:\.(\d+))?(\D*)$/))) { const d = m[2] ? 10 ** m[2].length : 1; return [(+m[1]) * d + (m[2] ? +m[2] : 0), d, m[3]]; } return null; };
+    const g = (a, b) => { while (b) [a, b] = [b, a % b]; return a; }, k = t => { const v = fv(t); if (!v || !v[1]) return null; const c = g(v[0], v[1]) || 1; return v[0] / c + '/' + v[1] / c + '|' + v[2]; };
+    const ak = k(s[q.answer]), ws = s.filter((x, i) => i !== q.answer).map(k).filter(x => x && x !== ak);
+    if (new Set(ws).size !== ws.length) E.push(`${where}：まちがいの選択肢どうしが同じ大きさ「${s.join(' / ')}」`); }
   if (mhl && mhl.length !== ch.length) E.push(`${where}：ヒントの数（${mhl.length}）が選択肢（${ch.length}）と合わない`);
 }
 for (const sid in Z) for (const u of Z[sid].units) for (const l of (u.levels || [])) for (const [arr, tag] of [[l.questions, ''], [l.hardQuestions || [], '（難）']]) {
