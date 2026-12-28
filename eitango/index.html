@@ -109,7 +109,7 @@ input.sp.inl{font-size:19px;min-width:0;width:12em;padding:2px 8px}
 var KEY = "manabi_check_eitango_v1";
 (function(){ try{ var old = localStorage.getItem("manabi_eitango_v1"); if(old && !localStorage.getItem(KEY)){ localStorage.setItem(KEY, old); } if(old) localStorage.removeItem("manabi_eitango_v1"); }catch(e){} })();
 var INTERVALS = [1, 3, 7, 14];   // 修了テスト合格の日から数えて、復習する日
-var TLIMIT = 5000;               // 1問の目安（ミリ秒）
+var TLIMIT = 8000;               // 1問の目安（ミリ秒）。2026-12-29 マスターの指示で5秒→8秒
 var COURSES = {
   w: { name:"単語", unit:"語", stages: window.ET_WORDS || [] },
   i: { name:"熟語", unit:"個", stages: window.ET_IDIOMS || [] }
@@ -257,7 +257,7 @@ function renderHome(){
     h += '<button class="' + (srec(st).passed?"done":"") + '" onclick="openStage(\'' + st.id + '\')">' + esc(st.name) + (st.name.indexOf(st.level) < 0 ? '（' + esc(st.level) + '）' : '') + '<small>学習 ' + n + '・即答 ' + q + '／' + st.items.length + (srec(st).passed ? "・✅ 修了" : "") + '</small></button>';
   });
   h += '</div>';
-  h += '<div class="box" style="margin-top:14px"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> ステージ別のトレーニングに1問5秒の時間制限をつける</label></div>';
+  h += '<div class="box" style="margin-top:14px"><label><input type="checkbox" ' + (S.timer?"checked":"") + ' onchange="S.timer=this.checked;save()"> ステージ別のトレーニングに1問8秒の時間制限をつける</label></div>';
   h += '<p class="note">' + (cloudLink() && cloudUrl() ? "☁️ この端末はクラウドほぞんにつながっています。ここでの学習も自動でほぞんされます。" : "⚠️ 記録はこの端末だけにあります。電源を切ると消える端末では、まなびチェックの「☁️ クラウドほぞん」につないでおこう。") + '</p>';
   h += '<div class="row"><a href="../index.html#jh_eigo">重要構文・並べかえ（中1〜中3）へ →</a></div>';
   app.innerHTML = h;
@@ -388,7 +388,7 @@ function quizDone(){
   if(Q.kind==="train"){
     var r = srec(cur.stage); if(n === cur.stage.items.length) r.best = Math.max(r.best||0, Q.fast); save();
     var tcN = cur.stage.items.filter(function(it){ return rec(cur.course, it).tc; }).length;
-    h += '<h2>トレーニング ' + r.train + '周目の結果</h2><p class="res">' + Q.fast + '／' + n + (S.timer ? '　<span class="note">（5秒以内に正解した数）</span>' : "") + '</p><p class="note">このステージで正解ずみ：' + tcN + '／' + cur.stage.items.length + C.unit + '</p>';
+    h += '<h2>トレーニング ' + r.train + '周目の結果</h2><p class="res">' + Q.fast + '／' + n + (S.timer ? '　<span class="note">（8秒以内に正解した数）</span>' : "") + '</p><p class="note">このステージで正解ずみ：' + tcN + '／' + cur.stage.items.length + C.unit + '</p>';
     h += Q.miss.length ? '<p>まちがえた・時間切れの ' + Q.miss.length + C.unit + 'を弱点リストに入れました。</p><ul class="list">' + Q.miss.map(function(it){ return "<li>" + esc(it.en) + "　" + esc(it.ja) + "</li>"; }).join("") + "</ul>" : '<p>全部できました！</p>';
     h += '<div class="row" style="margin-top:12px"><button class="main" onclick="startTrain()">もう1周</button>' + (Q.miss.length ? '<button onclick="startWeak(\'' + cur.stage.id + '\')">弱点つぶしへ</button>' : "") + '<button onclick="startSpell()">つづり練習へ</button><button onclick="openStage(\'' + cur.stage.id + '\')">ステージにもどる</button></div>';
   } else if(Q.kind==="review"){
@@ -533,14 +533,15 @@ function irrDone(){
    同じセットの中では、まちがえた語は3〜5問あとにもう一度出し、2回続けて即答するまで外さない。
    新しい語はステージの順に、1日の数（S.daily）まで、1セットに7語までまぜる。 */
 var STEPS = [1, 3, 7, 16, 35, 80];
-var SET_SIZE = 20, SET_NEW = 7, MAX_TRY = 6, WRONG_SHOW = 1500, TIMEOUT = 10000;
+var SET_SIZE = 20, SET_NEW = 7, MAX_TRY = 6, WRONG_SHOW = 1500, TIMEOUT = 20000;
 /* 聞き方：単語は 1 英→意味、2 音→意味、3 意味→英、4 例文の穴うめ、5 つづり（2026-12-28 に穴うめを追加）。熟語は 4 がつづり（例文の空所）で、穴うめはない */
 function maxMode(c){ return c==="w" ? 5 : 4; }
 function kindOf(c, m){ return m===maxMode(c) ? "sp" : (c==="w" && m===4 ? "cz" : m); }
 function modeName(c, m){ var k = kindOf(c, m); return k==="sp" ? "つづり" : k==="cz" ? "例文の穴うめ" : { 1:"英語 → 意味", 2:"音 → 意味", 3:"意味 → 英語" }[m]; }
+/* 即答の目安（ミリ秒）。2026-12-29 マスターの指示で長くした（8つの選択肢を読む時間を見こむ）：単語 英→意味 4秒、熟語・音→意味・意味→英 5秒、例文の穴うめ 6秒〜 */
 function stime(c, mode, it){
-  if(c==="w" && mode===4 && it){ var cz = clozeOf(it); var n = cz ? (cz.pre + cz.post).split(/\s+/).length : 6; return Math.max(3500, 1500 + n * 300); }
-  if(mode===2) return 3500; if(mode===3) return 3000; return c==="i" ? 3000 : 2000;
+  if(c==="w" && mode===4 && it){ var cz = clozeOf(it); var n = cz ? (cz.pre + cz.post).split(/\s+/).length : 6; return Math.max(6000, 3000 + n * 400); }
+  if(mode===2) return 5000; if(mode===3) return 5000; return c==="i" ? 5000 : 4000;
 }
 function audioOK(){ return S.audio !== false && !!window.speechSynthesis; }
 function askMode(r, c, it){ c = c || "w"; var m = Math.min(r.lv || 1, maxMode(c)); if(m===2 && !audioOK()) m = 3; if(c==="w" && m===4 && it && !clozeOf(it)) m = 5; return m; }
@@ -649,7 +650,8 @@ function sAsk(){
   if(x.mode===2){ Q.say = sayWord(x.it); speakText(Q.say); }
   tStart = performance.now();
   var lim = stime(x.c, x.mode, x.it);
-  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b){ b.style.width = Math.max(0, 100 - t/lim*100) + "%"; } if(t >= TIMEOUT){ timerId = null; sPick(-1); return; } timerId = requestAnimationFrame(tick); };
+  /* バー：即答の目安までは だいだい色で減り、そのあとは 灰色で「時間切れ」までの残りを表す（目安をすぎても答えられる） */
+  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b){ if(t < lim){ b.style.width = Math.max(0, 100 - t/lim*100) + "%"; } else { b.style.background = "#adb5bd"; b.style.width = Math.max(0, 100 - (t - lim)/(TIMEOUT - lim)*100) + "%"; } } if(t >= TIMEOUT){ timerId = null; sPick(-1); return; } timerId = requestAnimationFrame(tick); };
   timerId = requestAnimationFrame(tick);
 }
 function sCardOK(){
@@ -760,7 +762,7 @@ function pAsk(){
   h += '<div class="choices">' + Q.ch.map(function(o, k){ return '<button id="c' + k + '" onclick="pPick(' + k + ')"><span class="k">' + (k+1) + '</span>' + esc(o.ja) + '</button>'; }).join("") + '</div><div class="row" style="margin-top:6px"><button onclick="pPick(-2)" style="min-height:38px;font-size:15px">知らない（0）</button></div><div id="fb"></div>';
   app.innerHTML = h;
   tStart = performance.now(); var lim = stime(x.c, 1);
-  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b) b.style.width = Math.max(0, 100 - t/lim*100) + "%"; if(t >= lim + 2000){ timerId = null; pPick(-1); return; } timerId = requestAnimationFrame(tick); };
+  var tick = function(){ var t = performance.now() - tStart, b = document.getElementById("tbar"); if(b) b.style.width = Math.max(0, 100 - t/lim*100) + "%"; if(t >= lim + 4000){ timerId = null; pPick(-1); return; } timerId = requestAnimationFrame(tick); };
   timerId = requestAnimationFrame(tick);
 }
 function pPick(k){
