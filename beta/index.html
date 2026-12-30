@@ -13794,7 +13794,7 @@ DATA.chu_kokugo = QD.L20127;
    ・ZONE_VER は tools/data_ver.js が書きかえる（ブラウザに古いデータが残らないように）。
    ・ready:true の教科だけ、入口を出す（中身ができるまでは児童に見せない）。
    ・小5（g5）はふつうの教科と同じあつかい（星・サイクルの対象）。中学（jh）は中学準備ゾーンと同じく、星・チケットは出さない。 */
-var ZONE_VER = {"g5":"b9cacdd22b","jh":"d2eaed0216"};
+var ZONE_VER = {"g5":"faaf8ccf47","jh":"d2eaed0216"};
 var ZONE_FILE = { g5:"beta/data/g5.js", jh:"beta/data/jh.js" };
 var ZONE_STATE = {};   // ゾーンごと：loading / ok / fail
 const ZONE_SUBJECTS = [
@@ -13802,9 +13802,6 @@ const ZONE_SUBJECTS = [
   { id:"g5_sansu",  kanji:"5年の算数", yomi:"5ねんのさんすう", color:"sansu", emoji:"📗", zone:"g5", base:"sansu", ready:true },
   { id:"g5_rika",   kanji:"5年の理科", yomi:"5ねんのりか", color:"rika", emoji:"📗", zone:"g5", base:"rika" },
   { id:"g5_shakai", kanji:"5年の社会", yomi:"5ねんのしゃかい", color:"shakai", emoji:"📗", zone:"g5", base:"shakai" },
-  { id:"g5_katei",  kanji:"5年の家庭科", yomi:"5ねんのかていか", color:"katei", emoji:"📗", zone:"g5", base:"katei" },
-  { id:"g5_eigo",   kanji:"5年の外国語", yomi:"5ねんのがいこくご", color:"eigo", emoji:"📗", zone:"g5", base:"eigo" },
-  { id:"g5_hoken",  kanji:"5年の保健", yomi:"5ねんのほけん", color:"hoken", emoji:"📗", zone:"g5", base:"hoken" },
   { id:"jh_eigo",   kanji:"中学英語", yomi:"ちゅうがくえいご", color:"eigo", emoji:"🔤", zone:"jh", ready:true },
   { id:"jh_kokugo", kanji:"中学国語（入試）", yomi:"ちゅうがくこくご", color:"kokugo", emoji:"📘", zone:"jh", ready:true },
   { id:"jh_sugaku", kanji:"中学数学（入試）", yomi:"ちゅうがくすうがく", color:"sansu", emoji:"📐", zone:"jh", ready:true },

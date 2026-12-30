@@ -1,6 +1,6 @@
 /* 5年生の学習 — まなびチェック（2026-12-28〜）
    ・5年生が5年の学習として使う（6年と同じ作り：単元 → ホップ・ステップ・ジャンプ）。教科書は6年と同じ会社（算数：東京書籍「新しい算数5」）。
-   ・index.html の mcZoneData を呼ぶだけ。教科のIDは index.html の ZONE_SUBJECTS と同じ（g5_kokugo〜g5_hoken）。
+   ・index.html の mcZoneData を呼ぶだけ。教科のIDは index.html の ZONE_SUBJECTS と同じ（g5_kokugo・g5_sansu・g5_rika・g5_shakai。家庭科・外国語・保健の5年は作らない：2026-12-31 マスター判断）。
    ・中身を足したら、index.html の ZONE_SUBJECTS のその教科に ready:true をつけ、node tools/data_ver.js を実行する。
    ・ふりがな：問題文は漢字のまま書き、下の RBD（言葉→読み）で自動でふりがなをつける。辞書にない漢字が残ると、点検（tools/check_g5.js）でエラーになる。 */
 (function(){
@@ -3190,9 +3190,6 @@ mcZoneData("g5", {
   g5_kokugo: { units: [] },
   g5_sansu:  { units: [ SEISU_SHOSU, TAISEKI, HENKA, KAKEZAN, GODO, WARIZAN, SEISU_MIKATA, BUNSU, HEIKIN, TANNI, WARIBUN, WARIAI, GRAPH, MENSEKI, EN, KAKUCHU ] },
   g5_rika:   { units: [] },
-  g5_shakai: { units: [] },
-  g5_katei:  { units: [] },
-  g5_eigo:   { units: [] },
-  g5_hoken:  { units: [] }
+  g5_shakai: { units: [] }
 });
 })();
