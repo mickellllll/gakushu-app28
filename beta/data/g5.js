@@ -4191,6 +4191,9 @@ var K_TANKA = U("g5k_tanka", "短歌", [
     "上の句では、さくらがちる校庭のすみに一人でいる様子をえがき、下の句では、明日のわかれを思う気持ちを表しています。"),
   S("<ruby>音<rt>おん</rt></ruby>の数え方", "「にゅうがくしき」は何<ruby>音<rt>おん</rt></ruby>と数えますか。", "6<ruby>音<rt>おん</rt></ruby>", ["5<ruby>音<rt>おん</rt></ruby>","7<ruby>音<rt>おん</rt></ruby>","4<ruby>音<rt>おん</rt></ruby>","3<ruby>音<rt>おん</rt></ruby>","8<ruby>音<rt>おん</rt></ruby>","2<ruby>音<rt>おん</rt></ruby>","9<ruby>音<rt>おん</rt></ruby>"],
     "小さい「ゅ」は前の字といっしょに1<ruby>音<rt>おん</rt></ruby>と数えます。「にゅ・う・が・く・し・き」で6<ruby>音<rt>おん</rt></ruby>です。「にゅ」を2<ruby>音<rt>おん</rt></ruby>と数えないように気をつけましょう。"),
+], [
+  S("<ruby>音<rt>おん</rt></ruby>の数え方", "「きゃっきゃっと」は何<ruby>音<rt>おん</rt></ruby>と数えますか。", "5<ruby>音<rt>おん</rt></ruby>", ["7<ruby>音<rt>おん</rt></ruby>","6<ruby>音<rt>おん</rt></ruby>","4<ruby>音<rt>おん</rt></ruby>","3<ruby>音<rt>おん</rt></ruby>","8<ruby>音<rt>おん</rt></ruby>","2<ruby>音<rt>おん</rt></ruby>","9<ruby>音<rt>おん</rt></ruby>"],
+    "「きゃ・っ・きゃ・っ・と」で5<ruby>音<rt>おん</rt></ruby>です。小さい「ゃ」は前の字といっしょに1<ruby>音<rt>おん</rt></ruby>、小さい「っ」は1<ruby>音<rt>おん</rt></ruby>と数えます。"),
   S("<ruby>音<rt>おん</rt></ruby>の数え方", "「ぴょんぴょんと」は何<ruby>音<rt>おん</rt></ruby>と数えますか。", "5<ruby>音<rt>おん</rt></ruby>", ["7<ruby>音<rt>おん</rt></ruby>","6<ruby>音<rt>おん</rt></ruby>","4<ruby>音<rt>おん</rt></ruby>","3<ruby>音<rt>おん</rt></ruby>","8<ruby>音<rt>おん</rt></ruby>","2<ruby>音<rt>おん</rt></ruby>","9<ruby>音<rt>おん</rt></ruby>"],
     "「ぴょ・ん・ぴょ・ん・と」で5<ruby>音<rt>おん</rt></ruby>です。"),
   S("短歌の形", "ある短歌の<ruby>音<rt>おん</rt></ruby>の数が「5・7・6・7・7」でした。この短歌について正しいものはどれですか。", "3句目が字余りで、全部で32<ruby>音<rt>おん</rt></ruby>になっている", ["2句目が字足らずで、全部で30<ruby>音<rt>おん</rt></ruby>になっている","5・7・5・7・7どおりの31<ruby>音<rt>おん</rt></ruby>である","俳句の形になっている"],
