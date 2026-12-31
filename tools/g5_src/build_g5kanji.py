@@ -77,6 +77,8 @@ for line in open(src, encoding='utf-8'):
         for t in tweaks(tg, k):
             for t2 in tweaks(t, k): more.add(pre + t2 + post)
         rw += [x for x in more if x != rd and kana_ok(x) and len(x) >= max(1, len(rd) - 1)]
+    okr = set(t for (t,) in cur.execute("select a.text from Kanji k join Kana a on a.idseq=k.idseq where k.text=?", (w,)))   # 辞書にある、その語のほかの読み方は出さない（正解が2つにならないように）
+    rw = [x for x in rw if x not in okr]
     rw = sorted(set(rw)); R.shuffle(rw)
     rw = sorted(rw, key=lambda s2: 0 if abs(len(s2) - len(rd)) <= 1 else 1)[:12]
     pool = []
