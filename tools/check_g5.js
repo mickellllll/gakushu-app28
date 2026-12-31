@@ -7,7 +7,7 @@ let Z = null; global.mcZoneData = (z, o) => { Z = o; };
 new Function(fs.readFileSync(path.join(root, 'data/g5.js'), 'utf8'))();
 const E = [], W = []; let nFix = 0, nGen = 0;
 const strip = t => String(t == null ? '' : t).replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const noRubyKanji = t => String(t).replace(/<ruby>[\s\S]*?<\/ruby>/g, '').replace(/<[^>]+>/g, '').match(/[\u4e00-\u9fff々]/g) || [];
+const noRubyKanji = t => String(t).replace(/<u>[\s\S]*?<\/u>/g, '').replace(/<span class="nr">[\s\S]*?<\/span>/g, '').replace(/<ruby>[\s\S]*?<\/ruby>/g, '').replace(/<[^>]+>/g, '').match(/[\u4e00-\u9fff々]/g) || [];
 const missing = {};
 function chk(q, where, mhl, isTpl) {
   const ch = q.choices || [];
