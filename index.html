@@ -21506,6 +21506,7 @@ function renderCrumb(){
 /* ---------- ぶたのおしらせ：PIG_NEWS の一番上に1行足すと、トップの「ぶた」がつぶやきます（新しいものを上に） ---------- */
 const PIG_NAME = "ぶたちゃん";
 const PIG_NEWS = [
+  { date:"2027-01-01", text:"🎍 特訓ゾーンに「お年玉ぬり絵 何が出てくるかな？」がふえたよ！ マスの計算をして答えをえらぶと色がぬられて、最後に絵が出てくるよ。4年（計算のきまり）・5年（小数）・6年（分数）の3つ。何の絵が出てくるかな？" },
   { date:"2026-12-27", text:"🔬🌏「中学理科」「中学社会」もできたよ！入試に出る大事な用語を、説明から用語を選ぶ・用語から説明を選ぶの2つの向きで練習できるよ。これで中学ゾーンの5教科がそろったよ。（星はもらえないよ）" },
   { date:"2026-12-27", text:"📐「中学数学（入試）」もできたよ！中1〜中3の計算・方程式・関数・図形・確率・データ。計算の答えは、まちがえやすい答えといっしょに8つの中から選ぶよ。（星はもらえないよ）" },
   { date:"2026-12-27", text:"📘「中学国語（入試）」もできたよ！中学で習う漢字の読み・書き（約530語）、慣用句・ことわざ・四字熟語・故事成語・類義語・対義語、文法（品詞・活用・識別・敬語）、古典（歴史的仮名遣い・古語・係り結び・返り点）。漢字も、まちがえた語が先に出て「✅ 身についた数」がふえていくよ。（星はもらえないよ）" },
@@ -21718,11 +21719,12 @@ const TOKKUN = [
   { title:"過去のことを英語で言おう", target:"6年 外国語 過去の表現（went・saw・ate など）", desc:"go → went、eat → ate のような過去の形をえらぼう。夏休みの思い出の文を完成させるレベルも", file:"tokkun/kako.html" },
   { title:"食品のグループ しわけ", target:"5・6年 家庭科 食べて元気に・こんだてを工夫して", desc:"食品を、赤・黄・緑のグループや、6つの基礎食品群に分けよう", file:"tokkun/shokuhin.html" },
   { title:"家庭科 くらし しわけ", target:"6年 家庭科 物やお金・住まい方・持続可能な社会", desc:"前はらい・その場ではらう・後はらいのちがい、暖かく／すずしく住むくふう、3R（リデュース・リユース・リサイクル）を分けよう", file:"tokkun/kurashi.html" },
+  { title:"お年玉ぬり絵 何が出てくるかな？", target:"4〜6年 算数 計算のきまり・小数のかけ算わり算・分数のかけ算わり算", desc:"マスの計算をして、答えを表からえらぶと、その色でマスがぬられるよ。全部ぬると絵が出てくる！ 4年（計算のきまり）・5年（小数）・6年（分数）の3つ。問題は毎回かわるよ", file:"tokkun/nurie.html" },
   { title:"四色マップチャレンジ", target:"算数の発展（四色問題）", desc:"となり合う国が同じ色にならないように地図をぬり分けよう。塗り絵や2色・3色チャレンジもある全14ステージ", file:"tokkun/yonshoku.html" }
 ];
 /* 単元テストの結果画面から、関係する特訓アプリへ案内する（2026-12-24）。キー：教科ID:単元ID → TOKKUN の file */
 const TOKKUN_LINK = (function(){
-  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "sansu:taisho":["tokkun/taisho.html"], "sansu:kakudai":["tokkun/kakudai.html"], "sansu:moji":["tokkun/moji.html"], "sansu:oyoso":["tokkun/oyoso.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:wago_fukugo":["tokkun/kotoba.html"], "kokugo:goku_kanyouku":["tokkun/kanyouku.html"], "kokugo:goku_kotowaza":["tokkun/kotowaza.html"], "kokugo:t7_umi_fukugo":["tokkun/kotoba.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
+  const m = { "sansu:bunsuu_kake":["tokkun/bunsu.html","tokkun/nurie.html"], "sansu:bunsuu_wari":["tokkun/bunsu.html","tokkun/nurie.html"], "g5_sansu:g5_shosu_kake":["tokkun/nurie.html"], "g5_sansu:g5_shosu_waru":["tokkun/nurie.html"], "sansu:taiseki":["tokkun/taiseki.html"], "sansu:hirei":["tokkun/hirei.html"], "sansu:hi":["tokkun/hi.html"], "sansu:narabekata":["tokkun/baai.html"], "sansu:data":["tokkun/data.html"], "sansu:en":["tokkun/en.html"], "sansu:taisho":["tokkun/taisho.html"], "sansu:kakudai":["tokkun/kakudai.html"], "sansu:moji":["tokkun/moji.html"], "sansu:oyoso":["tokkun/oyoso.html"], "kokugo:t16_sanjijukugo":["tokkun/jukugo.html"], "kokugo:wago_fukugo":["tokkun/kotoba.html"], "kokugo:goku_kanyouku":["tokkun/kanyouku.html"], "kokugo:goku_kotowaza":["tokkun/kotowaza.html"], "kokugo:t7_umi_fukugo":["tokkun/kotoba.html"], "kokugo:kotoba":["tokkun/keigo.html","tokkun/jukugo.html"],
     "rika:teko":["tokkun/teko.html"], "rika:karada":["tokkun/karada.html"], "rika:tochi_henka":["tokkun/chiso.html"], "rika:seibutsu_kakawari":["tokkun/seibutsu.html"], "rika:chikyu_kankyo":["tokkun/seibutsu.html"], "rika:moekata":["tokkun/nensho.html"], "rika:denki":["tokkun/kairo.html"], "rika:shokubutsu":["tokkun/shokubutsu.html"], "rika:nikko":["tokkun/shokubutsu.html"], "rika:mizu_kanwari":["tokkun/shokubutsu.html"], "shakai:sekai_kuniguni":["tokkun/sekai.html"], "shakai:sekai_mirai":["tokkun/sekai.html"], "hoken:ho_kega1":["tokkun/hoken.html"], "hoken:ho_kega3":["tokkun/hoken.html"], "hoken:ho_byoki2":["tokkun/hoken.html"], "hoken:ho_byoki1":["tokkun/hoken.html"], "rika:tsuki_taiyo":["tokkun/tsuki.html"], "rika:seikatsu_denki":["tokkun/denki.html"], "rika:mizuyoeki":["tokkun/suiyoeki.html"], "katei:kt_money":["tokkun/kurashi.html"], "katei:kt_warm":["tokkun/kurashi.html"], "katei:kt_cool":["tokkun/kurashi.html"], "katei:kt_sdgs":["tokkun/kurashi.html"], "katei:kt_food":["tokkun/shokuhin.html"], "katei:kt_menu":["tokkun/shokuhin.html"],
     "shakai:nendai_jidai":["tokkun/nenpyo.html"], "shakai:kurashi_seiji":["tokkun/sanken.html"],
     "eigo:eg_tango1":["tokkun/spell.html"], "eigo:eg_tango2":["tokkun/spell.html"], "eigo:eg_hyogen":["tokkun/narabe.html"], "eigo:eg_nh2":["tokkun/narabe.html","tokkun/kako.html"], "eigo:eg_junjo":["tokkun/kako.html"] };
@@ -21753,6 +21755,7 @@ function tkDone(file){
   try{
     if(m[1]==="jinbutsu")return !!localStorage.getItem("jinbutsuSagashi.clear");
     if(m[1]==="yonshoku"){const v=JSON.parse(localStorage.getItem("yonshoku-map-v1")||"null");return !!(v&&v.st&&Object.values(v.st).some(r=>r&&r.cleared));}
+    if(m[1]==="nurie"){const v=JSON.parse(localStorage.getItem("tokkun_nurie_best_v1")||"null");return !!(v&&v.best&&Object.keys(v.best).length);}   // とちゅうの記録だけではチャレンジ済みにしない
     return !!localStorage.getItem("tokkun_"+m[1]+"_best_v1");
   }catch(e){return false;}
 }

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お年玉ぬり絵 何が出てくるかな？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* お年玉ぬり絵（2027-01-01）
+   マスの計算をして、答えを右の表から選ぶと、その色でマスがぬられ、最後に絵が出てくる。紙のぬり絵（マスターの学級の配付プリント）と同じきまり。
+   4年：計算のきまり（門松）／5年：小数のかけ算・わり算（だるま）／6年：分数のかけ算・わり算（富士山と日の出）
+   問題は毎回作りなおす（答えが表のどれかになる式を、プログラムで選ぶ）。絵と色の表はプリントと同じ色の組み合わせ。
+   記録は tokkun_nurie_best_v1 だけ（きろく・バックアップ・先生への送信には入れない）。 */
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#17222d;--sub:#566472;--band:#1d4e89;--red:#b8325a;--blue:#1d5fd1;--ok:#0d7a4f;--card:#f2f7fb;--line:#9aa8b4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "BIZ UDPGothic",sans-serif}
+header{background:var(--band);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+header h1{font-size:20px;line-height:1.1;margin:0}
+header a{color:#fff;font-weight:700}
+header .sp{flex:1}
+header .st{font-weight:700;font-size:15px}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--blue);color:#fff}
+.screen{max-width:980px;margin:auto;padding:18px 16px}
+.screen h2{font-size:26px;margin:0 0 10px}
+.lead{background:var(--card);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.levels button{min-height:150px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:20px}
+.levels small{font-size:14px;font-weight:400;color:var(--sub)}
+.levels .best{font-size:13px;color:var(--ok)}
+.levels .cont{font-size:13px;color:var(--red)}
+@media (max-width:700px){.levels{grid-template-columns:1fr}.levels button{min-height:90px}}
+/* 遊ぶ画面：左にマス（たてにスクロール）、右に答えの表 */
+#play{display:flex;gap:10px;padding:8px;height:calc(100vh - 46px)}
+#gridWrap{flex:1;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+#grid{display:grid;border-left:1px solid var(--line);border-top:1px solid var(--line);width:max-content;min-width:100%}
+.c{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+   min-height:44px;padding:2px;font-size:13px;white-space:nowrap;cursor:pointer;user-select:none;transition:background .25s}
+.c.sel{outline:3px solid var(--red);outline-offset:-3px;position:relative;z-index:1}
+.c.done{cursor:default}
+.c.done .q{opacity:.35}
+.c.white.done{background:#fff}
+.c.white.done::after{content:"✓";color:#9aa8b4;font-size:11px;margin-left:2px}
+.c.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#grid.reveal .q,#grid.reveal .c.white.done::after{visibility:hidden}
+#grid.reveal .c{border-color:transparent}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin:0 1px}
+.fr i{font-style:normal;padding:0 1px}
+.fr i:first-child{border-bottom:1px solid currentColor;padding-bottom:1px}
+.fr i:last-child{padding-top:1px}
+#side{width:300px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#side .now{background:var(--card);border-radius:10px;padding:8px 10px;min-height:64px;font-size:15px}
+#side .now b{font-size:20px}
+.tbl{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 6px}
+.sw{width:22px;height:22px;border:1px solid #777;border-radius:4px;flex:none}
+.row .nm{font-size:13px;width:66px;flex:none}
+.row .ans{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.ans button{min-width:44px;min-height:40px;padding:2px 6px;font-size:16px}
+.ans button:disabled{opacity:.4;cursor:default}
+#msg{font-weight:700;min-height:24px}
+#msg.ng{color:var(--red)}#msg.ok{color:var(--ok)}
+@media (max-width:760px){#play{flex-direction:column;height:auto}#gridWrap{max-height:60vh}#side{width:auto}}
+.finish{text-align:center}
+.finish .big{font-size:30px;font-weight:700;color:var(--ok);margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html#tokkun">← もどる</a>
+  <h1>お年玉ぬり絵 何が出てくるかな？</h1>
+  <span class="sp"></span>
+  <span class="st" id="stat"></span>
+</header>
+
+<section class="screen" id="top">
+  <h2>🎍 お年玉ぬり絵</h2>
+  <div class="lead">マスの計算をして、答えを右の表からえらびましょう。正しいとマスがその色でぬられます。全部ぬると、絵が出てきます。<br>計算はノートに書いてからえらぶと、まちがいがへります。</div>
+  <div class="levels" id="levels"></div>
+</section>
+
+<div id="play" hidden>
+  <div id="gridWrap"><div id="grid"></div></div>
+  <div id="side">
+    <div class="now" id="now">マスをえらびましょう。</div>
+    <div id="msg"></div>
+    <div class="tbl" id="tbl"></div>
+    <button id="btnReveal" hidden>問題をかくして絵を見る</button>
+    <button id="btnTop">レベルえらびにもどる</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var KEY = "tokkun_nurie_best_v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+
+var COL = { mizu:["みずいろ","#8fd3f5"], white:["ぬらない","#ffffff"], cha:["ちゃいろ","#b8875a"], aka:["あか","#ef6b73"], ki:["きいろ","#ffe14d"],
+  ao:["あお","#6f9ce8"], midori:["みどり","#79c076"], ora:["オレンジ","#ffab4a"], pink:["ピンク","#f8b4cf"], kimidori:["きみどり","#c8e88f"], kuro:["くろ","#555555"] };
+
+/* 絵：1文字が1マス。色の表はプリントと同じ */
+var LEVELS = {
+  g4: { name:"4年 計算のきまり", pic:"門松", note:"計算の順番（かけ算・わり算が先、（　）の中がいちばん先）に気をつけよう",
+    table:[["kimidori",["5","9","13","18"]],["midori",["3","7","12","16"]],["ki",["4","19"]],["pink",["6","17"]],["aka",["8","14"]],["cha",["10","15"]],["white",["2","11","20"]]],
+    key:{ L:"kimidori", G:"midori", Y:"ki", P:"pink", R:"aka", B:"cha", ".":"white" },
+    art:[
+      ".....Y.......",
+      ".....YY......",
+      ".....LYY.....",
+      ".Y...LLL...Y.",
+      ".YY..LLL..YY.",
+      ".LYY.LLL.YYL.",
+      ".LLL.GGG.LLL.",
+      ".LLL.LLL.LLL.",
+      ".GGG.LLL.GGG.",
+      ".LLL.LLL.LLL.",
+      "GGG.GGGGG.GGG",
+      "GGPGGGGGGGPGG",
+      "GGGGGPGPGGGGG",
+      ".BBBBBBBBBBB.",
+      ".BBBBBBBBBBB.",
+      ".RRRRRRRRRRR.",
+      ".BBBBBBBBBBB.",
+      ".BYBBBYBBBYB.",
+      ".BBBBBBBBBBB."] },
+  g5: { name:"5年 小数のかけ算・わり算", pic:"だるま", note:"小数点の位置に気をつけよう",
+    table:[["mizu",["0.4","0.9","3","6"]],["white",["0.6","1.2","2","4","8"]],["aka",["0.3","1.8","5"]],["ora",["0.8","9"]],["ki",["0.7","10"]],["pink",["0.2","7"]],["kuro",["0.5","2.4"]]],
+    key:{ S:"mizu", ".":"white", R:"aka", O:"ora", Y:"ki", P:"pink", K:"kuro" },
+    art:[
+      "SSSSSSSSSSSSS",
+      "SSSSRRRRRSSSS",
+      "SSSRRRRRRRSSS",
+      "SSRRRRRRRRRSS",
+      "SSRR.....RRSS",
+      "SRR.......RRS",
+      "SRR.KK.KK.RRS",
+      "SRR.K...K.RRS",
+      "SRR..KKK..RRS",
+      "SRRP.....PRRS",
+      "SRRR.....RRRS",
+      "SRRRRRRRRRRRS",
+      "SRRYYRRRYYRRS",
+      "SRRRYYYYYRRRS",
+      "SRRRRYOYRRRRS",
+      "SRRRRRYRRRRRS",
+      "SSRRRRRRRRRSS",
+      "SSSRRRRRRRSSS",
+      "SOOOOOOOOOOOS"] },
+  g6: { name:"6年 分数のかけ算・わり算", pic:"富士山と日の出", note:"答えは約分してからさがそう",
+    table:[["mizu",["1/2","3/4","5/6"]],["white",["1/6","1/4","2/3"]],["cha",["1/3","3/8","3/2"]],["aka",["2/5","4/3"]],["ki",["3/5","5/4"]],["ao",["4/5","5/3"]],["midori",["2/9"]],["ora",["4/9"]],["pink",["6/5"]]],
+    key:{ S:"mizu", ".":"white", B:"cha", R:"aka", Y:"ki", A:"ao", G:"midori", O:"ora", P:"pink" },
+    art:[
+      "SSSSSSSSSSSSYSSSS",
+      "SSSSSSSSSSSSRRSSS",
+      "SSSSSSSSSSYRRRRSY",
+      "SSSSSSSSSSSRRRRSS",
+      "SSSSSSSSSSSSRRSSS",
+      "SSSSSSSS.SSSSSSSS",
+      "SSSSSSS...SSSSSSS",
+      "SSSSSS.....SSSSSS",
+      "SSSSS..A.A..SSSSS",
+      "SSSSAAAAAAAAASSSS",
+      "SSSAAAAAAAAAAASSS",
+      "OOAAAAAAAAAAAAAOO",
+      "OAAAAAAAAAAAAAAAO",
+      "AAAAAAAAAAAAAAAAA",
+      "GGAAAAAAAAAAAAAGG",
+      "GGGAAAAAAAAAAAGGG",
+      "GGGGGGGGGGGGGGGGG",
+      "BBPBBBBBBBBBBBPBB",
+      "BBBBBBBBBBBBBBBBB"] }
+};
+
+/* ---- 問題づくり（答えごとに、答えがその数になる式を集めておく） ---- */
+function gcd(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+var POOL = {};
+function poolG4(){ var p = {}; function add(ans, s){ if(ans>=2 && ans<=20) (p[String(ans)] = p[String(ans)] || []).push(s); }
+  for(var a=2;a<=30;a++) for(var b=2;b<=9;b++) for(var c=2;c<=9;c++){
+    add(a+b*c, a+"+"+b+"×"+c); if(a-b*c>=0) add(a-b*c, a+"−"+b+"×"+c);
+    for(var k=1;k<=9;k++){ var d=c*k; add(a+k, a+"+"+d+"÷"+c); if(a-k>=0) add(a-k, a+"−"+d+"÷"+c); } }
+  for(a=1;a<=9;a++) for(b=1;b<=9;b++) for(c=2;c<=9;c++){
+    add((a+b)*c, "("+a+"+"+b+")×"+c); if(a>b) add((a-b)*c, "("+a+"−"+b+")×"+c);
+    if((a+b)%c===0) add((a+b)/c, "("+a+"+"+b+")÷"+c); if(a>b && (a-b)%c===0) add((a-b)/c, "("+a+"−"+b+")÷"+c); }
+  return p; }
+function fmtH(v){ var s = (v/100).toFixed(2); return s.replace(/\.?0+$/, ""); }   // 100分の1を単位にした整数 → 小数の文字
+function poolG5(){ var p = {}; var want = {}; LEVELS.g5.table.forEach(function(t){ t[1].forEach(function(a){ want[a]=1; }); });
+  function add(vH, s){ var k = fmtH(vH); if(want[k]) (p[k] = p[k] || []).push(s); }
+  for(var q=2;q<=9;q++){ var qH=q*10;                     // わる数 0.2〜0.9
+    for(var aH=1;aH<=990;aH++){ if(aH>99 && aH%10!==0) continue;   // わられる数は 0.01〜0.99 か、小数第一位まで（9.9まで）
+      if((aH*100)%qH!==0) continue; add(aH*100/qH, fmtH(aH)+"÷"+fmtH(qH)); } }
+  for(var x=2;x<=99;x++){ if(x%10===0) continue; for(q=2;q<=9;q++){ var v=x*10*q*10/100; if(v%1!==0) continue; add(v, fmtH(x*10)+"×"+fmtH(q*10)); } }
+  return p; }
+function frS(a,b){ return a+"/"+b; }
+function poolG6(){ var p = {}; var want = {}; LEVELS.g6.table.forEach(function(t){ t[1].forEach(function(a){ want[a]=1; }); });
+  for(var a=1;a<=9;a++) for(var b=2;b<=9;b++){ if(gcd(a,b)!==1) continue;
+    for(var c=1;c<=9;c++) for(var d=2;d<=9;d++){ if(gcd(c,d)!==1) continue;
+      var n=a*c, m=b*d, g=gcd(n,m), k=frS(n/g,m/g); if(want[k] && !(a===c&&b===d)) (p[k]=p[k]||[]).push([a,b,"×",c,d]);
+      n=a*d; m=b*c; g=gcd(n,m); k=frS(n/g,m/g); if(want[k]) (p[k]=p[k]||[]).push([a,b,"÷",c,d]); } }
+  return p; }
+function frH(s){ var m = String(s).split("/"); return m.length===2 ? '<span class="fr"><i>'+m[0]+'</i><i>'+m[1]+'</i></span>' : s; }
+function qHTML(lv, q){ if(lv==="g6") return frH(q[0]+"/"+q[1]) + q[2] + frH(q[3]+"/"+q[4]); return q; }
+
+/* ---- 遊ぶ ---- */
+var S = null, sel = -1, timer = null;
+function colorOf(lv, ans){ var t = LEVELS[lv].table; for(var i=0;i<t.length;i++) if(t[i][1].indexOf(ans)>=0) return t[i][0]; return null; }
+function newGame(lv){ var L = LEVELS[lv]; if(!POOL[lv]) POOL[lv] = lv==="g4"?poolG4():lv==="g5"?poolG5():poolG6();
+  var cells = [];
+  L.art.forEach(function(row){ row.split("").forEach(function(ch){ var col = L.key[ch]; var ansList = L.table.filter(function(t){ return t[0]===col; })[0][1];
+    var ans = rnd(ansList); cells.push({ a:ans, q:rnd(POOL[lv][ans]), d:0 }); }); });
+  return { lv:lv, cells:cells, miss:0, t:0, w:L.art[0].length }; }
+function start(lv, cont){ var D = load(); S = (cont && D.prog && D.prog[lv]) ? D.prog[lv] : newGame(lv); sel = -1;
+  document.getElementById("top").hidden = true; document.getElementById("play").hidden = false;
+  document.getElementById("btnReveal").hidden = true; document.getElementById("grid").classList.remove("reveal");
+  drawGrid(); drawTable(); upd(); clearInterval(timer); timer = setInterval(function(){ if(!isDone()){ S.t++; upd(); if(S.t%10===0) keep(); } }, 1000);
+  document.getElementById("now").innerHTML = "<b>" + LEVELS[lv].name + "</b><br>" + LEVELS[lv].note; }
+function keep(){ var D = load(); D.prog = D.prog || {}; D.prog[S.lv] = S; save(D); }
+function isDone(){ return S.cells.every(function(c){ return c.d; }); }
+function drawGrid(){ var g = document.getElementById("grid"); g.style.gridTemplateColumns = "repeat(" + S.w + ", minmax(" + (S.lv==="g6"?58:76) + "px,1fr))";
+  g.innerHTML = S.cells.map(function(c, i){ var col = colorOf(S.lv, c.a);
+    return '<div class="c' + (c.d ? " done" : "") + (col==="white" ? " white" : "") + '" data-i="' + i + '" style="' + (c.d ? "background:" + COL[col][1] : "") + '"><span class="q">' + qHTML(S.lv, c.q) + '</span></div>'; }).join("");
+}
+function drawTable(){ var L = LEVELS[S.lv];
+  document.getElementById("tbl").innerHTML = L.table.map(function(t){ return '<div class="row"><span class="sw" style="background:' + COL[t[0]][1] + '"></span><span class="nm">' + COL[t[0]][0] + '</span><span class="ans">' +
+    t[1].map(function(a){ return '<button data-a="' + a + '">' + frH(a) + '</button>'; }).join("") + '</span></div>'; }).join(""); }
+function upd(){ var n = S.cells.filter(function(c){ return c.d; }).length;
+  document.getElementById("stat").textContent = "ぬったマス " + n + "／" + S.cells.length + "　まちがい " + S.miss + "　" + Math.floor(S.t/60) + "分" + ("0"+S.t%60).slice(-2) + "秒"; }
+function msg(t, cls){ var m = document.getElementById("msg"); m.textContent = t; m.className = cls || ""; }
+document.getElementById("grid").addEventListener("click", function(e){ var el = e.target.closest(".c"); if(!el) return; var i = +el.dataset.i; if(S.cells[i].d) return;
+  var old = document.querySelector(".c.sel"); if(old) old.classList.remove("sel"); el.classList.add("sel"); sel = i;
+  document.getElementById("now").innerHTML = "このマスの計算：<br><b>" + qHTML(S.lv, S.cells[i].q) + "</b>　＝　？"; msg("答えを表からえらびましょう。"); });
+document.getElementById("tbl").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return;
+  if(sel < 0){ msg("先にマスをえらびましょう。", "ng"); return; }
+  var c = S.cells[sel], el = document.querySelector('.c[data-i="' + sel + '"]');
+  if(b.dataset.a === c.a){ c.d = 1; el.classList.remove("sel"); el.classList.add("done"); var col = colorOf(S.lv, c.a); el.style.background = COL[col][1];
+    msg("正解！ " + (col==="white" ? "このマスはぬりません。" : COL[col][0] + "でぬりました。"), "ok"); sel = -1; upd(); keep(); if(isDone()) finish(); else nextPick(); }
+  else { S.miss++; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); msg("ちがうよ。もう一度計算してみよう。", "ng"); upd(); keep(); } });
+function nextPick(){ document.getElementById("now").innerHTML = "次のマスをえらびましょう。"; }
+function finish(){ clearInterval(timer); var D = load(); D.best = D.best || {}; var b = D.best[S.lv];
+  var better = !b || S.miss < b.m || (S.miss === b.m && S.t < b.t); if(better) D.best[S.lv] = { m:S.miss, t:S.t };
+  if(D.prog) delete D.prog[S.lv]; save(D);
+  document.getElementById("now").innerHTML = '<div class="finish">絵が出てきたね！<div class="big">「' + LEVELS[S.lv].pic + '」</div>まちがい ' + S.miss + '回　' + Math.floor(S.t/60) + '分' + ("0"+S.t%60).slice(-2) + '秒' + (better ? '<br>🎉 自己ベスト！' : '') + '</div>';
+  msg(""); var br = document.getElementById("btnReveal"); br.hidden = false; br.textContent = "問題をかくして絵を見る"; }
+document.getElementById("btnReveal").onclick = function(){ var g = document.getElementById("grid"); g.classList.toggle("reveal"); this.textContent = g.classList.contains("reveal") ? "問題を表示する" : "問題をかくして絵を見る"; };
+document.getElementById("btnTop").onclick = function(){ clearInterval(timer); if(S && !isDone()) keep(); showTop(); };
+function showTop(){ document.getElementById("top").hidden = false; document.getElementById("play").hidden = true; document.getElementById("stat").textContent = "";
+  var D = load();
+  document.getElementById("levels").innerHTML = Object.keys(LEVELS).map(function(lv){ var L = LEVELS[lv], b = D.best && D.best[lv], p = D.prog && D.prog[lv];
+    var done = p ? p.cells.filter(function(c){ return c.d; }).length : 0;
+    return '<button data-lv="' + lv + '">' + L.name + '<small>' + L.note + '</small>' +
+      (b ? '<span class="best">自己ベスト：まちがい ' + b.m + '回・' + Math.floor(b.t/60) + '分' + ("0"+b.t%60).slice(-2) + '秒</span>' : '') +
+      (p ? '<span class="cont">とちゅうから（' + done + '／' + p.cells.length + 'マス）</span>' : '') + '</button>'; }).join("");
+}
+document.getElementById("levels").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; var lv = b.dataset.lv, D = load();
+  var cont = D.prog && D.prog[lv] && confirm("とちゅうの続きからしますか？\n（「キャンセル」で新しい問題にします）"); start(lv, !!cont); });
+showTop();
+</script>
+</body>
+</html>
