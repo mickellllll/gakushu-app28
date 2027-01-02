@@ -502,6 +502,7 @@ var APP_VERSION = "2026.12.26";
 
   /* ---------- Result: 星とコンフェッティ ---------- */
   .stars-row{ display:flex; justify-content:center; gap:6px; margin: 6px 0 10px; }
+  .stars-cap{ text-align:center; font-size:11px; color:#888; margin:-6px 0 8px; }
   .stars-row .star{ font-size:30px; opacity:.25; animation: starPop .4s ease both; }
   .stars-row .star.lit{ opacity:1; }
   .stars-row .star:nth-child(1){ animation-delay:.05s; }
@@ -1985,7 +1986,7 @@ body.lay-wide .app[data-view="result"] .rs-cols{ flex:1; min-height:0; }
 body.lay-wide .rs-cols{ height:100%; }
 body.lay-wide .rs-l, body.lay-wide .rs-r{ height:100%; overflow-y:auto; padding:4px 10px 16px 2px; scrollbar-width:thin; }
 body.lay-wide .app[data-view="result"] .btn-row{ flex:none; margin-top:10px; }
-body.lay-wide .stars-row{ margin:0; }
+body.lay-wide .stars-row{ margin:0; } body.lay-wide .stars-cap{ margin:0 0 2px; font-size:10px; }
 body.lay-wide .score-card{ padding:14px !important; }
 body.lay-wide .score-card .big{ font-size:38px; }
 
@@ -16417,7 +16418,7 @@ function renderCycleDone(){
       ${d.gcR && d.gcR.why==="rush" ? `<div class="gc-earn dim gc-warn">⚠ 1回目のテストから再テストまでが、とても速かったので、今回はボーナスの星がもらえないよ。ノートにめあてを書いて、ふくしゅうしてから再テストしよう。${d.gcR.strike && d.gcR.strike.level===2 ? `<br><b>きょう2回目なので、${PEN_HOURS}時間 もらえる星が半分になり、⭐${d.gcR.strike.take} ぼっしゅうされたよ。</b>` : ""}</div>`
         : d.gc ? `<div class="gc-earn">🎰 サイクル完了ボーナス！使える星 +${d.gc}${d.gcR && d.gcR.why==="half" ? "（きょう4回目からは半分）" : d.gcR && d.gcR.why==="pen" ? "（ペナルティ中なので半分）" : ""}</div>`
         : d.gcR && d.gcR.why==="many" ? `<div class="gc-earn dim">🎰 サイクルのボーナスは、1日 ${GC_CYCLE_FULL_PER_DAY + GC_CYCLE_HALF_PER_DAY}回までだよ。また明日ね！</div>`
-        : d.gcR && d.gcR.why==="unit" ? `<div class="gc-earn dim gc-warn">🎰 この単元のサイクルのボーナスは、もうもらったよ。ボーナスがもらえるのは、1つの単元（レベル）につき1回だけ。<br><small>星をためるなら、まだやっていない単元でサイクルをしよう！</small></div>` : ""}
+        : d.gcR && d.gcR.why==="unit" ? `<div class="gc-earn dim gc-warn">🎰 この単元のサイクルのボーナスは、もうもらったよ。ボーナスがもらえるのは、1つの単元（レベル）につき1回だけ。<br><small>使える星をためるなら、まだボーナスをもらっていない単元でサイクルをしよう！</small></div>` : ""}
     </div>
     ${syncUrl() ? `<div class="share-msg" id="cycleSendStatus">📤 先生に送っています…</div>` : ""}
     <div class="btn-row"><button class="btn primary" style="flex:1;" onclick="goHome()">ホームへもどる</button></div>
@@ -19600,7 +19601,7 @@ function gcDexHTML(d){
 
 /* ===================== ほしガチャ =====================
    テストでためた星を使って、キャラクターカードを集める。
-   ・使える星は「同じ単元は1日1回」だけたまる（星かせぎのくり返しを防ぐ）。サイクル完了でボーナス。
+   ・使える星は「1つの単元（レベル）につき1回だけ」たまる（星かせぎのくり返しを防ぐ）。サイクル完了でボーナス。正答率40%未満（できばえ⭐0）は0で、その単元はあとでもらえる。
    ・ガチャを回す回数に上限はない。1回 GC_COST こ。
    ・レア度は5段階（C／R／SR／SSR／UR）。出る確率は画面に表示する。
    ・同じキャラが出たら「かけら」になり、かけらで まだ持っていないキャラと交換できる（運だけで終わらない）。
@@ -19812,8 +19813,8 @@ function gcEarnFromQuiz(stars, key, cyc, rush){
   const wk = gcWk(st); wk.q++;
   if(!rush) gcWkCount(wk, key);
   if(rush){ const sk = gcStrike(st, rush); gcSave(st); gsSend(st); return { n:0, rush, strike:sk, total:st.stars }; }
-  if(!stars){ gcSave(st); gsSend(st); return null; }
   const item = gcIsItem(key);
+  if(!stars){ gcSave(st); gsSend(st); return { n:0, low:true, won: item ? !!st.won[key] : !!st.day.u[key], once:item, total:st.stars }; }   // 2027-01-02：40%未満でも理由を出す
   if(item ? st.won[key] : st.day.u[key]){ gcSave(st); gsSend(st); return { n:0, already:true, once:item }; }
   let n = stars, tier = "cycle";
   if(!cyc){
@@ -20878,13 +20879,15 @@ function renderGacha(){
       <details class="gc-help gc-logbox"><summary>⭐ 星のりれき（ふえた・へった理由）</summary>${gcLogHTML(st)}</details>
       <details class="gc-help" open><summary>星のため方とルール</summary>
         <div>・<b>いちばんたまるのは、ノートを使ったサイクル</b>（完了で ⭐${GC_CYCLE_BONUS}こ、次の日以降の「たしかめ」で${GC_CHK_PASS}問以上正解すると さらに⭐${GC_CHK_BONUS}こ）</div>
-        <div>・星がもらえるのは、<b>1つの単元につき1回だけ</b></div>
+        <div>・星がもらえるのは、<b>1つの単元（レベル）につき1回だけ</b>。一度もらった単元は、何回やっても、次の日になってもふえないよ</div>
+        <div>・<b>正答率40%未満のときは星なし</b>（その単元の星は、あとでもらえる）</div>
         <div>・<b>速すぎる答え・連打・すぐの再テストは、星なし</b>。くり返すとペナルティ</div>
         <div>・ガチャは<b>1日 ${GC_DAY_MAX}回まで</b>。${GC_PITY}回SSR以上が出ないと、次はSSR以上確定</div>
         <details class="gc-more"><summary>もっとくわしく</summary>
           <div>・テストの星（⭐1〜3こ）は、1日に解くほど減ります。3単元目までは満額、6単元目までは半分、そのあとは0です。</div>
           <div>・サイクル完了のボーナスは、1日3回目まで満額、5回目まで半分、6回目からは0です。</div>
-          <div>・0だった単元の星は、次の日以降にもらえます。一度もらった単元は、次の日になってももらえません。</div>
+          <div>・1日の上限のために0だった単元の星は、次の日以降にもらえます。一度もらった単元は、次の日になってももらえません。</div>
+          <div>・テストのけっかに出る「できばえの⭐」や、きろくの「できばえの星（合計）」は、テストのたびにふえますが、ガチャで使える星とはべつです。</div>
           <div>・短い時間に同じ単元を何回もくり返すと、注意が出ます（星はふえません）。</div>
           <div>・星がもらえないことが同じ日に2回あると、${PEN_HOURS}時間 星が半分になり、⭐${PEN_TAKE} ぼっしゅうされます。</div>
           <div>・同じキャラが出たら「💎かけら」になります。かけらで、まだ持っていないキャラと交換できます。</div>
@@ -21896,7 +21899,7 @@ function renderRecords(){
     <div class="records-stats-grid" style="margin-top:14px;">
       <div class="records-stat-box">
         <div class="big">⭐${progress.totalStars}</div>
-        <div class="label">これまでにためた星</div>
+        <div class="label">これまでのできばえの星（合計）<br><small>ガチャで使える星とはべつだよ</small></div>
       </div>
       <div class="records-stat-box">
         <div class="big">${progress.totalQuizzes}</div>
@@ -21914,7 +21917,7 @@ function renderRecords(){
 
     </div><div class="rc-b">
     <div class="chart-card">
-      <div class="chart-title">⭐ 1日ごとに獲得した星（直近14日間）</div>
+      <div class="chart-title">⭐ 1日ごとのできばえの星（直近14日間）</div>
       ${starsChart}
     </div>
 
@@ -22205,6 +22208,7 @@ function renderResult(){
       <div class="stars-row">
         ${[0,1,2].map(i=>`<span class="star ${i<stars?'lit':''}">⭐</span>`).join("")}
       </div>
+      <div class="stars-cap">できばえ（100%で⭐3・70%以上で⭐2・40%以上で⭐1）</div>
 
       <div class="score-card">
         <div class="big">${correctCount}<span> / ${total}問</span></div>
@@ -22242,16 +22246,17 @@ function renderResult(){
       ` : ""}
       ${(state.repWarn||0) >= REP_WARN_N && !state.isReviewQuiz && !state.isTargetQuiz && !state.isMockExam ? `<div class="gc-earn dim gc-warn">⚠ 短い時間に、同じ単元を何回もくり返しているよ（この1時間で${state.repWarn}回目）。星とサイクルのボーナスは、1つの単元につき1回だけ。何回やっても星はふえないよ。<br><small>まちがえたところをノートでふくしゅうしたら、つぎは別の単元にちょうせんしよう。</small></div>` : ""}
       ${state.gcEarned && state.gcEarned.rush ? `<div class="gc-earn dim gc-warn">⚠ ${state.gcEarned.rush==="tap" ? "画面を何度も続けてタップしていた" : "とても速く答えていて、よく考えていないように見えた"}ので、今回は星がもらえないよ。1問ずつ、よく読んで考えて答えよう。${state.gcEarned.strike && state.gcEarned.strike.level===2 ? `<br><b>きょう2回目なので、${PEN_HOURS}時間 もらえる星が半分になり、⭐${state.gcEarned.strike.take} ぼっしゅうされたよ。</b>` : `<br><small>同じ日にもう一度あると、${PEN_HOURS}時間 星が半分になり、星もへるよ。</small>`}</div>`
-      : state.gcEarned ? (state.gcEarned.already
-        ? (state.gcEarned.once ? `<div class="gc-earn dim">🎰 この単元の星は、もうもらったよ。星がもらえるのは、1つの単元（レベル）につき1回だけ。<br><small>星をためるなら、まだやっていない単元にちょうせんしよう！</small></div>`
+      : state.gcEarned && state.gcEarned.low && !(state.gcEarned.won && state.gcEarned.once) ? `<div class="gc-earn dim">🎰 正答率が40%より低かったので、今回は使える星はふえないよ。<br><small>この${state.gcEarned.once ? "単元（レベル）" : "テスト"}の星は、まだもらえるよ。ノートでふくしゅうしてから、もう一度ちょうせんしよう！</small></div>`
+      : state.gcEarned ? (state.gcEarned.already || state.gcEarned.low
+        ? (state.gcEarned.once ? `<div class="gc-earn dim">🎰 この単元（レベル）の使える星は、前にもうもらっているよ。使える星は、1つの単元（レベル）につき1回だけで、同じ単元を何回やってもふえないよ（できばえの⭐はつくよ）。<br><small>使える星をためるなら、まだ星をもらっていない単元やレベルにちょうせんしよう！ まだサイクルをしていない単元なら、ノートを使ったサイクルの完了で ⭐${GC_CYCLE_BONUS}もらえるよ。</small></div>`
                                : `<div class="gc-earn dim">🎰 このテストの星は、きょうはもうもらったよ。</div>`)
-        : state.gcEarned.tier==="cycle" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（サイクルの中のテストは満額！ いま ⭐${state.gcEarned.total}こ）</div>`
-        : state.gcEarned.tier==="full" ? `<div class="gc-earn">🎰 星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）<br><small>ふつうのテストで満額もらえるのは、1日 ${GC_FULL_PER_DAY}単元まで（いま ${state.gcEarned.k}単元目）</small></div>`
-        : state.gcEarned.tier==="half" ? `<div class="gc-earn dim">🎰 星 +${state.gcEarned.n}（きょうは半分）<br><small>ノートを使ったサイクルを完了すると ⭐${GC_CYCLE_BONUS}、次の日の「たしかめ」で＋⭐${GC_CHK_BONUS} もらえるよ！</small></div>`
+        : state.gcEarned.tier==="cycle" ? `<div class="gc-earn">🎰 使える星 +${state.gcEarned.n}（サイクルの中のテストは満額！ いま ⭐${state.gcEarned.total}こ）</div>`
+        : state.gcEarned.tier==="full" ? `<div class="gc-earn">🎰 使える星 +${state.gcEarned.n}（いま ⭐${state.gcEarned.total}こ）<br><small>ふつうのテストで満額もらえるのは、1日 ${GC_FULL_PER_DAY}単元まで（いま ${state.gcEarned.k}単元目）</small></div>`
+        : state.gcEarned.tier==="half" ? `<div class="gc-earn dim">🎰 使える星 +${state.gcEarned.n}（きょうは半分）<br><small>ノートを使ったサイクルを完了すると ⭐${GC_CYCLE_BONUS}、次の日の「たしかめ」で＋⭐${GC_CHK_BONUS} もらえるよ！</small></div>`
         : `<div class="gc-earn dim">🎰 きょうは、ふつうのテストではもう星がたまらないよ（この単元の星は、あした以降にもらえるよ）。<br><small>ノートを使ったサイクルなら、サイクル中のテストも満額＋完了で ⭐${GC_CYCLE_BONUS}（たしかめで＋⭐${GC_CHK_BONUS}）！</small></div>`) : ""}
 
       <div class="stats-bar">
-        <div class="stat">⭐ <span class="n">${progress.totalStars}</span> ためた星</div>
+        <div class="stat">⭐ <span class="n">${progress.totalStars}</span> できばえの星（合計）</div>
         <div class="sep"></div>
         <div class="stat">📝 <span class="n">${progress.totalQuizzes}</span> 回チャレンジ</div>
         <div class="sep"></div>
